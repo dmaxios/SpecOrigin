@@ -1,0 +1,21 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "checked_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "policy_set": { "version": "1.0.0", "source": "default" },
+  "verdict": "pass",
+  "policies": [
+    { "id": "G-COMPLETENESS",   "severity": "block", "result": "pass", "evidence": { "requirement_count": 15 } },
+    { "id": "G-TRACEABILITY",   "severity": "block", "result": "pass", "evidence": { "with_source_ref": 15, "total": 15 } },
+    { "id": "G-NO-BLOCKERS",    "severity": "block", "result": "pass", "evidence": { "error_count": 0 } },
+    { "id": "G-QUALITY-FLOOR",  "severity": "block", "result": "pass", "evidence": { "score": 0.873, "threshold": 0.70 } },
+    { "id": "G-WARN-FLOOR",     "severity": "warn",  "result": "pass", "evidence": { "warning_count": 2, "threshold": 3.0, "threshold_basis": "0.20 × 15" } },
+    { "id": "G-BUC-COVERAGE",   "severity": "warn",  "result": "pass", "evidence": { "bucs_with_source_ids": 3, "total_bucs": 3 } },
+    { "id": "G-MOSCOW-MUST",    "severity": "block", "result": "pass", "evidence": { "must_count": 11 } },
+    { "id": "G-PROVENANCE",     "severity": "warn",  "result": "skip", "evidence": { "reason": "ground-truth fixture; no provenance.json emitted by hand-authoring." } }
+  ],
+  "warnings": [
+    { "policy": "G-PROVENANCE", "note": "Skipped because this is a hand-authored ground-truth artifact. Real SpecOrigin runs against this fixture must produce a provenance.json from re/extract-requirements." }
+  ],
+  "summary": "Verdict: pass. 6 of 8 policies pass on substance; 1 warning policy passes; 1 skipped for fixture-specific reasons. Promotion to spor/artifacts/re/ is allowed."
+}

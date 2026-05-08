@@ -1,0 +1,76 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
+  "bucs": [
+    {
+      "id": "BUC-0001",
+      "name": "Receive inventory shipment",
+      "primary_actor": "Operations user",
+      "goal": "Record an inventory receipt against an existing SKU and supplier within 30 seconds.",
+      "preconditions": [
+        "User is authenticated via M365 SSO and holds the Ops role.",
+        "The SKU and supplier are already known to the system."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "Operations user", "action": "Selects SKU and enters count, supplier, and receipt date.", "source_requirement_ids": ["RE-0001"] },
+        { "step": 2, "actor": "System", "action": "Validates inputs (count > 0; supplier active; SKU active) and writes the receipt record.", "source_requirement_ids": ["RE-0001", "RE-0008"] },
+        { "step": 3, "actor": "System", "action": "Updates the dashboard stock count for the affected SKU and refreshes the below-threshold flag if applicable.", "source_requirement_ids": ["RE-0003", "RE-0004"] },
+        { "step": 4, "actor": "System", "action": "Records the mutation in the audit log with actor identity and timestamp.", "source_requirement_ids": ["RE-0012"] }
+      ],
+      "alternative_flows": [
+        { "name": "Same-day correction", "trigger": "User notices a typo within 24 hours of the receipt.", "steps": [
+          { "step": 1, "actor": "Operations user", "action": "Edits the receipt record's count, supplier, or date.", "source_requirement_ids": ["RE-0006"] },
+          { "step": 2, "actor": "System", "action": "Applies the edit and records both the original and corrected values in the audit log.", "source_requirement_ids": ["RE-0012"] }
+        ]},
+        { "name": "Late correction (>24h)", "trigger": "User attempts to edit a receipt older than 24 hours.", "steps": [
+          { "step": 1, "actor": "System", "action": "Refuses the direct edit and surfaces a Finance-approval-required message.", "source_requirement_ids": ["RE-0006", "RE-0009"] }
+        ]}
+      ],
+      "postconditions": ["Receipt is persisted; stock level reflects the new count; audit log contains a creation entry."],
+      "source_requirement_ids": ["RE-0001", "RE-0003", "RE-0004", "RE-0006", "RE-0008", "RE-0009", "RE-0012"]
+    },
+    {
+      "id": "BUC-0002",
+      "name": "Generate weekly finance report",
+      "primary_actor": "Finance user",
+      "goal": "Produce a CSV report of the prior week's stock and movement, broken down by current supplier, by Monday 10:00.",
+      "preconditions": [
+        "User is authenticated via M365 SSO and holds the Finance role.",
+        "Inventory data through Sunday 23:59 is settled."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "Finance user", "action": "Triggers the weekly report (manually or via scheduled job).", "source_requirement_ids": ["RE-0005"] },
+        { "step": 2, "actor": "System", "action": "Queries current stock levels, this-week receipts, and this-week shipments, joining each row to its current primary supplier.", "source_requirement_ids": ["RE-0005", "RE-0007"] },
+        { "step": 3, "actor": "System", "action": "Renders the result as CSV using the bookkeeper's column template and writes it to the configured network share.", "source_requirement_ids": ["RE-0005"] }
+      ],
+      "alternative_flows": [
+        { "name": "Snapshot freshness", "trigger": "Report request arrives mid-day.", "steps": [
+          { "step": 1, "actor": "System", "action": "Generates the report from live data, not a cache, ensuring up-to-the-minute accuracy.", "source_requirement_ids": ["RE-0003", "RE-0005"] }
+        ]}
+      ],
+      "postconditions": ["CSV is written to the network share; the generation event is recorded in the audit log."],
+      "source_requirement_ids": ["RE-0003", "RE-0005", "RE-0007", "RE-0012"]
+    },
+    {
+      "id": "BUC-0003",
+      "name": "Manage suppliers",
+      "primary_actor": "Operations user (junior ops)",
+      "goal": "Onboard new suppliers and deactivate departing suppliers without losing data.",
+      "preconditions": ["User is authenticated via M365 SSO and holds the Ops role."],
+      "primary_flow": [
+        { "step": 1, "actor": "Operations user", "action": "Adds a new supplier (or selects an existing one to deactivate).", "source_requirement_ids": ["RE-0008"] },
+        { "step": 2, "actor": "System", "action": "On deactivation: checks for any SKUs currently assigned to this supplier; if any exist, refuses the deactivation and lists the affected SKUs.", "source_requirement_ids": ["RE-0008"] },
+        { "step": 3, "actor": "System", "action": "Records the create/edit/deactivate mutation in the audit log.", "source_requirement_ids": ["RE-0012"] }
+      ],
+      "alternative_flows": [
+        { "name": "Right-to-erasure", "trigger": "GDPR deletion request received for a supplier contact.", "steps": [
+          { "step": 1, "actor": "Admin user", "action": "Triggers contact deletion; the system removes the contact fields while preserving the audit-log entry of the deletion event.", "source_requirement_ids": ["RE-0015", "RE-0012"] }
+        ]}
+      ],
+      "postconditions": ["Supplier record reflects the change; audit log contains the corresponding entry."],
+      "source_requirement_ids": ["RE-0008", "RE-0012", "RE-0015"]
+    }
+  ]
+}

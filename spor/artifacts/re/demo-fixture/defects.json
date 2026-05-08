@@ -1,0 +1,50 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "validated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
+  "rule_set_version": "1.0.0",
+  "defects": [
+    {
+      "id": "D-0001",
+      "requirement_id": "RE-0013",
+      "rule": "R-CLARITY",
+      "severity": "info",
+      "description": "Source phrase 'fast enough' is ambiguous and was quantified during extraction (2 seconds typical-load floor). The rewrite resolved the ambiguity but the source-fidelity note in `notes` is informational evidence.",
+      "suggested_fix": "Confirm the 2-second floor with the user before promotion."
+    },
+    {
+      "id": "D-0002",
+      "requirement_id": "RE-0008",
+      "rule": "R-ATOMIC",
+      "severity": "warning",
+      "description": "Compound clause: 'add, edit, and deactivate suppliers; the system shall prevent...'. Extraction kept the prevent-on-active-assignments clause attached because it is a direct constraint on the deactivate action; splitting would lose that linkage.",
+      "suggested_fix": "Optionally split into RE-0008a (add/edit/deactivate) and RE-0008b (deactivation guard). Defer unless validation churn warrants."
+    },
+    {
+      "id": "D-0003",
+      "requirement_id": "RE-0011",
+      "rule": "R-CLARITY",
+      "severity": "info",
+      "description": "Three-role enumeration with parenthetical permissions is dense. Readers must parse the parentheticals to see Finance is read-only.",
+      "suggested_fix": "Consider splitting into RE-0011 (role inventory) + RE-0011a/b/c (per-role permissions) for downstream traceability."
+    },
+    {
+      "id": "D-0004",
+      "requirement_id": "RE-0001",
+      "rule": "R-PRIORITY",
+      "severity": "warning",
+      "description": "MoSCoW distribution: 11 of 15 requirements are 'must'. No 'wont' is present; only 4 are 'should'. The distribution skews toward 'must' which weakens the prioritization signal.",
+      "suggested_fix": "User to confirm priorities; surface as a clarification in re/clarification-handler."
+    },
+    {
+      "id": "D-0005",
+      "requirement_id": "RE-0014",
+      "rule": "R-TRACEABLE",
+      "severity": "info",
+      "description": "Source pointer is correct but the source itself is a derived note, not a primary stakeholder requirement. Consider whether GDPR scope warrants a dedicated regulatory annex source.",
+      "suggested_fix": "Phase 2 consideration when sec/* skills attach. No action in Phase 1."
+    }
+  ],
+  "counts": { "error": 0, "warning": 2, "info": 3 }
+}

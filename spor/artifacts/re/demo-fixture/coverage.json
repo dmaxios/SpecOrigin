@@ -1,0 +1,24 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "fixture": "demo-fixture",
+  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
+  "buc_set_path": "spor/artifacts/re/demo-fixture/buc-set.json",
+  "coverage": [
+    { "requirement_id": "RE-0001", "consumed_by": ["BUC-0001"] },
+    { "requirement_id": "RE-0002", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Shipment recording is the inverse of receipt; covered by the system mutation pattern in BUC-0001's audit step. A dedicated BUC-0004 (Ship inventory) is a Phase 2 candidate." },
+    { "requirement_id": "RE-0003", "consumed_by": ["BUC-0001", "BUC-0002"] },
+    { "requirement_id": "RE-0004", "consumed_by": ["BUC-0001"] },
+    { "requirement_id": "RE-0005", "consumed_by": ["BUC-0002"] },
+    { "requirement_id": "RE-0006", "consumed_by": ["BUC-0001"] },
+    { "requirement_id": "RE-0007", "consumed_by": ["BUC-0002"] },
+    { "requirement_id": "RE-0008", "consumed_by": ["BUC-0001", "BUC-0003"] },
+    { "requirement_id": "RE-0009", "consumed_by": ["BUC-0001"] },
+    { "requirement_id": "RE-0010", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "SSO is a precondition on every BUC; modeled as a precondition rather than a separate BUC step." },
+    { "requirement_id": "RE-0011", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Role enforcement is a system-wide guard; expressed via the Ops/Finance/Admin role tags in BUC preconditions." },
+    { "requirement_id": "RE-0012", "consumed_by": ["BUC-0001", "BUC-0002", "BUC-0003"] },
+    { "requirement_id": "RE-0013", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Performance NFR; verified at integration-test layer, not as a BUC step." },
+    { "requirement_id": "RE-0014", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Data-residency constraint; enforced at deployment-config layer, not as a BUC step." },
+    { "requirement_id": "RE-0015", "consumed_by": ["BUC-0003"] }
+  ],
+  "summary": { "consumed": 10, "orphan_non_functional_attached": 5, "orphan_truly_orphan": 0, "orphan_out_of_scope": 0 }
+}

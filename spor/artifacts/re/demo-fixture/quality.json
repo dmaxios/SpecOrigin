@@ -1,0 +1,49 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "scored_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "rubric_version": "1.0.0",
+  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
+  "defects_path": "spor/artifacts/re/demo-fixture/defects.json",
+  "dimensions": {
+    "coverage": {
+      "score": 0.85,
+      "weight": 0.20,
+      "method": "llm",
+      "evidence": "All three sources have content represented; stakeholder needs (operations, finance reporting, security/privacy) all surface in the requirements set. Mild gap: customer-facing concerns from the privacy note (customer ship-to addresses appearing in reports) are not separately captured as a requirement."
+    },
+    "clarity": {
+      "score": 1.00,
+      "weight": 0.20,
+      "method": "deterministic",
+      "evidence": { "clarity_defects": 0, "total_requirements": 15 }
+    },
+    "atomicity": {
+      "score": 0.93,
+      "weight": 0.15,
+      "method": "deterministic",
+      "evidence": { "atomic_defects": 1, "total_requirements": 15 }
+    },
+    "traceability": {
+      "score": 1.00,
+      "weight": 0.15,
+      "method": "deterministic",
+      "evidence": { "with_source_ref": 15, "total_requirements": 15 }
+    },
+    "testability": {
+      "score": 0.87,
+      "weight": 0.20,
+      "method": "llm",
+      "evidence": "Most requirements name an actor + verb + observable criterion. RE-0004 ('visually distinguish below threshold') is testable but underspecifies the visual treatment; RE-0011 packs three permission models into one statement which testability tooling will need to enumerate."
+    },
+    "priority": {
+      "score": 0.50,
+      "weight": 0.10,
+      "method": "deterministic",
+      "evidence": { "must_count": 11, "should_count": 4, "could_count": 0, "wont_count": 0, "must_share": 0.73, "missing_buckets": ["could", "wont"], "penalty_reason": ">70% must, no could, no wont" }
+    }
+  },
+  "overall_score": 0.873,
+  "confidence": 0.92,
+  "notes": "Hand-authored ground truth. Reproduction by SpecOrigin should land within ±0.05 on overall_score. Per-dimension drift > 0.10 on a deterministic dimension indicates the validator or attribute extractor has regressed."
+}

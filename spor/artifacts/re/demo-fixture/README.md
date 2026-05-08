@@ -1,0 +1,36 @@
+# SimpleStock demo-fixture — expected outputs (ground truth)
+
+Hand-authored ground truth for the [demo-fixture sources](../../../sources/re/demo-fixture/). When SpecOrigin runs the `re/`-only pipeline against the sources, the produced artifacts should land within tolerance of these reference files.
+
+## Files
+
+| File                    | Produced by                  | Role                                                            |
+| ----------------------- | ---------------------------- | --------------------------------------------------------------- |
+| `requirements.json`     | `re/extract-requirements`    | 15 requirements; mixed kinds; deliberate atomicity split.       |
+| `defects.json`          | `re/validate-requirements`   | 0 errors, 2 warnings, 3 info — exercises the rule set.          |
+| `quality.json`          | `re/quality-scorer`          | overall 0.873; deterministic + LLM-judgment dimensions split.   |
+| `buc-set.json`          | `re/business-use-cases`      | 3 BUCs covering 10 of 15 requirements; 5 attached as NFR-style. |
+| `coverage.json`         | `re/business-use-cases`      | per-requirement consumption map with orphan reasons.            |
+| `governance-report.json`| `re/governance-check`        | verdict `pass` against the Phase 1 default policy set.          |
+
+## Tolerance
+
+Hand-authored artifacts are reference, not bit-exact spec. For SpecOrigin runs against this fixture:
+
+- **`requirements.json`** — count within ±2 of 15. Every functional requirement here should appear (text may differ); priority within ±1 MoSCoW level. Source-ref must point to an existing source.
+- **`defects.json`** — `counts.error` must be 0. `counts.warning` and `counts.info` within ±2 of reference. The `R-ATOMIC` defect on `RE-0008` should appear.
+- **`quality.json`** — `overall_score` within ±0.05 of 0.873. Deterministic dimensions (clarity, atomicity, traceability, priority) bit-exact when reproducing the same defect counts; LLM dimensions (coverage, testability) within ±0.10.
+- **`buc-set.json`** — 3–4 BUCs. Every BUC has at least one `primary_flow[]` step linking to a real requirement id. Actor naming may differ.
+- **`governance-report.json`** — verdict `pass`. All `block`-severity policies pass.
+
+Any drift outside tolerance signals a regression in the relevant skill or in the planner's chaining.
+
+## What this fixture is *not*
+
+- Not the only fixture for Phase 1 measurement — Phase 5 adds two more (a brownfield refinement and a pure architecture-design slice). This is the v1 baseline.
+- Not a real SDLC artifact — the Halberd Trading scenario is invented for this fixture.
+- Not a Phase 2+ fixture — no `arch/` or `sec/` artifacts are expected here. The privacy-note source exists to fire one consultation trigger; Phase 2 will land actual `sec/*` skills against the same fixture.
+
+## Cross-planner consultation expectation
+
+Per the `re/planner` trigger rules, the GDPR mention in `privacy-note.md` should fire a `re/planner → sec/planner` consultation. In Phase 1 (with no `sec/*` skills authored), the expected response is a `warning` verdict with a recommendation to defer threat modeling to Phase 2. The consultation event itself should appear in the `metadata.consulted_planners` of the `PlannerOutput` for this run.
