@@ -21,4 +21,4 @@ A SpecOrigin-authored representative SDLC slice for Phase 1 measurement.
 
 ## Expected outputs
 
-Ground-truth artifacts under [`spor/artifacts/re/demo-fixture/`](../../../artifacts/re/demo-fixture/) — used as the reference for the Phase 1 dual-runtime equivalence check and the token-savings measurement against the baseline state-machine implementation.
+Ground-truth artifacts under [`tests/fixtures/expected/re/demo-fixture/`](../../../../tests/fixtures/expected/re/demo-fixture/) — used as the reference for the Phase 1 dual-runtime equivalence check and the token-savings measurement against the baseline state-machine implementation. Ground truth lives outside `spor/` deliberately so an agent operating against these sources doesn't read the expected outputs as input — see the contamination note in [`docs/design/MEASUREMENT.md`](../../../../docs/design/MEASUREMENT.md).

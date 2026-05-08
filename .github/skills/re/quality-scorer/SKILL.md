@@ -21,6 +21,8 @@ Do **not** confuse this with validation. Validation is rule-based and produces d
 - `parameters.run_id` — active run id.
 - `parameters.rubric_version` (optional) — pin a specific rubric version. Default: latest.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — the SpecOrigin RE quality rubric is authored from public-domain requirements-engineering quality-criteria literature (BABOK v3 quality attributes; IEEE 29148 §5.2). Rubric v1 has six dimensions, each scored in [0, 1]; the overall score is a weighted average.

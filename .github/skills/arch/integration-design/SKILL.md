@@ -17,6 +17,8 @@ Do **not** use this skill on internal component edges — those are covered by `
 - `parameters.requirements_path` — `RequirementsSet` (external integrations should trace to requirements that introduced them).
 - `parameters.run_id` — active run id.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — derived from public-domain integration patterns: circuit breaker, retry with exponential backoff, idempotency keys, dead-letter queues, the saga pattern for distributed coordination, the outbox pattern for at-least-once event publishing. Sources: *Release It* / *Enterprise Integration Patterns* foundational concepts; CloudEvents spec for event envelopes.

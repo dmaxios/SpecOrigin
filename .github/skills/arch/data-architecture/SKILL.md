@@ -17,6 +17,8 @@ Do **not** use this skill for entity-level field-list bikeshedding — derive th
 - `parameters.bucs_path` (optional) — `BUCSet`. BUC postconditions reveal data side effects.
 - `parameters.run_id` — active run id.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — derived from Domain-Driven Design tactical patterns (entities, value objects, aggregates) and CAP/PACELC reasoning for cross-component consistency. The skill produces a **logical data model** (entities + relationships + ownership), not a physical one (no DDL, no storage-engine selection).

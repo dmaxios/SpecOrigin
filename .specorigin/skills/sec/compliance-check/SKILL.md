@@ -20,6 +20,8 @@ This skill checks **regulatory** compliance (externally mandated). Internal/orga
 - `parameters.frameworks[]` — list of framework identifiers from a closed enum: `gdpr | hipaa | pci-dss | soc2 | iso27001`. At least one. Adding a framework requires extending the skill's framework registry under `configs/sec/compliance/<framework>.yaml` (Phase 2+; defaults bundled below).
 - `parameters.target_artifact_paths[]` — paths to artifacts to check (typically: requirements, components, contracts, data model).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — public-domain regulatory texts and their canonical control mappings: GDPR articles, HIPAA Security Rule (45 CFR §164.302–§164.318), PCI-DSS v4.0 requirements, SOC2 Trust Services Criteria, ISO/IEC 27001:2022 Annex A controls. The skill maps each framework's controls to *evidence types* it expects to find in upstream artifacts, then checks for evidence presence and adequacy.

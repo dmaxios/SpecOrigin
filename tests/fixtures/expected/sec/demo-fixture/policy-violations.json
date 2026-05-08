@@ -9,7 +9,7 @@
       "id": "SPV-0001",
       "policy_id": "SP-LEAST-PRIVILEGE",
       "severity": "warn",
-      "target_artifact": "spor/artifacts/arch/demo-fixture/interfaces.json",
+      "target_artifact": "tests/fixtures/expected/arch/demo-fixture/interfaces.json",
       "target_ref": "IFC-0006 (appendAuditLogEntry)",
       "description": "auth_required: 'authenticated' is broader than necessary — every authenticated user can write to the audit log. Audit-log integrity benefits from limiting write access to a service principal (or at minimum, requiring 'role:Ops|Finance|Admin').",
       "recommended_remediation": "Tighten IFC-0006 auth_required to a service-principal or to an explicit role allowlist; document the change in an arch/decision-record."

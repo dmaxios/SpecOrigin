@@ -3,8 +3,8 @@
   "scored_at": "2026-05-08T00:00:00Z",
   "fixture": "demo-fixture",
   "rubric_version": "1.0.0",
-  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
-  "defects_path": "spor/artifacts/re/demo-fixture/defects.json",
+  "requirements_path": "tests/fixtures/expected/re/demo-fixture/requirements.json",
+  "defects_path": "tests/fixtures/expected/re/demo-fixture/defects.json",
   "dimensions": {
     "coverage": {
       "score": 0.88,

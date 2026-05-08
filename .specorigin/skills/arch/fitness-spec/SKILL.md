@@ -17,6 +17,8 @@ Do **not** use this skill to define functional requirements as fitness functions
 - `parameters.component_set_path` (optional) — `ComponentSet`. If provided, fitness functions are scoped to specific components where applicable.
 - `parameters.run_id` — active run id.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — derived from public-domain *Building Evolutionary Architectures* fitness-function patterns and ISO/IEC 25010 (Software product quality) characteristics. A fitness function has four required parts: a *characteristic* (what quality), a *measurable* (what to observe), a *threshold* (the number), and a *measurement-method* (how the check runs).

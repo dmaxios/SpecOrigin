@@ -2,8 +2,8 @@
   "run_id": "demo-fixture-ground-truth",
   "generated_at": "2026-05-08T00:00:00Z",
   "fixture": "demo-fixture",
-  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
-  "bucs_path": "spor/artifacts/re/demo-fixture/buc-set.json",
+  "requirements_path": "tests/fixtures/expected/re/demo-fixture/requirements.json",
+  "bucs_path": "tests/fixtures/expected/re/demo-fixture/buc-set.json",
   "target_granularity": "medium",
   "components": [
     {

@@ -25,6 +25,8 @@ Do **not** use this skill when the baseline doesn't exist — that's `re/extract
 - `parameters.baseline_path` — current `RequirementsSet`, typically `spor/artifacts/re/requirements.json`.
 - `parameters.baseline_version` (optional) — semver of the baseline set when versioning is in use.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — derived from public-domain change-management patterns (ITIL change types, RFC supersession lineage in IETF practice). Each item in the CR maps to exactly one classification; the skill emits a *proposal*, not an applied change. The meta-orchestrator surfaces the proposal via PLAN & APPROVE; the user accepts before any artifact is mutated.

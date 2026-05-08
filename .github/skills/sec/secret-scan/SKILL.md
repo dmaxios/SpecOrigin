@@ -21,6 +21,8 @@ This skill is a **tool wrapper**, not a from-scratch scanner. Per ADR-001 design
 - `parameters.tool_config_path` (optional) — path to a tool-specific config file. Phase 2 default: bundled minimal config that catches common patterns.
 - `parameters.scan_history` (optional, default `false`) — when `true`, scan git history (slower; catches secrets that were once committed and later removed).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — wrap the chosen tool, normalize its output to the SpecOrigin `SecretFindings` shape, classify findings by confidence, and emit. The skill is **deterministic** — per ADR-001 design principle 8, no LLM round-trips. The tool reports raw findings; the wrapper deduplicates, classifies, and formats.

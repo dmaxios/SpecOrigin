@@ -25,6 +25,8 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
   - `dismiss` — mark the defect as won't-fix (e.g. policy exception); record rationale.
 - `parameters.run_id` — active run id.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — script-first per ADR-001 design principle 8 for the application of edits; LLM judgment is reserved for the limited case where the user's `manual_edit` payload is free-form prose that needs reconciling with the requirement's structure.

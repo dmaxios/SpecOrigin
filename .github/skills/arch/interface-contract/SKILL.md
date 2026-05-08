@@ -17,6 +17,8 @@ The skill covers both **sync** (request/response over HTTP, gRPC, function calls
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs`. When present, contracts inherit relevant fitness constraints (latency, throughput).
 - `parameters.run_id` — active run id.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — derived from public-domain interface-design standards: OpenAPI 3.x for sync HTTP, AsyncAPI for events, Protocol Buffers for gRPC, CloudEvents envelope for cross-system event transport. The skill produces **runtime-neutral contracts** in JSON Schema 2020-12 + a thin metadata wrapper; concrete OpenAPI/AsyncAPI emission is a downstream concern.

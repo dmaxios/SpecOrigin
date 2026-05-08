@@ -23,6 +23,8 @@ This skill is a **tool wrapper** for SCA tooling (Trivy, Snyk Open Source, OWASP
 - `parameters.severity_threshold` (optional, default `medium`) — discard findings below this severity.
 - `parameters.include_dev_dependencies` (optional, default `false`) — whether dev/test deps are in scope. Production-only by default.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — wrap the chosen tool, normalize CVE findings to the SpecOrigin `ScaFindings` shape, classify, and emit. **Deterministic** — no LLM round-trips. The tool produces the findings; the wrapper structures them.

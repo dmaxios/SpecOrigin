@@ -8,7 +8,7 @@ Hard-coded sequential implementation of the [demo-fixture](../../spor/sources/re
 - Calls the Claude API directly (Anthropic SDK; no agent framework).
 - Runs the pipeline in a fixed order — `extract → validate → quality → bucs → governance`.
 - Tallies input + output tokens per step and across the run.
-- Optionally compares per-iteration outputs against the [ground truth](../../spor/artifacts/re/demo-fixture/) on key tolerance bands.
+- Optionally compares per-iteration outputs against the [ground truth](../../tests/fixtures/expected/re/demo-fixture/) on key tolerance bands.
 
 `re/clarification-handler` is **skipped** in the baseline pipeline because resolving clarifications requires user input and would block a non-interactive run; ground truth has no error-severity defects, so the pipeline can complete without it. SpecOrigin's `re/planner` will reach the same conclusion (skip clarification on this fixture); the comparison stays fair.
 

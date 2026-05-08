@@ -32,7 +32,7 @@
  *   - On --compare-ground-truth: measurement/runs/<run-id>/baseline/comparison.json
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import Anthropic from "@anthropic-ai/sdk";
@@ -778,7 +778,7 @@ async function main(): Promise<number> {
     if (args.compareGroundTruth) {
       comparison = compareGroundTruth(
         iterationDir,
-        join(REPO_ROOT, "spor", "artifacts", "re", "demo-fixture"),
+        join(REPO_ROOT, "tests", "fixtures", "expected", "re", "demo-fixture"),
       );
       process.stderr.write(`  comparison: ${comparison.ok ? "PASS" : "FAIL"}\n`);
       for (const c of comparison.checks) {

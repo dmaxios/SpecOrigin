@@ -19,6 +19,8 @@ The check is **policy compliance**, not regulatory compliance — that's `sec/co
 - `parameters.target_artifact_paths[]` — paths to artifacts to check. At least one required.
 - `parameters.policy_path` (optional) — `configs/sec/policies.yaml` (when authored). Phase 2 default policies (below) used otherwise.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — script-first per ADR-001 design principle 8 for the deterministic checks; LLM judgment is reserved only for natural-language policies (e.g. *"sensitive data must not be logged in plaintext"* — requires reading log-related contracts and assessing). The skill processes one artifact at a time but emits a single consolidated violation list.

@@ -17,6 +17,8 @@ Do **not** use this skill standalone in early plans — without contracts, edges
 - `parameters.data_flow_path` (optional) — `DataFlow` from `arch/data-architecture` (cross-component reads contribute edges even when no explicit RPC interface exists).
 - `parameters.run_id` — active run id.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — graph theory + public-domain architecture-quality patterns. The skill performs deterministic structural analysis: cycle detection (Tarjan's strongly-connected-components algorithm conceptually), reachability, fan-in/fan-out tallies. Per ADR-001 §Design-Principles-Reference (script-first), most of this skill is deterministic; LLM judgment is reserved for *interpreting* the structure (e.g. "this cycle implies a missing event bus") not detecting it.

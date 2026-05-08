@@ -2,7 +2,7 @@
   "run_id": "demo-fixture-ground-truth",
   "validated_at": "2026-05-08T00:00:00Z",
   "fixture": "demo-fixture",
-  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
+  "requirements_path": "tests/fixtures/expected/re/demo-fixture/requirements.json",
   "rule_set_version": "1.0.0",
   "defects": [
     {

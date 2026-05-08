@@ -22,6 +22,8 @@ Do **not** use this skill on a requirements set without an architecture — ther
 - `parameters.run_id` — active run id.
 - `parameters.scope[]` (optional) — component or interface ids to scope the threat model. Default: full system.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — public-domain STRIDE methodology (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege). The skill enumerates threats per element of the architecture and per cross-trust-boundary data flow, applying STRIDE category checks systematically.

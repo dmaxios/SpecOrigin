@@ -19,6 +19,8 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.bucs_path` (optional) — `buc-set.json` if BUCs are in scope.
 - `parameters.policy_path` (optional) — path to `configs/re/governance.yaml`. If absent, the skill uses Phase 1 default policies (below).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — script-first per ADR-001 design principle 8. Every check is a deterministic boolean against a configured threshold. The LLM is not invoked for v1; if a future policy needs judgment, it is added to `configs/re/governance.yaml` with an explicit `method: llm` flag.

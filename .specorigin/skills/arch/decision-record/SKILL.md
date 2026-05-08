@@ -24,6 +24,8 @@ Do **not** use this skill for:
 - `parameters.chosen_alternative` — id/name of the chosen option (must match one in `alternatives[]`).
 - `parameters.run_artifacts[]` (optional) — paths to artifacts that informed the decision (component set, fitness specs, etc.).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — Michael Nygard's ADR format (public domain). Sections in order: Title · Status · Context · Decision · Consequences. Optional sections per Phase 2 default: Alternatives Considered · Decision Drivers · References.

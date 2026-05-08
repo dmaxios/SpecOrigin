@@ -10,8 +10,8 @@
       "control_title": "Principles relating to processing of personal data",
       "result": "addressed",
       "evidence": [
-        { "artifact": "spor/artifacts/re/demo-fixture/requirements.json", "ref": "RE-0011 (RBAC), RE-0012 (audit log)" },
-        { "artifact": "spor/artifacts/arch/demo-fixture/component-set.json", "ref": "CMP-0004 enforces purpose-bound access; CMP-0005 supports accountability" }
+        { "artifact": "tests/fixtures/expected/re/demo-fixture/requirements.json", "ref": "RE-0011 (RBAC), RE-0012 (audit log)" },
+        { "artifact": "tests/fixtures/expected/arch/demo-fixture/component-set.json", "ref": "CMP-0004 enforces purpose-bound access; CMP-0005 supports accountability" }
       ],
       "notes": "Lawfulness, fairness, transparency, purpose limitation, data minimization, accuracy, storage limitation, integrity, accountability — substantively addressed by RBAC + audit log + EU residency. Data minimization is partial (see THR-0005 recommendation on ship-to addresses)."
     },
@@ -29,8 +29,8 @@
       "control_title": "Right to erasure ('right to be forgotten')",
       "result": "addressed",
       "evidence": [
-        { "artifact": "spor/artifacts/re/demo-fixture/requirements.json", "ref": "RE-0015 (deletion of supplier contact records on request)" },
-        { "artifact": "spor/artifacts/arch/demo-fixture/component-set.json", "ref": "CMP-0002 owns the deletion flow; CMP-0005 retains the deletion event itself for audit" }
+        { "artifact": "tests/fixtures/expected/re/demo-fixture/requirements.json", "ref": "RE-0015 (deletion of supplier contact records on request)" },
+        { "artifact": "tests/fixtures/expected/arch/demo-fixture/component-set.json", "ref": "CMP-0002 owns the deletion flow; CMP-0005 retains the deletion event itself for audit" }
       ],
       "notes": "Deletion + audit-log retention of the deletion event are both required per the requirements set."
     },
@@ -40,7 +40,7 @@
       "control_title": "Data protection by design and by default",
       "result": "partial",
       "evidence": [
-        { "artifact": "spor/artifacts/arch/demo-fixture/fitness-specs.json", "ref": "FF-0006 (EU residency)" }
+        { "artifact": "tests/fixtures/expected/arch/demo-fixture/fitness-specs.json", "ref": "FF-0006 (EU residency)" }
       ],
       "notes": "EU residency is enforced. Gap: data minimization on ship-to addresses in the weekly CSV (see THR-0005 mitigation recommendation). Promote ship-to redaction to a fitness function or revisit RE-0005."
     },
@@ -50,7 +50,7 @@
       "control_title": "Security of processing",
       "result": "partial",
       "evidence": [
-        { "artifact": "spor/artifacts/arch/demo-fixture/fitness-specs.json", "ref": "FF-0003 (audit coverage), FF-0005 (no local credentials)" }
+        { "artifact": "tests/fixtures/expected/arch/demo-fixture/fitness-specs.json", "ref": "FF-0003 (audit coverage), FF-0005 (no local credentials)" }
       ],
       "notes": "Audit and authentication controls present. Gap: encryption-at-rest for ENT-0003 contact fields not formalized as a fitness function (see THR-0004 mitigation). Promote to FF-0007 in a real run."
     },

@@ -7,9 +7,11 @@ Phase 1's gate predicate (per the execution plan) requires SpecOrigin's `re/`-on
 Two implementations of the same SDLC slice (the [demo-fixture](../../spor/sources/re/demo-fixture/)):
 
 1. **SpecOrigin path** — the meta-orchestrator + `re/planner` + 6 `re/*` skills as authored under `.specorigin/`. Runs through PLAN & APPROVE; planner emits a `PlannerOutput`; meta dispatches each action.
-2. **Baseline state-machine path** — a parallel implementation of the same fixture as a hard-coded sequence: each skill's prompt loaded directly, called via the Claude API in a fixed order, no planner, no PLAN & APPROVE, no orchestrator decision-making. *To be authored as the Phase 1 follow-up — see [`baseline/`](../../spor/artifacts/re/demo-fixture/baseline/) once it lands.*
+2. **Baseline state-machine path** — a parallel implementation of the same fixture as a hard-coded sequence: each skill's prompt loaded directly, called via the Claude API in a fixed order, no planner, no PLAN & APPROVE, no orchestrator decision-making. See [`measurement/baseline/`](../../measurement/baseline/).
 
-Both paths operate on identical inputs (`spor/sources/re/demo-fixture/`) and produce artifacts that are compared against the [ground truth](../../spor/artifacts/re/demo-fixture/).
+Both paths operate on identical inputs (`spor/sources/re/demo-fixture/`) and produce artifacts that are compared against the [ground truth](../../tests/fixtures/expected/re/demo-fixture/).
+
+**On ground-truth location.** Ground truth lives under `tests/fixtures/expected/<scope>/<fixture>/`, deliberately *outside* the `spor/` tree the agent operates against during a measurement run. This isolation prevents agents from reading the expected outputs as input — a contamination path that invalidated an earlier measurement (the agent reproduced ground truth verbatim because it was visible at `spor/artifacts/re/demo-fixture/`, the canonical promotion target). Measurement runs read from `spor/sources/<scope>/<fixture>/` and write to `spor/runs/<run-id>/`; the comparison harness is the only thing that reads `tests/fixtures/expected/`.
 
 ## Token accounting
 
@@ -35,7 +37,7 @@ If `billable_specorigin < billable_baseline` and `(billable_baseline - billable_
 
 ## Quality regression check
 
-Per skill, compare the produced artifact against the ground truth in `spor/artifacts/re/demo-fixture/` using the tolerance bands documented in that directory's [README](../../spor/artifacts/re/demo-fixture/README.md). For the headline gate:
+Per skill, compare the produced artifact against the ground truth in `tests/fixtures/expected/re/demo-fixture/` using the tolerance bands documented in that directory's [README](../../tests/fixtures/expected/re/demo-fixture/README.md). For the headline gate:
 
 - `counts.error` in `defects.json` must be 0 on both paths.
 - `quality.json:overall_score` must be within ±0.05 of ground truth on both paths.

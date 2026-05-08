@@ -1,8 +1,8 @@
 {
   "run_id": "demo-fixture-ground-truth",
   "fixture": "demo-fixture",
-  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
-  "buc_set_path": "spor/artifacts/re/demo-fixture/buc-set.json",
+  "requirements_path": "tests/fixtures/expected/re/demo-fixture/requirements.json",
+  "buc_set_path": "tests/fixtures/expected/re/demo-fixture/buc-set.json",
   "coverage": [
     { "requirement_id": "RE-0001", "consumed_by": ["BUC-0001"] },
     { "requirement_id": "RE-0002", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Shipment recording is the inverse of receipt; covered by the system mutation pattern in BUC-0001's audit step. A dedicated BUC-0004 (Ship inventory) is a Phase 2 candidate." },

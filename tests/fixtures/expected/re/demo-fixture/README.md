@@ -40,8 +40,8 @@ Atomicity is a methodology judgment with inherent variance. The atomicity rule (
 
 The same fixture is the input for arch/ and sec/ stages downstream. Per-scope ground truth lives in sibling directories:
 
-- [`spor/artifacts/arch/demo-fixture/`](../../arch/demo-fixture/) — 5 components, 5 entities, 8 interfaces, 6 fitness functions, dependency graph, integration designs, quality 0.871, governance pass.
-- [`spor/artifacts/sec/demo-fixture/`](../../sec/demo-fixture/) — STRIDE threat model, GDPR compliance, policy violations.
+- [`tests/fixtures/expected/arch/demo-fixture/`](../../arch/demo-fixture/) — 5 components, 5 entities, 8 interfaces, 6 fitness functions, dependency graph, integration designs, quality 0.871, governance pass.
+- [`tests/fixtures/expected/sec/demo-fixture/`](../../sec/demo-fixture/) — STRIDE threat model, GDPR compliance, policy violations.
 
 A Phase 3 cross-scope E2E run produces all three sets in one approved plan; the meta-orchestrator chains `re/planner` → `arch/planner` with `sec/planner` consulted on declared triggers (per the meta's *Cross-scope planning* and *Backward signals* sections).
 

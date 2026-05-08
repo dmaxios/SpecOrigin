@@ -22,6 +22,8 @@ Do **not** use this skill to refine an already-extracted set — that is `re/cla
 
 This skill does **not** depend on any prior `re/*` artifact. It is the typical first action in a greenfield `re/` plan.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — derived from public-domain requirements-engineering literature (BABOK v3 elicitation patterns; IEEE 29148 attribute set). Apply the following process:
