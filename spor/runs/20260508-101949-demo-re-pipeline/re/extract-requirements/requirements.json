@@ -1,0 +1,435 @@
+{
+  "run_id": "20260508-101949-demo-re-pipeline",
+  "generated_at": "2026-05-08T10:19:49Z",
+  "requirements": [
+    {
+      "id": "RE-0001",
+      "text": "The system shall allow an operations user to record a receive event comprising item identifier, supplier, received quantity, and receipt date.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Core needs — 'add new items to the inventory when they arrive from a supplier'"
+      },
+      "rationale": "Core inbound inventory workflow; replaces the shared spreadsheet for recording stock arrivals.",
+      "notes": "",
+      "related_ids": ["RE-0002"]
+    },
+    {
+      "id": "RE-0002",
+      "text": "A receive event shall be completable by an operations user within 30 seconds of initiating the logging workflow.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Marcus — 'log the count and the supplier and the receipt date in less than 30 seconds'"
+      },
+      "rationale": "Marcus stated the 30-second threshold as a parity requirement with the current spreadsheet; failure renders the tool unusable.",
+      "notes": "Marcus framed this as a deal-breaker; priority elevated from the default should to must.",
+      "related_ids": ["RE-0001"]
+    },
+    {
+      "id": "RE-0003",
+      "text": "The system shall allow an operations user to record a ship event that decrements the inventory quantity for the affected item.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Core needs — 'remove them when they ship out to customers'"
+      },
+      "rationale": "Core outbound inventory workflow.",
+      "notes": "Ship and write-off were stated in one sentence; atomicity split applied — see RE-0004.",
+      "related_ids": ["RE-0004", "RE-0009"]
+    },
+    {
+      "id": "RE-0004",
+      "text": "The system shall allow an operations user to record a write-off event that decrements the inventory quantity for the affected item.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Core needs — 'remove them when they… get written off'"
+      },
+      "rationale": "Write-offs are a distinct inventory-reduction type from shipments and carry different accounting implications.",
+      "notes": "Compound source sentence split: RE-0003 (ship) and RE-0004 (write-off).",
+      "related_ids": ["RE-0003"]
+    },
+    {
+      "id": "RE-0005",
+      "text": "The system shall display the current stock level for every item.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Core needs — 'see at a glance how much of each item we currently have'"
+      },
+      "rationale": "Real-time stock visibility is the primary read use case for the operations team.",
+      "notes": "",
+      "related_ids": ["RE-0006"]
+    },
+    {
+      "id": "RE-0006",
+      "text": "The system shall provide a filtered view that highlights all items whose current stock level is below their configured reorder threshold.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Marcus — 'see whether an item is below its reorder threshold without scrolling through 200 rows'"
+      },
+      "rationale": "Prevents stockouts and eliminates manual triage of a 200-row list.",
+      "notes": "Priority defaulted to should; Marcus described it as highly desirable. The mechanism for configuring reorder thresholds per item is not yet specified — flagged as open item.",
+      "related_ids": ["RE-0005"]
+    },
+    {
+      "id": "RE-0007",
+      "text": "An operations user shall be permitted to correct a receive record within 24 hours of its creation without requiring approval from the finance lead.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Marcus — 'fix it within the next 24 hours without going through the finance lead'"
+      },
+      "rationale": "Operational efficiency; typo corrections should not block daily workflow.",
+      "notes": "",
+      "related_ids": ["RE-0008", "RE-0009"]
+    },
+    {
+      "id": "RE-0008",
+      "text": "A correction to a receive record that is more than 24 hours old shall require explicit approval from the finance lead before being committed.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Marcus — 'After 24 hours it's a financial record and Pat needs to approve any change'"
+      },
+      "rationale": "Financial-record integrity after the 24-hour self-service window.",
+      "notes": "Compound correction rule split from RE-0007 for atomicity: RE-0007 covers the self-service window; RE-0008 covers the approval gate.",
+      "related_ids": ["RE-0007", "RE-0009"]
+    },
+    {
+      "id": "RE-0009",
+      "text": "Ship records shall not be correctable unilaterally by operations staff at any time; any correction shall follow a credit-note process outside the system.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## A quick note Sara added afterward — 'Marcus's 24-hour-correction rule applies to receives but not to ships'"
+      },
+      "rationale": "Shipment corrections have financial and logistics implications requiring a controlled credit-note workflow.",
+      "notes": "Not stated directly by interview participants; captured by Sara Mendez as a post-session clarification.",
+      "related_ids": ["RE-0007", "RE-0008"]
+    },
+    {
+      "id": "RE-0010",
+      "text": "The system shall allow an operations user to add a new supplier record.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Inga — 'when a new supplier comes on, I need to add them'"
+      },
+      "rationale": "Supplier onboarding is a routine administrative operation.",
+      "notes": "",
+      "related_ids": ["RE-0011", "RE-0014"]
+    },
+    {
+      "id": "RE-0011",
+      "text": "The system shall allow an operations user to deactivate an existing supplier record.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Inga — 'when one drops off, I need to deactivate them'"
+      },
+      "rationale": "Supplier offboarding; deactivation (not deletion) preserves referential integrity with assigned items.",
+      "notes": "",
+      "related_ids": ["RE-0012", "RE-0013"]
+    },
+    {
+      "id": "RE-0012",
+      "text": "The system shall prevent deactivation of a supplier record while any item is currently assigned to that supplier.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Inga — 'I shouldn't be able to delete a supplier that has any items currently assigned, that would just lose data'"
+      },
+      "rationale": "Prevents orphaned item–supplier relationships and data loss.",
+      "notes": "Inga used the word 'delete'; in context she means deactivate, consistent with RE-0011.",
+      "related_ids": ["RE-0011", "RE-0013"]
+    },
+    {
+      "id": "RE-0013",
+      "text": "Before a supplier deactivation is confirmed, the system shall display the complete list of items currently assigned to that supplier.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Inga — 'the system told me this supplier is currently on these 14 items'"
+      },
+      "rationale": "Enables ops to plan item reassignment before committing the deactivation.",
+      "notes": "Priority set to should; Inga described this as 'useful' rather than mandatory.",
+      "related_ids": ["RE-0011", "RE-0012"]
+    },
+    {
+      "id": "RE-0014",
+      "text": "Each item shall have exactly one primary supplier designated at any given time.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Core needs — 'An item can only have one primary supplier at a time'"
+      },
+      "rationale": "Unambiguous supplier attribution is required for the supplier-breakdown report.",
+      "notes": "Compound sentence split: RE-0014 (single active supplier) and RE-0015 (historical record of assignments).",
+      "related_ids": ["RE-0015"]
+    },
+    {
+      "id": "RE-0015",
+      "text": "The system shall retain the complete history of supplier assignments for each item.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Core needs — 'the history of supplier assignments should be retained'"
+      },
+      "rationale": "Audit and traceability of supplier switches over time.",
+      "notes": "Compound sentence split from RE-0014. The weekly report must use current assignments (not historical), per same source paragraph.",
+      "related_ids": ["RE-0014"]
+    },
+    {
+      "id": "RE-0016",
+      "text": "The system shall generate a weekly finance report listing current stock levels, items received during the reporting week, and items shipped during the reporting week, each broken down by the item's current supplier assignment.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Core needs — 'generate weekly reports for the finance department — these reports list current stock levels, items received this week, and items shipped out this week, broken down by supplier'"
+      },
+      "rationale": "Finance department depends on this report for weekly bookkeeping and supplier reconciliation.",
+      "notes": "Source specifies current supplier assignments for the breakdown, not historical.",
+      "related_ids": ["RE-0017", "RE-0018", "RE-0019", "RE-0020"]
+    },
+    {
+      "id": "RE-0017",
+      "text": "The weekly finance report shall be exported as a CSV file and delivered to a designated network share.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Reporting — 'Reports get generated as CSV files exported to a network share'"
+      },
+      "rationale": "Downstream consumption by the bookkeeper's import template requires file-based delivery.",
+      "notes": "",
+      "related_ids": ["RE-0016", "RE-0018", "RE-0019"]
+    },
+    {
+      "id": "RE-0018",
+      "text": "The weekly finance report shall be available on the network share by 10:00 on Monday morning, covering all activity through Sunday 23:59 of the prior week.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Reporting — 'The finance lead needs them by 10am every Monday for the prior week'"
+      },
+      "rationale": "Finance lead relies on the report for start-of-week bookkeeping tasks.",
+      "notes": "Sunday 23:59 cutoff derived from Pat's interview statement: 'it reflects everything posted through Sunday 23:59'.",
+      "related_ids": ["RE-0016", "RE-0017", "RE-0020"]
+    },
+    {
+      "id": "RE-0019",
+      "text": "The column order of every CSV export shall exactly match the column order defined in the bookkeeper import template.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Finance lead — Pat — 'I want the CSV column order to match exactly what we send to the bookkeeper. They have an import template; if a column shifts they have to redo their mapping'"
+      },
+      "rationale": "A column shift forces the bookkeeper to manually remap their import template.",
+      "notes": "Template to be provided separately (referenced in stakeholder-brief.md); column definition is an open external dependency.",
+      "related_ids": ["RE-0017", "RE-0021"]
+    },
+    {
+      "id": "RE-0020",
+      "text": "All reports and data views shall reflect the state of inventory at the exact moment of generation; no cached or stale data shall be presented.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Finance lead — Pat — 'reports are accurate to the minute they're generated. None of this cached as of yesterday nonsense'"
+      },
+      "rationale": "Finance lead relies on precise temporal accuracy for bookkeeping entries.",
+      "notes": "",
+      "related_ids": ["RE-0018"]
+    },
+    {
+      "id": "RE-0021",
+      "text": "The system shall allow any authorized user to export on-demand CSV files of current stock levels, the supplier list, and the activity log.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/interview-snippets.md",
+        "locator": "## Operations team — Bart — 'I need to export everything as CSV at any point — current stock, supplier list, the activity log — for our auditor'"
+      },
+      "rationale": "Auditor access requirement raised by Bart; ad-hoc exports outside the weekly schedule.",
+      "notes": "The specific role(s) permitted to trigger these exports should be confirmed in review. Bart's context implies at least the Ops role.",
+      "related_ids": ["RE-0019"]
+    },
+    {
+      "id": "RE-0022",
+      "text": "The system shall authenticate all users exclusively through the company Microsoft 365 tenant using single sign-on; local accounts shall be prohibited.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Authentication — 'single sign-on via the company Microsoft 365 tenant. Local accounts are forbidden'"
+      },
+      "rationale": "Reduces credential sprawl; satisfies IT security policy and the existing M365 DPIA coverage.",
+      "notes": "Also corroborated by stakeholder-brief.md '## Notes from a side conversation with IT'.",
+      "related_ids": ["RE-0023", "RE-0025"]
+    },
+    {
+      "id": "RE-0023",
+      "text": "The system shall implement three named roles: Ops (read/write inventory and supplier records), Finance (read-only access to all data), and Admin (manage role assignments).",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Authorization — 'three roles: Ops (read/write inventory and supplier records), Finance (read-only across all data), Admin (manage roles)'"
+      },
+      "rationale": "Role-based access control is required to enforce data access boundaries between ops staff, finance, and admin.",
+      "notes": "",
+      "related_ids": ["RE-0022", "RE-0024"]
+    },
+    {
+      "id": "RE-0024",
+      "text": "The Admin role shall not be assigned to any production user account by default.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Authorization — 'Admin (manage roles; not assigned to any production user by default)'"
+      },
+      "rationale": "Principle of least privilege; Admin assignment must be a deliberate, auditable action.",
+      "notes": "",
+      "related_ids": ["RE-0023"]
+    },
+    {
+      "id": "RE-0025",
+      "text": "No authentication credentials or session tokens shall be stored in client-side code or browser-accessible storage.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Notes from a side conversation with IT — 'IT has a hard policy against storing credentials in client-side code'"
+      },
+      "rationale": "IT security policy; prevents credential leakage via client-side inspection or XSS.",
+      "notes": "Extended to 'session tokens' and 'browser-accessible storage' as the consistent interpretation of the stated IT policy intent.",
+      "related_ids": ["RE-0022"]
+    },
+    {
+      "id": "RE-0026",
+      "text": "The system shall write an immutable audit log entry for every data mutation — receive events, ship events, supplier record changes, and role changes — recording the actor identity and UTC timestamp.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Audit log — 'every mutation (receive, ship, supplier change, role change) must be logged with actor identity and timestamp'"
+      },
+      "rationale": "GDPR accountability principle and company audit-trail requirements.",
+      "notes": "Mutation types enumerated verbatim from privacy-note.md.",
+      "related_ids": ["RE-0027", "RE-0028", "RE-0029"]
+    },
+    {
+      "id": "RE-0027",
+      "text": "Audit log entries shall be retained for a minimum of 7 years.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Audit log — 'Audit log retention: 7 years per company policy'"
+      },
+      "rationale": "Company policy compliance; supports long-term audit review and potential legal discovery.",
+      "notes": "",
+      "related_ids": ["RE-0026"]
+    },
+    {
+      "id": "RE-0028",
+      "text": "The system shall support deletion of individual supplier contact records upon a verified GDPR right-to-erasure request.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Right to erasure — 'supplier contact records must support deletion on request'"
+      },
+      "rationale": "GDPR Article 17 compliance for personal data (name, email, phone) held about supplier contacts.",
+      "notes": "Compound paragraph split: RE-0028 (the deletion capability) and RE-0029 (audit-log retention of the deletion event).",
+      "related_ids": ["RE-0026", "RE-0029"]
+    },
+    {
+      "id": "RE-0029",
+      "text": "A deletion event for a supplier contact record shall be permanently retained in the audit log even after the personal data record itself has been erased.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Right to erasure — 'with audit-log retention of the deletion event itself'"
+      },
+      "rationale": "Evidences that erasure was performed; supports GDPR compliance demonstration.",
+      "notes": "Split from RE-0028 for atomicity.",
+      "related_ids": ["RE-0026", "RE-0027", "RE-0028"]
+    },
+    {
+      "id": "RE-0030",
+      "text": "All application data shall be stored and processed exclusively within EU-resident cloud services or data centres.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/privacy-note.md",
+        "locator": "## Required controls — Data residency — 'all data must remain within EU regions. Cloud hosting is permitted only in EU-resident services'"
+      },
+      "rationale": "GDPR data-residency obligation arising from storage of EU customer personal data.",
+      "notes": "",
+      "related_ids": []
+    },
+    {
+      "id": "RE-0031",
+      "text": "Any application screen shall complete its initial load within 2 seconds under normal operating conditions.",
+      "kind": "non-functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Non-functional bits — 'under 2 seconds to load any screen, ideally'"
+      },
+      "rationale": "User experience parity with typical web applications for a non-technical team.",
+      "notes": "Stakeholder used 'ideally', indicating a preference rather than a hard requirement; priority set to should.",
+      "related_ids": ["RE-0032"]
+    },
+    {
+      "id": "RE-0032",
+      "text": "The system shall support up to 5 concurrent authenticated users without performance degradation.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Non-functional bits — 'We have at most 5 users at a time'"
+      },
+      "rationale": "Sizing baseline for the three ops staff, finance lead, and potential admin.",
+      "notes": "",
+      "related_ids": ["RE-0031", "RE-0033"]
+    },
+    {
+      "id": "RE-0033",
+      "text": "The system shall process a sustained workload of at least 300 receive events and 200 ship events per week without failure or data loss.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "spor/sources/re/demo-fixture/stakeholder-brief.md",
+        "locator": "## Non-functional bits — 'handle a typical week of activity (about 300 receive events and 200 ship events) without falling over'"
+      },
+      "rationale": "Minimum throughput baseline derived from current operational volume.",
+      "notes": "",
+      "related_ids": ["RE-0032"]
+    }
+  ]
+}

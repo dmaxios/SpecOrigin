@@ -1,0 +1,92 @@
+---
+name: sec/threat-model
+description: STRIDE-based threat model over the component graph and data flows.
+---
+# `sec/threat-model`
+
+## When to Use
+
+Use this skill to enumerate threats against a designed system. Typical positions:
+
+- As part of a standalone `sec/`-primary review: `sec/planner` invokes it after components and contracts exist.
+- Recommended via consultation from `arch/planner` when trust boundaries, auth/authz, or sensitive data flows are in scope.
+
+Do **not** use this skill on a requirements set without an architecture — there is nothing to threat-model. For requirements-stage privacy/regulatory analysis, use `sec/compliance-check`.
+
+## Prerequisites
+
+- `parameters.component_set_path` — `ComponentSet`.
+- `parameters.interfaces_path` — `InterfaceContracts`.
+- `parameters.data_model_path` — `DataModel` (entities + flow + sensitivity tags when present).
+- `parameters.run_id` — active run id.
+- `parameters.scope[]` (optional) — component or interface ids to scope the threat model. Default: full system.
+
+## Skill Execution
+
+**Methodology** — public-domain STRIDE methodology (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege). The skill enumerates threats per element of the architecture and per cross-trust-boundary data flow, applying STRIDE category checks systematically.
+
+Procedure:
+
+1. **Identify trust boundaries.** Boundaries are crossed when:
+   - An interface is `boundary: external` (component ↔ third party).
+   - Auth changes between caller and callee (anonymous → authenticated, role A → role B).
+   - Data crosses from trusted-store to logged/transmitted form.
+2. **For each component**, enumerate STRIDE category-by-category:
+   - **Spoofing** — can an attacker impersonate this component? (Inter-service auth, mTLS, signed messages.)
+   - **Tampering** — can data in flight or at rest be modified? (TLS, integrity checks, write-protected stores.)
+   - **Repudiation** — can an actor deny having performed an operation? (Audit log coverage, signed commits, non-repudiable receipts.)
+   - **Information disclosure** — what data does this component handle, and what disclosure risks exist? (Encryption, log redaction, access control.)
+   - **Denial of service** — what failure modes could degrade availability? (Rate limiting, quota, failover.)
+   - **Elevation of privilege** — can a low-privilege actor escalate? (Authz boundaries, input validation, admin-API hardening.)
+3. **For each cross-trust-boundary flow**, repeat STRIDE on the *data in transit*. Flows are first-class threat surfaces; many threats live on the wire, not in components.
+4. **For each threat:**
+   - `id` — `THR-<NNNN>`.
+   - `category` — STRIDE letter.
+   - `subject` — what's threatened: `component:<id>` or `flow:<edge-id>` or `entity:<id>`.
+   - `description` — what the threat is in concrete terms (not generic STRIDE prose).
+   - `likelihood` — `low | medium | high`. Calibrate against attack-surface evidence (public-facing? authenticated? sensitive?).
+   - `impact` — `low | medium | high`. Calibrate against data classification, downstream effects.
+   - `risk` — derived: `low/low → low`, `high/high → critical`, etc.
+   - `existing_mitigations[]` — controls already in the architecture (auth on contract, idempotency, encryption fitness function).
+   - `recommended_mitigations[]` — gaps and how to close them (often → fitness function or interface change).
+   - `references[]` — STRIDE category mnemonic, OWASP Top 10 / ASVS section, CVE patterns when concrete.
+5. **Risk aggregation.** Tally threats by category and risk level; surface the top-N risks for governance review.
+6. **Discipline:** the skill emits *threats*, not solutions. Mitigations are recommendations the architecture/dev teams own; the threat list is the audit trail.
+
+**Dispatch mode hint:** *heavy* — STRIDE per element compounds quickly. Single-shot subagent for typical 5–15-component systems; parallel replicas (one per component) when systems exceed ~10 components.
+
+## Outputs
+
+| Output            | Path                                                                |
+| ----------------- | ------------------------------------------------------------------- |
+| Threat model      | `spor/runs/<run-id>/sec/threat-model/threat-model.json`             |
+| Risk summary      | `spor/runs/<run-id>/sec/threat-model/summary.md`                    |
+
+`threat-model.json` shape:
+
+```json
+{
+  "run_id": "...", "generated_at": "ISO-8601",
+  "scope": "...",
+  "threats": [{
+    "id": "THR-0001", "category": "T", "subject": "flow:IFC-0042",
+    "description": "...", "likelihood": "medium", "impact": "high", "risk": "high",
+    "existing_mitigations": [], "recommended_mitigations": [], "references": ["STRIDE-T", "OWASP-A02"]
+  }],
+  "tally": { "by_category": {}, "by_risk": {} }
+}
+```
+
+## Error Handling
+
+- **Inputs missing** — fail; threat models without architecture are speculative.
+- **Scope references unknown component or interface** — fail with `{ error: "unknown_scope_target" }`.
+- **Empty trust boundaries** — emit threat model with category-by-category coverage at the component level only; surface a `notes: "no trust boundaries detected — system may be a single trust zone or trust modeling is incomplete"` rather than fail. Single-trust-zone systems are valid (rare).
+
+## Definition of Done
+
+1. Every component in scope has been evaluated against every STRIDE category (no silent skips).
+2. Every cross-trust-boundary flow has been evaluated against every STRIDE category.
+3. Every threat has likelihood + impact + risk populated.
+4. `threat-model.json` validates against the (Phase 2+) `ThreatModel` schema.
+5. `summary.md` is ≤ 200 words and lists the top 5 risks plus tally tables.

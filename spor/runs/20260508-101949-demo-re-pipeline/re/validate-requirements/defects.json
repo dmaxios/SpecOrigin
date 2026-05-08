@@ -1,0 +1,49 @@
+{
+  "run_id": "20260508-101949-demo-re-pipeline",
+  "validated_at": "2026-05-08T10:24:00Z",
+  "requirements_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/requirements.json",
+  "rule_set_version": "1.0.0",
+  "defects": [
+    {
+      "id": "D-0001",
+      "requirement_id": "RE-0009",
+      "rule": "R-ATOMIC",
+      "severity": "warning",
+      "description": "Two independent clauses joined by semicolon: 'Ship records shall not be correctable unilaterally by operations staff at any time; any correction shall follow a credit-note process outside the system.' The prohibition and the out-of-system process are distinct obligations.",
+      "suggested_fix": "Split into RE-0009a (ship records are immutable to ops) and RE-0009b (corrections follow the external credit-note process)."
+    },
+    {
+      "id": "D-0002",
+      "requirement_id": "RE-0006",
+      "rule": "R-TESTABLE",
+      "severity": "info",
+      "description": "'Highlights' underspecifies the visual treatment for below-threshold items. A test cannot verify the highlighting without knowing the expected visual indicator (colour, badge, icon).",
+      "suggested_fix": "Add a specific visual treatment criterion, e.g. 'shall be displayed with a red badge' or reference a UI spec."
+    },
+    {
+      "id": "D-0003",
+      "requirement_id": "RE-0001",
+      "rule": "R-PRIORITY",
+      "severity": "warning",
+      "description": "MoSCoW distribution: 30 of 33 requirements (91%) are 'must'. No 'could' or 'wont' priorities present; only 3 are 'should'. The distribution severely skews toward 'must', weakening the prioritization signal for trade-off decisions.",
+      "suggested_fix": "Review with stakeholders to reclassify lower-urgency requirements as 'could' or 'wont'. Candidate reclassifications: RE-0004 (write-off events), RE-0013 (pre-deactivation item list), RE-0021 (on-demand auditor export)."
+    },
+    {
+      "id": "D-0004",
+      "requirement_id": "RE-0016",
+      "rule": "R-ATOMIC",
+      "severity": "info",
+      "description": "RE-0016 contains a three-part enumeration (current stock levels, items received, items shipped) within a single requirement. Each is a distinct reportable data set. Splitting would improve downstream traceability to individual BUC steps.",
+      "suggested_fix": "Consider splitting into three requirements — one per report section — if fine-grained traceability is needed. Defer unless validation churn warrants."
+    },
+    {
+      "id": "D-0005",
+      "requirement_id": "RE-0025",
+      "rule": "R-TESTABLE",
+      "severity": "info",
+      "description": "'Browser-accessible storage' requires clarification: does this include sessionStorage and memory (JS heap), or only localStorage and cookies? The test boundary is ambiguous.",
+      "suggested_fix": "Enumerate the specific storage mechanisms excluded (localStorage, sessionStorage, cookies with non-HttpOnly flags) for unambiguous test coverage."
+    }
+  ],
+  "counts": { "error": 0, "warning": 2, "info": 3 }
+}

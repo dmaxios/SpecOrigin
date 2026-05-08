@@ -1,0 +1,79 @@
+{
+  "planner": "re/planner",
+  "actions": [
+    {
+      "id": "extract",
+      "skill": "re/extract-requirements",
+      "parameters": {
+        "run_id": "20260508-101949-demo-re-pipeline",
+        "sources": [
+          "spor/sources/re/demo-fixture/stakeholder-brief.md",
+          "spor/sources/re/demo-fixture/interview-snippets.md",
+          "spor/sources/re/demo-fixture/privacy-note.md"
+        ]
+      },
+      "dependencies": [],
+      "rationale": "Convert all three source documents to a structured RequirementsSet. First action in a greenfield re/ plan."
+    },
+    {
+      "id": "validate",
+      "skill": "re/validate-requirements",
+      "parameters": {
+        "run_id": "20260508-101949-demo-re-pipeline",
+        "requirements_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/requirements.json"
+      },
+      "dependencies": ["extract"],
+      "rationale": "Apply v1 rule set to the extracted set; produce defects.json. Required input for quality-scorer and business-use-cases."
+    },
+    {
+      "id": "quality",
+      "skill": "re/quality-scorer",
+      "parameters": {
+        "run_id": "20260508-101949-demo-re-pipeline",
+        "requirements_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/requirements.json",
+        "defects_path": "spor/runs/20260508-101949-demo-re-pipeline/re/validate-requirements/defects.json"
+      },
+      "dependencies": ["validate"],
+      "rationale": "Score the validated set; overall_score required by G-QUALITY-FLOOR in governance."
+    },
+    {
+      "id": "bucs",
+      "skill": "re/business-use-cases",
+      "parameters": {
+        "run_id": "20260508-101949-demo-re-pipeline",
+        "requirements_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/requirements.json",
+        "defects_path": "spor/runs/20260508-101949-demo-re-pipeline/re/validate-requirements/defects.json"
+      },
+      "dependencies": ["validate"],
+      "rationale": "Derive BUCs. BUC scope confirmed by user goal. Blocked if counts.error > 0."
+    },
+    {
+      "id": "governance",
+      "skill": "re/governance-check",
+      "parameters": {
+        "run_id": "20260508-101949-demo-re-pipeline",
+        "requirements_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/requirements.json",
+        "defects_path": "spor/runs/20260508-101949-demo-re-pipeline/re/validate-requirements/defects.json",
+        "quality_path": "spor/runs/20260508-101949-demo-re-pipeline/re/quality-scorer/quality.json",
+        "bucs_path": "spor/runs/20260508-101949-demo-re-pipeline/re/business-use-cases/buc-set.json"
+      },
+      "dependencies": ["quality", "bucs"],
+      "rationale": "Final gate: completeness, traceability, quality floor, no-blockers checks. Issues pass/fail verdict for promotion."
+    }
+  ],
+  "clarifications_needed": [],
+  "confidence": {
+    "score": 0.87,
+    "signals": [
+      "Three clean source documents; goal fully stated",
+      "GDPR/SSO signals fired sec/planner consultation — warning only, no veto",
+      "sec/* skills are Phase 2 stubs; security requirements captured in sources"
+    ]
+  },
+  "metadata": {
+    "planner_version": "0.1.0",
+    "emitted_at": "2026-05-08T10:19:49Z",
+    "run_id": "20260508-101949-demo-re-pipeline",
+    "consulted_planners": ["sec/planner"]
+  }
+}

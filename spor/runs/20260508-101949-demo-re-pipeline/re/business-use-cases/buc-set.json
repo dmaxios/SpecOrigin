@@ -1,0 +1,180 @@
+{
+  "run_id": "20260508-101949-demo-re-pipeline",
+  "generated_at": "2026-05-08T10:45:00Z",
+  "requirements_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/requirements.json",
+  "bucs": [
+    {
+      "id": "BUC-0001",
+      "name": "Record inventory movement",
+      "primary_actor": "Operations user",
+      "goal": "Record receive, ship, and write-off events so that inventory quantities remain accurate, and correct receive records as permitted by role and timing rules.",
+      "preconditions": [
+        "User is authenticated via company M365 SSO and holds the Ops role (RE-0022, RE-0023).",
+        "Ship records are not correctable within the system; corrections follow the external credit-note process (RE-0009).",
+        "Receive event workflow completes within 30 seconds (RE-0002, quality criterion).",
+        "System sustains ≥ 300 receive events and ≥ 200 ship events per week without failure or data loss (RE-0033, quality criterion)."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "Operations user", "action": "Selects event type (receive, ship, or write-off) and enters item identifier, supplier, quantity, and date.", "source_requirement_ids": ["RE-0001", "RE-0003", "RE-0004"] },
+        { "step": 2, "actor": "System", "action": "Validates inputs and records the event; for ship and write-off events, decrements the inventory quantity for the affected item.", "source_requirement_ids": ["RE-0003", "RE-0004"] },
+        { "step": 3, "actor": "System", "action": "Writes an immutable audit log entry capturing actor identity and UTC timestamp.", "source_requirement_ids": ["RE-0026"] },
+        { "step": 4, "actor": "System", "action": "Confirms the event was recorded successfully.", "source_requirement_ids": ["RE-0001"] }
+      ],
+      "alternative_flows": [
+        {
+          "name": "Correct receive record (within 24 hours)",
+          "trigger": "Operations user identifies an error on a receive record created within the last 24 hours.",
+          "steps": [
+            { "step": 1, "actor": "Operations user", "action": "Selects the receive record and submits the correction.", "source_requirement_ids": ["RE-0007"] },
+            { "step": 2, "actor": "System", "action": "Commits the correction immediately without requiring Finance Lead approval.", "source_requirement_ids": ["RE-0007"] },
+            { "step": 3, "actor": "System", "action": "Writes an immutable audit log entry for the correction.", "source_requirement_ids": ["RE-0026"] }
+          ]
+        },
+        {
+          "name": "Correct receive record (older than 24 hours)",
+          "trigger": "Operations user identifies an error on a receive record more than 24 hours old.",
+          "steps": [
+            { "step": 1, "actor": "Operations user", "action": "Selects the receive record and submits a correction request.", "source_requirement_ids": ["RE-0008"] },
+            { "step": 2, "actor": "System", "action": "Routes the correction to the Finance Lead for explicit approval.", "source_requirement_ids": ["RE-0008"] },
+            { "step": 3, "actor": "Finance Lead", "action": "Approves or rejects the correction.", "source_requirement_ids": ["RE-0008"] },
+            { "step": 4, "actor": "System", "action": "Commits the correction upon approval; writes an immutable audit log entry for the correction and approval decision.", "source_requirement_ids": ["RE-0008", "RE-0026"] }
+          ]
+        },
+        {
+          "name": "Ship record correction attempted",
+          "trigger": "Operations user attempts to correct a ship record.",
+          "steps": [
+            { "step": 1, "actor": "System", "action": "Rejects the in-app correction and directs the user to the external credit-note process.", "source_requirement_ids": ["RE-0009"] }
+          ]
+        }
+      ],
+      "postconditions": [
+        "Inventory quantities reflect the recorded or corrected event.",
+        "An immutable audit log entry exists for every mutation."
+      ],
+      "source_requirement_ids": ["RE-0001", "RE-0003", "RE-0004", "RE-0007", "RE-0008", "RE-0009", "RE-0026"]
+    },
+    {
+      "id": "BUC-0002",
+      "name": "Manage suppliers",
+      "primary_actor": "Operations user",
+      "goal": "Maintain the supplier master list by adding new suppliers, deactivating obsolete ones, and fulfilling GDPR right-to-erasure requests, so that item-supplier assignments remain accurate and legally compliant.",
+      "preconditions": [
+        "User is authenticated via M365 SSO and holds the Ops role (RE-0022, RE-0023).",
+        "A supplier cannot be deactivated while any item is currently assigned to it (RE-0012).",
+        "Each item must have exactly one primary supplier at any given time (RE-0014, data invariant).",
+        "GDPR erasure requests must be verified before processing (RE-0028).",
+        "Deletion event audit log entries are retained permanently even after the personal data is erased (RE-0029)."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "Operations user", "action": "Selects 'Add Supplier' and provides the required supplier details.", "source_requirement_ids": ["RE-0010"] },
+        { "step": 2, "actor": "System", "action": "Creates the supplier record and makes it available for item assignment.", "source_requirement_ids": ["RE-0010"] },
+        { "step": 3, "actor": "System", "action": "Records the new supplier creation in the item's supplier assignment history.", "source_requirement_ids": ["RE-0015"] },
+        { "step": 4, "actor": "System", "action": "Writes an immutable audit log entry for the new supplier record.", "source_requirement_ids": ["RE-0026"] }
+      ],
+      "alternative_flows": [
+        {
+          "name": "Deactivate supplier",
+          "trigger": "Operations user wants to retire a supplier that is no longer active.",
+          "steps": [
+            { "step": 1, "actor": "Operations user", "action": "Initiates deactivation of a supplier record.", "source_requirement_ids": ["RE-0011"] },
+            { "step": 2, "actor": "System", "action": "Displays the complete list of items currently assigned to that supplier.", "source_requirement_ids": ["RE-0013"] },
+            { "step": 3, "actor": "System", "action": "If any items are still assigned, blocks the deactivation and prompts the user to reassign those items first.", "source_requirement_ids": ["RE-0012"] },
+            { "step": 4, "actor": "System", "action": "Once no items are assigned, deactivates the supplier record and writes an immutable audit log entry.", "source_requirement_ids": ["RE-0011", "RE-0026"] }
+          ]
+        },
+        {
+          "name": "Fulfil GDPR right-to-erasure request",
+          "trigger": "A verified GDPR right-to-erasure request is received for a supplier contact record.",
+          "steps": [
+            { "step": 1, "actor": "Authorised user", "action": "Triggers deletion of the personal data fields in the supplier contact record.", "source_requirement_ids": ["RE-0028"] },
+            { "step": 2, "actor": "System", "action": "Deletes the personal data from the supplier contact record.", "source_requirement_ids": ["RE-0028"] },
+            { "step": 3, "actor": "System", "action": "Writes a permanent deletion event to the audit log; this entry is retained even after the personal data is erased.", "source_requirement_ids": ["RE-0029", "RE-0026"] }
+          ]
+        }
+      ],
+      "postconditions": [
+        "Supplier master list reflects all additions and deactivations.",
+        "Complete supplier assignment history for each item is preserved.",
+        "Audit log captures all supplier record mutations including GDPR deletion events."
+      ],
+      "source_requirement_ids": ["RE-0010", "RE-0011", "RE-0012", "RE-0013", "RE-0015", "RE-0026", "RE-0028", "RE-0029"]
+    },
+    {
+      "id": "BUC-0003",
+      "name": "Monitor inventory and export data",
+      "primary_actor": "Authorised user",
+      "goal": "View current stock levels, identify items below reorder threshold, and export on-demand CSV snapshots of inventory data for operational or financial decision-making.",
+      "preconditions": [
+        "User is authenticated via M365 SSO and holds at least the Finance (read) or Ops (read/write) role (RE-0022, RE-0023).",
+        "All views and exports must reflect inventory state at the exact moment of generation; no cached or stale data (RE-0020, quality criterion).",
+        "Any application screen must complete its initial load within 2 seconds under normal operating conditions (RE-0031, quality criterion).",
+        "System supports up to 5 concurrent authenticated users without performance degradation (RE-0032, quality criterion)."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "Authorised user", "action": "Navigates to the inventory overview.", "source_requirement_ids": ["RE-0005"] },
+        { "step": 2, "actor": "System", "action": "Displays the current stock level for every item.", "source_requirement_ids": ["RE-0005"] },
+        { "step": 3, "actor": "Authorised user", "action": "Applies the low-stock filter.", "source_requirement_ids": ["RE-0006"] },
+        { "step": 4, "actor": "System", "action": "Highlights all items whose current stock level is below their configured reorder threshold.", "source_requirement_ids": ["RE-0006"] },
+        { "step": 5, "actor": "Authorised user", "action": "Requests an on-demand CSV export of current stock levels, supplier list, or activity log.", "source_requirement_ids": ["RE-0021"] },
+        { "step": 6, "actor": "System", "action": "Generates and delivers the CSV export containing real-time inventory data.", "source_requirement_ids": ["RE-0021"] }
+      ],
+      "alternative_flows": [],
+      "postconditions": [
+        "CSV export files contain accurate, real-time inventory data at the time of generation."
+      ],
+      "source_requirement_ids": ["RE-0005", "RE-0006", "RE-0021"]
+    },
+    {
+      "id": "BUC-0004",
+      "name": "Generate weekly finance report",
+      "primary_actor": "System scheduler",
+      "goal": "Automatically generate and deliver the weekly finance report as a CSV file to the designated network share so the bookkeeper can import it without manual intervention.",
+      "preconditions": [
+        "Report must be available on the network share by Monday 10:00, covering all activity through Sunday 23:59 of the prior week (RE-0018).",
+        "CSV column order must exactly match the bookkeeper import template (RE-0019).",
+        "Report data must reflect inventory state at the exact moment of generation; no cached or stale data (RE-0020, quality criterion)."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "System scheduler", "action": "Triggers report generation after Sunday 23:59.", "source_requirement_ids": ["RE-0016", "RE-0018"] },
+        { "step": 2, "actor": "System", "action": "Compiles current stock levels, items received, and items shipped during the reporting week, each broken down by the item's current supplier assignment.", "source_requirement_ids": ["RE-0016"] },
+        { "step": 3, "actor": "System", "action": "Exports the report as a CSV file with columns in the order defined by the bookkeeper import template.", "source_requirement_ids": ["RE-0017", "RE-0019"] },
+        { "step": 4, "actor": "System", "action": "Delivers the CSV to the designated network share before Monday 10:00.", "source_requirement_ids": ["RE-0017", "RE-0018"] }
+      ],
+      "alternative_flows": [],
+      "postconditions": [
+        "CSV finance report is available on the designated network share before Monday 10:00.",
+        "CSV column order matches the bookkeeper import template.",
+        "Report data reflects real-time inventory state at the time of generation."
+      ],
+      "source_requirement_ids": ["RE-0016", "RE-0017", "RE-0018", "RE-0019"]
+    },
+    {
+      "id": "BUC-0005",
+      "name": "Manage user access",
+      "primary_actor": "Admin",
+      "goal": "Configure and maintain role-based access control for all users, enforce SSO-only authentication, and ensure every role change is captured in the immutable audit trail.",
+      "preconditions": [
+        "Authentication must be exclusively through the company M365 SSO tenant; local accounts are prohibited (RE-0022).",
+        "The Admin role must not be assigned to any production user account by default (RE-0024).",
+        "No authentication credentials or session tokens may be stored in client-side code or browser-accessible storage (RE-0025).",
+        "All data must be stored and processed within EU-resident cloud services (RE-0030).",
+        "Audit log entries must be retained for a minimum of 7 years (RE-0027)."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "Admin", "action": "Opens the role management interface and reviews current role assignments.", "source_requirement_ids": ["RE-0023"] },
+        { "step": 2, "actor": "Admin", "action": "Assigns or updates a user's role (Ops, Finance, or Admin).", "source_requirement_ids": ["RE-0023"] },
+        { "step": 3, "actor": "System", "action": "Enforces SSO-only authentication for all users; rejects any attempt to create or use a local account.", "source_requirement_ids": ["RE-0022"] },
+        { "step": 4, "actor": "System", "action": "Applies role-based permissions: Ops (read/write inventory and supplier records), Finance (read-only all data), Admin (manage role assignments).", "source_requirement_ids": ["RE-0023"] },
+        { "step": 5, "actor": "System", "action": "Writes an immutable audit log entry for every role change, recording actor identity and UTC timestamp.", "source_requirement_ids": ["RE-0026"] }
+      ],
+      "alternative_flows": [],
+      "postconditions": [
+        "All users access the system exclusively through M365 SSO.",
+        "Role assignments reflect current authorisations.",
+        "Audit log records all role changes with actor identity and UTC timestamp."
+      ],
+      "source_requirement_ids": ["RE-0022", "RE-0023", "RE-0026"]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "run_id": "20260508-101949-demo-re-pipeline",
+  "scored_at": "2026-05-08T10:25:30Z",
+  "rubric_version": "1.0.0",
+  "requirements_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/requirements.json",
+  "defects_path": "spor/runs/20260508-101949-demo-re-pipeline/re/validate-requirements/defects.json",
+  "dimensions": {
+    "coverage": {
+      "score": 0.85,
+      "weight": 0.20,
+      "method": "llm",
+      "evidence": "All three sources fully represented: operations inbound/outbound events, dashboard, supplier lifecycle, finance reporting, SSO/RBAC, audit log, GDPR controls, performance. Mild gap: customer ship-to addresses in report fields are a GDPR data category mentioned in privacy-note.md but not captured as a discrete requirement."
+    },
+    "clarity": {
+      "score": 1.00,
+      "weight": 0.20,
+      "method": "deterministic",
+      "evidence": { "clarity_defects": 0, "total_requirements": 33 }
+    },
+    "atomicity": {
+      "score": 0.94,
+      "weight": 0.15,
+      "method": "deterministic",
+      "evidence": { "atomic_defects": 2, "total_requirements": 33, "defect_ids": ["D-0001", "D-0004"] }
+    },
+    "traceability": {
+      "score": 1.00,
+      "weight": 0.15,
+      "method": "deterministic",
+      "evidence": { "with_source_ref": 33, "total_requirements": 33 }
+    },
+    "testability": {
+      "score": 0.86,
+      "weight": 0.20,
+      "method": "llm",
+      "evidence": "Most requirements name an actor + verb + observable criterion. RE-0006 underspecifies the visual treatment for below-threshold items (D-0002). RE-0016 packs three distinct report sections into one statement, making per-section test cases harder to link. RE-0025 is ambiguous about which browser storage APIs are excluded (D-0005)."
+    },
+    "priority": {
+      "score": 0.50,
+      "weight": 0.10,
+      "method": "deterministic",
+      "evidence": {
+        "must_count": 30,
+        "should_count": 3,
+        "could_count": 0,
+        "wont_count": 0,
+        "must_share": 0.91,
+        "missing_buckets": ["could", "wont"],
+        "penalty_reason": ">70% must, no could, no wont"
+      }
+    }
+  },
+  "overall_score": 0.883,
+  "confidence": 0.92
+}

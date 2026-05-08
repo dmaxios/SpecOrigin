@@ -1,0 +1,65 @@
+{
+  "run_id": "20260508-101949-demo-re-pipeline",
+  "checked_at": "2026-05-08T10:28:00Z",
+  "policy_set": { "version": "1.0.0", "source": "default" },
+  "verdict": "pass",
+  "policies": [
+    {
+      "id": "G-COMPLETENESS",
+      "severity": "block",
+      "result": "pass",
+      "evidence": { "requirement_count": 33 }
+    },
+    {
+      "id": "G-TRACEABILITY",
+      "severity": "block",
+      "result": "pass",
+      "evidence": { "with_source_ref": 33, "total": 33 }
+    },
+    {
+      "id": "G-NO-BLOCKERS",
+      "severity": "block",
+      "result": "pass",
+      "evidence": { "error_count": 0 }
+    },
+    {
+      "id": "G-QUALITY-FLOOR",
+      "severity": "block",
+      "result": "pass",
+      "evidence": { "score": 0.883, "threshold": 0.70 }
+    },
+    {
+      "id": "G-WARN-FLOOR",
+      "severity": "warn",
+      "result": "pass",
+      "evidence": { "warning_count": 2, "threshold": 6.6, "threshold_basis": "0.20 × 33" }
+    },
+    {
+      "id": "G-BUC-COVERAGE",
+      "severity": "warn",
+      "result": "pass",
+      "evidence": { "bucs_with_source_ids": 5, "total_bucs": 5 }
+    },
+    {
+      "id": "G-MOSCOW-MUST",
+      "severity": "block",
+      "result": "pass",
+      "evidence": { "must_count": 30 }
+    },
+    {
+      "id": "G-PROVENANCE",
+      "severity": "warn",
+      "result": "pass",
+      "evidence": {
+        "provenance_path": "spor/runs/20260508-101949-demo-re-pipeline/re/extract-requirements/provenance.json",
+        "source_paths_verified": [
+          "spor/sources/re/demo-fixture/stakeholder-brief.md",
+          "spor/sources/re/demo-fixture/interview-snippets.md",
+          "spor/sources/re/demo-fixture/privacy-note.md"
+        ]
+      }
+    }
+  ],
+  "warnings": [],
+  "summary": "Verdict: pass. All 8 policies evaluated; 5 block-severity policies pass; 3 warn-severity policies pass. No failures. Promotion to spor/artifacts/re/ is permitted."
+}
