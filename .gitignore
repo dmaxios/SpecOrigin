@@ -16,6 +16,12 @@ tests/fixtures/*/.claude/
 # code under measurement/ is committed; only the runs/ subtree is ephemeral.
 measurement/runs/
 
+# Project-data run outputs are transient by default. Specific runs that serve
+# as forensic evidence (Phase 1 measurement, regression baselines) are
+# explicitly force-added; everything else is ephemeral.
+spor/runs/
+!spor/runs/20260508-101949-demo-re-pipeline/
+
 # Pre-clean-room working drafts. Kept local for the author's reference only;
 # these contain proprietary lineage references and are deliberately not tracked
 # (per ADR-001 §Clean-Room-Scope).

@@ -4,26 +4,32 @@ Hand-authored ground truth for the [demo-fixture sources](../../../sources/re/de
 
 ## Files
 
-| File                    | Produced by                  | Role                                                            |
-| ----------------------- | ---------------------------- | --------------------------------------------------------------- |
-| `requirements.json`     | `re/extract-requirements`    | 15 requirements; mixed kinds; deliberate atomicity split.       |
-| `defects.json`          | `re/validate-requirements`   | 0 errors, 2 warnings, 3 info — exercises the rule set.          |
-| `quality.json`          | `re/quality-scorer`          | overall 0.873; deterministic + LLM-judgment dimensions split.   |
-| `buc-set.json`          | `re/business-use-cases`      | 3 BUCs covering 10 of 15 requirements; 5 attached as NFR-style. |
-| `coverage.json`         | `re/business-use-cases`      | per-requirement consumption map with orphan reasons.            |
-| `governance-report.json`| `re/governance-check`        | verdict `pass` against the Phase 1 default policy set.          |
+| File                    | Produced by                  | Role                                                                  |
+| ----------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `requirements.json`     | `re/extract-requirements`    | 19 requirements; mixed kinds; deliberate atomicity bundling.          |
+| `defects.json`          | `re/validate-requirements`   | 0 errors, 2 warnings, 3 info — exercises the rule set.                |
+| `quality.json`          | `re/quality-scorer`          | overall 0.892; deterministic + LLM-judgment dimensions split.         |
+| `buc-set.json`          | `re/business-use-cases`      | 4 BUCs covering 13 of 19 requirements; 6 attached as NFR-style.       |
+| `coverage.json`         | `re/business-use-cases`      | per-requirement consumption map with orphan reasons.                  |
+| `governance-report.json`| `re/governance-check`        | verdict `pass` against the Phase 1 default policy set.                |
+
+**Augmented 2026-05-08** with 4 missing-coverage items the original 15-requirement ground truth dropped: write-off events (RE-0016), display-affected-items-before-deactivate (RE-0017), on-demand CSV export (RE-0018), real-time report freshness (RE-0019).
 
 ## Tolerance
 
 Hand-authored artifacts are reference, not bit-exact spec. For SpecOrigin runs against this fixture:
 
-- **`requirements.json`** — count within ±2 of 15. Every functional requirement here should appear (text may differ); priority within ±1 MoSCoW level. Source-ref must point to an existing source.
-- **`defects.json`** — `counts.error` must be 0. `counts.warning` and `counts.info` within ±2 of reference. The `R-ATOMIC` defect on `RE-0008` should appear.
-- **`quality.json`** — `overall_score` within ±0.05 of 0.873. Deterministic dimensions (clarity, atomicity, traceability, priority) bit-exact when reproducing the same defect counts; LLM dimensions (coverage, testability) within ±0.10.
-- **`buc-set.json`** — 3–4 BUCs. Every BUC has at least one `primary_flow[]` step linking to a real requirement id. Actor naming may differ.
+- **`requirements.json`** — count within ±3 of 19. Every functional requirement here should appear (text may differ); priority within ±1 MoSCoW level. Source-ref must point to an existing source.
+- **`defects.json`** — `counts.error` must be 0. `counts.warning` and `counts.info` within ±2 of reference. The `R-ATOMIC` defect on `RE-0008` (or its semantic equivalent) should appear; the `R-PRIORITY` warning should fire on must-skew.
+- **`quality.json`** — `overall_score` within ±0.05 of 0.892. Deterministic dimensions (clarity, atomicity, traceability, priority) bit-exact when reproducing the same defect counts; LLM dimensions (coverage, testability) within ±0.10.
+- **`buc-set.json`** — 3–5 BUCs. Every BUC has at least one `primary_flow[]` step linking to a real requirement id. Actor naming may differ.
 - **`governance-report.json`** — verdict `pass`. All `block`-severity policies pass.
 
 Any drift outside tolerance signals a regression in the relevant skill or in the planner's chaining.
+
+## Why the count tolerance is ±3 rather than ±2
+
+Atomicity is a methodology judgment with inherent variance. The atomicity rule (after the 2026-05-08 tightening) bundles facets bound to a shared policy/timing/constraint and splits independent system behaviors. Reasonable reviewers can disagree on borderline cases by 1–3 requirements; the tolerance accounts for that. Drift > ±3 indicates a systematic methodology miscalibration (over- or under-splitting) that warrants a skill review, not a one-off re-run.
 
 ## What this fixture is *not*
 

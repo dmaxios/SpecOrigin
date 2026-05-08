@@ -57,6 +57,18 @@ When `spor/artifacts/re/requirements.json` exists and the user's goal is "refine
 
 Skip `extract-requirements` unless the user explicitly adds new sources.
 
+### Brownfield: change request against an existing requirements set (v1.1)
+
+When the user's goal references a change request (CR ticket, RFC document) and a baseline `RequirementsSet` exists:
+
+1. `re/change-request` *(v1.1 — planned, not yet authored)* — parse the CR; classify each item as ADD / MODIFY / SUPERSEDE / REMOVE; emit a proposed delta + previewed post-CR set with traceability to the CR id.
+2. `re/clarification-handler` — resolve any clarifications surfaced by the CR (e.g. ambiguous instructions in the ticket).
+3. `re/validate-requirements` — validate the post-CR set.
+4. `re/quality-scorer` — re-score; surface regressions.
+5. `re/governance-check` — re-check governance.
+
+Until `re/change-request` is authored, surface a clarification asking the user to provide the changes as updated source documents (degrades to the greenfield re-extraction path) or as targeted clarifications (degrades to the refine path above).
+
 ### Diagnostic / read-only
 
 When the user's goal is "tell me what's wrong with X" or "score this":

@@ -18,7 +18,11 @@
     { "requirement_id": "RE-0012", "consumed_by": ["BUC-0001", "BUC-0002", "BUC-0003"] },
     { "requirement_id": "RE-0013", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Performance NFR; verified at integration-test layer, not as a BUC step." },
     { "requirement_id": "RE-0014", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Data-residency constraint; enforced at deployment-config layer, not as a BUC step." },
-    { "requirement_id": "RE-0015", "consumed_by": ["BUC-0003"] }
+    { "requirement_id": "RE-0015", "consumed_by": ["BUC-0003"] },
+    { "requirement_id": "RE-0016", "consumed_by": ["BUC-0001"], "note": "Write-off event covered by an alternative flow on BUC-0001 (Record inventory movement)." },
+    { "requirement_id": "RE-0017", "consumed_by": ["BUC-0003"], "note": "Display-affected-items step is a precondition in the deactivation flow of Manage suppliers." },
+    { "requirement_id": "RE-0018", "consumed_by": ["BUC-0004"], "note": "On-demand CSV export gets its own BUC since the trigger and actor differ from the scheduled weekly report." },
+    { "requirement_id": "RE-0019", "consumed_by": [], "orphan_reason": "non-functional-attached", "note": "Real-time freshness NFR; applied as a precondition on report-generating BUCs (BUC-0002, BUC-0004), not as a separate flow." }
   ],
-  "summary": { "consumed": 10, "orphan_non_functional_attached": 5, "orphan_truly_orphan": 0, "orphan_out_of_scope": 0 }
+  "summary": { "consumed": 13, "orphan_non_functional_attached": 6, "orphan_truly_orphan": 0, "orphan_out_of_scope": 0 }
 }

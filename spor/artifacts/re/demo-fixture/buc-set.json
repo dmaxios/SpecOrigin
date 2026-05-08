@@ -6,9 +6,9 @@
   "bucs": [
     {
       "id": "BUC-0001",
-      "name": "Receive inventory shipment",
+      "name": "Record inventory movement",
       "primary_actor": "Operations user",
-      "goal": "Record an inventory receipt against an existing SKU and supplier within 30 seconds.",
+      "goal": "Record an inventory receipt, shipment, or write-off against an existing SKU within 30 seconds.",
       "preconditions": [
         "User is authenticated via M365 SSO and holds the Ops role.",
         "The SKU and supplier are already known to the system."
@@ -26,10 +26,14 @@
         ]},
         { "name": "Late correction (>24h)", "trigger": "User attempts to edit a receipt older than 24 hours.", "steps": [
           { "step": 1, "actor": "System", "action": "Refuses the direct edit and surfaces a Finance-approval-required message.", "source_requirement_ids": ["RE-0006", "RE-0009"] }
+        ]},
+        { "name": "Write-off", "trigger": "Inventory must be removed for a non-shipment reason (damage, expiry, count adjustment).", "steps": [
+          { "step": 1, "actor": "Operations user", "action": "Records a write-off event including SKU, count, write-off reason, and date.", "source_requirement_ids": ["RE-0016"] },
+          { "step": 2, "actor": "System", "action": "Decrements stock, records the mutation in the audit log, and tags the entry with the write-off reason for downstream finance handling.", "source_requirement_ids": ["RE-0012", "RE-0016"] }
         ]}
       ],
-      "postconditions": ["Receipt is persisted; stock level reflects the new count; audit log contains a creation entry."],
-      "source_requirement_ids": ["RE-0001", "RE-0003", "RE-0004", "RE-0006", "RE-0008", "RE-0009", "RE-0012"]
+      "postconditions": ["Inventory record (receipt, ship, or write-off) is persisted; stock level reflects the new count; audit log contains a creation entry."],
+      "source_requirement_ids": ["RE-0001", "RE-0003", "RE-0004", "RE-0006", "RE-0008", "RE-0009", "RE-0012", "RE-0016"]
     },
     {
       "id": "BUC-0002",
@@ -47,11 +51,11 @@
       ],
       "alternative_flows": [
         { "name": "Snapshot freshness", "trigger": "Report request arrives mid-day.", "steps": [
-          { "step": 1, "actor": "System", "action": "Generates the report from live data, not a cache, ensuring up-to-the-minute accuracy.", "source_requirement_ids": ["RE-0003", "RE-0005"] }
+          { "step": 1, "actor": "System", "action": "Generates the report from live data, not a cache, ensuring up-to-the-minute accuracy.", "source_requirement_ids": ["RE-0003", "RE-0005", "RE-0019"] }
         ]}
       ],
       "postconditions": ["CSV is written to the network share; the generation event is recorded in the audit log."],
-      "source_requirement_ids": ["RE-0003", "RE-0005", "RE-0007", "RE-0012"]
+      "source_requirement_ids": ["RE-0003", "RE-0005", "RE-0007", "RE-0012", "RE-0019"]
     },
     {
       "id": "BUC-0003",
@@ -61,8 +65,9 @@
       "preconditions": ["User is authenticated via M365 SSO and holds the Ops role."],
       "primary_flow": [
         { "step": 1, "actor": "Operations user", "action": "Adds a new supplier (or selects an existing one to deactivate).", "source_requirement_ids": ["RE-0008"] },
-        { "step": 2, "actor": "System", "action": "On deactivation: checks for any SKUs currently assigned to this supplier; if any exist, refuses the deactivation and lists the affected SKUs.", "source_requirement_ids": ["RE-0008"] },
-        { "step": 3, "actor": "System", "action": "Records the create/edit/deactivate mutation in the audit log.", "source_requirement_ids": ["RE-0012"] }
+        { "step": 2, "actor": "System", "action": "On deactivation: displays the SKUs currently assigned to this supplier so the user can plan reassignment before confirming.", "source_requirement_ids": ["RE-0017"] },
+        { "step": 3, "actor": "System", "action": "On confirmation: checks for any SKUs still assigned; if any exist, refuses the deactivation and surfaces the affected SKUs.", "source_requirement_ids": ["RE-0008"] },
+        { "step": 4, "actor": "System", "action": "Records the create/edit/deactivate mutation in the audit log.", "source_requirement_ids": ["RE-0012"] }
       ],
       "alternative_flows": [
         { "name": "Right-to-erasure", "trigger": "GDPR deletion request received for a supplier contact.", "steps": [
@@ -70,7 +75,24 @@
         ]}
       ],
       "postconditions": ["Supplier record reflects the change; audit log contains the corresponding entry."],
-      "source_requirement_ids": ["RE-0008", "RE-0012", "RE-0015"]
+      "source_requirement_ids": ["RE-0008", "RE-0012", "RE-0015", "RE-0017"]
+    },
+    {
+      "id": "BUC-0004",
+      "name": "Export data on demand",
+      "primary_actor": "Authorized user (Ops or Finance)",
+      "goal": "Produce an ad-hoc CSV export of current stock, supplier list, or activity log on demand.",
+      "preconditions": [
+        "User is authenticated via M365 SSO and holds an Ops or Finance role."
+      ],
+      "primary_flow": [
+        { "step": 1, "actor": "Authorized user", "action": "Selects the export target (current stock, supplier list, or activity log) and triggers the export.", "source_requirement_ids": ["RE-0018"] },
+        { "step": 2, "actor": "System", "action": "Queries the requested data from live storage (no cache) and renders as CSV.", "source_requirement_ids": ["RE-0018", "RE-0019"] },
+        { "step": 3, "actor": "System", "action": "Returns the CSV to the user (download or configured drop location) and records the export event in the audit log.", "source_requirement_ids": ["RE-0012", "RE-0018"] }
+      ],
+      "alternative_flows": [],
+      "postconditions": ["CSV is delivered to the user; audit log contains the export event with actor identity."],
+      "source_requirement_ids": ["RE-0012", "RE-0018", "RE-0019"]
     }
   ]
 }

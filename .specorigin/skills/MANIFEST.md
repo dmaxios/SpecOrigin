@@ -20,14 +20,15 @@ The meta-orchestrator and scope-planners read this file to discover what is avai
 
 ### `re/` — requirements engineering
 
-| Skill                          | Description                                                                                       | Status   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- | -------- |
-| `re/extract-requirements`      | Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).  | Phase 1  |
-| `re/validate-requirements`     | Apply the SpecOrigin requirements-validation rule set; emit a defect list.                        | Phase 1  |
-| `re/business-use-cases`        | Derive Business Use Cases from a validated requirements set.                                      | Phase 1  |
-| `re/quality-scorer`            | Score a requirements set against the SpecOrigin RE quality rubric.                                | Phase 1  |
-| `re/governance-check`          | Final gate: completeness, traceability, and policy gates declared in `configs/re/`.               | Phase 1  |
-| `re/clarification-handler`     | Resolve outstanding ambiguities flagged by validation; update the requirements set.               | Phase 1  |
+| Skill                          | Description                                                                                       | Status         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- | -------------- |
+| `re/extract-requirements`      | Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).  | Phase 1        |
+| `re/validate-requirements`     | Apply the SpecOrigin requirements-validation rule set; emit a defect list.                        | Phase 1        |
+| `re/business-use-cases`        | Derive Business Use Cases from a validated requirements set.                                      | Phase 1        |
+| `re/quality-scorer`            | Score a requirements set against the SpecOrigin RE quality rubric.                                | Phase 1        |
+| `re/governance-check`          | Final gate: completeness, traceability, and policy gates declared in `configs/re/`.               | Phase 1        |
+| `re/clarification-handler`     | Resolve outstanding ambiguities flagged by validation; update the requirements set.               | Phase 1        |
+| `re/change-request`            | Process a change request against an existing RequirementsSet; emit a proposed delta with traceability and a previewed post-CR set. | v1.1 (planned) |
 
 ### `arch/` — architecture
 
@@ -63,4 +64,4 @@ The meta-orchestrator and scope-planners read this file to discover what is avai
 
 - The manifest is **hand-edited**, not generated. Adding a skill or planner under `.specorigin/{skills,planners}/` requires a corresponding manifest line in the same change.
 - CI lints the manifest against the actual `.specorigin/` tree. A skill or planner that exists on disk but not here, or vice versa, is a CI failure.
-- Status values: `Phase N` (active), `Phase N (stub)` (placeholder authored, real content in flight), `vN (deferred)`, or `superseded by <ref>`.
+- Status values: `Phase N` (active), `Phase N (stub)` (placeholder authored, real content in flight), `vN.M (planned)` (scope identified, authoring deferred), `vN (deferred)`, or `superseded by <ref>`.

@@ -40,7 +40,19 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
    - `source_ref` — `{ path, locator }` where locator is line range, page+section, or transcript timestamp.
    - `rationale` — when present in the source; otherwise empty string.
    - `notes` — open caveats: detected ambiguity, defaults applied, possible duplicates.
-4. **Atomicity check** — split compound sentences into multiple requirements when each clause carries an independent shall/must.
+4. **Atomicity check** — split compound sentences only when each clause names an *independent* system behavior with its own (actor, verb, acceptance criterion). When clauses share a policy, timing window, role, joint constraint, or audit/retention pair, keep them bundled — they are **facets** of one requirement, not separate requirements. Record the multiple facets in the requirement's `notes` field rather than promoting them to siblings.
+
+   **Examples — bundle (do NOT split):**
+   - "Operations users shall be able to add, edit, and deactivate suppliers; the system shall prevent deactivation while items are assigned" → ONE requirement (the deactivation guard is a constraint on the deactivate action, bound to the supplier-management policy).
+   - "Audit-log entries shall record every mutation with actor and timestamp, and shall be retained for at least 7 years" → ONE requirement (logging and retention are facets of the same audit obligation).
+   - "Reports shall include current stock, items received, and items shipped" → ONE requirement (one report artifact with three sections, not three reports).
+   - "The system shall complete any single screen load in 2 seconds under typical load (≤ 5 concurrent users, ≤ 200 SKUs, ≤ 500 weekly events)" → ONE requirement (one performance NFR with multiple thresholds; thresholds are facets, not separate NFRs).
+
+   **Examples — split:**
+   - "Ship events and write-off events shall both decrement inventory" → TWO requirements (ship and write-off are independent business behaviors with different downstream finance handling, even when the inventory side-effect is shared).
+   - "Users authenticate via Microsoft 365 SSO; credentials shall not be stored client-side" → TWO requirements (authentication mechanism vs. credential-handling constraint — different controls, verified by different methods).
+
+   **Default to bundling.** Over-splitting fragments traceability, inflates the set without adding information, and skews MoSCoW distribution. When in doubt, keep clauses together with multiple facets in `notes`. A reader who needs to know about a facet can find it; a fragmented requirement set is harder to repair.
 5. **Cross-reference detection** — when a requirement references another by id or by paraphrase, populate `related_ids[]` (best-effort; surface uncertainty in `notes`).
 6. **Emit** the `RequirementsSet` to `spor/runs/<run-id>/re/extract-requirements/requirements.json`. The shape is defined in `schemas/re/RequirementsSet.schema.yaml` (Phase 1+ deliverable; until then, the shape is the attribute set above wrapped in `{ run_id, generated_at, requirements: [] }`).
 

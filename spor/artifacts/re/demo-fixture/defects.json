@@ -34,7 +34,7 @@
       "requirement_id": "RE-0001",
       "rule": "R-PRIORITY",
       "severity": "warning",
-      "description": "MoSCoW distribution: 11 of 15 requirements are 'must'. No 'wont' is present; only 4 are 'should'. The distribution skews toward 'must' which weakens the prioritization signal.",
+      "description": "MoSCoW distribution: 15 of 19 requirements (79%) are 'must'. No 'could' or 'wont' priorities present; only 4 are 'should'. The distribution skews toward 'must' which weakens the prioritization signal.",
       "suggested_fix": "User to confirm priorities; surface as a clarification in re/clarification-handler."
     },
     {
