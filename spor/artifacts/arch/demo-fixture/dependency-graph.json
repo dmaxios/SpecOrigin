@@ -1,0 +1,29 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "nodes": [
+    { "component_id": "CMP-0001", "fan_in": 2, "fan_out": 2, "interface_count_in": 2, "interface_count_out": 2, "over_connected": false, "unreachable": false },
+    { "component_id": "CMP-0002", "fan_in": 1, "fan_out": 1, "interface_count_in": 1, "interface_count_out": 1, "over_connected": false, "unreachable": false },
+    { "component_id": "CMP-0003", "fan_in": 0, "fan_out": 3, "interface_count_in": 0, "interface_count_out": 3, "over_connected": false, "unreachable": false },
+    { "component_id": "CMP-0004", "fan_in": 0, "fan_out": 1, "interface_count_in": 0, "interface_count_out": 1, "over_connected": false, "unreachable": false },
+    { "component_id": "CMP-0005", "fan_in": 3, "fan_out": 0, "interface_count_in": 3, "interface_count_out": 0, "over_connected": false, "unreachable": false }
+  ],
+  "edges": [
+    { "from": "CMP-0001", "to": "CMP-0001", "kind": "sync-request", "interface_id": "IFC-0001" },
+    { "from": "CMP-0001", "to": "CMP-0001", "kind": "sync-request", "interface_id": "IFC-0002" },
+    { "from": "CMP-0003", "to": "CMP-0001", "kind": "sync-request", "interface_id": "IFC-0003" },
+    { "from": "CMP-0001", "to": "CMP-0002", "kind": "sync-request", "interface_id": "IFC-0004" },
+    { "from": "CMP-0002", "to": "CMP-0002", "kind": "sync-request", "interface_id": "IFC-0005" },
+    { "from": "CMP-0001", "to": "CMP-0005", "kind": "async-command", "interface_id": "IFC-0006" },
+    { "from": "CMP-0002", "to": "CMP-0005", "kind": "async-command", "interface_id": "IFC-0006" },
+    { "from": "CMP-0004", "to": "CMP-0005", "kind": "async-command", "interface_id": "IFC-0006" }
+  ],
+  "external_edges": [
+    { "from": "CMP-0004", "to_external": "M365", "interface_id": "IFC-0007" },
+    { "from": "CMP-0003", "to_external": "NetworkShare", "interface_id": "IFC-0008" }
+  ],
+  "cycles": [],
+  "orphans": [],
+  "summary_note": "Acyclic graph. CMP-0003 (ReportGenerator) is a system entry point (no inbound). CMP-0005 (AuditLogService) is a sink (no outbound). All audit writes are async-command per IFC-0006 — keeps the dependency soft and allows the audit sink to be replaced without touching producers."
+}

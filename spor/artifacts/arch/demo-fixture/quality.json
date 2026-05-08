@@ -1,0 +1,59 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "scored_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "rubric_version": "1.0.0",
+  "dimensions": {
+    "modifiability": {
+      "score": 0.78,
+      "weight": 0.20,
+      "method": "llm",
+      "evidence": "Bounded-context separation (Inventory / Suppliers / Reports / Auth / Audit) localizes typical changes. The append-only audit pattern decouples the audit sink from producers via async-command, so retention or backend changes don't ripple. Mild concern: ReportGenerator reads from two services synchronously (RE-0019 freshness requirement) — adding a new report dimension touches Reports + the queried services."
+    },
+    "performance": {
+      "score": 1.00,
+      "weight": 0.10,
+      "method": "deterministic",
+      "evidence": { "performance_fitness_count": 1, "performance_nfr_count": 1, "ratio": 1.0 }
+    },
+    "security_envelope": {
+      "score": 0.83,
+      "weight": 0.15,
+      "method": "llm",
+      "evidence": "Auth on every contract; data-residency fitness function; audit-log coverage fitness function; no client-side credential storage policy via fitness function. Gaps: encryption-at-rest for ENT-0003 contact fields not formalized as a fitness function (deferred to sec/* threat-model output for the breakdown)."
+    },
+    "maintainability": {
+      "score": 1.00,
+      "weight": 0.15,
+      "method": "deterministic",
+      "evidence": { "critical_cycles": 0, "warn_cycles": 0, "components": 5, "score_formula": "1 - 0/5" }
+    },
+    "interoperability": {
+      "score": 1.00,
+      "weight": 0.10,
+      "method": "deterministic",
+      "evidence": { "external_systems_in_requirements": 2, "external_boundary_contracts": 2, "ratio": 1.0 }
+    },
+    "reliability": {
+      "score": 1.00,
+      "weight": 0.10,
+      "method": "deterministic",
+      "evidence": { "async_contracts": 1, "async_with_idempotency": 1, "ratio": 1.0 }
+    },
+    "traceability": {
+      "score": 1.00,
+      "weight": 0.10,
+      "method": "deterministic",
+      "evidence": { "interfaces_with_source_ids": 8, "total_interfaces": 8, "ratio": 1.0 }
+    },
+    "decision_documentation": {
+      "score": 0.50,
+      "weight": 0.10,
+      "method": "deterministic",
+      "evidence": { "non_trivial_choices": 4, "adrs_present": 0, "expected": ">= 1 ADR per 3 non-trivial choices", "note": "Demo-fixture has no ADRs authored at ground-truth time; real runs should produce 1-2 ADRs (M365 lock-in; sync-vs-async audit log)." }
+    }
+  },
+  "overall_score": 0.871,
+  "confidence": 0.90,
+  "notes": "Hand-authored ground truth. Reproduction by SpecOrigin should land within ±0.05 on overall_score. The decision_documentation dimension is the expected weak point and a real run should bring it to ~0.83+ once ADRs are recorded for the M365-lock-in choice and the async-audit-log choice."
+}

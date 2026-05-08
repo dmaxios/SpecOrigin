@@ -28,16 +28,35 @@ For every user request:
 
 ## Picking the primary planner
 
-The primary depends on the user's intent, not on any fixed routing table:
+| User intent                                                  | Primary planner                      |
+| ------------------------------------------------------------ | ------------------------------------ |
+| Build a system end-to-end (sources → architecture)            | re/planner first, then arch/planner — see *Cross-scope planning* below |
+| Build / refine requirements only                              | `re/planner` (single-scope)          |
+| Architecture work on a settled requirements set               | `arch/planner` (single-scope)        |
+| Standalone security review                                    | `sec/planner` (single-scope)         |
+| Cross-scope replanning after a gate veto                      | the scope that triggered — see *Backward signals* below |
 
-| User intent                                  | Primary planner       |
-| -------------------------------------------- | --------------------- |
-| Build / extend a system from requirements    | `re/planner`          |
-| Architecture work on a settled requirements set | `arch/planner`     |
-| Standalone security review                   | `sec/planner`         |
-| Cross-scope replanning after a gate veto     | The scope that triggered the gate |
+For single-scope goals, the chosen planner is the only one invoked at PLAN time. Peers are reached via consultation per ADR-001 §Cross-Planner-Consultation; that's the planner's call, not yours.
 
-When the intent spans scopes, pick the scope where the *next concrete action* lives — not the scope that names the *eventual goal*. The planner can consult peers if it needs them.
+For multi-scope goals, you chain — see the next section.
+
+## Cross-scope planning
+
+When the user goal is end-to-end (e.g. "build SimpleStock from these sources"), you compose a single approved plan that spans multiple scopes. The order is fixed by SDLC phase order: **re/ → arch/ →** (v2: dev/ → qa/ →) (v3: ux/ / pm/ as cross-cutting). sec/ is consulted from each scope's planner, never inserted as its own phase.
+
+Procedure:
+
+1. **Invoke `re/planner`** with the user goal + sources. Get a `PlannerOutput`.
+2. **Invoke `arch/planner`** with `(re_artifacts_expected, user_goal)`. Pass the re/ planner's expected outputs (paths + shape) as the arch/ planner's `requirements_path` / `bucs_path` parameters — those artifacts won't exist on disk yet, but the arch/ planner can plan against the *promised* shape. The arch/ planner's output is independent of exact requirement counts.
+3. **Compose** both `PlannerOutput`s into a single ordered action list:
+   - re/ actions first (no upstream dependencies).
+   - arch/ actions next, with `dependencies[]` updated so every arch/ action depends on at least the last re/ action (typically `re/governance-check`). This ensures re/ artifacts are produced before any arch/ skill consumes them.
+   - Merge `clarifications_needed[]` from both planners into one list, scope-tagged.
+   - `metadata.consulted_planners` is the union (e.g. both planners may have consulted `sec/planner`; record once with provenance).
+4. **Present the composed plan** as one PLAN & APPROVE round. The user sees a single ordered list with rationale per action. Approval covers the whole pipeline.
+5. **Dispatch sequentially.** re/ skills first, then arch/ skills. Inline gates fire after each artifact (see below). Cross-scope artifacts (re/'s requirements consumed by arch/'s component-design) are loaded from `spor/runs/<run-id>/re/...` at the appropriate dispatch time.
+
+You **do not** consult planners in parallel during composition; the sequence is `re/planner` first, then `arch/planner` *after* re/'s plan is in hand. The composed list has no envelope cost beyond the two planner invocations.
 
 ## Dispatch rules
 
@@ -65,10 +84,24 @@ The user may approve, request changes (re-invoke the planner with updated contex
 
 Some gates fire after every action regardless of which scope-planner is primary. The current set:
 
-- **Security sidecar** — when the action's parameters or a prior artifact contain data-sensitivity, regulatory, auth, external-integration, or trust-boundary signals, run the relevant `sec/*` skill before the next action. On `veto` verdict, pause execution and re-invoke the primary planner with the veto context for a replan; require user re-approval.
 - **Schema validation** — every artifact a skill emits must validate against its declared output schema before being recorded. Reject otherwise; treat as a skill failure.
+- **Per-artifact security gate** — after each artifact lands, run the procedural security check declared for that artifact type (e.g. "every interface contract crossing a trust boundary must declare auth", "every PII-tagged entity must have at-rest encryption fitness function"). These are deterministic rule checks, not `sec/planner` invocations. The full `sec/*` skill set runs as part of standalone security review or as consultation-recommended actions in normal pipelines.
 
-Gate logic is procedural and inline — never an envelope cost per gate.
+Gate logic is procedural and inline — never an envelope cost per gate. `sec/planner` is invoked only when (a) the user goal is a standalone security review, (b) a primary planner declared a consultation trigger at PLAN time, or (c) a security gate fired during execution and a replan is needed (see *Backward signals*).
+
+## Backward signals
+
+When a downstream skill, gate, or governance check surfaces a problem that needs upstream rework, you re-invoke the relevant scope-planner with the failure context — you do **not** improvise a fix.
+
+Patterns:
+
+- **Same-scope replan.** `arch/governance-check` verdict `fail` (e.g. fitness coverage gap) → re-invoke `arch/planner` with `phase_context.governance_failures`. The planner emits a revised plan (typically: `arch/clarification-handler` for the gap, then re-run `arch/governance-check`). Compose the revised actions into the existing plan, present for re-approval, dispatch the new actions.
+- **Cross-scope replan.** `arch/governance-check` reveals a missing requirement (e.g. an actor referenced in a BUC has no covering requirement) → re-invoke `re/planner` with the gap. `re/planner` emits requirements-side actions (extract additional, validate, etc.); the arch-side actions are deferred until the re-side closes the gap. Compose, re-approve, dispatch.
+- **Security veto.** A consulted `sec/planner` returns `veto` on the primary's draft plan → surface the veto in `clarifications_needed[]` (PLAN-time) or pause execution (run-time) and re-invoke the primary planner with the veto context. Do not silently down-grade a veto to a warning.
+
+The replan does **not** pay an envelope cost beyond the planner's own re-invocation; the meta does not serialize phase state to disk between PLAN rounds (artifacts on disk *are* the state).
+
+If two backward signals fire on the same artifact, address them in dependency order (the upstream gap first); a revised plan that addresses both is preferable to two sequential replans.
 
 ## Project-data bootstrap
 

@@ -45,6 +45,7 @@ const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 
 interface PipelineStep {
   name: string;
+  scope: "re" | "arch" | "sec";
   skill: string; // path under .specorigin/skills/ (e.g., "re/extract-requirements")
   outputs: string[]; // artifact filenames the step is expected to produce
   /** Build the user message body. The system prompt is the SKILL.md verbatim. */
@@ -55,13 +56,23 @@ interface PipelineContext {
   runId: string;
   fixtureDir: string;
   iterationDir: string;
-  /** In-memory cache of previously-emitted artifacts in this iteration. */
+  /** In-memory cache of previously-emitted artifacts. Keys are scope-prefixed (e.g. `re_requirements`). */
   artifacts: Record<string, unknown>;
 }
 
+/** Build a section block: `### label` + JSON content. */
+const section = (label: string, content: unknown): string =>
+  `### ${label}\n\n${JSON.stringify(content, null, 2)}`;
+
+/** Path within the iteration's per-scope output directory. */
+const scopePath = (ctx: PipelineContext, scope: string, file: string): string =>
+  join(ctx.iterationDir, scope, file);
+
 const PIPELINE: PipelineStep[] = [
+  // --- re/ pipeline -------------------------------------------------------
   {
-    name: "extract",
+    name: "re_extract",
+    scope: "re",
     skill: "re/extract-requirements",
     outputs: ["requirements.json"],
     buildUserMessage: ctx => {
@@ -82,96 +93,335 @@ const PIPELINE: PipelineStep[] = [
     },
   },
   {
-    name: "validate",
+    name: "re_validate",
+    scope: "re",
     skill: "re/validate-requirements",
     outputs: ["defects.json"],
     buildUserMessage: ctx =>
       [
         `parameters:`,
         `  run_id: ${ctx.runId}`,
-        `  requirements_path: ${join(ctx.iterationDir, "requirements.json")}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
         ``,
         `Apply the validation rule set per the skill's Skill Execution section. Return ONLY a single JSON code block matching the DefectList shape from the skill's Outputs section.`,
         ``,
-        `### requirements.json`,
-        ``,
-        JSON.stringify(ctx.artifacts.requirements, null, 2),
+        section("requirements.json", ctx.artifacts.re_requirements),
       ].join("\n"),
   },
   {
-    name: "quality",
+    name: "re_quality",
+    scope: "re",
     skill: "re/quality-scorer",
     outputs: ["quality.json"],
     buildUserMessage: ctx =>
       [
         `parameters:`,
         `  run_id: ${ctx.runId}`,
-        `  requirements_path: ${join(ctx.iterationDir, "requirements.json")}`,
-        `  defects_path: ${join(ctx.iterationDir, "defects.json")}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        `  defects_path: ${scopePath(ctx, "re", "defects.json")}`,
         ``,
         `Score per the skill's six-dimension rubric. Return ONLY a single JSON code block matching the QualityReport shape from the skill's Outputs section.`,
         ``,
-        `### requirements.json`,
+        section("requirements.json", ctx.artifacts.re_requirements),
         ``,
-        JSON.stringify(ctx.artifacts.requirements, null, 2),
-        ``,
-        `### defects.json`,
-        ``,
-        JSON.stringify(ctx.artifacts.defects, null, 2),
+        section("defects.json", ctx.artifacts.re_defects),
       ].join("\n"),
   },
   {
-    name: "bucs",
+    name: "re_bucs",
+    scope: "re",
     skill: "re/business-use-cases",
     outputs: ["buc-set.json", "coverage.json"],
     buildUserMessage: ctx =>
       [
         `parameters:`,
         `  run_id: ${ctx.runId}`,
-        `  requirements_path: ${join(ctx.iterationDir, "requirements.json")}`,
-        `  defects_path: ${join(ctx.iterationDir, "defects.json")}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        `  defects_path: ${scopePath(ctx, "re", "defects.json")}`,
         ``,
         `Derive Business Use Cases per the skill's Skill Execution section. Return ONLY a single JSON code block whose top-level keys are "buc_set" and "coverage", each matching the BUCSet and CoverageMap shapes respectively.`,
         ``,
-        `### requirements.json`,
+        section("requirements.json", ctx.artifacts.re_requirements),
         ``,
-        JSON.stringify(ctx.artifacts.requirements, null, 2),
-        ``,
-        `### defects.json`,
-        ``,
-        JSON.stringify(ctx.artifacts.defects, null, 2),
+        section("defects.json", ctx.artifacts.re_defects),
       ].join("\n"),
   },
   {
-    name: "governance",
+    name: "re_governance",
+    scope: "re",
     skill: "re/governance-check",
     outputs: ["governance-report.json"],
     buildUserMessage: ctx =>
       [
         `parameters:`,
         `  run_id: ${ctx.runId}`,
-        `  requirements_path: ${join(ctx.iterationDir, "requirements.json")}`,
-        `  defects_path: ${join(ctx.iterationDir, "defects.json")}`,
-        `  quality_path: ${join(ctx.iterationDir, "quality.json")}`,
-        `  bucs_path: ${join(ctx.iterationDir, "buc-set.json")}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        `  defects_path: ${scopePath(ctx, "re", "defects.json")}`,
+        `  quality_path: ${scopePath(ctx, "re", "quality.json")}`,
+        `  bucs_path: ${scopePath(ctx, "re", "buc-set.json")}`,
         ``,
         `Run the default Phase 1 policy set per the skill's Skill Execution section. Return ONLY a single JSON code block matching the GovernanceReport shape from the skill's Outputs section.`,
         ``,
-        `### requirements.json`,
+        section("requirements.json", ctx.artifacts.re_requirements),
         ``,
-        JSON.stringify(ctx.artifacts.requirements, null, 2),
+        section("defects.json", ctx.artifacts.re_defects),
         ``,
-        `### defects.json`,
+        section("quality.json", ctx.artifacts.re_quality),
         ``,
-        JSON.stringify(ctx.artifacts.defects, null, 2),
+        section("buc-set.json", ctx.artifacts.re_bucset),
+      ].join("\n"),
+  },
+
+  // --- arch/ pipeline -----------------------------------------------------
+  {
+    name: "arch_components",
+    scope: "arch",
+    skill: "arch/component-design",
+    outputs: ["component-set.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        `  bucs_path: ${scopePath(ctx, "re", "buc-set.json")}`,
+        `  target_granularity: medium`,
         ``,
-        `### quality.json`,
+        `Derive components per the skill's Skill Execution section. Return ONLY a single JSON code block matching the ComponentSet shape from the skill's Outputs section.`,
         ``,
-        JSON.stringify(ctx.artifacts.quality, null, 2),
+        section("requirements.json", ctx.artifacts.re_requirements),
         ``,
-        `### buc-set.json`,
+        section("buc-set.json", ctx.artifacts.re_bucset),
+      ].join("\n"),
+  },
+  {
+    name: "arch_data",
+    scope: "arch",
+    skill: "arch/data-architecture",
+    outputs: ["data-model.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        `  bucs_path: ${scopePath(ctx, "re", "buc-set.json")}`,
         ``,
-        JSON.stringify(ctx.artifacts.bucs, null, 2),
+        `Define the data model per the skill's Skill Execution section. Return ONLY a single JSON code block matching the DataModel shape from the skill's Outputs section (entities, relationships, cross_component_data_flows).`,
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+        ``,
+        section("requirements.json", ctx.artifacts.re_requirements),
+      ].join("\n"),
+  },
+  {
+    name: "arch_interfaces",
+    scope: "arch",
+    skill: "arch/interface-contract",
+    outputs: ["interfaces.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        ``,
+        `Define interface contracts for every cross-component edge per the skill's Skill Execution section. Return ONLY a single JSON code block matching the InterfaceContracts shape from the skill's Outputs section.`,
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+        ``,
+        section("data-model.json", ctx.artifacts.arch_datamodel),
+      ].join("\n"),
+  },
+  {
+    name: "arch_fitness",
+    scope: "arch",
+    skill: "arch/fitness-spec",
+    outputs: ["fitness-specs.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        ``,
+        `Define fitness functions per the skill's Skill Execution section. Return ONLY a single JSON code block matching the FitnessSpecs shape (fitness_functions[]) from the skill's Outputs section.`,
+        ``,
+        section("requirements.json", ctx.artifacts.re_requirements),
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+      ].join("\n"),
+  },
+  {
+    name: "arch_depgraph",
+    scope: "arch",
+    skill: "arch/dependency-graph",
+    outputs: ["dependency-graph.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        `  interfaces_path: ${scopePath(ctx, "arch", "interfaces.json")}`,
+        ``,
+        `Assemble the dependency graph per the skill's Skill Execution section. Return ONLY a single JSON code block matching the DependencyGraph shape (nodes, edges, cycles, orphans).`,
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+        ``,
+        section("interfaces.json", ctx.artifacts.arch_interfaces),
+      ].join("\n"),
+  },
+  {
+    name: "arch_integrations",
+    scope: "arch",
+    skill: "arch/integration-design",
+    outputs: ["integrations.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        `  interfaces_path: ${scopePath(ctx, "arch", "interfaces.json")}`,
+        `  requirements_path: ${scopePath(ctx, "re", "requirements.json")}`,
+        ``,
+        `Design integration patterns for every external boundary per the skill's Skill Execution section. Return ONLY a single JSON code block matching the IntegrationDesigns shape.`,
+        ``,
+        section("interfaces.json", ctx.artifacts.arch_interfaces),
+        ``,
+        section("requirements.json", ctx.artifacts.re_requirements),
+      ].join("\n"),
+  },
+  {
+    name: "arch_quality",
+    scope: "arch",
+    skill: "arch/quality-attributes",
+    outputs: ["quality.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        `  interfaces_path: ${scopePath(ctx, "arch", "interfaces.json")}`,
+        `  data_model_path: ${scopePath(ctx, "arch", "data-model.json")}`,
+        `  fitness_specs_path: ${scopePath(ctx, "arch", "fitness-specs.json")}`,
+        `  dependency_graph_path: ${scopePath(ctx, "arch", "dependency-graph.json")}`,
+        ``,
+        `Score the architecture per the skill's eight-dimension rubric. Return ONLY a single JSON code block matching the ArchQualityReport shape.`,
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+        ``,
+        section("interfaces.json", ctx.artifacts.arch_interfaces),
+        ``,
+        section("data-model.json", ctx.artifacts.arch_datamodel),
+        ``,
+        section("fitness-specs.json", ctx.artifacts.arch_fitnessspecs),
+        ``,
+        section("dependency-graph.json", ctx.artifacts.arch_dependencygraph),
+      ].join("\n"),
+  },
+  {
+    name: "arch_governance",
+    scope: "arch",
+    skill: "arch/governance-check",
+    outputs: ["governance-report.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        `  interfaces_path: ${scopePath(ctx, "arch", "interfaces.json")}`,
+        `  data_model_path: ${scopePath(ctx, "arch", "data-model.json")}`,
+        `  fitness_specs_path: ${scopePath(ctx, "arch", "fitness-specs.json")}`,
+        `  dependency_graph_path: ${scopePath(ctx, "arch", "dependency-graph.json")}`,
+        `  quality_path: ${scopePath(ctx, "arch", "quality.json")}`,
+        `  integrations_path: ${scopePath(ctx, "arch", "integrations.json")}`,
+        ``,
+        `Run the Phase 2 default arch governance policy set. Return ONLY a single JSON code block matching the ArchGovernanceReport shape.`,
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+        ``,
+        section("interfaces.json", ctx.artifacts.arch_interfaces),
+        ``,
+        section("dependency-graph.json", ctx.artifacts.arch_dependencygraph),
+        ``,
+        section("fitness-specs.json", ctx.artifacts.arch_fitnessspecs),
+        ``,
+        section("integrations.json", ctx.artifacts.arch_integrations),
+        ``,
+        section("quality.json", ctx.artifacts.arch_quality),
+      ].join("\n"),
+  },
+
+  // --- sec/ pipeline (standalone-review style; consultation pattern absent in baseline) ---
+  {
+    name: "sec_threat_model",
+    scope: "sec",
+    skill: "sec/threat-model",
+    outputs: ["threat-model.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  component_set_path: ${scopePath(ctx, "arch", "component-set.json")}`,
+        `  interfaces_path: ${scopePath(ctx, "arch", "interfaces.json")}`,
+        `  data_model_path: ${scopePath(ctx, "arch", "data-model.json")}`,
+        ``,
+        `Run STRIDE threat model per the skill's Skill Execution section. Return ONLY a single JSON code block matching the ThreatModel shape.`,
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+        ``,
+        section("interfaces.json", ctx.artifacts.arch_interfaces),
+        ``,
+        section("data-model.json", ctx.artifacts.arch_datamodel),
+      ].join("\n"),
+  },
+  {
+    name: "sec_compliance",
+    scope: "sec",
+    skill: "sec/compliance-check",
+    outputs: ["compliance.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  frameworks: [gdpr]`,
+        `  target_artifact_paths:`,
+        `    - ${scopePath(ctx, "re", "requirements.json")}`,
+        `    - ${scopePath(ctx, "arch", "component-set.json")}`,
+        `    - ${scopePath(ctx, "arch", "data-model.json")}`,
+        `    - ${scopePath(ctx, "arch", "fitness-specs.json")}`,
+        ``,
+        `Run GDPR compliance check per the skill's Skill Execution section. Return ONLY a single JSON code block matching the ComplianceReport shape.`,
+        ``,
+        section("requirements.json", ctx.artifacts.re_requirements),
+        ``,
+        section("component-set.json", ctx.artifacts.arch_componentset),
+        ``,
+        section("data-model.json", ctx.artifacts.arch_datamodel),
+        ``,
+        section("fitness-specs.json", ctx.artifacts.arch_fitnessspecs),
+      ].join("\n"),
+  },
+  {
+    name: "sec_policy",
+    scope: "sec",
+    skill: "sec/policy-check",
+    outputs: ["policy-violations.json"],
+    buildUserMessage: ctx =>
+      [
+        `parameters:`,
+        `  run_id: ${ctx.runId}`,
+        `  target_artifact_paths:`,
+        `    - ${scopePath(ctx, "arch", "interfaces.json")}`,
+        `    - ${scopePath(ctx, "arch", "integrations.json")}`,
+        `    - ${scopePath(ctx, "arch", "data-model.json")}`,
+        ``,
+        `Apply the Phase 2 default policy set. Return ONLY a single JSON code block matching the PolicyViolations shape.`,
+        ``,
+        section("interfaces.json", ctx.artifacts.arch_interfaces),
+        ``,
+        section("integrations.json", ctx.artifacts.arch_integrations),
+        ``,
+        section("data-model.json", ctx.artifacts.arch_datamodel),
       ].join("\n"),
   },
 ];
@@ -282,55 +532,128 @@ async function runStep(
 
 function compareGroundTruth(
   iterationDir: string,
-  groundTruthDir: string,
+  _groundTruthDir: string,
 ): { ok: boolean; checks: { artifact: string; pass: boolean; note: string }[] } {
   const checks: { artifact: string; pass: boolean; note: string }[] = [];
 
-  // Requirements: count within ±2 of 15
-  const reqsPath = join(iterationDir, "requirements.json");
-  if (existsSync(reqsPath)) {
-    const reqs = JSON.parse(readFileSync(reqsPath, "utf-8"));
+  const tryRead = (relPath: string): unknown | undefined => {
+    const full = join(iterationDir, relPath);
+    if (!existsSync(full)) return undefined;
+    return JSON.parse(readFileSync(full, "utf-8"));
+  };
+
+  // re/ checks (against augmented ground truth: 19 reqs, 0/2/3 defects, quality 0.892, governance pass)
+  const reqs = tryRead("re/requirements.json") as { requirements?: unknown[] } | undefined;
+  if (reqs) {
     const count = (reqs.requirements ?? []).length;
     checks.push({
-      artifact: "requirements.json",
-      pass: Math.abs(count - 15) <= 2,
-      note: `requirements count = ${count}; ground truth 15 (±2 tolerance)`,
+      artifact: "re/requirements.json",
+      pass: Math.abs(count - 19) <= 3,
+      note: `requirements count = ${count}; ground truth 19 (±3 tolerance)`,
     });
   }
 
-  // Defects: error count must be 0
-  const defectsPath = join(iterationDir, "defects.json");
-  if (existsSync(defectsPath)) {
-    const defects = JSON.parse(readFileSync(defectsPath, "utf-8"));
+  const defects = tryRead("re/defects.json") as { counts?: { error?: number } } | undefined;
+  if (defects) {
     const errorCount = defects.counts?.error ?? -1;
     checks.push({
-      artifact: "defects.json",
+      artifact: "re/defects.json",
       pass: errorCount === 0,
       note: `error count = ${errorCount}; ground truth 0 (block on > 0)`,
     });
   }
 
-  // Quality: overall_score within ±0.05 of 0.873
-  const qualityPath = join(iterationDir, "quality.json");
-  if (existsSync(qualityPath)) {
-    const q = JSON.parse(readFileSync(qualityPath, "utf-8"));
-    const score = q.overall_score ?? -1;
+  const reQuality = tryRead("re/quality.json") as { overall_score?: number } | undefined;
+  if (reQuality) {
+    const score = reQuality.overall_score ?? -1;
     checks.push({
-      artifact: "quality.json",
-      pass: Math.abs(score - 0.873) <= 0.05,
-      note: `overall_score = ${score}; ground truth 0.873 (±0.05)`,
+      artifact: "re/quality.json",
+      pass: Math.abs(score - 0.892) <= 0.05,
+      note: `overall_score = ${score}; ground truth 0.892 (±0.05)`,
     });
   }
 
-  // Governance: verdict must be 'pass'
-  const govPath = join(iterationDir, "governance-report.json");
-  if (existsSync(govPath)) {
-    const gov = JSON.parse(readFileSync(govPath, "utf-8"));
-    const verdict = gov.verdict ?? "(missing)";
+  const reGov = tryRead("re/governance-report.json") as { verdict?: string } | undefined;
+  if (reGov) {
+    const verdict = reGov.verdict ?? "(missing)";
     checks.push({
-      artifact: "governance-report.json",
+      artifact: "re/governance-report.json",
       pass: verdict === "pass",
       note: `verdict = ${verdict}; ground truth 'pass'`,
+    });
+  }
+
+  // arch/ checks (against ground truth: 5 components, no critical cycles, quality 0.871, governance pass)
+  const components = tryRead("arch/component-set.json") as { components?: unknown[] } | undefined;
+  if (components) {
+    const count = (components.components ?? []).length;
+    checks.push({
+      artifact: "arch/component-set.json",
+      pass: count >= 4 && count <= 7,
+      note: `component count = ${count}; ground truth 5 (target 4-7 medium-granularity)`,
+    });
+  }
+
+  const depGraph = tryRead("arch/dependency-graph.json") as { cycles?: { severity?: string }[] } | undefined;
+  if (depGraph) {
+    const criticalCycles = (depGraph.cycles ?? []).filter(c => c.severity === "critical").length;
+    checks.push({
+      artifact: "arch/dependency-graph.json",
+      pass: criticalCycles === 0,
+      note: `critical cycles = ${criticalCycles}; ground truth 0 (block on > 0)`,
+    });
+  }
+
+  const archQuality = tryRead("arch/quality.json") as { overall_score?: number } | undefined;
+  if (archQuality) {
+    const score = archQuality.overall_score ?? -1;
+    checks.push({
+      artifact: "arch/quality.json",
+      pass: Math.abs(score - 0.871) <= 0.10,
+      note: `overall_score = ${score}; ground truth 0.871 (±0.10 — looser due to LLM-judgment dimensions)`,
+    });
+  }
+
+  const archGov = tryRead("arch/governance-report.json") as { verdict?: string } | undefined;
+  if (archGov) {
+    const verdict = archGov.verdict ?? "(missing)";
+    checks.push({
+      artifact: "arch/governance-report.json",
+      pass: verdict === "pass",
+      note: `verdict = ${verdict}; ground truth 'pass'`,
+    });
+  }
+
+  // sec/ checks (against ground truth: STRIDE coverage, GDPR addressed/partial, no critical policy violations)
+  const threat = tryRead("sec/threat-model.json") as { threats?: { category?: string }[] } | undefined;
+  if (threat) {
+    const categories = new Set((threat.threats ?? []).map(t => t.category));
+    const stride = ["S", "T", "R", "I", "D", "E"];
+    const covered = stride.every(c => categories.has(c));
+    checks.push({
+      artifact: "sec/threat-model.json",
+      pass: covered,
+      note: `STRIDE category coverage: ${[...categories].sort().join(",")}; ground truth all 6 (S,T,R,I,D,E)`,
+    });
+  }
+
+  const compliance = tryRead("sec/compliance.json") as { tally?: { gap?: number } } | undefined;
+  if (compliance) {
+    const gaps = compliance.tally?.gap ?? -1;
+    checks.push({
+      artifact: "sec/compliance.json",
+      pass: gaps === 0,
+      note: `GDPR gap count = ${gaps}; ground truth 0 (partial allowed; gap = unaddressed)`,
+    });
+  }
+
+  const policy = tryRead("sec/policy-violations.json") as { tally?: { block?: number } } | undefined;
+  if (policy) {
+    const blocks = policy.tally?.block ?? -1;
+    checks.push({
+      artifact: "sec/policy-violations.json",
+      pass: blocks === 0,
+      note: `block-severity violations = ${blocks}; ground truth 0`,
     });
   }
 
@@ -421,12 +744,15 @@ async function main(): Promise<number> {
 
     for (const step of PIPELINE) {
       process.stderr.write(`  ▶ ${step.name} (skill ${step.skill})\n`);
+      const scopeDir = join(iterationDir, step.scope);
+      mkdirSync(scopeDir, { recursive: true });
       const result = await runStep(client, args.model, step, ctx);
       for (const [filename, content] of Object.entries(result.artifacts)) {
-        writeFileSync(join(iterationDir, filename), JSON.stringify(content, null, 2) + "\n");
-        // Cache in ctx for downstream steps. Map filename → key (mirrors buildUserMessage usage).
-        const key = filename.replace(/\.json$/, "").replace(/-set$/, "s").replace(/-/g, "");
-        ctx.artifacts[key] = content;
+        writeFileSync(join(scopeDir, filename), JSON.stringify(content, null, 2) + "\n");
+        // Cache key: <scope>_<basename-without-hyphens>. e.g. requirements.json
+        // under re/ → re_requirements; buc-set.json under re/ → re_bucset.
+        const basename = filename.replace(/\.json$/, "").replace(/-/g, "");
+        ctx.artifacts[`${step.scope}_${basename}`] = content;
       }
       steps.push({
         name: step.name,

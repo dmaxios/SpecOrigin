@@ -1,0 +1,51 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "integrations": [
+    {
+      "id": "INT-0001",
+      "interface_id": "IFC-0007",
+      "external_system": "Microsoft 365 (company tenant)",
+      "failure_modes": [
+        { "kind": "transient", "description": "M365 token-validation endpoint occasionally returns 5xx during Microsoft service incidents." },
+        { "kind": "boundary-policy", "description": "Token refresh is M365-driven; SimpleStock does not store refresh tokens server-side." }
+      ],
+      "retry_policy": { "strategy": "exponential", "max_attempts": 3, "base_delay_ms": 200, "max_delay_ms": 5000, "jitter": true },
+      "timeout_ms": 5000,
+      "idempotency_strategy": "not-required",
+      "circuit_breaker": { "enabled": true, "failure_threshold": 5, "recovery_window_ms": 60000 },
+      "error_mapping": [
+        { "external_code": "5xx", "internal_action": "retry" },
+        { "external_code": "401", "internal_action": "fail" },
+        { "external_code": "403", "internal_action": "fail" }
+      ],
+      "compensation": "not-applicable",
+      "webhook_design": null,
+      "vendor_specific": true,
+      "lock_in_note": "M365-specific token format and validation endpoint. Vendor lock-in is policy-driven (company SSO standard); ADR recording the choice deferred to Phase 4."
+    },
+    {
+      "id": "INT-0002",
+      "interface_id": "IFC-0008",
+      "external_system": "NetworkShare (SMB / Windows file share)",
+      "failure_modes": [
+        { "kind": "availability", "description": "Share occasionally unmounts or rejects writes during maintenance windows." },
+        { "kind": "race", "description": "Concurrent writes with same filename are possible across runs (mitigated by week-of in filename)." }
+      ],
+      "retry_policy": { "strategy": "exponential", "max_attempts": 5, "base_delay_ms": 1000, "max_delay_ms": 60000, "jitter": true },
+      "timeout_ms": 30000,
+      "idempotency_strategy": "natural-key (filename includes ISO week-of)",
+      "circuit_breaker": { "enabled": false, "rationale": "Weekly cadence + retry budget tolerates single-window outages without circuit-breaking." },
+      "error_mapping": [
+        { "external_code": "share-unavailable", "internal_action": "retry" },
+        { "external_code": "permission-denied", "internal_action": "escalate" },
+        { "external_code": "disk-full", "internal_action": "escalate" }
+      ],
+      "compensation": "manual",
+      "webhook_design": null,
+      "vendor_specific": false,
+      "lock_in_note": null
+    }
+  ]
+}

@@ -33,10 +33,20 @@ Atomicity is a methodology judgment with inherent variance. The atomicity rule (
 
 ## What this fixture is *not*
 
-- Not the only fixture for Phase 1 measurement — Phase 5 adds two more (a brownfield refinement and a pure architecture-design slice). This is the v1 baseline.
+- Not the only fixture for Phase 1+ measurement — Phase 5 adds two more (a brownfield refinement and a pure architecture-design slice). This is the v1 baseline.
 - Not a real SDLC artifact — the Halberd Trading scenario is invented for this fixture.
-- Not a Phase 2+ fixture — no `arch/` or `sec/` artifacts are expected here. The privacy-note source exists to fire one consultation trigger; Phase 2 will land actual `sec/*` skills against the same fixture.
+
+## Cross-scope ground truth
+
+The same fixture is the input for arch/ and sec/ stages downstream. Per-scope ground truth lives in sibling directories:
+
+- [`spor/artifacts/arch/demo-fixture/`](../../arch/demo-fixture/) — 5 components, 5 entities, 8 interfaces, 6 fitness functions, dependency graph, integration designs, quality 0.871, governance pass.
+- [`spor/artifacts/sec/demo-fixture/`](../../sec/demo-fixture/) — STRIDE threat model, GDPR compliance, policy violations.
+
+A Phase 3 cross-scope E2E run produces all three sets in one approved plan; the meta-orchestrator chains `re/planner` → `arch/planner` with `sec/planner` consulted on declared triggers (per the meta's *Cross-scope planning* and *Backward signals* sections).
 
 ## Cross-planner consultation expectation
 
-Per the `re/planner` trigger rules, the GDPR mention in `privacy-note.md` should fire a `re/planner → sec/planner` consultation. In Phase 1 (with no `sec/*` skills authored), the expected response is a `warning` verdict with a recommendation to defer threat modeling to Phase 2. The consultation event itself should appear in the `metadata.consulted_planners` of the `PlannerOutput` for this run.
+Per the `re/planner` trigger rules, the GDPR mention in `privacy-note.md` should fire a `re/planner → sec/planner` consultation. The consultation event appears in the `metadata.consulted_planners` of the `PlannerOutput` for this run.
+
+In a Phase 3 E2E run, `arch/planner` *also* fires its own consultation triggers (external integration to M365, data-residency constraint, RBAC design) — both consultations should appear in the composed plan's `metadata.consulted_planners`.

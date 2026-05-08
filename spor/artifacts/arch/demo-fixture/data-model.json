@@ -1,0 +1,94 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "entities": [
+    {
+      "id": "ENT-0001",
+      "name": "Sku",
+      "owner_component_id": "CMP-0001",
+      "lifecycle": "mutable",
+      "attributes": [
+        { "name": "sku_id", "type": "string", "required": true, "notes": "Stable identifier; assigned on creation." },
+        { "name": "current_stock", "type": "integer", "required": true, "notes": "Derived from InventoryEvent stream." },
+        { "name": "reorder_threshold", "type": "integer", "required": false, "notes": "Optional; below-threshold display depends on it." }
+      ],
+      "derived_from": []
+    },
+    {
+      "id": "ENT-0002",
+      "name": "InventoryEvent",
+      "owner_component_id": "CMP-0001",
+      "lifecycle": "append-only",
+      "attributes": [
+        { "name": "event_id", "type": "string", "required": true, "notes": "Stable identifier." },
+        { "name": "event_kind", "type": "string", "required": true, "notes": "receive | ship | write-off." },
+        { "name": "sku_id", "type": "string", "required": true },
+        { "name": "count_delta", "type": "integer", "required": true, "notes": "Positive for receive; negative for ship/write-off." },
+        { "name": "reason", "type": "string", "required": false, "notes": "Required for write-off; optional otherwise." },
+        { "name": "supplier_assignment_id", "type": "string", "required": false, "notes": "Required for receive (which supplier delivered)." },
+        { "name": "occurred_at", "type": "datetime", "required": true },
+        { "name": "actor_id", "type": "string", "required": true, "notes": "From AuthGateway." }
+      ],
+      "derived_from": []
+    },
+    {
+      "id": "ENT-0003",
+      "name": "Supplier",
+      "owner_component_id": "CMP-0002",
+      "lifecycle": "mutable",
+      "attributes": [
+        { "name": "supplier_id", "type": "string", "required": true },
+        { "name": "name", "type": "string", "required": true },
+        { "name": "contact_name", "type": "string", "required": false, "notes": "GDPR personal data; subject to right-to-erasure." },
+        { "name": "contact_email", "type": "string", "required": false, "notes": "GDPR personal data." },
+        { "name": "contact_phone", "type": "string", "required": false, "notes": "GDPR personal data." },
+        { "name": "status", "type": "string", "required": true, "notes": "active | deactivated." }
+      ],
+      "derived_from": []
+    },
+    {
+      "id": "ENT-0004",
+      "name": "SupplierAssignment",
+      "owner_component_id": "CMP-0002",
+      "lifecycle": "append-only",
+      "attributes": [
+        { "name": "assignment_id", "type": "string", "required": true },
+        { "name": "sku_id", "type": "string", "required": true },
+        { "name": "supplier_id", "type": "string", "required": true },
+        { "name": "assigned_at", "type": "datetime", "required": true },
+        { "name": "deactivated_at", "type": "datetime", "required": false, "notes": "null while active; set when supplier swapped." }
+      ],
+      "derived_from": []
+    },
+    {
+      "id": "ENT-0005",
+      "name": "AuditLogEntry",
+      "owner_component_id": "CMP-0005",
+      "lifecycle": "append-only",
+      "attributes": [
+        { "name": "entry_id", "type": "string", "required": true },
+        { "name": "actor_id", "type": "string", "required": true },
+        { "name": "action", "type": "string", "required": true, "notes": "Free-text description (component + verb)." },
+        { "name": "target_kind", "type": "string", "required": true },
+        { "name": "target_id", "type": "string", "required": true },
+        { "name": "before", "type": "object", "required": false, "notes": "Prior state for mutations; null for creates." },
+        { "name": "after", "type": "object", "required": false, "notes": "Post state; null for deletes." },
+        { "name": "occurred_at", "type": "datetime", "required": true }
+      ],
+      "derived_from": []
+    }
+  ],
+  "relationships": [
+    { "id": "REL-0001", "from_entity": "ENT-0002", "to_entity": "ENT-0001", "cardinality": "N:1", "lifecycle_rule": "restrict-delete" },
+    { "id": "REL-0002", "from_entity": "ENT-0004", "to_entity": "ENT-0001", "cardinality": "N:1", "lifecycle_rule": "restrict-delete" },
+    { "id": "REL-0003", "from_entity": "ENT-0004", "to_entity": "ENT-0003", "cardinality": "N:1", "lifecycle_rule": "restrict-delete" },
+    { "id": "REL-0004", "from_entity": "ENT-0002", "to_entity": "ENT-0004", "cardinality": "N:1", "lifecycle_rule": "nullify" }
+  ],
+  "cross_component_data_flows": [
+    { "from_component": "CMP-0003", "to_component": "CMP-0001", "entities": ["ENT-0001", "ENT-0002"], "consistency": "strong", "rationale": "Reports must reflect inventory at the moment of generation (RE-0019); no cached reads." },
+    { "from_component": "CMP-0003", "to_component": "CMP-0002", "entities": ["ENT-0003", "ENT-0004"], "consistency": "strong", "rationale": "Current supplier breakdown in weekly report requires live SupplierAssignment state." },
+    { "from_component": "CMP-0001", "to_component": "CMP-0002", "entities": ["ENT-0004"], "consistency": "strong", "rationale": "Deactivation guard (RE-0008) requires live assignment state when InventoryService asks 'can this supplier be deactivated?'." },
+    { "from_component": "*", "to_component": "CMP-0005", "entities": ["ENT-0005"], "consistency": "eventual", "rationale": "Audit log writes are non-blocking; brief lag acceptable." }
+  ]
+}

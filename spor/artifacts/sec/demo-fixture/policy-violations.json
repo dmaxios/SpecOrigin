@@ -1,0 +1,29 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "checked_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "policy_set": { "version": "1.0.0", "source": "default" },
+  "verdict": "warn",
+  "violations": [
+    {
+      "id": "SPV-0001",
+      "policy_id": "SP-LEAST-PRIVILEGE",
+      "severity": "warn",
+      "target_artifact": "spor/artifacts/arch/demo-fixture/interfaces.json",
+      "target_ref": "IFC-0006 (appendAuditLogEntry)",
+      "description": "auth_required: 'authenticated' is broader than necessary — every authenticated user can write to the audit log. Audit-log integrity benefits from limiting write access to a service principal (or at minimum, requiring 'role:Ops|Finance|Admin').",
+      "recommended_remediation": "Tighten IFC-0006 auth_required to a service-principal or to an explicit role allowlist; document the change in an arch/decision-record."
+    },
+    {
+      "id": "SPV-0002",
+      "policy_id": "SP-SECRET-DETECTION-CONFIGURED",
+      "severity": "warn",
+      "target_artifact": "configs/sec/",
+      "target_ref": "missing",
+      "description": "No sec/secret-scan configuration is present in configs/sec/. Operational readiness gap: secret-scan should be configured before any code lands.",
+      "recommended_remediation": "Author configs/sec/secret-scan.yaml with the project's chosen tool (gitleaks default) and ruleset reference. Phase 4 deliverable; surfaces here as a v1.1+ readiness item."
+    }
+  ],
+  "tally": { "block": 0, "warn": 2, "info": 0 },
+  "summary_note": "No block-severity policy violations. Two warnings — one is a real least-privilege tightening on IFC-0006 (audit log writers should be service-scoped, not user-scoped); the other is operational readiness (sec/secret-scan config not yet present in configs/sec/). Neither blocks promotion; both worth addressing before production."
+}

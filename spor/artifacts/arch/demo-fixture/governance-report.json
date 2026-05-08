@@ -1,0 +1,25 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "checked_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "policy_set": { "version": "1.0.0", "source": "default" },
+  "verdict": "pass",
+  "policies": [
+    { "id": "GA-COVERAGE",           "severity": "block", "result": "pass", "evidence": { "functional_requirements": 13, "owned": 13, "ratio": 1.0 } },
+    { "id": "GA-INTERFACE-COVERAGE", "severity": "block", "result": "pass", "evidence": { "edges_with_contract": 8, "total_edges": 8 } },
+    { "id": "GA-NO-CRITICAL-CYCLES", "severity": "block", "result": "pass", "evidence": { "critical_cycle_count": 0 } },
+    { "id": "GA-NO-ORPHANS",         "severity": "block", "result": "pass", "evidence": { "orphan_count": 0, "system_entry_points": ["CMP-0003"], "system_sinks": ["CMP-0005"] } },
+    { "id": "GA-FITNESS-COVERAGE",   "severity": "block", "result": "pass", "evidence": { "non_functional_with_fitness": 3, "non_functional_total": 3, "constraints_with_fitness_or_review": 3, "constraints_total": 3 } },
+    { "id": "GA-IDEMPOTENCY",        "severity": "block", "result": "pass", "evidence": { "async_contracts": 1, "async_with_idempotency": 1 } },
+    { "id": "GA-EXTERNAL-DESIGN",    "severity": "block", "result": "pass", "evidence": { "external_contracts": 2, "with_integration_design": 2 } },
+    { "id": "GA-DATA-OWNERSHIP",     "severity": "block", "result": "pass", "evidence": { "entities": 5, "single_owner": 5 } },
+    { "id": "GA-QUALITY-FLOOR",      "severity": "block", "result": "pass", "evidence": { "score": 0.871, "threshold": 0.65 } },
+    { "id": "GA-ADR-PRESENT",        "severity": "warn",  "result": "warn", "evidence": { "adr_count": 0, "expected_min": 1, "note": "Demo-fixture has no ADRs at ground-truth time; M365 lock-in and async-audit-log choices warrant ADRs in a real run." } },
+    { "id": "GA-VENDOR-LOCK-FLAG",   "severity": "warn",  "result": "warn", "evidence": { "vendor_specific_integrations": 1, "with_adr": 0 } }
+  ],
+  "warnings": [
+    { "policy": "GA-ADR-PRESENT", "note": "Real SpecOrigin runs against this fixture should record ADRs for the M365 SSO lock-in (driven by company SSO standard) and for the async-command audit-log dispatch (sync-vs-async tradeoff)." },
+    { "policy": "GA-VENDOR-LOCK-FLAG", "note": "M365 integration is flagged vendor_specific:true in integrations.json; the corresponding ADR is the same one missing from GA-ADR-PRESENT." }
+  ],
+  "summary": "Verdict: pass. 9 of 11 policies pass on substance; 2 warning policies fire because the demo-fixture is hand-authored without ADRs. A real SpecOrigin run that includes arch/decision-record actions should clear both warnings. No block-severity failures."
+}

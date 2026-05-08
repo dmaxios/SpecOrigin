@@ -1,0 +1,60 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "requirements_path": "spor/artifacts/re/demo-fixture/requirements.json",
+  "bucs_path": "spor/artifacts/re/demo-fixture/buc-set.json",
+  "target_granularity": "medium",
+  "components": [
+    {
+      "id": "CMP-0001",
+      "name": "InventoryService",
+      "responsibility": "System-of-record for SKUs and inventory events (receipts, shipments, write-offs); exposes current stock, accepts mutation operations, enforces correction-window policies.",
+      "owned_requirement_ids": ["RE-0001", "RE-0002", "RE-0003", "RE-0004", "RE-0006", "RE-0009", "RE-0016"],
+      "consumes_requirement_ids": ["RE-0010", "RE-0011", "RE-0012", "RE-0013", "RE-0014", "RE-0019"],
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "data_owned": ["ENT-0001", "ENT-0002"]
+    },
+    {
+      "id": "CMP-0002",
+      "name": "SupplierRegistry",
+      "responsibility": "System-of-record for suppliers and supplier-SKU assignment lineage; enforces single-active-supplier-per-SKU cardinality and assignment-history retention; surfaces affected-SKU lists for deactivation flows.",
+      "owned_requirement_ids": ["RE-0007", "RE-0008", "RE-0015", "RE-0017"],
+      "consumes_requirement_ids": ["RE-0010", "RE-0011", "RE-0012", "RE-0013", "RE-0014"],
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "data_owned": ["ENT-0003", "ENT-0004"]
+    },
+    {
+      "id": "CMP-0003",
+      "name": "ReportGenerator",
+      "responsibility": "Generates the scheduled weekly finance report (Monday 10:00 SLA) and on-demand CSV exports; reads live data (no cache) from InventoryService and SupplierRegistry.",
+      "owned_requirement_ids": ["RE-0005", "RE-0018", "RE-0019"],
+      "consumes_requirement_ids": ["RE-0010", "RE-0011", "RE-0012", "RE-0013", "RE-0014"],
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "data_owned": []
+    },
+    {
+      "id": "CMP-0004",
+      "name": "AuthGateway",
+      "responsibility": "Authenticates users via Microsoft 365 SSO; enforces RBAC (Ops / Finance / Admin) on every inbound request; refuses local accounts and client-side credential storage.",
+      "owned_requirement_ids": ["RE-0010", "RE-0011"],
+      "consumes_requirement_ids": ["RE-0012"],
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "data_owned": []
+    },
+    {
+      "id": "CMP-0005",
+      "name": "AuditLogService",
+      "responsibility": "Append-only audit log for every data mutation across components; enforces 7-year retention; records right-to-erasure events even when contact data is deleted.",
+      "owned_requirement_ids": ["RE-0012"],
+      "consumes_requirement_ids": ["RE-0014"],
+      "interfaces_in": [],
+      "interfaces_out": [],
+      "data_owned": ["ENT-0005"]
+    }
+  ]
+}
