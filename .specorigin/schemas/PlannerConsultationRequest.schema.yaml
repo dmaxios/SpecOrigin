@@ -1,0 +1,82 @@
+# PlannerConsultationRequest — request payload sent from a primary planner to a
+# consulted planner under SpecOrigin's cross-planner consultation contract.
+#
+# Authoritative reference: ADR-001 §Cross-Planner-Consultation.
+#
+# Cross-file references resolve into PlannerOutput.schema.yaml for shared definitions
+# (PlannerId, ActionId, Action).
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:PlannerConsultationRequest:1"
+title: PlannerConsultationRequest
+description: >
+  Request payload sent from a primary planner to a consulted planner. The primary
+  emits this when one of its declared trigger rules fires; the consulted planner
+  responds with a PlannerConsultationResponse. 1-hop recursion cap: a consulted
+  planner cannot consult further.
+type: object
+required: [from, to, intent, draft_actions, question, metadata]
+additionalProperties: false
+
+properties:
+  from:
+    $ref: "PlannerOutput.schema.yaml#/$defs/PlannerId"
+    description: Identifier of the primary (consulting) planner.
+
+  to:
+    $ref: "PlannerOutput.schema.yaml#/$defs/PlannerId"
+    description: Identifier of the consulted planner.
+
+  intent:
+    type: string
+    description: >
+      One-paragraph statement of what the primary is trying to accomplish. Gives
+      the consulted planner enough context to recommend without reproducing the
+      whole user goal.
+    minLength: 1
+
+  draft_actions:
+    type: array
+    description: >
+      The primary's current draft action list at the time of consultation. Lets
+      the consulted planner see what's already planned and recommend additions or
+      modifications rather than duplicating.
+    minItems: 0
+    items:
+      $ref: "PlannerOutput.schema.yaml#/$defs/Action"
+
+  question:
+    type: string
+    description: >
+      Specific question the primary is asking. Narrower than `intent`; should be
+      answerable by the consulted planner's recommended_actions and rationale.
+    minLength: 1
+
+  triggers_fired:
+    type: array
+    description: >
+      Declarative trigger names that fired and led to this consultation. Used for
+      telemetry and to validate that consultation triggers aren't firing
+      defensively. Empty for non-trigger-based consultations (rare).
+    default: []
+    items:
+      type: string
+      minLength: 1
+
+  metadata:
+    type: object
+    description: Request metadata. Extensible.
+    required: [requested_at]
+    additionalProperties: true
+    properties:
+      requested_at:
+        type: string
+        format: date-time
+        description: ISO-8601 timestamp the request was emitted.
+      run_id:
+        type: string
+        description: Run identifier this consultation is happening within (when known).
+      primary_version:
+        type: string
+        description: Semver of the primary planner at request time.
+        pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"

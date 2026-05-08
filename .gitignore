@@ -1,0 +1,18 @@
+.DS_Store
+
+tmp/*
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+
+# Test fixtures regenerate their runtime targets on every smoke-test run.
+tests/fixtures/*/.github/
+tests/fixtures/*/.claude/
+
+# Pre-clean-room working drafts. Kept local for the author's reference only;
+# these contain proprietary lineage references and are deliberately not tracked
+# (per ADR-001 §Clean-Room-Scope).
+docs/decisions/drafts/

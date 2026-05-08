@@ -1,0 +1,32 @@
+---
+description: Dispatch skills against an approved plan.
+allowed-tools:
+- Agent
+- Read
+- Write
+- Bash
+---
+# `/specorigin:execute`
+
+Dispatch the skills in an approved `PlannerOutput` against the project. Honours the action ordering and `dependencies[]` declared by the planner; fires inline cross-cutting gates per the configured policy.
+
+## Procedure
+
+1. Locate the approved plan (default: most recent `spor/runs/<run-id>/plan.json`; or accept `--plan PATH`).
+2. Validate the plan against `schemas/PlannerOutput.schema.yaml`. Refuse to proceed if invalid.
+3. For each `action` in `actions[]`, in dependency-respecting order:
+   - Resolve the skill reference (`<scope>/<name>`) to a SKILL.md under `.specorigin/skills/`.
+   - Decide dispatch mode:
+     - **Inline** when the skill is light (per its `When to Use` / `Prerequisites`).
+     - **Single-shot subagent** when the skill is heavy (large input volume or independent context budget needed).
+     - **Parallel subagent replicas** when the skill processes N independent input units (orchestrator-dispatched fan-out, not within-skill).
+   - Pass `parameters` per the skill's input schema.
+   - Record the skill's output to `spor/runs/<run-id>/<scope>/<action-id>/`.
+4. After each action completes, fire any inline gates declared in the plan's `gates[]` (e.g., security sidecar). On `veto` verdict, pause execution and re-invoke the relevant scope-planner with veto context for a replan; do not proceed without user approval of the revised plan.
+5. On `failure` after `max_attempts`, emit a structured error per the skill's `Error Handling` section and stop.
+6. On full completion, emit a run summary to `spor/runs/<run-id>/summary.md`.
+
+## Notes
+
+- The meta-orchestrator never carries scope-specific reasoning during execution. If a skill asks for a decision the action did not parameterize, the meta requests a planner re-invocation rather than improvising.
+- `--dry-run` flag (not yet wired) will simulate dispatch without invoking skills, for plan inspection.

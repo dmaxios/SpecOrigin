@@ -1,0 +1,42 @@
+# SpecOrigin framework defaults.
+#
+# Cross-scope settings consumed by the meta-orchestrator, planners, and the build
+# step. Per ADR-001 §Design-Principles-Reference (configuration-driven), values
+# that could sensibly differ across projects live here, not hardcoded in code or
+# prompts.
+#
+# Schema: see schemas/SpecoriginConfig.schema.yaml (added in Phase 1+).
+
+version: "1"
+
+# Prompt-size caps (CI-enforced; see ADR-001 §Roles-and-contracts).
+caps:
+  meta_orchestrator:
+    target_lines: 250
+    hard_lines: 400
+  scope_planner:
+    target_lines: 200
+
+# Token-savings gates (Phase 1 / Phase 3 measurement).
+# Net of planner envelope cost. Floors are gate predicates; stretch is reach goals.
+token_gates:
+  phase_1_floor: 0.30
+  phase_1_stretch: 0.50
+  phase_3_floor: 0.50
+  phase_3_stretch: 0.65
+
+# Cross-planner consultation policy.
+consultation:
+  recursion_hops: 1                     # 1-hop limit per ADR-001 §Cross-Planner-Consultation
+  default_verdict_on_timeout: warning   # if a consulted planner doesn't respond, primary proceeds with warning
+
+# Uniform retry / error policy (applied to all skill dispatches).
+retry:
+  max_attempts: 2
+  backoff_seconds: [1, 4]
+
+# Default scope set for v1.
+scopes:
+  v1: [re, arch, sec]
+  v2: [dev, qa]
+  v3: [ux, pm]

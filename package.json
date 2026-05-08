@@ -1,0 +1,31 @@
+{
+  "name": "specorigin",
+  "version": "0.0.0-phase0",
+  "private": true,
+  "description": "Runtime-neutral, spec-driven SDLC framework (working name; final naming deferred to Phase 6).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsx .specorigin/scripts/build.ts",
+    "build:check": "tsx .specorigin/scripts/build.ts --check",
+    "watch": "tsx .specorigin/scripts/watch.ts",
+    "validate:schemas": "tsx .specorigin/scripts/validate-schemas.ts",
+    "smoke": "tsx tests/build-smoke.ts",
+    "typecheck": "tsc --noEmit",
+    "ci": "npm run typecheck && npm run validate:schemas && npm run build:check && npm run smoke"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "glob": "^11.0.0",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,44 @@
+# Build config for the hello-world smoke-test fixture.
+# Mirrors the framework default; pins outputs into the fixture directory so the
+# smoke test can assert dual-runtime equivalence in isolation.
+
+version: "1"
+
+targets:
+  copilot:
+    root: .github
+    paths:
+      meta: agents
+      planners: agents
+      skills: skills
+      commands: prompts
+      instructions: instructions
+    file_extensions:
+      meta: .agent.md
+      planners: .agent.md
+      skills: SKILL.md
+      commands: .prompt.md
+  claude:
+    root: .claude
+    paths:
+      meta: agents
+      planners: agents
+      skills: skills
+      commands: commands
+    file_extensions:
+      meta: .md
+      planners: .md
+      skills: SKILL.md
+      commands: .md
+
+tool_vocabulary:
+  read:
+    copilot: read_file
+    claude: Read
+  bash:
+    copilot: run_in_terminal
+    claude: Bash
+
+copilot_managed_subpaths_only: true
+copilot_excludes: []
+claude_excludes: []

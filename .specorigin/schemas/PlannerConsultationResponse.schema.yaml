@@ -1,0 +1,90 @@
+# PlannerConsultationResponse — response payload returned from a consulted planner
+# to a primary under SpecOrigin's cross-planner consultation contract.
+#
+# Authoritative reference: ADR-001 §Cross-Planner-Consultation.
+#
+# Cross-file references resolve into PlannerOutput.schema.yaml.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:PlannerConsultationResponse:1"
+title: PlannerConsultationResponse
+description: >
+  Response payload returned from a consulted planner to the primary that consulted
+  it. Carries recommended actions, rationale, and a verdict. The primary integrates
+  the response into its own PlannerOutput before composing the final action list.
+type: object
+required: [from, to, recommended_actions, rationale, verdict, metadata]
+additionalProperties: false
+
+properties:
+  from:
+    $ref: "PlannerOutput.schema.yaml#/$defs/PlannerId"
+    description: Identifier of the consulted planner (the responder).
+
+  to:
+    $ref: "PlannerOutput.schema.yaml#/$defs/PlannerId"
+    description: Identifier of the primary planner (the original requester).
+
+  recommended_actions:
+    type: array
+    description: >
+      Actions the consulted planner recommends adding to the primary's plan.
+      Empty when the consultation produces no concrete action recommendation
+      (e.g., a `proceed` verdict on a trigger that turned out not to apply).
+    minItems: 0
+    items:
+      $ref: "PlannerOutput.schema.yaml#/$defs/Action"
+
+  rationale:
+    type: string
+    description: >
+      Human-readable explanation of why these actions are recommended (or why
+      none are). Carried into the primary's plan rationale for traceability.
+    minLength: 1
+
+  verdict:
+    type: string
+    description: >
+      The consulted planner's overall judgment on whether the primary may proceed.
+      `proceed` = no concerns; integrate recommended_actions if any.
+      `warning` = concerns documented in rationale; primary may proceed but should
+        consider remediation.
+      `veto` = hard concern; primary cannot proceed without addressing the
+        underlying issue. Triggers a replan.
+    enum: [proceed, warning, veto]
+
+  veto_reason:
+    type: string
+    description: >
+      Required when verdict == `veto`. Explains the hard concern in terms the
+      primary can act on (e.g., "data sensitivity classification missing — block
+      until threat model exists").
+    minLength: 1
+
+  metadata:
+    type: object
+    description: Response metadata. Extensible.
+    required: [responded_at]
+    additionalProperties: true
+    properties:
+      responded_at:
+        type: string
+        format: date-time
+        description: ISO-8601 timestamp the response was emitted.
+      consulted_planner_version:
+        type: string
+        description: Semver of the consulted planner at response time.
+        pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+      run_id:
+        type: string
+        description: Run identifier this consultation is happening within (when known).
+
+# Conditional requirement: veto_reason is required when verdict == veto.
+allOf:
+  - if:
+      properties:
+        verdict:
+          const: veto
+      required: [verdict]
+    then:
+      required: [veto_reason]

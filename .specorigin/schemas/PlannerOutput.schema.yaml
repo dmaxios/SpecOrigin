@@ -1,0 +1,152 @@
+# PlannerOutput — common output shape that all SpecOrigin scope-planners emit at PLAN time.
+#
+# Authoritative reference: ADR-001 §Roles-and-contracts, §Cross-Planner-Consultation,
+# §Workflows-as-Planner-Output. WorkflowDescriptor is the frozen subset of this schema.
+#
+# Shared definitions (Action, PlannerId, ActionId) live under $defs and are referenced
+# from sibling schemas via cross-file $ref.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:PlannerOutput:1"
+title: PlannerOutput
+description: >
+  Common output shape that all scope-planners emit at PLAN time. Carries the ordered
+  action list, any open clarifications, the planner's self-assessed confidence, and
+  emission metadata. Composed cross-scope by the meta-orchestrator before PLAN & APPROVE.
+type: object
+required: [planner, actions, confidence, metadata]
+additionalProperties: false
+
+properties:
+  planner:
+    $ref: "#/$defs/PlannerId"
+    description: Identifier of the emitting planner.
+
+  actions:
+    type: array
+    description: Ordered list of skill invocations the planner recommends.
+    minItems: 0
+    items:
+      $ref: "#/$defs/Action"
+
+  clarifications_needed:
+    type: array
+    description: >
+      Open questions the planner cannot resolve without user input. Empty when the
+      planner has no blocking ambiguity. Live-only — dropped when frozen to a
+      WorkflowDescriptor.
+    default: []
+    items:
+      type: object
+      required: [question]
+      additionalProperties: false
+      properties:
+        question:
+          type: string
+          minLength: 1
+          description: Human-readable question to surface to the user.
+        blocks:
+          type: array
+          description: Action ids that cannot proceed until this clarification is resolved.
+          default: []
+          items:
+            $ref: "#/$defs/ActionId"
+
+  confidence:
+    type: object
+    description: >
+      Planner's self-assessed confidence in the plan. Live-only — dropped when frozen
+      to a WorkflowDescriptor.
+    required: [score, signals]
+    additionalProperties: false
+    properties:
+      score:
+        type: number
+        minimum: 0
+        maximum: 1
+        description: Confidence score in [0, 1].
+      signals:
+        type: array
+        description: Short human-readable reasons that drove the score (positive or negative).
+        items:
+          type: string
+          minLength: 1
+
+  metadata:
+    type: object
+    description: Emission metadata. Extensible — additional fields are permitted.
+    required: [planner_version, emitted_at]
+    additionalProperties: true
+    properties:
+      planner_version:
+        type: string
+        description: Semver of the planner file at the time of emission.
+        pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+      emitted_at:
+        type: string
+        format: date-time
+        description: ISO-8601 timestamp of emission.
+      run_id:
+        type: string
+        description: Run identifier this plan was emitted into (when known).
+      consulted_planners:
+        type: array
+        description: Other planners this primary consulted to compose the plan.
+        default: []
+        items:
+          $ref: "#/$defs/PlannerId"
+
+$defs:
+
+  PlannerId:
+    type: string
+    description: >
+      Planner identifier in `<scope>/planner` form, optionally with a sub-specialist
+      suffix (e.g., `re/planner`, `arch/planner-greenfield`).
+    pattern: "^[a-z]+/planner(-[a-z][a-z0-9-]*)?$"
+
+  ActionId:
+    type: string
+    description: Stable action identifier. Lowercase, hyphen/underscore separated.
+    pattern: "^[a-z][a-z0-9_-]*$"
+
+  Action:
+    type: object
+    description: >
+      A single skill invocation in a planner's action list. Shared between
+      PlannerOutput and WorkflowDescriptor.
+    required: [id, skill, rationale]
+    additionalProperties: false
+    properties:
+      id:
+        $ref: "#/$defs/ActionId"
+        description: Stable action id; used as a dependency target by other actions.
+      skill:
+        type: string
+        description: Skill reference in `<scope>/<name>` form (e.g., `re/extract-requirements`).
+        pattern: "^[a-z]+/[a-z][a-z0-9-]*$"
+      parameters:
+        type: object
+        description: >
+          Free-form skill inputs. Validated against the skill's own input schema at
+          dispatch time, not here.
+        default: {}
+        additionalProperties: true
+      dependencies:
+        type: array
+        description: >
+          Action ids that must complete successfully before this action runs. Empty
+          for actions that have no upstream dependency.
+        default: []
+        items:
+          $ref: "#/$defs/ActionId"
+      rationale:
+        type: string
+        description: Human-readable explanation of why this action is in the plan.
+        minLength: 1
+      when:
+        type: string
+        description: >
+          Optional condition expression evaluated at dispatch time. Reserved for
+          conditional branching (e.g., `$prev.severity == "critical"`). Empty in v1
+          plans unless explicitly used.

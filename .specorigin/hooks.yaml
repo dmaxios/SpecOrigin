@@ -1,0 +1,15 @@
+# SpecOrigin canonical hook declarations.
+#
+# Hooks are runtime-tagged where the lifecycle differs irreducibly between Copilot
+# Agent Mode and Claude Code (per ADR-001 §Runtime-Neutrality). The build step
+# honors `runtime: copilot-only` / `runtime: claude-only` tags and emits hooks
+# only into the matching runtime's settings.
+#
+# Default `runtime: both` — the build step emits the hook into both runtimes,
+# translating the lifecycle event name via the vocabulary table.
+#
+# Schema: see schemas/Hooks.schema.yaml (added in Phase 1+ when hooks accumulate).
+# Phase 0 stub — no hooks declared yet.
+
+version: "1"
+hooks: []
