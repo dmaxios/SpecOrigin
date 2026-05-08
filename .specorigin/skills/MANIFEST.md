@@ -13,8 +13,8 @@ The meta-orchestrator and scope-planners read this file to discover what is avai
 | `sec/planner`    | Stateless planner for security. Primary for standalone reviews; consulted from `re/`+`arch/`. | Phase 2       |
 | `dev/planner`    | Stateless planner for the development scope. Consults `arch/planner` and `sec/planner` on triggers. | v2            |
 | `qa/planner`     | Stateless planner for the quality-assurance scope. Consults `dev/planner` and `sec/planner`.  | v2            |
-| `ux/planner`     | User-experience scope planner.                                                                | v3 (deferred) |
-| `pm/planner`     | Project-management scope planner.                                                             | v3 (deferred) |
+| `ux/planner`     | Stateless planner for the user-experience scope. Consults `re/`, `arch/`, `qa/` on triggers.  | v3            |
+| `pm/planner`     | Stateless planner for the project-management scope. Consults all v1+v2 planners cross-cuttingly. | v3         |
 
 ## Skills
 
@@ -84,9 +84,34 @@ The meta-orchestrator and scope-planners read this file to discover what is avai
 | `qa/governance-check`       | Final gate: coverage thresholds, criterion completeness, regression-set health, configured policy gates.          | v2     |
 | `qa/clarification-handler`  | Resolve outstanding QA-scope clarifications; update affected qa/ artifacts.                                       | v2     |
 
-### v3 scopes
+### `ux/` — user experience
 
-*`ux/`, `pm/` (v3) — deferred. Architecture supports them from day 1 per ADR-001 §Roles-and-contracts; implementation phased.*
+| Skill                          | Description                                                                                                       | Status |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| `ux/research-plan`             | Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors.                            | v3     |
+| `ux/personas`                  | Synthesize personas from research + requirements; ground each persona in evidence.                                | v3     |
+| `ux/journey-map`               | Map end-to-end user journeys derived from BUCs + personas, with pain points and opportunities.                    | v3     |
+| `ux/information-architecture`  | Define IA (taxonomy, navigation, content model) anchored on BUCs.                                                 | v3     |
+| `ux/interaction-design`        | Specify interaction patterns and component states for user-facing components.                                     | v3     |
+| `ux/wireframe-spec`            | Specify low-fidelity wireframes (page-level layout, content blocking) per IA entry point.                         | v3     |
+| `ux/clickdummy-spec`           | Specify clickable prototype scenarios (click paths, transitions) per critical-path journey.                       | v3     |
+| `ux/accessibility-spec`        | WCAG-aligned accessibility requirements per component / interaction.                                              | v3     |
+| `ux/usability-test-plan`       | Plan usability testing against acceptance criteria, journey maps, and personas.                                   | v3     |
+| `ux/governance-check`          | Final gate: persona evidence, journey coverage, IA traceability, accessibility coverage.                          | v3     |
+| `ux/clarification-handler`     | Resolve outstanding UX-scope clarifications; update affected ux/ artifacts.                                       | v3     |
+
+### `pm/` — project management
+
+| Skill                          | Description                                                                                                       | Status |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| `pm/charter`                   | Project charter (purpose, scope, stakeholders, communication plan, high-level objectives).                        | v3     |
+| `pm/stakeholder-map`           | Detailed stakeholder analysis (RACI assignments, power-interest grid, communication preferences).                 | v3     |
+| `pm/risk-register`             | Identify project risks (technical, schedule, security, compliance, organizational) + mitigation strategies.       | v3     |
+| `pm/schedule`                  | Derive project schedule (milestones, critical path, buffer allocation) from dev PRP + risk register.              | v3     |
+| `pm/decision-log`              | Record project-management decisions with rationale and outcome traceability.                                      | v3     |
+| `pm/status-report`             | Author status report template + cadence; produce reports against the template per cadence.                        | v3     |
+| `pm/governance-check`          | Final gate: charter completeness, RACI sanity, risk coverage, schedule viability.                                 | v3     |
+| `pm/clarification-handler`     | Resolve outstanding PM-scope clarifications; update affected pm/ artifacts.                                       | v3     |
 
 ## Update protocol
 

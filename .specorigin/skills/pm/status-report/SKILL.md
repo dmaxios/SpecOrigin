@@ -1,0 +1,99 @@
+---
+name: pm/status-report
+description: Author status report template + cadence; produce a single status report when invoked with current state.
+---
+
+# `pm/status-report`
+
+## When to Use
+
+Use this skill at project bootstrap (`scope: template`) to author the status report template + cadence, then on each reporting cadence (`scope: report`) to produce the actual status report from current run state. Templates are stable; reports are produced repeatedly against the same template.
+
+Do **not** use this skill for stand-alone executive summaries (those have different audience + length conventions) or for retrospectives (different artifact, different cadence).
+
+## Prerequisites
+
+- `parameters.run_id` — active run id.
+- `parameters.scope` — `template | report`.
+- `parameters.charter_path` — `ProjectCharter`.
+- `parameters.stakeholder_map_path` — for audience targeting.
+
+For `scope: report`:
+- `parameters.schedule_path` — `pm/schedule.json` (milestones to report against).
+- `parameters.risk_register_path` — `pm/risk-register.json` (risk status changes since last report).
+- `parameters.decision_log_path` — `pm/decision-log.json` (new decisions in the period).
+- `parameters.period_start` + `parameters.period_end` — date bounds for this report.
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+## Skill Execution
+
+**Methodology** — derived from public-domain status-report patterns: traffic-light reporting (R/A/G); "what we said we'd do, what we did, what's next" structure; risk-and-issue forward-looking discipline.
+
+### Template mode
+
+Author the project's status-report template:
+
+1. **Header** — project name, period, prepared-by, distribution list.
+2. **Overall status** — `Green | Amber | Red` with one-paragraph rationale.
+3. **Progress against milestones** — table: milestone × status × due date × notes.
+4. **Key accomplishments** — bullets, period-bounded, observable outcomes.
+5. **Upcoming work** — bullets, next-period focus.
+6. **Risks and issues** — top N items with status changes, mitigation progress, escalations needed.
+7. **Decisions** — new decisions in the period (link to `pm/decision-log` entries).
+8. **Action items** — open items needing attention; owner + due date.
+9. **Metrics** (optional) — quantified progress (burn-down, fitness-function status, defect counts).
+10. **Appendix** — links to detailed artifacts.
+
+For each section, declare: `audience` (executives / steering / team), `level_of_detail` (executive-summary / standard / full), `data_source` (which upstream artifact populates this section).
+
+Cadence per stakeholder is derived from `pm/stakeholder-map.communication_preferences`:
+
+- Executive sponsors typically receive monthly executive-summary reports.
+- Steering committees typically receive biweekly standard reports.
+- Team-level audiences typically use weekly standups + dashboards rather than a written report.
+
+### Report mode
+
+Produce a concrete status report against the template:
+
+1. Pull data from the linked artifacts within `[period_start, period_end]`.
+2. Compute milestone status per the schedule:
+   - `on-track` — within buffer.
+   - `at-risk` — slipping but recoverable.
+   - `slipped` — past target with no acceptable recovery in current buffer.
+3. Compute overall traffic-light status:
+   - `Red` — any `slipped` milestone OR any `critical` risk realized OR any block-severity governance check failed.
+   - `Amber` — any `at-risk` milestone OR any `high` risk newly realized.
+   - `Green` — otherwise.
+4. Render report in two formats:
+   - JSON (canonical, machine-readable).
+   - Markdown (human-readable, distributable).
+5. Include forward-looking sections (upcoming work, action items) — backward-looking-only reports lose value.
+
+**Dispatch mode hint:** *light*. Structured composition.
+
+## Outputs
+
+| Output             | Path                                                              |
+| ------------------ | ----------------------------------------------------------------- |
+| Template (template mode) | `spor/runs/<run-id>/pm/status-report/template.json`         |
+| Template (markdown)      | `spor/runs/<run-id>/pm/status-report/template.md`           |
+| Report (report mode)     | `spor/runs/<run-id>/pm/status-report/report.json`           |
+| Report (markdown)        | `spor/runs/<run-id>/pm/status-report/report.md`             |
+| Summary                  | `spor/runs/<run-id>/pm/status-report/summary.md`            |
+
+## Error Handling
+
+- **Charter missing** — fail.
+- **Report mode without schedule + risk + decision artifacts** — fail.
+- **`period_end < period_start`** — fail.
+- **Report mode but no events in the period** — emit a "no significant change" report; don't fail.
+
+## Definition of Done
+
+1. (Template mode) All ten sections defined with audience + detail-level + data-source.
+2. (Report mode) Overall status computed with traffic-light rationale; all milestones evaluated; top 5 risks surfaced.
+3. Forward-looking sections (upcoming work, action items) populated.
+4. Both JSON and Markdown forms emitted.
+5. `summary.md` is ≤ 200 words.
