@@ -12,6 +12,10 @@ dist/
 tests/fixtures/*/.github/
 tests/fixtures/*/.claude/
 
+# Measurement run outputs (per-iteration artifacts + token tallies). The runner
+# code under measurement/ is committed; only the runs/ subtree is ephemeral.
+measurement/runs/
+
 # Pre-clean-room working drafts. Kept local for the author's reference only;
 # these contain proprietary lineage references and are deliberately not tracked
 # (per ADR-001 §Clean-Room-Scope).

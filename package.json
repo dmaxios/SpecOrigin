@@ -13,10 +13,12 @@
     "watch": "tsx .specorigin/scripts/watch.ts",
     "validate:schemas": "tsx .specorigin/scripts/validate-schemas.ts",
     "smoke": "tsx tests/build-smoke.ts",
+    "measure:baseline": "tsx measurement/baseline/run.ts",
     "typecheck": "tsc --noEmit",
     "ci": "npm run typecheck && npm run validate:schemas && npm run build:check && npm run smoke"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "glob": "^11.0.0",

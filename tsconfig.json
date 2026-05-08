@@ -15,7 +15,8 @@
   },
   "include": [
     ".specorigin/scripts/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "measurement/**/*.ts"
   ],
   "exclude": [
     "node_modules",

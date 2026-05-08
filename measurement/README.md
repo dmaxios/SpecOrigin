@@ -1,0 +1,45 @@
+# `measurement/` — Phase 1–5 measurement-only code
+
+Code in this directory exists **solely for empirical validation of SpecOrigin's architecture** against a control. Per the [execution plan](../docs/decisions/ADR-001-specorigin-architecture.md) and [MEASUREMENT.md](../docs/design/MEASUREMENT.md), the contents here are:
+
+- **Authored alongside Phase 1–5 deliverables** to provide token-cost controls.
+- **Not part of SpecOrigin's runtime architecture** — the meta-orchestrator, planners, and skills under [`.specorigin/`](../.specorigin/) are the real product.
+- **Discarded after Phase 5** validates (or rejects) the architecture. After Phase 5, this directory is removed from the repository.
+
+## Directory structure
+
+```text
+measurement/
+├── README.md                           # this file
+├── baseline/                           # Phase 1 baseline state-machine
+│   ├── README.md                       # how to run + interpret
+│   └── run.ts                          # the runner
+└── runs/                               # gitignored — measurement run outputs
+    └── <run-id>/
+        ├── baseline/                   # outputs from a baseline run
+        └── specorigin/                 # outputs from a SpecOrigin run (when captured)
+```
+
+## What "measurement" means in this project
+
+Per [MEASUREMENT.md](../docs/design/MEASUREMENT.md), Phase 1's gate predicate requires SpecOrigin to consume **≥ 30% fewer tokens** than the baseline state-machine on the demo-fixture, net of planner envelope cost, with no quality regression. The code here implements the *baseline* side of that comparison; the SpecOrigin side runs through the `.specorigin/` agents inside Copilot Agent Mode or Claude Code.
+
+## Why this directory is separate
+
+Two reasons:
+
+1. **Code quality discipline.** Measurement code is throwaway. Mixing it with `.specorigin/` (which is the binding canonical source) would invite half-finished cleanup work to drift back into the framework. A dedicated directory makes the lifetime of every file explicit.
+2. **Clean-room separation hygiene.** Per ADR-001 §Clean-Room-Scope, all SpecOrigin material is authored fresh. Measurement code is also clean-room — but it imitates pre-SpecOrigin patterns (state-machine pipelines) for control purposes. Keeping it physically separated avoids any risk of pre-SpecOrigin patterns leaking into the framework.
+
+## Lifecycle
+
+| Phase | What lives here                                                                           |
+| ----- | ----------------------------------------------------------------------------------------- |
+| 1     | `baseline/` — re/-only baseline pipeline against the demo-fixture.                        |
+| 2     | `baseline/` extended (or sibling baselines) for arch/+sec/.                               |
+| 3     | E2E baseline + cross-scope measurement.                                                   |
+| 5     | Multi-fixture measurement runners.                                                        |
+| **6** | **This directory is deleted.** ADR-001 has been validated (or amended) on the basis of   |
+|       | the measurement results; the code is no longer load-bearing.                              |
+
+When the directory is deleted, the corresponding lines in `.gitignore` and `package.json` are removed in the same commit.
