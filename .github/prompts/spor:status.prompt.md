@@ -5,14 +5,14 @@ tools:
 - run_in_terminal
 - read_file
 ---
-# `/specorigin:status`
+# `/spor:status`
 
 Report the current state of in-progress SpecOrigin work.
 
 ## Usage
 
 ```
-/specorigin:status [run-id]
+/spor:status [run-id]
 ```
 
 If `run-id` is omitted, reports on the most recent run.
@@ -37,4 +37,4 @@ If `run-id` is omitted, reports on the most recent run.
 ## Notes
 
 - This command is read-only.
-- Pair with `/specorigin:show run <run-id>` for the full picture; `status` is the at-a-glance summary.
+- Pair with `/spor:show run <run-id>` for the full picture; `status` is the at-a-glance summary.

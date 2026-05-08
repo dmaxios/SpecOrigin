@@ -4,17 +4,17 @@ allowed-tools:
 - Read
 - Bash
 ---
-# `/specorigin:show`
+# `/spor:show`
 
 Render a single item under SpecOrigin's project-data layout in human-readable form.
 
 ## Usage
 
 ```
-/specorigin:show <kind> <id> [--format text|json]
+/spor:show <kind> <id> [--format text|json]
 ```
 
-Where `kind` matches `/specorigin:list` kinds (`run`, `plan`, `artifact`, `workflow`, `skill`, `planner`).
+Where `kind` matches `/spor:list` kinds (`run`, `plan`, `artifact`, `workflow`, `skill`, `planner`).
 
 ## Procedure
 

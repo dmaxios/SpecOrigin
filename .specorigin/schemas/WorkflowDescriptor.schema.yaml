@@ -36,7 +36,7 @@ properties:
     type: string
     description: >
       Slash command or CLI invocation that launches this workflow (e.g.,
-      `/specorigin:docs-to-buc`). Must be unique within the workflow library.
+      `/spor:docs-to-buc`). Must be unique within the workflow library.
     pattern: "^/[a-z][a-z0-9:-]*$"
 
   planner_lineage:

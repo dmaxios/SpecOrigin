@@ -1,10 +1,10 @@
 ---
-name: specorigin:plan
+name: spor:plan
 description: Invoke planner(s) and compose an action list for user approval (PLAN & APPROVE).
 tools: [agent, read, write]
 ---
 
-# `/specorigin:plan`
+# `/spor:plan`
 
 Run a PLAN round: pick a primary scope-planner for the user's intent, allow it to consult peer planners per declared trigger rules, and present the composed action list to the user for approval.
 
@@ -23,7 +23,7 @@ Run a PLAN round: pick a primary scope-planner for the user's intent, allow it t
 5. Honour cross-planner consultations the primary requests (per ADR-001 §Cross-Planner-Consultation; 1-hop limit).
 6. Compose the result as a `PlannerOutput` (per `schemas/PlannerOutput.schema.yaml`).
 7. Present the action list to the user with the rationale for each action and any open clarifications.
-8. Wait for explicit user approval. Do **not** dispatch any skill in this command — execution is a separate step (`/specorigin:execute`).
+8. Wait for explicit user approval. Do **not** dispatch any skill in this command — execution is a separate step (`/spor:execute`).
 
 ## Notes
 

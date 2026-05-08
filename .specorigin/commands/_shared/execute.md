@@ -1,10 +1,10 @@
 ---
-name: specorigin:execute
+name: spor:execute
 description: Dispatch skills against an approved plan.
 tools: [agent, read, write, bash]
 ---
 
-# `/specorigin:execute`
+# `/spor:execute`
 
 Dispatch the skills in an approved `PlannerOutput` against the project. Honours the action ordering and `dependencies[]` declared by the planner; fires inline cross-cutting gates per the configured policy.
 

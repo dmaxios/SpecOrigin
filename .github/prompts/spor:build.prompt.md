@@ -4,14 +4,14 @@ description: Emit runtime-specific artifacts from .specorigin/ canonical sources
 tools:
 - run_in_terminal
 ---
-# `/specorigin:build`
+# `/spor:build`
 
 Run the SpecOrigin build step. Reads canonical sources under `.specorigin/` and emits runtime-specific artifacts to `.github/` (Copilot Agent Mode) and `.claude/` (Claude Code) per ADR-001 §Runtime-Neutrality.
 
 ## Usage
 
 ```
-/specorigin:build [--check] [--verbose]
+/spor:build [--check] [--verbose]
 ```
 
 ## Procedure
@@ -29,4 +29,4 @@ Run the SpecOrigin build step. Reads canonical sources under `.specorigin/` and 
 
 - This command is a thin wrapper around the build script. The script is the source of truth; the slash command exists so contributors can invoke the build the same way they invoke other SpecOrigin commands.
 - Generated artifacts are committed to the repo (not gitignored). CI fails if they drift from canonical sources.
-- For development, use `/specorigin:watch` to auto-sync on save.
+- For development, use `/spor:watch` to auto-sync on save.

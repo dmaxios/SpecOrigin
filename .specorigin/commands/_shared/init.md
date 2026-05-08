@@ -1,10 +1,10 @@
 ---
-name: specorigin:init
+name: spor:init
 description: Bootstrap SpecOrigin layout in a project (creates .specorigin/, docs/, spor/, default config).
 tools: [bash, write, read]
 ---
 
-# `/specorigin:init`
+# `/spor:init`
 
 Bootstrap SpecOrigin in the current repository.
 
@@ -20,7 +20,7 @@ Bootstrap SpecOrigin in the current repository.
    - `project.description` (prompt user)
    - `data_root` (prompt; default `spor`)
 4. Write a starter `.specorigin/configs/build.yaml` (tool-vocabulary mapping for the build step).
-5. Print the next-step hint: run `/specorigin:plan` to start a planning session.
+5. Print the next-step hint: run `/spor:plan` to start a planning session.
 
 ## Notes
 

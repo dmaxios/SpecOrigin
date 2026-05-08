@@ -1,17 +1,17 @@
 ---
-name: specorigin:watch
+name: spor:watch
 description: Auto-sync canonical sources to runtime targets on file change (development mode).
 tools: [bash]
 ---
 
-# `/specorigin:watch`
+# `/spor:watch`
 
 Watch `.specorigin/` for file changes and automatically re-run the build step on every save. Intended for development; not run in CI.
 
 ## Usage
 
 ```
-/specorigin:watch [--interval SECONDS]
+/spor:watch [--interval SECONDS]
 ```
 
 ## Procedure

@@ -126,7 +126,7 @@ This ADR's adoption triggers a one-time migration of the Phase 0 Python scripts.
 5. Port `.specorigin/scripts/validate_schemas.py` → `validate-schemas.ts`.
 6. Port `tests/build_smoke.py` → `tests/build-smoke.ts`.
 7. Update CI workflow: `setup-python` → `setup-node`; `pip install` → `npm install`; `python` invocations → `npx tsx`.
-8. Update `CONTRIBUTING.md` and the `/specorigin:build`, `/specorigin:watch` slash command specs.
+8. Update `CONTRIBUTING.md` and the `/spor:build`, `/spor:watch` slash command specs.
 9. Delete `requirements.txt` and the four Python scripts.
 10. Verify the dual-runtime smoke test still passes; verify `build --check` still returns clean.
 

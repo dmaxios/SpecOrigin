@@ -1,18 +1,17 @@
 ---
-mode: agent
 description: Browse changes, specs, plans, runs, and frozen workflows.
-tools:
-- run_in_terminal
-- read_file
+allowed-tools:
+- Bash
+- Read
 ---
-# `/specorigin:list`
+# `/spor:list`
 
 List items of a given kind under SpecOrigin's project-data layout.
 
 ## Usage
 
 ```
-/specorigin:list [kind] [--scope SCOPE] [--limit N]
+/spor:list [kind] [--scope SCOPE] [--limit N]
 ```
 
 Where `kind` ∈ `runs | plans | artifacts | workflows | skills | planners`.
@@ -36,4 +35,4 @@ Where `kind` ∈ `runs | plans | artifacts | workflows | skills | planners`.
 ## Notes
 
 - This command is read-only. It never mutates plans, runs, or artifacts.
-- Use `/specorigin:show <id>` to inspect a single item in detail.
+- Use `/spor:show <id>` to inspect a single item in detail.

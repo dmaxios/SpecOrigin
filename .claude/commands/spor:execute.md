@@ -1,13 +1,12 @@
 ---
-mode: agent
 description: Dispatch skills against an approved plan.
-tools:
-- run_subagent
-- read_file
-- create_file
-- run_in_terminal
+allowed-tools:
+- Agent
+- Read
+- Write
+- Bash
 ---
-# `/specorigin:execute`
+# `/spor:execute`
 
 Dispatch the skills in an approved `PlannerOutput` against the project. Honours the action ordering and `dependencies[]` declared by the planner; fires inline cross-cutting gates per the configured policy.
 

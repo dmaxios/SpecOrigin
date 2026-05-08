@@ -1,18 +1,17 @@
 ---
-mode: agent
 description: Schema and content validation for SpecOrigin sources and artifacts.
-tools:
-- run_in_terminal
-- read_file
+allowed-tools:
+- Bash
+- Read
 ---
-# `/specorigin:validate`
+# `/spor:validate`
 
 Run validation across canonical sources, generated artifacts, and project-data files.
 
 ## Usage
 
 ```
-/specorigin:validate [target] [--strict]
+/spor:validate [target] [--strict]
 ```
 
 Where `target` ∈ `schemas | sources | artifacts | runs | all` (default: `all`).

@@ -4,14 +4,14 @@ description: Auto-sync canonical sources to runtime targets on file change (deve
 tools:
 - run_in_terminal
 ---
-# `/specorigin:watch`
+# `/spor:watch`
 
 Watch `.specorigin/` for file changes and automatically re-run the build step on every save. Intended for development; not run in CI.
 
 ## Usage
 
 ```
-/specorigin:watch [--interval SECONDS]
+/spor:watch [--interval SECONDS]
 ```
 
 ## Procedure

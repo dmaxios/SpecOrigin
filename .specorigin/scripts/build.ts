@@ -177,17 +177,95 @@ function transformCommand(art: Artifact, cfg: BuildConfig): OutputFile[] {
   return outputs;
 }
 
-// Phase 0 stubs — meta, planner, and skill transforms are no-ops until those
-// artifact types accumulate in Phase 1+.
-function transformPassthrough(_art: Artifact, _cfg: BuildConfig): OutputFile[] {
-  return [];
+function transformAgent(
+  art: Artifact,
+  cfg: BuildConfig,
+  artifactKind: "meta" | "planner",
+): OutputFile[] {
+  const fm = { ...art.frontmatter };
+  const rawName = (fm.name as string | undefined) ?? art.relPath;
+  // Agent file basename — strip "<scope>/" prefix and the ".planner" infix.
+  const name = rawName.includes("/") ? rawName.split("/").join("-") : rawName;
+  const description = (fm.description as string | undefined) ?? "";
+  const tools = (fm.tools as string[] | undefined) ?? [];
+  const model = fm.model as string | undefined;
+
+  const outputs: OutputFile[] = [];
+
+  // Copilot: .github/agents/<name>.agent.md
+  const copilotFm: Record<string, unknown> = {
+    description,
+    mode: "agent",
+  };
+  if (model) copilotFm.model = model;
+  const copilotTools = mapTools(tools, "copilot", cfg.tool_vocabulary);
+  if (copilotTools.length > 0) copilotFm.tools = copilotTools;
+  const copilotPath = join(
+    cfg.targets.copilot.root,
+    cfg.targets.copilot.paths[artifactKind === "meta" ? "meta" : "planners"],
+    `${name}${cfg.targets.copilot.file_extensions[artifactKind === "meta" ? "meta" : "planners"]}`,
+  );
+  outputs.push({
+    runtime: "copilot",
+    relPath: copilotPath,
+    content: renderFrontmatter(copilotFm, art.body),
+  });
+
+  // Claude: .claude/agents/<name>.md
+  const claudeFm: Record<string, unknown> = { name, description };
+  if (model) claudeFm.model = model;
+  const claudeTools = mapTools(tools, "claude", cfg.tool_vocabulary);
+  if (claudeTools.length > 0) claudeFm.tools = claudeTools;
+  const claudePath = join(
+    cfg.targets.claude.root,
+    cfg.targets.claude.paths[artifactKind === "meta" ? "meta" : "planners"],
+    `${name}${cfg.targets.claude.file_extensions[artifactKind === "meta" ? "meta" : "planners"]}`,
+  );
+  outputs.push({
+    runtime: "claude",
+    relPath: claudePath,
+    content: renderFrontmatter(claudeFm, art.body),
+  });
+
+  return outputs;
+}
+
+function transformMeta(art: Artifact, cfg: BuildConfig): OutputFile[] {
+  return transformAgent(art, cfg, "meta");
+}
+
+function transformPlanner(art: Artifact, cfg: BuildConfig): OutputFile[] {
+  return transformAgent(art, cfg, "planner");
+}
+
+function transformSkill(art: Artifact, cfg: BuildConfig): OutputFile[] {
+  // Skills are runtime-neutral per ADR-001 §Roles-and-contracts. Mirror the
+  // canonical SKILL.md to both runtime trees with no frontmatter rewrite.
+  // Path: .specorigin/skills/<scope>/<name>/SKILL.md →
+  //       <runtime-root>/skills/<scope>/<name>/SKILL.md
+  const original = renderFrontmatter(art.frontmatter, art.body);
+  // art.relPath looks like "skills/re/extract-requirements/SKILL.md".
+  // Drop the leading "skills/" since the runtime path config provides the dest dir.
+  const skillSubpath = art.relPath.split(sep).slice(1).join(sep); // "re/extract-requirements/SKILL.md"
+  return [
+    {
+      runtime: "copilot",
+      relPath: join(cfg.targets.copilot.root, cfg.targets.copilot.paths.skills, skillSubpath),
+      content: original,
+    },
+    {
+      runtime: "claude",
+      relPath: join(cfg.targets.claude.root, cfg.targets.claude.paths.skills, skillSubpath),
+      content: original,
+    },
+  ];
 }
 
 const TRANSFORMS: Record<ArtifactKind, (art: Artifact, cfg: BuildConfig) => OutputFile[]> = {
   command: transformCommand,
-  meta: transformPassthrough,
-  planner: transformPassthrough,
-  skill: transformPassthrough,
+  meta: transformMeta,
+  planner: transformPlanner,
+  skill: transformSkill,
 };
 
 // --------------------------------------------------------------------------
