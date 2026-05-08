@@ -1,0 +1,80 @@
+---
+name: dev/dependency-policy
+description: Codify dependency management — allowlist, version pinning, update cadence, license guard.
+---
+# `dev/dependency-policy`
+
+## When to Use
+
+Use this skill once per project (and on revisions when scope or compliance posture changes) to author the `DependencyPolicy`: which third-party libraries are allowed, how versions are pinned, how updates are tracked, what licenses are permitted, what CVE-handling looks like.
+
+Do **not** use this skill to scan for vulnerabilities — that's `sec/sca-wrapper`. Don't use it to enforce the policy on a codebase — enforcement is CI tooling (Renovate, Dependabot, license-checker).
+
+## Prerequisites
+
+- `parameters.run_id` — active run id.
+- `parameters.languages[]` — primary language(s); influences ecosystem (npm / PyPI / crates.io / Maven Central).
+- `parameters.integrations_path` (optional) — `IntegrationDesigns` from `arch/integration-design`. Vendor-specific SDKs surfaced here form the allowlisted external dependencies.
+- `parameters.compliance_frameworks[]` (optional) — `[gdpr, hipaa, ...]`. Compliance frameworks influence license posture (e.g. GPL-licensed deps require legal review for closed-source projects).
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+## Skill Execution
+
+**Methodology** — derived from public-domain dependency-management practices: SemVer, pinning vs. floating, lockfile discipline, OWASP dependency-management cheat sheet, OSI license categories.
+
+Procedure:
+
+1. **Allowlist policy:**
+   - Default: explicit allowlist for direct dependencies; transitive dependencies inherit if their direct parents are allowed.
+   - Vendor SDKs (from `integrations.json`) are pre-allowlisted.
+   - All other direct deps require an `add-dependency` ADR (one short paragraph: what + why + alternatives considered).
+2. **Version pinning:**
+   - Production deps: lockfile pinned to exact versions (`package-lock.json`, `Cargo.lock`, `poetry.lock`, etc.).
+   - Direct dep declarations in manifests pinned to caret-or-tilde range per ecosystem norm (npm `^1.2.3`, Cargo `^1.2.3`, Python `~=1.2`).
+   - Build/dev deps: same lockfile discipline; declarations may use looser ranges.
+3. **Update cadence:**
+   - Patch updates: auto-apply weekly (Renovate / Dependabot configured).
+   - Minor updates: review-required; cadence ≤ monthly.
+   - Major updates: ADR-required; one major-version bump per dep per release.
+4. **License posture:**
+   - Permissive licenses (MIT, Apache-2.0, BSD, ISC, MPL-2.0): allowed without review.
+   - Weak copyleft (LGPL, EPL, MPL): allowed with a recorded justification.
+   - Strong copyleft (GPL, AGPL): closed-source projects require legal review. OSS projects per their own license — record the choice in an ADR.
+   - Proprietary / no-license / source-not-available: forbidden unless an explicit org exception exists.
+5. **CVE handling:**
+   - Critical CVE in a direct dep: hot-fix update within 72 hours, regardless of cadence.
+   - High CVE: update within 1 week.
+   - Medium / low: rolled into the next cadence-driven update.
+   - Aged CVEs > 1 year unfixed in upstream: triage replacement vs. accepted-risk ADR.
+6. **Lockfile discipline:**
+   - Lockfiles committed to the repo (every ecosystem).
+   - CI verifies lockfile integrity on every change.
+   - Lockfile drift between manifest and lock is a CI failure.
+
+**Dispatch mode hint:** *light*. Structured authoring.
+
+## Outputs
+
+| Output             | Path                                                              |
+| ------------------ | ----------------------------------------------------------------- |
+| Dependency policy  | `spor/runs/<run-id>/dev/dependency-policy/policy.json`            |
+| Allowlist seed     | `spor/runs/<run-id>/dev/dependency-policy/allowlist.json`         |
+| Summary            | `spor/runs/<run-id>/dev/dependency-policy/summary.md`             |
+
+`policy.json` shape: `{ run_id, generated_at, allowlist_policy, version_pinning, update_cadence, license_posture, cve_handling, lockfile_discipline }`.
+`allowlist.json` shape: `{ direct_dependencies: [{ ecosystem, name, version_range, justification, license, source_artifact_ref }] }` — seeded from integration designs and any project-specific deps the planner identified.
+
+## Error Handling
+
+- **No language/ecosystem specified** — fail.
+- **Compliance framework conflicts** (e.g. closed-source + GPL allowlisted) — fail with the conflict surfaced.
+- **Allowlist seed contains an unknown license** — emit but flag the unknown licenses for manual review.
+
+## Definition of Done
+
+1. Policy covers all five domains: allowlist, pinning, cadence, license, CVE handling.
+2. Allowlist seed is non-empty when integrations exist; empty otherwise (with a note).
+3. CVE-handling SLAs are concrete time bounds, not adjectives.
+4. License posture maps each license category to a clear handling.
+5. `summary.md` is ≤ 200 words.

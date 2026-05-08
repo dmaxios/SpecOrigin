@@ -11,8 +11,8 @@ The meta-orchestrator and scope-planners read this file to discover what is avai
 | `re/planner`     | Stateless planner for the requirements-engineering scope. Consults `sec/planner` on triggers. | Phase 1       |
 | `arch/planner`   | Stateless planner for the architecture scope. Consults `sec/planner` on triggers.             | Phase 2       |
 | `sec/planner`    | Stateless planner for security. Primary for standalone reviews; consulted from `re/`+`arch/`. | Phase 2       |
-| `dev/planner`    | Development scope planner.                                                                    | v2 (deferred) |
-| `qa/planner`     | Quality assurance scope planner.                                                              | v2 (deferred) |
+| `dev/planner`    | Stateless planner for the development scope. Consults `arch/planner` and `sec/planner` on triggers. | v2            |
+| `qa/planner`     | Stateless planner for the quality-assurance scope. Consults `dev/planner` and `sec/planner`.  | v2            |
 | `ux/planner`     | User-experience scope planner.                                                                | v3 (deferred) |
 | `pm/planner`     | Project-management scope planner.                                                             | v3 (deferred) |
 
@@ -56,9 +56,37 @@ The meta-orchestrator and scope-planners read this file to discover what is avai
 | `sec/sast-wrapper`     | Wrap SAST tooling (Semgrep/CodeQL/Bandit) and normalize findings to the SpecOrigin shape.                         | Phase 2 |
 | `sec/sca-wrapper`      | Wrap software composition analysis (Trivy/Snyk/npm-audit/pip-audit) for CVE findings on dependency manifests.     | Phase 2 |
 
-### v2 / v3 scopes
+### `dev/` — development
 
-*`dev/`, `qa/` (v2), `ux/`, `pm/` (v3) — deferred. Architecture supports them from day 1 per ADR-001 §Roles-and-contracts; implementation phased.*
+| Skill                        | Description                                                                                                       | Status |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| `dev/refine-prp`             | Derive a Project Resource Plan (work units, dependencies, effort estimates) from architecture artifacts.          | v2     |
+| `dev/decompose-tasks`        | Decompose work units from the PRP into implementable tasks (≤ 1-day granularity).                                 | v2     |
+| `dev/coding-standard`        | Establish project coding standards (language conventions, formatter, linter) consistent with quality attributes.  | v2     |
+| `dev/test-strategy`          | Outline the project's test approach (levels, ratios, tooling) consistent with quality attributes.                 | v2     |
+| `dev/code-review-policy`     | Establish review standards (mandatory checks, reviewer requirements, change-size policy).                         | v2     |
+| `dev/dependency-policy`      | Codify dependency management — allowlist, version pinning, update cadence, license guard.                         | v2     |
+| `dev/error-handling-policy`  | Codify structured error patterns aligned to interface contracts and observability design.                         | v2     |
+| `dev/observability-design`   | Define logging, metrics, tracing requirements derived from fitness functions and component responsibilities.      | v2     |
+| `dev/governance-check`       | Final gate: PRP coverage, task traceability, policy completeness, configured policy gates from `configs/dev/`.    | v2     |
+| `dev/clarification-handler`  | Resolve outstanding development-scope clarifications; update affected dev/ artifacts.                              | v2     |
+
+### `qa/` — quality assurance
+
+| Skill                       | Description                                                                                                       | Status |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| `qa/test-plan`              | Derive the project's test plan (scope, levels, entry/exit criteria, environments) from upstream artifacts.        | v2     |
+| `qa/acceptance-criteria`    | Derive testable acceptance criteria for each BUC using Given-When-Then or rule-table patterns.                    | v2     |
+| `qa/test-cases`             | Author concrete test cases against the test plan; cover positive, alternative, exception, negative paths.         | v2     |
+| `qa/coverage-analysis`      | Analyze test-case coverage against requirements / BUCs / components / interfaces / fitness functions.             | v2     |
+| `qa/test-data-strategy`     | Define test-data approach (fixtures, generation, masking, lifecycle) consistent with privacy and security policy. | v2     |
+| `qa/regression-set`         | Select the regression test subset based on risk, change impact, and coverage criticality.                         | v2     |
+| `qa/governance-check`       | Final gate: coverage thresholds, criterion completeness, regression-set health, configured policy gates.          | v2     |
+| `qa/clarification-handler`  | Resolve outstanding QA-scope clarifications; update affected qa/ artifacts.                                       | v2     |
+
+### v3 scopes
+
+*`ux/`, `pm/` (v3) — deferred. Architecture supports them from day 1 per ADR-001 §Roles-and-contracts; implementation phased.*
 
 ## Update protocol
 
