@@ -28,7 +28,7 @@ The meta-orchestrator and scope-planners read this file to discover what is avai
 | `re/quality-scorer`            | Score a requirements set against the SpecOrigin RE quality rubric.                                | Phase 1        |
 | `re/governance-check`          | Final gate: completeness, traceability, and policy gates declared in `configs/re/`.               | Phase 1        |
 | `re/clarification-handler`     | Resolve outstanding ambiguities flagged by validation; update the requirements set.               | Phase 1        |
-| `re/change-request`            | Process a change request against an existing RequirementsSet; emit a proposed delta with traceability and a previewed post-CR set. | v1.1 (planned) |
+| `re/change-request`            | Process a change request against an existing RequirementsSet; emit a proposed delta with traceability and a previewed post-CR set. | v1.1           |
 
 ### `arch/` — architecture
 
