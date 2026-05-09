@@ -107,7 +107,7 @@ On the first action of a fresh run:
 
 1. Generate a `run_id` (format: `<YYYYMMDD>-<HHMMSS>-<short-slug>`; the slug derives from the user's intent).
 2. Create `spor/runs/<run-id>/`.
-3. **Resolve project profile pinning.** Invoke `npx tsx .specorigin/scripts/resolve-project-profiles.ts spor/runs/<run-id>/_context` to read `.specorigin/config.yaml`, merge profile `includes`, run the project-description aspect resolver, and write effective profiles to that context dir. Capture the script's stdout summary; thread its `industry_profile_effective_path` + `tech_profile_effective_path` into every scope-planner consultation as fixed inputs. Surface any `clarifications_needed[]` it emits at PLAN & APPROVE alongside planner-level clarifications.
+3. **Resolve project profile pinning.** Invoke `npx tsx .specorigin/scripts/resolve-project-profiles.ts spor/runs/<run-id>/_context` to read `.specorigin/configs/project.yaml`, merge profile `includes`, run the project-description aspect resolver, and write effective profiles to that context dir. Capture the script's stdout summary; thread its `industry_profile_effective_path` + `tech_profile_effective_path` into every scope-planner consultation as fixed inputs. Surface any `clarifications_needed[]` it emits at PLAN & APPROVE alongside planner-level clarifications.
 4. Create per-scope subdirs as needed when actions from that scope land.
 5. Stamp the run id in every action's working directory.
 

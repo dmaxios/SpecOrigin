@@ -277,7 +277,7 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 // Aspect resolver — project-description-driven composition (ADR-004)
 // --------------------------------------------------------------------------
 
-/** Project-description block from `.specorigin/config.yaml` (validated by ProjectConfig schema).
+/** Project-description block from `.specorigin/configs/project.yaml` (validated by ProjectConfig schema).
  * Each declared aspect maps to a tech-fragment via the resolver registry below. */
 export interface ProjectDescription {
   frontend?: "spa" | "server-rendered" | "mobile-native" | "embedded" | "none";

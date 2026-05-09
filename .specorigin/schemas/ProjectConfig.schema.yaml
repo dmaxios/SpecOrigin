@@ -1,31 +1,56 @@
-# ProjectConfig — schema for .specorigin/config.yaml at the repo root.
+# ProjectConfig — schema for .specorigin/configs/project.yaml.
 #
 # Authoritative reference: ADR-004 §Composition (Project-description-driven composition).
 #
-# A project pins exactly one of:
-#   (a) a curated umbrella tech profile (`profiles.tech`), OR
-#   (b) a project-description block (`project`) whose aspects the resolver maps to fragments.
-# The two are mutually exclusive — see the `oneOf` constraint at the bottom.
+# This file consolidates per-project state that was previously split between
+# .specorigin/config.yaml (pinning) and .specorigin/configs/project.yaml
+# (identity + path layout). It does NOT cover framework-wide defaults — those
+# live in .specorigin/configs/specorigin.yaml under their own schema.
 #
-# An industry profile is independent of either choice and is set via `profiles.industry`.
+# Tech-pinning modes (mutually exclusive — see allOf at the bottom):
+#   (a) curated umbrella tech profile via `profiles.tech`, OR
+#   (b) project-description block (`project_description`) whose aspects the
+#       resolver maps to fragments at planning time.
+#
+# An industry profile (`profiles.industry`) is independent of either choice.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "urn:specorigin:schemas:ProjectConfig:1"
 title: ProjectConfig
 description: >
-  Per-project SpecOrigin configuration. Lives at .specorigin/config.yaml. Pins industry
-  profile + (umbrella tech profile OR project-description aspects). The planner reads
-  this file on every run and injects parameters.industry_profile_path /
-  parameters.tech_profile_path into the actions it emits.
+  Per-project SpecOrigin configuration. Lives at .specorigin/configs/project.yaml.
+  Carries project identity, active profile pinning (umbrella tech profile OR
+  project-description aspects), default fixture, and project-data path layout.
+  The planner reads this file on every run and injects parameters.industry_profile_path
+  / parameters.tech_profile_path into the actions it emits.
 type: object
 required: [version]
 additionalProperties: false
 
 properties:
   version:
-    type: integer
-    enum: [1]
+    type: string
+    enum: ["1"]
     description: Schema version. Bumps on breaking changes only.
+
+  project:
+    type: object
+    additionalProperties: false
+    description: >
+      Project identity. Distinct from `project_description` below — that one is
+      the dynamic-composition input for tech-profile resolution.
+    properties:
+      name:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: Kebab-case identifier for the project.
+      description:
+        type: string
+        minLength: 3
+      working_name:
+        type: boolean
+        description: >
+          True when the `name` is a placeholder pending finalization.
 
   profiles:
     type: object
@@ -43,10 +68,10 @@ properties:
         pattern: "^[a-z][a-z0-9-]*$"
         description: >
           Curated umbrella tech profile name (e.g. web-spa-node-ts). Resolves to
-          .specorigin/profiles/tech/<name>/profile.yaml. Mutually exclusive with the
-          `project` block below — pin one or the other.
+          .specorigin/profiles/tech/<name>/profile.yaml. Mutually exclusive with
+          `project_description` below — pin one or the other.
 
-  project:
+  project_description:
     type: object
     additionalProperties: false
     description: >
@@ -89,11 +114,43 @@ properties:
       Fixture name used by measurement/baseline/run.ts to locate ground truth at
       tests/fixtures/expected/<scope>/<fixture>/...
 
-# Mutual exclusion: pin EITHER an umbrella tech profile OR a project-description block,
+  data_root:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*$"
+    description: >
+      Directory name (relative to repo root) under which all project-author content lives.
+      Default: "spor".
+
+  data_subdirs:
+    type: object
+    additionalProperties: false
+    description: >
+      Override the default subdirectory names under data_root. All keys optional — omitted
+      values fall back to the default name.
+    properties:
+      sources: { type: string }
+      artifacts: { type: string }
+      runs: { type: string }
+      archive: { type: string }
+
+  conventions:
+    type: object
+    additionalProperties: false
+    properties:
+      run_id_format:
+        type: string
+        description: Template for run-ids; tokens YYYYMMDD, HHMMSS, {slug}.
+      scope_subdir_inside_run:
+        type: boolean
+        description: >
+          When true, run output lives at <data_root>/<runs>/<run-id>/<scope>/...; when
+          false, at <data_root>/<runs>/<run-id>/<skill-id>/... (no scope intermediate).
+
+# Mutual exclusion: pin EITHER an umbrella tech profile OR a project_description block,
 # not both. Industry profile may be set in either case.
 allOf:
   - if:
-      required: [project]
+      required: [project_description]
     then:
       not:
         required: [profiles]

@@ -35,7 +35,7 @@ properties:
     type: string
     enum: [industry, tech, industry-fragment, tech-fragment]
     description: >
-      Profile axis + role. industry/tech = directly pinnable in .specorigin/config.yaml.
+      Profile axis + role. industry/tech = directly pinnable in .specorigin/configs/project.yaml.
       industry-fragment/tech-fragment = reusable building blocks composed via the
       `includes` field of regular profiles; not directly pinnable.
 

@@ -13,7 +13,7 @@
  *   6. Unsupported aspect combo    → fails (resolver error).
  *
  * Each case spawns the script as a subprocess against an isolated config + context dir
- * so the live `.specorigin/config.yaml` is not touched.
+ * so the live `.specorigin/configs/project.yaml` is not touched.
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const SCRIPT = join(REPO_ROOT, ".specorigin", "scripts", "resolve-project-profiles.ts");
-const LIVE_CONFIG = join(REPO_ROOT, ".specorigin", "config.yaml");
+const LIVE_CONFIG = join(REPO_ROOT, ".specorigin", "configs", "project.yaml");
 const LIVE_CONFIG_BACKUP = `${LIVE_CONFIG}.test-backup`;
 
 const failures: string[] = [];
@@ -76,7 +76,7 @@ const tmpRoot = mkdtempSync(join(tmpdir(), "spor-resolve-test-"));
 // --------------------------------------------------------------------------
 process.stderr.write("test 1: umbrella tech profile\n");
 withTempConfig(
-  `version: 1
+  `version: "1"
 profiles:
   industry: small-business-saas
   tech: web-spa-node-ts
@@ -101,10 +101,10 @@ fixture: demo-fixture
 // --------------------------------------------------------------------------
 process.stderr.write("\ntest 2: project-description tech composition\n");
 withTempConfig(
-  `version: 1
+  `version: "1"
 profiles:
   industry: medical-software-de
-project:
+project_description:
   frontend: spa
   backend_language: java
   backend_framework: spring-boot
@@ -154,7 +154,7 @@ fixture: demo-fixture
 // --------------------------------------------------------------------------
 // Case 3: missing config — emits clarification, exits 0
 // --------------------------------------------------------------------------
-process.stderr.write("\ntest 3: missing .specorigin/config.yaml\n");
+process.stderr.write("\ntest 3: missing .specorigin/configs/project.yaml\n");
 withTempConfig(null, () => {
   const ctx = join(tmpRoot, "case-3-missing");
   const r = runScript(ctx);
@@ -165,7 +165,7 @@ withTempConfig(null, () => {
   assertEq(summary.clarifications_needed.length, 1, "case 3: one clarification emitted");
   assertContains(
     summary.clarifications_needed[0].question,
-    "No .specorigin/config.yaml found",
+    "No .specorigin/configs/project.yaml found",
     "case 3: clarification mentions missing config",
   );
 });
@@ -175,11 +175,11 @@ withTempConfig(null, () => {
 // --------------------------------------------------------------------------
 process.stderr.write("\ntest 4: mutually-exclusive umbrella + project block\n");
 withTempConfig(
-  `version: 1
+  `version: "1"
 profiles:
   industry: small-business-saas
   tech: web-spa-node-ts
-project:
+project_description:
   frontend: spa
   backend_language: java
   backend_framework: spring-boot
@@ -202,7 +202,7 @@ fixture: demo-fixture
 // --------------------------------------------------------------------------
 process.stderr.write("\ntest 5: unknown industry profile\n");
 withTempConfig(
-  `version: 1
+  `version: "1"
 profiles:
   industry: nonexistent-profile-xyz
   tech: web-spa-node-ts
@@ -221,10 +221,10 @@ fixture: demo-fixture
 // --------------------------------------------------------------------------
 process.stderr.write("\ntest 6: unsupported aspect combination (python + spring-boot)\n");
 withTempConfig(
-  `version: 1
+  `version: "1"
 profiles:
   industry: small-business-saas
-project:
+project_description:
   frontend: spa
   backend_language: python
   backend_framework: spring-boot

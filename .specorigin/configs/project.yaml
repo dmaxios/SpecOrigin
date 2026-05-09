@@ -1,18 +1,45 @@
-# Project identity and path conventions for the SpecOrigin project itself.
+# Per-project SpecOrigin configuration.
 #
-# Per ADR-001 §Design-Principles-Reference (configuration-driven), projects that
-# adopt SpecOrigin can override the project-data root and subdirectory names
-# without forking the framework. This file is the SpecOrigin project's own
-# instance of those settings.
+# Single source of truth for this project's identity, path layout, and active
+# profile pinning. Framework-wide defaults (caps, gates, retry, scopes) live in
+# .specorigin/configs/specorigin.yaml — separated so framework upgrades don't
+# collide with per-project edits.
+#
+# Schema: see .specorigin/schemas/ProjectConfig.schema.yaml.
 
 version: "1"
 
+# --- Project identity ----------------------------------------------------
 project:
   name: specorigin
   description: Runtime-neutral, spec-driven SDLC framework (working name).
-  working_name: true            # Final product naming deferred to Phase 6 per execution-plan.
+  working_name: true            # Final product naming deferred to Phase 6.
 
-# Project-data path layout. Configurable per project; SpecOrigin uses defaults.
+# --- Active profile pinning ----------------------------------------------
+# Pin exactly one tech mode:
+#   - profiles.tech: <umbrella name>      (curated, single-line)
+#   - project_description: { ... }        (dynamic, aspect-driven; mutually
+#                                          exclusive with profiles.tech)
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+
+# Default fixture used by measurement/baseline/run.ts to locate ground truth.
+fixture: demo-fixture
+
+# Optional: project-description block for dynamic tech-profile composition.
+# When present, replaces profiles.tech. Each declared aspect maps to a
+# tech-fragment via the resolver registry in load-profile.ts.
+# project_description:
+#   frontend: spa
+#   backend_language: java
+#   backend_framework: spring-boot
+#   iam: keycloak
+#   database: postgres
+#   deployment: [cloud]
+
+# --- Project-data path layout --------------------------------------------
+# Configurable per project; SpecOrigin uses the defaults below.
 data_root: spor                 # default name for project-author content
 data_subdirs:
   sources: sources              # source documents (PDFs, transcripts, brownfield baselines)
@@ -20,7 +47,7 @@ data_subdirs:
   runs: runs                    # transient run outputs (per run-id, per scope)
   archive: archive              # superseded artifacts and old runs
 
-# Conventions used across scopes.
+# --- Conventions used across scopes --------------------------------------
 conventions:
   run_id_format: "YYYYMMDD-HHMMSS-{slug}"
   scope_subdir_inside_run: true # spor/runs/<run-id>/<scope>/...

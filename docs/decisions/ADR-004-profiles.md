@@ -138,7 +138,7 @@ Mirrors the `skills/` layout for cognitive consistency. Discovery is via `MANIFE
 Project-level profile pinning lives in a project config:
 
 ```yaml
-# .specorigin/config.yaml (per-project; created at project setup time)
+# .specorigin/configs/project.yaml (per-project; created at project setup time)
 profiles:
   industry: small-business-saas       # project-pinned
   tech: web-spa-node-ts               # project-pinned default; can be overridden at run time
@@ -197,7 +197,7 @@ User-provided `parameters.*` always outrank profile defaults (explicit > implici
 
 This ADR's adoption is the v4 deliverable. Phased:
 
-1. **Schema + structure.** Author `Profile.schema.yaml`, the `.specorigin/profiles/` folder layout, `MANIFEST.md`, and `.specorigin/config.yaml` (project config). Update the `MANIFEST.md` discovery rule and ADR-001 cross-reference.
+1. **Schema + structure.** Author `Profile.schema.yaml`, the `.specorigin/profiles/` folder layout, `MANIFEST.md`, and the active-pinning section of `.specorigin/configs/project.yaml`. Update the `MANIFEST.md` discovery rule and ADR-001 cross-reference.
 2. **Baseline-pair profiles.** Author `small-business-saas` (industry) + `web-spa-node-ts` (tech) — these capture today's implicit demo-fixture assumptions explicitly. The demo-fixture project pins both.
 3. **Skill adaptation (proof-of-concept).** `dev/coding-standard` and `dev/dependency-policy` learn to read `parameters.tech_profile_path` and apply `defaults.dev.coding-standard.*` / `defaults.dev.dependency-policy.*`. SKILL.md gains a "Profile sensitivity" subsection.
 4. **Re-baseline.** Run `dev/coding-standard` + `dev/dependency-policy` against the explicit `web-spa-node-ts` profile. Output should equal today's ground truth (validates the explicit profile equals the implicit assumption).
@@ -258,7 +258,7 @@ The schema's `kind` enum is extended:
 | `tech`              | yes                         | full set                              | A regular tech profile (the user's pin point).       |
 | `tech-fragment`     | **no**                      | relaxed (same as industry-fragment)   | A reusable cross-cutting building block for tech profiles. |
 
-Fragments cannot be pinned directly in `.specorigin/config.yaml`. They are reusable content, not user-facing axes. The planner rejects a config that pins a fragment.
+Fragments cannot be pinned directly in `.specorigin/configs/project.yaml`. They are reusable content, not user-facing axes. The planner rejects a config that pins a fragment.
 
 ### `includes` field shape
 
@@ -301,7 +301,7 @@ The merge runs **at load time**, recursively. For an outer profile and N include
 The loader fails fast if:
 - An included path points to a non-existent profile directory.
 - An include cycle is detected (A includes B includes A).
-- A regular profile is pinned in `.specorigin/config.yaml` but its `kind` is a fragment.
+- A regular profile is pinned in `.specorigin/configs/project.yaml` but its `kind` is a fragment.
 
 These are loader-level errors, not skill-level ones — they fail the planner before any action runs.
 
@@ -341,13 +341,13 @@ The framework therefore supports two composition modes — and **prefers the dyn
 
 #### Project description block
 
-Projects opt into dynamic composition by declaring a `project:` block in `.specorigin/config.yaml`:
+Projects opt into dynamic composition by declaring a `project_description:` block in `.specorigin/configs/project.yaml`:
 
 ```yaml
 profiles:
   industry: medical-software-de    # always pin one industry (or none for generic)
-  # tech: <umbrella> is mutually exclusive with the project: block below.
-project:
+  # tech: <umbrella> is mutually exclusive with the project_description block below.
+project_description:
   frontend: spa
   backend_language: java
   backend_framework: spring-boot
@@ -386,7 +386,7 @@ The planner then synthesizes a virtual tech profile equivalent to a hand-authore
 
 #### Mutual exclusion
 
-A project pins **either** an umbrella tech profile (`profiles.tech: <name>`) **or** a `project:` block — not both. The validator rejects the conflict so the user makes an explicit choice.
+A project pins **either** an umbrella tech profile (`profiles.tech: <name>`) **or** a `project_description:` block — not both. The validator rejects the conflict so the user makes an explicit choice.
 
 The industry profile is independent — `profiles.industry` is set in either case.
 
@@ -452,3 +452,4 @@ Skip profiles until after measurement validation. **Rejected**: measurement vali
 - *2026-05-09* — ADR-004 created in Draft status. Promotion to Accepted is gated on the v4 adoption plan completing through step 5 (contrasting profile produces visibly divergent output) without falsifying the assumptions in this ADR.
 - *2026-05-10* — **Composition section added.** Promoted profile composition from "out of scope" to in-scope. Introduced the `includes` mechanism, fragment kinds (`industry-fragment`, `tech-fragment`), merge semantics, and updated resolution order. Triggered by the v4 wave-2 authoring round: copy/paste of Keycloak/PostgreSQL/web-SPA defaults across three language-rooted tech profiles violated DRY. The composition mechanism resolves this without breaking the original ADR's "one industry profile + one tech profile per project" rule — composition happens inside profiles, not at the project-pin level.
 - *2026-05-10* — **Project-description-driven composition added** as the preferred mode for arbitrary stacks. Triggered partway through the v4 wave-2 authoring round when the umbrella tech profiles (`web-jvm-keycloak`, `web-dotnet-keycloak`, `web-python-keycloak`) were recognized as combinatorial artifacts with no authored content beyond their language slice + a fixed `includes` list. The resolver-driven approach replaces them: project config declares orthogonal aspects, a resolver registry maps each aspect to a fragment, the planner composes the effective profile at planning time. Curated umbrella profiles remain allowed for vetted, named combinations. *Deployment-mode fragments split per-mode (`deploy-onprem`, `deploy-cloud`) per single-concern fragment principle.*
+- *2026-05-10* — **Per-project config consolidation.** The two per-project files — `.specorigin/config.yaml` (active pinning) and `.specorigin/configs/project.yaml` (identity + path layout) — were merged into a single `.specorigin/configs/project.yaml`. As part of the merge, the dynamic-composition input block was renamed `project:` → `project_description:` to free the `project:` slot for project identity (`name`, `description`, `working_name`). Schema $id (`urn:specorigin:schemas:ProjectConfig:1`) preserved; the schema was extended in place to cover the merged file. Triggered by recognizing that two semantically per-project files in adjacent locations were a structural smell, and that the `project:` key collision (identity vs. composition input) needed disambiguation before the second use case ships.

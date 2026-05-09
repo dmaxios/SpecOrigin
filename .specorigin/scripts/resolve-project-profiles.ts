@@ -4,9 +4,9 @@
  *
  * Authoritative reference: ADR-004 (Profiles for Industry + Technology Customization).
  *
- * Reads .specorigin/config.yaml, validates against ProjectConfig schema, applies the
- * includes-merge (industry + tech-umbrella case) or project-description-driven resolver
- * (tech project-description case), and writes a single merged "effective" profile per
+ * Reads .specorigin/configs/project.yaml, validates against ProjectConfig schema, applies
+ * the includes-merge (industry + tech-umbrella case) or project-description-driven resolver
+ * (tech project_description case), and writes a single merged "effective" profile per
  * axis to `<run-context-dir>/`. The meta-orchestrator runs this script at run start
  * and threads the resulting paths into every scope-planner consultation.
  *
@@ -39,13 +39,15 @@ import {
 } from "./load-profile.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
-const CONFIG_PATH = join(REPO_ROOT, ".specorigin", "config.yaml");
+const CONFIG_PATH = join(REPO_ROOT, ".specorigin", "configs", "project.yaml");
 
 interface RawConfig {
-  version?: number;
+  version?: string;
   profiles?: { industry?: string; tech?: string };
-  project?: ProjectDescription;
+  project_description?: ProjectDescription;
   fixture?: string;
+  // Other fields (project identity, data_root, data_subdirs, conventions) are
+  // present in project.yaml but not consumed by the resolver — ignored here.
 }
 
 interface Clarification {
@@ -70,7 +72,7 @@ function loadConfig(): RawConfig | null {
   if (!existsSync(CONFIG_PATH)) return null;
   const raw = yaml.load(readFileSync(CONFIG_PATH, "utf-8"));
   if (typeof raw !== "object" || raw === null) {
-    throw new Error(`config.yaml: top-level must be a mapping (${CONFIG_PATH})`);
+    throw new Error(`project.yaml: top-level must be a mapping (${CONFIG_PATH})`);
   }
   return raw as RawConfig;
 }
@@ -106,8 +108,9 @@ async function main(args: string[]): Promise<number> {
     summary.clarifications_needed.push({
       source: "resolve-project-profiles",
       question:
-        "No .specorigin/config.yaml found. Pin an industry profile and a tech profile (umbrella) " +
-        "or a project: description block, OR confirm the run should proceed without profile context.",
+        "No .specorigin/configs/project.yaml found. Pin an industry profile and a tech profile " +
+        "(umbrella) or a project_description block, OR confirm the run should proceed without " +
+        "profile context.",
     });
     writeFileSync(
       join(contextDir, "resolution-summary.json"),
@@ -139,7 +142,7 @@ async function main(args: string[]): Promise<number> {
     summary.clarifications_needed.push({
       source: "resolve-project-profiles",
       question:
-        "No industry profile is pinned. Add `profiles.industry: <name>` to .specorigin/config.yaml " +
+        "No industry profile is pinned. Add `profiles.industry: <name>` to .specorigin/configs/project.yaml " +
         "(e.g. small-business-saas, medical-software-de, fintech-eu) or accept generic-baseline output.",
       proposal: "small-business-saas",
     });
@@ -147,12 +150,14 @@ async function main(args: string[]): Promise<number> {
 
   // --- Tech profile resolution --------------------------------------------
   const hasTechUmbrella = Boolean(cfg.profiles?.tech);
-  const hasProjectBlock = Boolean(cfg.project && Object.keys(cfg.project).length > 0);
+  const hasProjectDescription = Boolean(
+    cfg.project_description && Object.keys(cfg.project_description).length > 0,
+  );
 
-  if (hasTechUmbrella && hasProjectBlock) {
+  if (hasTechUmbrella && hasProjectDescription) {
     throw new Error(
-      "config.yaml: profiles.tech (umbrella) and project: block are mutually exclusive. " +
-        "Pin one or the other, not both.",
+      "project.yaml: profiles.tech (umbrella) and project_description block are mutually " +
+        "exclusive. Pin one or the other, not both.",
     );
   }
 
@@ -172,11 +177,11 @@ async function main(args: string[]): Promise<number> {
         `tech profile resolution failed for umbrella "${name}": ${(err as Error).message}`,
       );
     }
-  } else if (hasProjectBlock) {
+  } else if (hasProjectDescription) {
     summary.tech_pinning_mode = "project-description";
-    summary.tech_profile_pinned_or_aspects = cfg.project!;
+    summary.tech_profile_pinned_or_aspects = cfg.project_description!;
     try {
-      const merged = composeProjectTechProfile(cfg.project!);
+      const merged = composeProjectTechProfile(cfg.project_description!);
       summary.tech_profile_effective_path = writeEffective(
         contextDir,
         "tech-profile-effective",
@@ -192,7 +197,8 @@ async function main(args: string[]): Promise<number> {
       source: "resolve-project-profiles",
       question:
         "No tech profile is pinned. Either set `profiles.tech: <umbrella-name>` or declare a " +
-        "`project:` block in .specorigin/config.yaml. The skill defaults will be used otherwise.",
+        "`project_description` block in .specorigin/configs/project.yaml. The skill defaults " +
+        "will be used otherwise.",
     });
   }
 
