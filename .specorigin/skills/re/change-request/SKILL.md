@@ -30,7 +30,7 @@ Do **not** use this skill when the baseline doesn't exist — that's `re/extract
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain change-management patterns (ITIL change types, RFC supersession lineage in IETF practice). Each item in the CR maps to exactly one classification; the skill emits a *proposal*, not an applied change. The meta-orchestrator surfaces the proposal via PLAN & APPROVE; the user accepts before any artifact is mutated.
+**Methodology** — derived from public-domain requirements-engineering and change-management literature: IREB CPRE-FL §6 (Requirements Management — change handling, traceability, baseline management) for the change-classification framing; ITIL change types and RFC supersession lineage in IETF practice as supplementary references. Each item in the CR maps to exactly one classification; the skill emits a *proposal*, not an applied change. The meta-orchestrator surfaces the proposal via PLAN & APPROVE; the user accepts before any artifact is mutated.
 
 Procedure:
 

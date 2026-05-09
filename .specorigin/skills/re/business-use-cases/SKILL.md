@@ -22,7 +22,7 @@ Do **not** use this skill on a requirements set with unresolved `R-ATOMIC`, `R-C
 
 ## Skill Execution
 
-**Methodology** — public-domain BABOK v3 use-case patterns: a Business Use Case captures *what* the system does for an actor in pursuit of a goal, independent of *how*. BUCs are derived from functional requirements; non-functional requirements (`kind: non-functional` / `constraint`) attach as preconditions or quality criteria, not as their own BUCs.
+**Methodology** — derived from public-domain requirements-engineering literature: IREB CPRE-FL §3 (Requirements Documentation) use-case templates and goal modeling; BABOK v3 use-case patterns and UML use-case modeling conventions as supplementary references. A Business Use Case captures *what* the system does for an actor in pursuit of a goal, independent of *how*. BUCs are derived from functional requirements; non-functional requirements (`kind: non-functional` / `constraint`) attach as preconditions or quality criteria, not as their own BUCs.
 
 Procedure:
 

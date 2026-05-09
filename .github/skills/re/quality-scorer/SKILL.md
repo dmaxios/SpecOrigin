@@ -25,7 +25,7 @@ Do **not** confuse this with validation. Validation is rule-based and produces d
 
 ## Skill Execution
 
-**Methodology** — the SpecOrigin RE quality rubric is authored from public-domain requirements-engineering quality-criteria literature (BABOK v3 quality attributes; IEEE 29148 §5.2). Rubric v1 has six dimensions, each scored in [0, 1]; the overall score is a weighted average.
+**Methodology** — the SpecOrigin RE quality rubric is authored from public-domain requirements-engineering quality-criteria literature: IREB CPRE-FL §3.4 (quality criteria for requirements: complete, consistent, unambiguous, testable, traceable, feasible) as the primary reference; BABOK v3 quality attributes and IEEE 29148 §5.2 as supplementary cross-references. Rubric v1 has six dimensions, each scored in [0, 1]; the overall score is a weighted average.
 
 ### Rubric v1.0.0
 

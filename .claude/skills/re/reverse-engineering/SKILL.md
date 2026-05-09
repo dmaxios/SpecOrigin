@@ -30,7 +30,7 @@ This skill performs **reverse engineering** (BABOK v3 §10.31), not testing or s
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain reverse-engineering and software-maintenance literature: BABOK v3 §10.31 (Reverse Engineering), IEEE-1219 (Software Maintenance), ISO/IEC 14764 (Software Maintenance Lifecycle). The skill is **LLM-driven for v1**; v2+ will add language-aware AST parsing as a deterministic pre-pass (mirrors how `sec/sast-wrapper` started as a thin wrapper and grew structural sophistication).
+**Methodology** — derived from public-domain reverse-engineering and software-maintenance literature: BABOK v3 §10.31 (Reverse Engineering), IEEE-1219 (Software Maintenance), ISO/IEC 14764 (Software Maintenance Lifecycle). IREB CPRE-FL does not cover reverse engineering directly (it sits at the maintenance/architecture boundary), so BABOK and IEEE remain primary here. The skill is **LLM-driven for v1**; v2+ will add language-aware AST parsing as a deterministic pre-pass (mirrors how `sec/sast-wrapper` started as a thin wrapper and grew structural sophistication).
 
 ### Two-stage extraction
 

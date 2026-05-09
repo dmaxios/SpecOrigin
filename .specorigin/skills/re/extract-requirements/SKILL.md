@@ -27,7 +27,7 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain requirements-engineering literature (BABOK v3 elicitation patterns; IEEE 29148 attribute set). Apply the following process:
+**Methodology** — derived from public-domain requirements-engineering literature: IREB CPRE-FL §4 (Requirements Elicitation) for source-traversal patterns and §3 (Requirements Documentation) for the attribute set; IEEE 29148 attribute alignment; BABOK v3 elicitation techniques as supplementary cross-reference. Apply the following process:
 
 1. **Read each source** in turn. Treat headings, numbered lists, and bullet points as candidate requirement boundaries; treat narrative prose as context that may surround multiple requirements.
 2. **Identify candidate requirements** by these signals:

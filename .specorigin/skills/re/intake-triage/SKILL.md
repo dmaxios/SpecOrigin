@@ -27,7 +27,7 @@ This skill is the **triage** step; it does **not** extract requirements. Routing
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain requirements-engineering literature: BABOK v3 §10.34 (Stakeholder Analysis), §10.36 (Document Analysis), IEEE-830 readiness criteria, and ISO/IEC 29148 §6 (Requirements Process). The skill is **mostly LLM judgment** — classification of natural-language documents is not deterministic — but with a deterministic post-pass that enforces the controlled vocabulary below.
+**Methodology** — derived from public-domain requirements-engineering literature: IREB CPRE-FL §4 (Requirements Elicitation, where document analysis is a named elicitation technique); BABOK v3 §10.34 (Stakeholder Analysis) and §10.36 (Document Analysis) supplementary; IEEE-830 readiness criteria; ISO/IEC 29148 §6 (Requirements Process). The skill is **mostly LLM judgment** — classification of natural-language documents is not deterministic — but with a deterministic post-pass that enforces the controlled vocabulary below.
 
 ### Per-document analysis
 

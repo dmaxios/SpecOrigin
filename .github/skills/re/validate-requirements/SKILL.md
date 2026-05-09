@@ -26,7 +26,7 @@ This skill does not read external sources; it operates only on the structured se
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain requirements-engineering literature: BABOK v3 quality criteria for requirements, IEEE 29148 attribute set, common ambiguity-detection heuristics.
+**Methodology** — derived from public-domain requirements-engineering literature: IREB CPRE-FL §5 (Requirements Validation and Negotiation) for the validation rule patterns and §3.4 (quality criteria for requirements: testable, complete, consistent, unambiguous, traceable); BABOK v3 quality criteria and IEEE 29148 attribute set as supplementary cross-references; common ambiguity-detection heuristics.
 
 Apply each rule below to every requirement. A rule produces zero or more defects per requirement; no rule short-circuits the others.
 
