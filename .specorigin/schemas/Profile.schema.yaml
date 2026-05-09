@@ -1,0 +1,171 @@
+# Profile — schema for SpecOrigin profile artifacts (industry + tech axes).
+#
+# Authoritative reference: ADR-004 (Profiles for Industry + Technology Customization).
+#
+# Profiles are configuration artifacts that customize skill behavior for a specific
+# industrial sector (industry profile) or implementation stack (tech profile). They do
+# not introduce a new scope. Skills consume them via parameters.industry_profile_path
+# and parameters.tech_profile_path. See ADR-004 for full rationale.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:Profile:1"
+title: Profile
+description: >
+  A single SpecOrigin profile artifact. Profiles encapsulate industry-specific
+  (regulatory, terminology) or technology-specific (language, framework, deployment)
+  defaults that skills consume. Two orthogonal axes: kind=industry | kind=tech.
+type: object
+required: [$id, kind, name, version, title, applies_to]
+additionalProperties: false
+
+properties:
+  $id:
+    type: string
+    pattern: "^urn:specorigin:profiles:[a-z][a-z0-9-]*:[0-9]+(\\.[0-9]+){0,2}$"
+    description: >
+      Stable URN identity. Format urn:specorigin:profiles:<name>:<version-or-major>.
+      Major-version bumps when breaking changes to defaults are introduced.
+
+  kind:
+    type: string
+    enum: [industry, tech]
+    description: >
+      Profile axis. industry = domain regulation, compliance, terminology. tech =
+      language, framework, deployment topology, tooling defaults.
+
+  name:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*$"
+    description: >
+      Kebab-case identifier matching the profile directory name under
+      .specorigin/profiles/<kind>/<name>/.
+
+  version:
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    description: SemVer for this profile revision.
+
+  title:
+    type: string
+    minLength: 3
+    description: Short human-readable title (e.g. "Fintech, EU regulatory frame").
+
+  description:
+    type: string
+    description: >
+      Longer prose description. Optional; PROFILE.md sibling carries the full rationale.
+
+  applies_to:
+    type: array
+    description: >
+      Scopes and skills this profile is relevant to. Each entry is either a scope id
+      (broad applicability) or a "<scope>.<skill>" id (narrow applicability).
+    minItems: 1
+    items:
+      type: string
+      pattern: "^(re|arch|sec|dev|qa|ux|pm)(\\.[a-z][a-z0-9-]*)?$"
+
+  regulatory_context:
+    type: array
+    description: >
+      Named regulatory frameworks + clause refs the profile asserts as applicable.
+      Populated for kind=industry; usually empty for kind=tech. Each entry should be
+      precise enough that downstream skills can cite it (e.g. "GDPR art-25", "IEC 62304 § 5.1.1").
+    default: []
+    items:
+      type: object
+      required: [framework]
+      additionalProperties: false
+      properties:
+        framework: { type: string, minLength: 2 }
+        clauses:
+          type: array
+          items: { type: string }
+          default: []
+        rationale: { type: string }
+
+  principles:
+    type: array
+    description: >
+      Load-bearing convictions of the profile. Each principle is a named, versionable
+      assertion that downstream skills check against. Severity governs cross-profile
+      conflict resolution per ADR-004 §Conflict-resolution.
+    default: []
+    items:
+      type: object
+      required: [id, statement, severity]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^P-[0-9]{3}$"
+        statement: { type: string, minLength: 3 }
+        binds_to:
+          type: array
+          items:
+            type: string
+            pattern: "^(re|arch|sec|dev|qa|ux|pm)(\\.[a-z][a-z0-9-]*)?$"
+          default: []
+        severity:
+          type: string
+          enum: [must, should, informational]
+          description: >
+            must = the profile fails open if violated; downstream skills must surface.
+            should = strong default; can be deviated with explicit user parameter.
+            informational = guidance, no enforcement.
+        rationale: { type: string }
+
+  defaults:
+    type: object
+    description: >
+      Opinionated overrides per skill. Keys are "<scope>.<skill>" ids (matching MANIFEST.md
+      identifiers). Values are skill-specific shapes — intentionally schema-loose at the
+      profile layer; consuming skills validate their own subsection. A consuming skill
+      that encounters an unrecognized field under its own key emits a warning (not a
+      hard fail) so profiles can ship ahead of skill awareness.
+    additionalProperties:
+      type: object
+    propertyNames:
+      pattern: "^(re|arch|sec|dev|qa|ux|pm)\\.[a-z][a-z0-9-]*$"
+    default: {}
+
+  precedence:
+    type: object
+    description: >
+      Conflict-resolution overrides. When industry + tech profiles set the same key,
+      industry wins by default (ADR-004 §Conflict-resolution). Set industry_over_tech=false
+      on a tech profile that should outrank the industry profile for tech-specific keys.
+    additionalProperties: false
+    properties:
+      industry_over_tech:
+        type: boolean
+        default: true
+    default: { industry_over_tech: true }
+
+  valid_until:
+    type: string
+    format: date
+    description: >
+      Forces periodic profile review. After this date, planners emit a clarification
+      noting the profile is stale. Recommended cadence: 12-18 months for tech profiles,
+      24 months for industry profiles (regulatory lag).
+
+  owner:
+    type: string
+    description: >
+      Maintenance owner. Person, team, or working-group responsible for keeping the
+      profile current. Required in PROFILE.md prose; optional but recommended here.
+
+  references:
+    type: array
+    description: External standards / sources the profile cites. Public-domain or
+      properly-licensed only.
+    default: []
+    items:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        url: { type: string, format: uri }
+        version: { type: string }

@@ -13,9 +13,11 @@ Do **not** use this skill to author build/CI configs (separate concern) or to en
 ## Prerequisites
 
 - `parameters.run_id` — active run id.
-- `parameters.languages[]` — primary language(s) of the project (e.g. `["typescript"]`, `["python", "rust"]`). Required.
+- `parameters.languages[]` — primary language(s) of the project (e.g. `["typescript"]`, `["python", "rust"]`). Required when no `tech_profile_path` is supplied; profile-derived if a tech profile pins the language.
 - `parameters.component_set_path` (optional) — `ComponentSet` (per-component language hints if components diverge).
 - `parameters.quality_attributes_path` (optional) — `arch/quality.json` (modifiability emphasis ⇒ stricter linting on cyclomatic complexity, etc.).
+- `parameters.tech_profile_path` (optional) — path to a tech profile (`.specorigin/profiles/tech/<name>/profile.yaml`) per ADR-004. Profile defaults populate language(s), formatter, linter, severity overrides, and cross-language fields when not explicitly provided.
+- `parameters.industry_profile_path` (optional) — path to an industry profile. Influences severity overrides only when an industry profile asserts coding-standard-relevant principles (e.g. medical-device coding-rule strictness).
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -36,6 +38,20 @@ Procedure:
    - High `reliability` weight → enable async/concurrency lint groups; require explicit error handling.
 3. **Document deviations.** For every rule disabled or relaxed below community default, record the reason in `deviations[]`. Empty deviations list = pure community standard (preferred).
 4. **Cross-language consistency** — when the project has multiple languages, identify common conventions (line length, indent style, file naming) and document the cross-language baseline.
+
+### Profile sensitivity
+
+Per ADR-004, this skill is profile-sensitive. The tech profile drives language choice, formatter, linter, severity overrides, and cross-language conventions:
+
+- `defaults.dev.coding-standard.languages.<lang>.base_standard` — overrides the default community style guide for that language.
+- `defaults.dev.coding-standard.languages.<lang>.formatter` — `{ tool, version, config }` overriding step 1 defaults.
+- `defaults.dev.coding-standard.languages.<lang>.linter` — `{ tool, version, extends }` overriding step 1 defaults.
+- `defaults.dev.coding-standard.languages.<lang>.severity_overrides[]` — appended to severity overrides, keyed by lint rule id.
+- `defaults.dev.coding-standard.cross_language` — replaces cross-language conventions wholesale.
+
+The industry profile contributes only to severity escalation: if the industry profile's `principles[]` include `severity: must` items binding to `dev.coding-standard`, lift the corresponding lint-rule severities (e.g. `must` security principle → escalate `eslint-plugin-security` rules from warn to error).
+
+**Resolution order**: explicit `parameters.*` > industry-profile `must` > tech-profile `defaults` > industry-profile `should` > skill default. If an unrecognized field appears under `defaults.dev.coding-standard.*`, emit a `summary.md` warning (not a hard fail) so profiles can ship ahead of skill awareness.
 
 **Dispatch mode hint:** *light*. Fast structured authoring against a small input.
 

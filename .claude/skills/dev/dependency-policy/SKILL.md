@@ -13,9 +13,11 @@ Do **not** use this skill to scan for vulnerabilities — that's `sec/sca-wrappe
 ## Prerequisites
 
 - `parameters.run_id` — active run id.
-- `parameters.languages[]` — primary language(s); influences ecosystem (npm / PyPI / crates.io / Maven Central).
+- `parameters.languages[]` — primary language(s); influences ecosystem (npm / PyPI / crates.io / Maven Central). Required when no `tech_profile_path` is supplied; profile-derived otherwise.
 - `parameters.integrations_path` (optional) — `IntegrationDesigns` from `arch/integration-design`. Vendor-specific SDKs surfaced here form the allowlisted external dependencies.
 - `parameters.compliance_frameworks[]` (optional) — `[gdpr, hipaa, ...]`. Compliance frameworks influence license posture (e.g. GPL-licensed deps require legal review for closed-source projects).
+- `parameters.tech_profile_path` (optional) — path to a tech profile (`.specorigin/profiles/tech/<name>/profile.yaml`) per ADR-004. Profile defaults populate package manager, pinning rules, license posture, and CVE thresholds when not explicitly provided.
+- `parameters.industry_profile_path` (optional) — path to an industry profile. Influences license posture (e.g. medical / defense profiles tighten denied-list) and CVE-handling SLAs.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -51,6 +53,22 @@ Procedure:
    - Lockfiles committed to the repo (every ecosystem).
    - CI verifies lockfile integrity on every change.
    - Lockfile drift between manifest and lock is a CI failure.
+
+### Profile sensitivity
+
+Per ADR-004, this skill is profile-sensitive. The tech profile drives package manager, pinning rules, license posture, and CVE thresholds:
+
+- `defaults.dev.dependency-policy.package_manager` — overrides the default ecosystem inferred from `languages[]`.
+- `defaults.dev.dependency-policy.pinning` — `{ direct, transitives, lockfile }` overriding step 2 defaults.
+- `defaults.dev.dependency-policy.license` — `{ allowed[], review_required[], denied[] }` overriding step 4 defaults wholesale (denied-list is union of profile + skill default for safety).
+- `defaults.dev.dependency-policy.cve` — `{ tooling, block_threshold, warn_threshold }` overriding step 5 defaults.
+
+The industry profile contributes to license posture and CVE SLAs:
+
+- `must`-severity industry principle binding to `dev.dependency-policy` with a license assertion → escalate that license to denied (e.g. medical-device profile may forbid network-fetched dependencies wholesale).
+- `must`-severity principle on update cadence → tighten CVE handling SLAs.
+
+**Resolution order**: explicit `parameters.*` > industry-profile `must` > tech-profile `defaults` > industry-profile `should` > skill default. Denied-license lists are *unioned* across profiles + defaults (never subtracted) — a profile cannot remove a default-denied license.
 
 **Dispatch mode hint:** *light*. Structured authoring.
 

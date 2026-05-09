@@ -1,0 +1,185 @@
+$id: "urn:specorigin:profiles:embedded-c-misra:1"
+kind: tech
+name: embedded-c-misra
+version: 1.0.0
+title: "Embedded firmware in C with MISRA-C 2012 (Amendment 3)"
+
+description: >
+  Embedded firmware projects in C (C11/C17 preferred, C99 acceptable) with MISRA-C 2012
+  Amendment 3 coding rules. No dynamic memory allocation post-init. Bare-metal or RTOS
+  concurrency. Cross-compiled, deterministic builds. Flashed to target MCU; no runtime
+  dependency fetch; reproducible binaries.
+
+applies_to:
+  - arch
+  - sec
+  - dev
+  - qa
+
+regulatory_context: []
+
+principles:
+  - id: P-001
+    statement: "C11 or C17 (C99 acceptable for legacy toolchains); MISRA-C 2012 + Amendment 3 conformance with documented per-deviation justification."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Embedded-systems community standard; MISRA mandated by ISO 26262, IEC 62304, IEC 61508."
+
+  - id: P-002
+    statement: "No dynamic memory allocation post-initialization. malloc/free forbidden in steady-state code paths; boot-time pool/arena allocation allowed."
+    binds_to: [dev.coding-standard, arch.fitness-spec]
+    severity: must
+    rationale: "Determinism + fragmentation avoidance over device lifetime."
+
+  - id: P-003
+    statement: "Static analysis is mandatory pre-release. Either commercial (Coverity / Polyspace / LDRA) or FOSS-stack (cppcheck + clang-static-analyzer + an automated MISRA-C checker)."
+    binds_to: [dev.coding-standard, sec.sast-wrapper, dev.governance-check]
+    severity: must
+    rationale: "Embedded systems offer no runtime safety net (no GC, no exceptions, no managed memory). Static analysis catches what runtime cannot."
+
+  - id: P-004
+    statement: "Reproducible builds: captured toolchain version, build flags, dependency manifest committed to version control. Network fetch at build forbidden."
+    binds_to: [dev.dependency-policy, arch.integration-design]
+    severity: must
+    rationale: "FDA / ISO 26262 / IEC 61508 submission readiness; bit-exact recreation from source must be possible years later."
+
+  - id: P-005
+    statement: "Worst-case execution time (WCET) analysis for ISR-callable functions and hard-real-time critical paths."
+    binds_to: [arch.fitness-spec, qa.test-cases]
+    severity: should
+    rationale: "Real-time correctness; severity is should because not every embedded project has hard real-time constraints."
+
+  - id: P-006
+    statement: "Reentrancy and interrupt-safety annotated per function (or asserted via static analysis)."
+    binds_to: [dev.coding-standard, dev.error-handling-policy]
+    severity: should
+    rationale: "Concurrency safety in interrupt-driven systems."
+
+  - id: P-007
+    statement: "Unit-test framework: Unity + Ceedling, or CMock. C++ frameworks (Catch, GoogleTest) not suitable for C-only firmware."
+    binds_to: [dev.test-strategy]
+    severity: should
+    rationale: "Tooling alignment with the language."
+
+defaults:
+  dev.coding-standard:
+    languages:
+      c:
+        base_standard: "MISRA-C 2012 + Amendment 3"
+        formatter:
+          tool: "clang-format"
+          version: ">= 14"
+          config:
+            BasedOnStyle: LLVM
+            ColumnLimit: 100
+            IndentWidth: 4
+        linter:
+          tool: "MISRA checker (LDRA / PRQA QA-C / Polyspace Bug Finder / cppcheck-misra)"
+        severity_overrides:
+          - rule: "MISRA-C-Rule-21.3"   # malloc/free disallowed (steady-state)
+            severity: error
+          - rule: "MISRA-C-Rule-17.5"   # function args type-correct
+            severity: error
+          - rule: "MISRA-C-Dir-4.12"    # no dynamic memory in steady-state
+            severity: error
+        deviations:
+          - "MISRA-C-Rule-X.Y deviations recorded with rationale + boundary; reviewed at module level."
+        additional_required_tools:
+          - static-analysis: "Coverity OR Polyspace OR LDRA OR (cppcheck + clang-static-analyzer + automated MISRA checker)"
+          - documentation: "Doxygen — every public symbol documented"
+    cross_language:
+      indentation: "4 spaces"
+      line_endings: LF
+      encoding: UTF-8
+      max_line_length: 100
+      naming:
+        files: "snake_case"
+        types: "snake_case_t suffix"
+        functions: "module_function_name"
+        constants: "SCREAMING_SNAKE_CASE"
+        macros: "SCREAMING_SNAKE_CASE"
+
+  dev.dependency-policy:
+    package_manager: "vendor-specific (e.g. west.yml for Zephyr); SPDX SBOM at minimum"
+    network_fetch_at_build: forbidden
+    network_fetch_at_runtime: forbidden
+    pinning:
+      direct: exact-version
+      transitives: bom-pinned
+      lockfile: "captured per ecosystem; west.yml manifest revision hash committed"
+    license:
+      allowed: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC]
+      review_required: [MPL-2.0, LGPL-3.0]
+      denied: [GPL-3.0, AGPL-3.0, SSPL]
+    cve:
+      tooling: "Vendor advisory feed + SCA tool (Trivy, Snyk, or vendor-specific)"
+      block_threshold: medium
+      warn_threshold: low
+      sla_critical_hours: 24
+
+  dev.observability-design:
+    logging:
+      emitter: "embedded log frame (RTT, ITM, UART) — structured if RAM permits; CSV-style minimal otherwise"
+      retention: "device-side ring buffer (sized per RAM budget); offline log retrieval over JTAG/UART or via telemetry"
+    tracing:
+      library: "vendor tracer (Segger SystemView, Tracealyzer for Zephyr/FreeRTOS)"
+    metrics:
+      library: "in-firmware counters; periodic upload over telemetry channel"
+
+  dev.test-strategy:
+    levels:
+      - level: unit
+        tooling: { framework: "Unity + Ceedling" }
+        coverage_target: 0.80
+      - level: integration
+        tooling: { framework: "Unity-on-host emulation OR HIL bench" }
+        coverage_target: 0.60
+      - level: system
+        tooling: { framework: "HIL bench (real hardware) for timing-critical assertions" }
+        coverage_target: 0.40
+      - level: non-functional
+        tooling: { framework: "WCET analyzer; power-profiling bench" }
+        coverage_target: 0.0
+
+  dev.error-handling-policy:
+    pattern: "return-code-based errors; error-code enum per module; no exceptions"
+    interrupt_safety: "ISR functions must not call non-reentrant code; static analysis enforced"
+    panic_path: "Hard-fault handler captures CPU state to non-volatile log + watchdog reset"
+
+  arch.integration-design:
+    deployment_topology: "embedded — flashed to ROM/Flash"
+    runtime_dependency_fetch: forbidden
+    bootloader_path: "dedicated, signed firmware update channel (separate from application code)"
+    network_protocols:
+      - "vendor-specific (CAN, LIN, Modbus, RS-485) — application-layer determined"
+      - "TLS 1.2+ for IP-network telemetry where present"
+
+  sec.policy-check:
+    sast: "MISRA checker (commercial preferred; FOSS as floor)"
+    sca: "SBOM-driven (SPDX); Trivy or vendor advisory feed for embedded SBOMs"
+    secret_scan: "gitleaks against source repo + SBOM verification"
+
+precedence:
+  industry_over_tech: true   # tech defers to industry on conflict (default)
+
+valid_until: "2026-11-09"
+
+owner: "SpecOrigin reference profiles working group"
+
+references:
+  - name: MISRA-C 2012 (with Amendment 3)
+    url: https://www.misra.org.uk
+  - name: ISO/IEC 9899:2018 (C17 standard)
+    url: https://www.iso.org/standard/74528.html
+  - name: Coverity Static Analysis
+    url: https://www.synopsys.com/software-integrity/security-testing/static-analysis-sast.html
+  - name: Polyspace
+    url: https://www.mathworks.com/products/polyspace.html
+  - name: cppcheck
+    url: https://cppcheck.sourceforge.io
+  - name: Unity + Ceedling
+    url: http://www.throwtheswitch.org/unity
+  - name: FreeRTOS
+    url: https://www.freertos.org
+  - name: Zephyr Project
+    url: https://www.zephyrproject.org

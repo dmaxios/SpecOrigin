@@ -1,0 +1,95 @@
+$id: "urn:specorigin:profiles:small-business-saas:1"
+kind: industry
+name: small-business-saas
+version: 1.0.0
+title: "Small-business SaaS — modest GDPR exposure, no vertical regime"
+
+description: >
+  Generic small-to-medium business operational tools. Modest regulatory exposure
+  (GDPR where applicable). No industry-specific certification regime. Intentionally
+  thin: tech profiles do most of the opinionated work for this segment.
+
+applies_to:
+  - re
+  - arch
+  - sec
+  - dev
+  - qa
+  - ux
+  - pm
+
+regulatory_context:
+  - framework: GDPR
+    clauses:
+      - art-25 (data protection by design and by default)
+      - art-32 (security of processing)
+      - art-17 (right to erasure / right to be forgotten)
+    rationale: >
+      Applicable when EU data subjects are processed. Profile principles assert
+      these as must-severity when EU exposure is confirmed, otherwise should.
+
+principles:
+  - id: P-001
+    statement: "Audit-log every mutating data operation (actor + timestamp + before/after) for entities containing personal data."
+    binds_to: [arch.fitness-spec, dev.observability-design, qa.test-cases]
+    severity: should
+    rationale: "GDPR art-25 + general industry hygiene. should-severity because not all entities carry personal data."
+
+  - id: P-002
+    statement: "Encrypt sensitive entities at rest (TDE, column-level, or equivalent) and TLS 1.2+ in transit between components and to external integrations."
+    binds_to: [arch.data-architecture, arch.integration-design, sec.policy-check]
+    severity: should
+    rationale: "GDPR art-32 baseline; industry hygiene independent of GDPR exposure."
+
+  - id: P-003
+    statement: "Right-to-erasure flow (where applicable) preserves audit-chain integrity by hash-redaction rather than full row deletion."
+    binds_to: [arch.data-architecture, dev.error-handling-policy]
+    severity: should
+    rationale: "GDPR art-17 reconciled with audit-retention; standard pattern."
+
+  - id: P-004
+    statement: "Role-based access control on every API surface; reject anonymous mutation."
+    binds_to: [arch.interface-contract, sec.policy-check, qa.acceptance-criteria]
+    severity: must
+    rationale: "Industry-baseline hygiene; not regulator-specific."
+
+  - id: P-005
+    statement: "Audit-log retention >= 1 year (default 7 years where GDPR / contractual obligations apply)."
+    binds_to: [arch.fitness-spec, qa.test-data-strategy]
+    severity: should
+    rationale: "GDPR art-32 + commercial dispute-window typical practice."
+
+defaults:
+  re.quality-scorer:
+    weight_overrides:
+      regulatory-traceability: 0.10  # nudge; modest weight reflecting modest regime
+
+  arch.fitness-spec:
+    mandatory-characteristics:
+      - security
+      - reliability
+    note: "performance + maintainability are technology-driven; left to tech profile to assert."
+
+  qa.test-data-strategy:
+    pii-masking: required
+    synthetic-default: true
+    note: "Even modest GDPR exposure forbids real PII in non-prod environments by default."
+
+  pm.charter:
+    suggested-objectives:
+      - "Compliance posture: GDPR art-25 + art-32 + art-17 demonstrably addressed."
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-09"
+
+owner: "SpecOrigin reference profiles working group"
+
+references:
+  - name: GDPR (Regulation (EU) 2016/679)
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  - name: ISO/IEC 27001 — Information security management systems
+    url: https://www.iso.org/standard/27001
+  - name: OWASP Top 10
+    url: https://owasp.org/www-project-top-ten/

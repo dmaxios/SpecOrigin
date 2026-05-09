@@ -1,0 +1,192 @@
+$id: "urn:specorigin:profiles:medical-device-iec62304:1"
+kind: industry
+name: medical-device-iec62304
+version: 1.0.0
+title: "Medical-device software per IEC 62304 (Class B default; Class C escalatable)"
+
+description: >
+  Medical-device software lifecycle per IEC 62304:2006/AMD1:2015. Class B default
+  safety classification ("non-serious injury") with Class C escalation via
+  parameters.iec62304_class. Layered with ISO 14971 (risk), ISO 13485 (QMS),
+  FDA 21 CFR Part 820 (US), MDR (EU), and HIPAA/GDPR per jurisdiction.
+
+applies_to:
+  - re
+  - arch
+  - sec
+  - dev
+  - qa
+  - pm
+
+regulatory_context:
+  - framework: IEC 62304
+    clauses:
+      - "§ 5.1 Software development planning"
+      - "§ 5.2 Software requirements analysis"
+      - "§ 5.3 Software architectural design"
+      - "§ 5.5 Software unit implementation and verification"
+      - "§ 5.6 Software integration and integration testing"
+      - "§ 5.7 Software system testing"
+      - "§ 8 Configuration management"
+      - "§ 9 Software problem resolution"
+    rationale: "Full lifecycle applicability; Class B mandates verification at unit, integration, and system levels with documented procedures."
+
+  - framework: ISO 14971
+    clauses:
+      - "Risk-management process across product lifecycle"
+    rationale: "Drives pm.risk-register outputs; risks traced to harm scenarios."
+
+  - framework: ISO 13485
+    clauses:
+      - "QMS-level expectations on pm/"
+    rationale: "Process-level discipline; underpins pm.charter formality."
+
+  - framework: FDA 21 CFR Part 820
+    clauses:
+      - "Subpart C — Design Controls"
+    rationale: "US-jurisdictional submissions; design controls map cleanly to SpecOrigin scope outputs."
+
+  - framework: EU MDR (Regulation (EU) 2017/745)
+    clauses:
+      - "Annex I — General safety and performance requirements"
+    rationale: "EU-jurisdictional CE marking; software-specific requirements layered on the GSPRs."
+
+principles:
+  - id: P-001
+    statement: "Bidirectional traceability from requirement → architecture → code → test artifact is mandatory; gaps are governance failures."
+    binds_to: [re.governance-check, arch.governance-check, dev.governance-check, qa.coverage-analysis]
+    severity: must
+    rationale: "IEC 62304 § 5.2.2 + § 5.3.5 + § 5.7.5; FDA design-control compliance."
+
+  - id: P-002
+    statement: "Audit-log retention >= 5 years post end-of-life of the device, with hash-redaction (not deletion) for any erasure operations."
+    binds_to: [arch.fitness-spec, dev.observability-design, qa.test-cases]
+    severity: must
+    rationale: "FDA 820.180; MDR Article 10(8); reconciled with GDPR art-17."
+
+  - id: P-003
+    statement: "Class B/C safety-critical code units require 100% statement coverage (Class B) or MC/DC coverage (Class C); non-safety units follow general profile guidance."
+    binds_to: [dev.test-strategy, qa.coverage-analysis, qa.governance-check]
+    severity: must
+    rationale: "IEC 62304 § 5.5.2 + § 5.5.3; Class C MC/DC mirrors aviation DO-178C Level B/C."
+
+  - id: P-004
+    statement: "Static analysis is mandatory pre-release; high-severity findings must be either fixed or accompanied by a documented risk-acceptance ADR."
+    binds_to: [dev.coding-standard, sec.sast-wrapper, dev.governance-check]
+    severity: must
+    rationale: "IEC 62304 § 5.5.5 verification rigor; FDA static-analysis guidance."
+
+  - id: P-005
+    statement: "Off-the-shelf / third-party software (SOUP) inventoried with version, license, and per-item risk analysis."
+    binds_to: [dev.dependency-policy, sec.sca-wrapper, pm.risk-register]
+    severity: must
+    rationale: "IEC 62304 § 5.3.3 + § 7 (SOUP-specific risk management)."
+
+  - id: P-006
+    statement: "Formal change control: every change reassesses the risk-management file (ISO 14971) and updates affected traceability."
+    binds_to: [pm.decision-log, pm.risk-register, qa.regression-set]
+    severity: must
+    rationale: "ISO 13485 § 4.2.4; IEC 62304 § 8 configuration management."
+
+  - id: P-007
+    statement: "Network-fetched dependencies at runtime are forbidden; all dependencies must be pre-vetted, version-pinned, and reproducibly built from a captured manifest."
+    binds_to: [dev.dependency-policy, arch.integration-design]
+    severity: must
+    rationale: "Determinism + auditability for FDA submission; runtime fetch undermines reproducibility."
+
+  - id: P-008
+    statement: "Documentation language: structured (no marketing prose); every requirement, hazard, and verification result has a unique persistent ID."
+    binds_to: [re.extract-requirements, pm.risk-register, qa.test-cases]
+    severity: should
+    rationale: "Submission readability; reviewer ergonomics."
+
+defaults:
+  re.quality-scorer:
+    weight_overrides:
+      regulatory-traceability: 0.40   # heavy weight on traceability for medical-device regime
+
+  arch.fitness-spec:
+    mandatory-characteristics:
+      - safety
+      - reliability
+      - security
+      - traceability
+      - auditability
+
+  dev.coding-standard:
+    severity_escalations:
+      - rule: "*-no-implicit-conversion"
+        severity: error
+      - rule: "*-no-undefined-behavior"
+        severity: error
+      - rule: "*-static-analysis-finding-high"
+        severity: error
+    additional_required_tools:
+      - static-analysis: "Coverity OR Polyspace OR LDRA OR equivalent IEC 62304-friendly tool"
+      - documentation: "Doxygen or equivalent — every public symbol documented"
+
+  dev.dependency-policy:
+    network_fetch_at_runtime: forbidden
+    package_manager_lockfile_required: true
+    license:
+      denied_addition: [GPL-3.0, AGPL-3.0, SSPL, "any-license-with-redistribution-terms-restricting-medical-use"]
+    cve:
+      block_threshold: medium  # tightened from high
+      sla_critical_hours: 24    # tightened from 72
+    soup_inventory: required
+
+  dev.test-strategy:
+    coverage_targets_safety_critical:
+      class_b: { statement_coverage: 1.0 }
+      class_c: { mc_dc_coverage: 1.0 }
+    additional_levels:
+      - level: hazard-driven-test
+        rationale: "Per ISO 14971; tests targeting documented hazard scenarios."
+
+  qa.test-data-strategy:
+    pii_masking: required
+    phi_handling: "HIPAA-compliant masking + de-identification per Safe Harbor or Expert Determination"
+    synthetic_default: true
+    real_data_anonymization: "explicit ADR required if used"
+
+  qa.governance-check:
+    additional_block_policies:
+      - GQ-IEC62304-TRACEABILITY    # full bidirectional traceability spine
+      - GQ-IEC62304-COVERAGE        # safety-critical units meet class-specific targets
+      - GQ-SOUP-INVENTORY           # SOUP list present and risk-analyzed
+
+  pm.risk-register:
+    methodology: ISO-14971
+    required_fields:
+      - hazard_category
+      - harm_severity
+      - probability_of_occurrence
+      - risk_control_measures
+      - residual_risk_assessment
+
+  pm.charter:
+    suggested-objectives:
+      - "IEC 62304 lifecycle compliance demonstrated through traceability and documented verification."
+      - "ISO 14971 risk-management file maintained current through all changes."
+      - "Submission readiness for [FDA / MDR / both] by go-live + regulatory-review-cycle months."
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-09"
+
+owner: "SpecOrigin reference profiles working group"
+
+references:
+  - name: IEC 62304 — Medical device software — Software life cycle processes
+    url: https://www.iso.org/standard/38421.html
+  - name: ISO 14971 — Medical devices — Application of risk management to medical devices
+    url: https://www.iso.org/standard/72704.html
+  - name: ISO 13485 — Medical devices — Quality management systems
+    url: https://www.iso.org/standard/59752.html
+  - name: FDA 21 CFR Part 820 — Quality System Regulation
+    url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-820
+  - name: EU MDR (Regulation (EU) 2017/745)
+    url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  - name: FDA Guidance — General Principles of Software Validation
+    url: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-principles-software-validation
