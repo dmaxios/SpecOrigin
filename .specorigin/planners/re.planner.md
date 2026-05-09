@@ -36,6 +36,7 @@ The patterns below are **starting templates**, not rigid scripts. Adapt to the u
 
 When the user's goal is "produce a requirements set from {sources}" and `spor/artifacts/re/` is empty for this run:
 
+0. `re/intake-triage` — **conditional**: prepend when `sources[]` has ≥ 5 documents OR mixed types (RFPs, transcripts, prior specs, business-context, etc.). Skip when the set is small and uniform. If triage's `set_level_recommendation` is `clarify-first` or `halt-and-request-stakeholder-input`, do NOT proceed to extract — surface as `clarifications_needed[]` and stop the plan there.
 1. `re/extract-requirements` — convert sources into structured requirements.
 2. `re/validate-requirements` — apply the validation rule set; surface defects.
 3. `re/quality-scorer` — score the validated set; record under `spor/runs/<run-id>/re/quality.json`.
@@ -43,6 +44,21 @@ When the user's goal is "produce a requirements set from {sources}" and `spor/ar
 5. `re/governance-check` — final pass: completeness, traceability, and any policy gates from `configs/re/`.
 
 Dependencies: each action depends on the previous one (linear in the typical case).
+
+### Brownfield: source code present (with or without documents)
+
+When the user's goal references **existing source code** — phrasings like "audit what the system does", "extract requirements from the codebase", "document the implicit behavior" — or `parameters.source_code_path` is supplied alongside or instead of `sources[]`:
+
+0. `re/intake-triage` — conditional, same trigger as greenfield. Applies only to the document portion of the input. Skip if no documents.
+1. **Parallel pair** (both depend on step 0 when present, no deps otherwise):
+   - `re/extract-requirements` — runs against `sources[]` if any.
+   - `re/reverse-engineering` — runs against `source_code_path`. Honors `parameters.tech_profile_path` to pick a language-aware extraction strategy when the profile declares one.
+2. `re/validate-requirements` — depends on **both** of step 1's outputs. Operates on the merged set; flags duplicates across the two subsets, contradictions between observed and stated requirements, and orphan reverse-engineered entries with no document counterpart.
+3. `re/quality-scorer` — same as greenfield.
+4. `re/business-use-cases` — derive BUCs from the merged set.
+5. `re/governance-check` — same as greenfield.
+
+When `source_code_path` is absent and `sources[]` is empty, this is not a brownfield-with-code run — fall back to the greenfield pattern (or surface a clarification if the goal implied code analysis but no path was supplied).
 
 ### Brownfield: refine an existing requirements set
 

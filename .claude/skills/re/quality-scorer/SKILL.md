@@ -42,6 +42,25 @@ Three of the six dimensions are **deterministic** (clarity, atomicity, traceabil
 
 **Overall score** = `Σ (dimension_score × weight)`. Result in [0, 1].
 
+### Rubric v1.1.0 (draft — opt-in via `rubric_version: "1.1.0"`)
+
+Adds two dimensions surfaced by an audit against an external maturity-assessment framework: **consistency** (cross-requirement contradiction / duplication) and **feasibility** (apparent implementability against the pinned tech profile). Both gaps are real — v1.0.0 cannot detect a requirements set that says "must support offline" in §3 and "must be online-only" in §5, nor flag a requirement that asks for a capability the tech profile excludes.
+
+| Dimension       | Weight | Computation                                                                                                |
+| --------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
+| `coverage`      | 0.18   | unchanged.                                                                                                  |
+| `clarity`       | 0.18   | unchanged.                                                                                                  |
+| `atomicity`     | 0.13   | unchanged.                                                                                                  |
+| `traceability`  | 0.13   | unchanged.                                                                                                  |
+| `testability`   | 0.18   | unchanged.                                                                                                  |
+| `priority`      | 0.10   | unchanged.                                                                                                  |
+| `consistency`   | 0.05   | LLM judgment: *do any pair of requirements contradict, duplicate, or refer ambiguously to the same concept under different names?* Score = `1 - (consistency_defects / total_requirements)`; a defect counts at most once per pair. |
+| `feasibility`   | 0.05   | LLM judgment with tech-profile context: *does the pinned tech profile (when present) provide a plausible path to satisfying the requirement?* Per-requirement; average across set. Degrades to `null` (skipped) when no tech profile is pinned. |
+
+v1.0.0 stays the **default** to keep existing measurement runs comparable. Pin v1.1.0 explicitly via `parameters.rubric_version: "1.1.0"` to opt in. The `quality.json` artifact records the rubric version used; downstream consumers must check it before comparing scores across runs.
+
+**Overall score (v1.1.0)** = `Σ (dimension_score × weight)`. When `feasibility` is skipped (no tech profile), its weight is redistributed proportionally to the remaining dimensions.
+
 **Confidence** — emit a confidence value in [0, 1] alongside the score: 1.0 when defects.json is present and source set is intact; degraded when defects.json is absent or LLM dimensions had to default.
 
 **Dispatch mode hint:** *heavy* on sets > ~50 requirements (testability is per-requirement LLM work). Single-shot subagent is correct; parallel replicas pay off when the input set partitions cleanly into batches of ~25 requirements.

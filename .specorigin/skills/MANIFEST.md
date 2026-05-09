@@ -24,7 +24,9 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 
 | Skill                          | Description                                                                                       | Status         |
 | ------------------------------ | ------------------------------------------------------------------------------------------------- | -------------- |
+| `re/intake-triage`             | Triage incoming source documents — classify by type, complexity, readiness; emit routing recommendations. | v1.2           |
 | `re/extract-requirements`      | Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).  | Phase 1        |
+| `re/reverse-engineering`       | Extract implicit requirements from an existing source-code base — observed behaviors, contracts, constraints. | v1.2           |
 | `re/validate-requirements`     | Apply the SpecOrigin requirements-validation rule set; emit a defect list.                        | Phase 1        |
 | `re/business-use-cases`        | Derive Business Use Cases from a validated requirements set.                                      | Phase 1        |
 | `re/quality-scorer`            | Score a requirements set against the SpecOrigin RE quality rubric.                                | Phase 1        |
