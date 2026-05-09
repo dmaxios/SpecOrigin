@@ -1,0 +1,26 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "criterion_to_test_cases": {
+    "AC-0001": ["TC-0001", "TC-0002", "TC-0003"],
+    "AC-0002": ["TC-0004"],
+    "AC-0003": ["TC-0005", "TC-0006"],
+    "AC-0004": ["TC-0007"],
+    "AC-0005": ["TC-0008"],
+    "AC-0006": ["TC-0009"],
+    "AC-0007": ["TC-0010"],
+    "AC-0008": ["TC-0011"],
+    "AC-0009": ["TC-0012"],
+    "AC-0010": ["TC-0013", "TC-0014"],
+    "AC-0011": ["TC-0015"],
+    "AC-0012": ["TC-0016"],
+    "AC-0013": ["TC-0017"],
+    "AC-0014": ["TC-0018"],
+    "AC-0015": ["TC-0019", "TC-0020"],
+    "AC-0016": ["TC-0021"]
+  },
+  "non_criterion_test_cases": ["TC-0022", "TC-0023", "TC-0024", "TC-0025", "TC-0026"],
+  "criteria_with_zero_tests": [],
+  "tally": { "criteria_covered": 16, "criteria_total": 16, "coverage_ratio": 1.0 }
+}

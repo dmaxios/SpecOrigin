@@ -1,0 +1,13 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "tasks": [
+    { "id": "UT-001", "scenario": "It is Tuesday morning. A truck just arrived with 50 units of SKU 'COFFEE-200G' from supplier 'Bean Imports'. Record this receipt.", "linked_clickdummy": "CD-0001", "linked_buc": "BUC-0001", "personas": ["P-001", "P-002"], "max_time_minutes": 3, "success_criteria": "Receipt recorded with correct quantity, supplier, and date; confirmation visible." },
+    { "id": "UT-002", "scenario": "You realize 10 minutes later you typed 50 instead of 5. Correct the entry.", "linked_clickdummy": "CD-0001", "linked_buc": "BUC-0001 alt-correction", "personas": ["P-001", "P-002"], "max_time_minutes": 2, "success_criteria": "Correction submitted; updated quantity visible; user trusts the change." },
+    { "id": "UT-003", "scenario": "Supplier 'Bean Imports' is going out of business. You need to reassign the 12 SKUs they supply to 'Atlas Trading' and deactivate them.", "linked_clickdummy": "CD-0002", "linked_buc": "BUC-0003", "personas": ["P-001"], "max_time_minutes": 5, "success_criteria": "Affected-SKU list discovered; reassignment completed; deactivation succeeds; user confident no SKU is orphaned." },
+    { "id": "UT-004", "scenario": "It's Monday at 11am. Find this week's finance report and confirm it covers the latest data.", "linked_clickdummy": "CD-0003", "linked_buc": "BUC-0002", "personas": ["P-003"], "max_time_minutes": 3, "success_criteria": "Report found in archive; user identifies generation timestamp + freshness signal." },
+    { "id": "UT-005", "scenario": "Month-end falls on Wednesday. Pull a fresh export now without waiting for next Monday.", "linked_clickdummy": "CD-0003", "linked_buc": "BUC-0004", "personas": ["P-003"], "max_time_minutes": 3, "success_criteria": "On-demand export feature found and exercised; CSV downloads; data matches dashboard." }
+  ],
+  "tally": { "count": 5, "by_buc": { "BUC-0001": 2, "BUC-0002": 1, "BUC-0003": 1, "BUC-0004": 1 } }
+}

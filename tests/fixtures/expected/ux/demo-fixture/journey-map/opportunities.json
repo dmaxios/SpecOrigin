@@ -1,0 +1,15 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "opportunities": [
+    { "id": "O-001", "journey_id": "J-001", "phase": "auth", "step_name": "Open inventory app on tablet; M365 login", "addressing_buc_or_ff": "RE-0010 + FF-0005", "severity": "should", "description": "Extend session to 8h with inactivity timeout to avoid mid-task re-auth interruptions on the warehouse floor." },
+    { "id": "O-002", "journey_id": "J-001", "phase": "select", "step_name": "Find SKU in dropdown", "addressing_buc_or_ff": "RE-0001", "severity": "must", "description": "Replace dropdown with type-ahead search across SKU id + name; recent-items quick-pick." },
+    { "id": "O-003", "journey_id": "J-001", "phase": "confirm", "step_name": "Submit; see updated stock count", "addressing_buc_or_ff": "RE-0001 + RE-0003", "severity": "must", "description": "Add visible toast + audio cue (gloved-hands ergonomics) to confirm successful save." },
+    { "id": "O-004", "journey_id": "J-002", "phase": "wait", "step_name": "Mon 10am — check shared drive for report", "addressing_buc_or_ff": "RE-0005", "severity": "should", "description": "Email/notification when scheduled report is generated; or alert on miss." },
+    { "id": "O-005", "journey_id": "J-002", "phase": "open", "step_name": "Open CSV in Excel", "addressing_buc_or_ff": "RE-0005", "severity": "should", "description": "Embed schema version + generation timestamp in CSV header row to detect format change." },
+    { "id": "O-006", "journey_id": "J-003", "phase": "reassign", "step_name": "Bulk-reassign to new supplier", "addressing_buc_or_ff": "RE-0008 + RE-0017", "severity": "could", "description": "v2 feature: bulk supplier reassignment across selected SKUs; deferred from MVP." },
+    { "id": "O-007", "journey_id": "J-004", "phase": "navigate", "step_name": "Find export option", "addressing_buc_or_ff": "RE-0018", "severity": "must", "description": "On-demand export option in primary nav for Finance role; not buried in settings." }
+  ],
+  "tally": { "count": 7, "by_severity": { "must": 3, "should": 3, "could": 1 } }
+}

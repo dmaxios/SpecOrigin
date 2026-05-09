@@ -1,0 +1,28 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "research_questions": [
+    { "id": "RQ-001", "question": "How does Operations currently record inventory movements, and what slows them down?", "actor": "Operations user", "buc_link": "BUC-0001" },
+    { "id": "RQ-002", "question": "How does Finance use the weekly stock report today, and what column-order or content variations would break their downstream workflow?", "actor": "Finance user", "buc_link": "BUC-0002" },
+    { "id": "RQ-003", "question": "What is the supplier-management mental model — do users think SKU-first or supplier-first?", "actor": "Operations user", "buc_link": "BUC-0003" },
+    { "id": "RQ-004", "question": "When and why do users export data on demand vs wait for the scheduled report?", "actor": "Authorized user", "buc_link": "BUC-0004" },
+    { "id": "RQ-005", "question": "What accessibility blockers exist for users on the warehouse floor (lighting, gloved hands, mobile/desktop split)?", "actor": "Operations user", "fitness_link": null }
+  ],
+  "methods": [
+    { "id": "M-001", "method": "contextual-inquiry", "rationale": "Field-observation in the warehouse uncovers the spreadsheet workarounds the source brief describes.", "addresses": ["RQ-001", "RQ-005"], "participant_count": 3, "duration": "60min", "artifacts": ["session notes", "photos (anonymized)"] },
+    { "id": "M-002", "method": "interview-semi-structured", "rationale": "Finance workflow is desk-bound and verbal-explanation-friendly.", "addresses": ["RQ-002", "RQ-004"], "participant_count": 2, "duration": "45min", "artifacts": ["transcripts", "report-format samples"] },
+    { "id": "M-003", "method": "card-sort-open", "rationale": "Tests the SKU-first vs supplier-first mental model.", "addresses": ["RQ-003"], "participant_count": 5, "duration": "30min", "artifacts": ["card-sort matrix", "category labels"] },
+    { "id": "M-004", "method": "diary-study-1week", "rationale": "Surfaces on-demand-export triggers across the natural cadence.", "addresses": ["RQ-004"], "participant_count": 3, "duration": "1 week", "artifacts": ["daily entries", "export-event log"] }
+  ],
+  "sequence": [
+    { "phase": "Discovery", "weeks": "W1", "methods": ["M-001", "M-002"] },
+    { "phase": "Mental-model probing", "weeks": "W2", "methods": ["M-003"] },
+    { "phase": "Behavioral observation", "weeks": "W2-W3", "methods": ["M-004"] }
+  ],
+  "ethics": {
+    "consent_form": "drafted; references GDPR art-7 + recording-permission opt-in",
+    "data_retention": "raw recordings 90 days; anonymized notes 7 years to align with audit retention",
+    "withdrawal": "participants may withdraw at any time; their data is purged within 30 days"
+  }
+}

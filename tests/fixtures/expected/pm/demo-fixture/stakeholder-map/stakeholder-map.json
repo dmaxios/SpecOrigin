@@ -1,0 +1,15 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "stakeholders": [
+    { "id": "STK-001", "name": "Sponsor (CFO)", "role": "Project sponsor; budget owner", "power": "high", "interest": "high", "communication_preference": "Weekly written status; direct escalation for scope/budget", "concerns": ["Mon 10am report reliability", "Compliance posture"], "linked_objectives": ["OBJ-002", "OBJ-003"] },
+    { "id": "STK-002", "name": "Sara — Operations Lead", "role": "Primary user; SME for inventory + supplier flows", "power": "medium", "interest": "high", "communication_preference": "Slack; in-person workshops", "concerns": ["Speed on the warehouse floor", "Correction-window safety net"], "linked_objectives": ["OBJ-001"] },
+    { "id": "STK-003", "name": "Marcus — Junior Ops", "role": "Secondary user; SME for tablet ergonomics", "power": "low", "interest": "high", "communication_preference": "Tablet-friendly demos; usability sessions", "concerns": ["Clear error messages", "Confidence after submitting"], "linked_objectives": ["OBJ-001"] },
+    { "id": "STK-004", "name": "Pam — Finance Bookkeeper", "role": "Primary user (Finance); report consumer", "power": "medium", "interest": "high", "communication_preference": "Email; report previews", "concerns": ["Format stability", "On-time delivery", "Live data assurance"], "linked_objectives": ["OBJ-002"] },
+    { "id": "STK-005", "name": "Dev team (2 developers)", "role": "Implementation", "power": "low", "interest": "high", "communication_preference": "Daily standup; PR reviews", "concerns": ["Clear ADRs", "Stable interface contracts"], "linked_objectives": ["OBJ-001", "OBJ-002"] },
+    { "id": "STK-006", "name": "External reviewer (Compliance / IT-Security)", "role": "Compliance + security gate", "power": "high", "interest": "medium", "communication_preference": "Written review packets", "concerns": ["GDPR art-17 + art-32", "Audit retention", "EU data residency"], "linked_objectives": ["OBJ-003", "OBJ-004"] },
+    { "id": "STK-007", "name": "IT operations", "role": "Hosting + identity-provider configuration", "power": "low", "interest": "medium", "communication_preference": "Tickets; deployment runbooks", "concerns": ["M365 app registration", "EU-region IaC"], "linked_objectives": ["OBJ-004"] }
+  ],
+  "tally": { "count": 7, "by_power_interest": { "high_high": 1, "high_medium": 1, "medium_high": 2, "low_high": 2, "low_medium": 1 } }
+}

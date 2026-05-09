@@ -1,0 +1,48 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "team_size": 2,
+  "reviewer_requirements_by_change_class": [
+    { "change_class": "trivial", "definition": "≤ 30 LOC delta, no security-sensitive paths, no schema change, no ADR impact", "min_reviewers": 1, "review_sla_hours": 24 },
+    { "change_class": "standard", "definition": "31-300 LOC delta, no security-sensitive paths", "min_reviewers": 1, "review_sla_hours": 24 },
+    { "change_class": "security-sensitive", "definition": "Touches AuthGateway, AuditLogService, or any encryption/secret handling", "min_reviewers": 2, "review_sla_hours": 48, "extra_reviewer": "must include WU-0004 owner or external reviewer" },
+    { "change_class": "schema-change", "definition": "Modifies a data-model entity, an interface contract, or a migration", "min_reviewers": 2, "review_sla_hours": 48, "extra_check": "must include migration-rollback verification and contract-test diff" },
+    { "change_class": "adr-impact", "definition": "Changes a fitness function, dependency policy, or architecture characteristic", "min_reviewers": 2, "review_sla_hours": 72, "extra_check": "ADR update required prior to merge" }
+  ],
+  "per_component_owners": [
+    { "component_id": "CMP-0001", "owners": ["dev-a"] },
+    { "component_id": "CMP-0002", "owners": ["dev-a"] },
+    { "component_id": "CMP-0003", "owners": ["dev-b"] },
+    { "component_id": "CMP-0004", "owners": ["dev-b"], "secondary": ["external-reviewer"] },
+    { "component_id": "CMP-0005", "owners": ["dev-b"], "secondary": ["external-reviewer"] }
+  ],
+  "change_size_caps": {
+    "soft_cap_loc": 300,
+    "hard_cap_loc": 600,
+    "hard_cap_rationale": "Reviews above 600 LOC have <30% defect-detection effectiveness per public-domain code-review research; split by component or by feature slice."
+  },
+  "mandatory_checks": [
+    "CI green: lint + typecheck + unit + integration + contract",
+    "FF-0003 audit-coverage rule: every new mutating code path writes audit",
+    "FF-0005 no-local-credentials rule: zero introduced",
+    "FF-0006 EU-region rule: no us-east/asia regions in IaC diff",
+    "Coding-standard linter passes with zero warnings",
+    "TSDoc on every exported symbol",
+    "Migration files reviewed against rollback plan"
+  ],
+  "security_sensitive_paths": [
+    "src/auth/**",
+    "src/audit/**",
+    "infra/terraform/**",
+    "**/secrets/**",
+    "src/migrations/**"
+  ],
+  "merge_readiness_criteria": [
+    "All required reviewers approved",
+    "All mandatory checks pass",
+    "Branch up to date with main",
+    "No unresolved review comments",
+    "PR description references work-unit (WU-NNNN) and lists test coverage delta"
+  ]
+}

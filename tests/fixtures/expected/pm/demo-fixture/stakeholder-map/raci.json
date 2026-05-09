@@ -1,0 +1,42 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "matrix": [
+    { "deliverable": "ADR-arch-001 (M365 SSO)", "stakeholder_id": "STK-006", "role": "A" },
+    { "deliverable": "ADR-arch-001 (M365 SSO)", "stakeholder_id": "STK-005", "role": "R" },
+    { "deliverable": "ADR-arch-001 (M365 SSO)", "stakeholder_id": "STK-001", "role": "C" },
+    { "deliverable": "ADR-arch-001 (M365 SSO)", "stakeholder_id": "STK-007", "role": "I" },
+
+    { "deliverable": "Production deployment", "stakeholder_id": "STK-005", "role": "R" },
+    { "deliverable": "Production deployment", "stakeholder_id": "STK-001", "role": "A" },
+    { "deliverable": "Production deployment", "stakeholder_id": "STK-007", "role": "C" },
+    { "deliverable": "Production deployment", "stakeholder_id": "STK-006", "role": "C" },
+    { "deliverable": "Production deployment", "stakeholder_id": "STK-002", "role": "I" },
+    { "deliverable": "Production deployment", "stakeholder_id": "STK-004", "role": "I" },
+
+    { "deliverable": "Weekly finance report (live)", "stakeholder_id": "STK-005", "role": "R" },
+    { "deliverable": "Weekly finance report (live)", "stakeholder_id": "STK-004", "role": "A" },
+    { "deliverable": "Weekly finance report (live)", "stakeholder_id": "STK-001", "role": "I" },
+
+    { "deliverable": "Compliance review (GDPR + audit retention)", "stakeholder_id": "STK-006", "role": "R" },
+    { "deliverable": "Compliance review (GDPR + audit retention)", "stakeholder_id": "STK-001", "role": "A" },
+    { "deliverable": "Compliance review (GDPR + audit retention)", "stakeholder_id": "STK-005", "role": "C" },
+
+    { "deliverable": "User-acceptance sign-off", "stakeholder_id": "STK-002", "role": "R" },
+    { "deliverable": "User-acceptance sign-off", "stakeholder_id": "STK-003", "role": "R" },
+    { "deliverable": "User-acceptance sign-off", "stakeholder_id": "STK-004", "role": "R" },
+    { "deliverable": "User-acceptance sign-off", "stakeholder_id": "STK-001", "role": "A" },
+
+    { "deliverable": "Spreadsheet decommission", "stakeholder_id": "STK-002", "role": "R" },
+    { "deliverable": "Spreadsheet decommission", "stakeholder_id": "STK-001", "role": "A" },
+    { "deliverable": "Spreadsheet decommission", "stakeholder_id": "STK-005", "role": "I" }
+  ],
+  "tally": { "deliverables": 6, "rows": 23, "responsibility_distribution": { "R": 9, "A": 6, "C": 4, "I": 4 } },
+  "sanity_checks": {
+    "every_deliverable_has_one_A": true,
+    "every_deliverable_has_at_least_one_R": true,
+    "no_stakeholder_is_R_for_more_than_3_deliverables": false,
+    "note": "STK-005 (dev team) is R on 4 — acceptable since a 2-dev team handles implementation across deliverables. Flag for awareness, not block."
+  }
+}

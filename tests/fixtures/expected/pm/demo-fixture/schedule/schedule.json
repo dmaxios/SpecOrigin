@@ -1,0 +1,24 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "methodology": "milestone-based (waterfall hard-gate at production cutover; iterative within each phase)",
+  "milestones": [
+    { "id": "MS-001", "name": "Spike: M365 SSO handshake validated", "target_date": "2026-05-15", "duration_days": 5, "depends_on": [], "deliverables": ["spike report"], "linked_work_units": ["WU-0004"] },
+    { "id": "MS-002", "name": "AuthGateway production-ready", "target_date": "2026-05-22", "duration_days": 5, "depends_on": ["MS-001"], "deliverables": ["WU-0004 closeout"], "linked_work_units": ["WU-0004"] },
+    { "id": "MS-003", "name": "InventoryService MVP (record + correct + low-stock)", "target_date": "2026-06-05", "duration_days": 10, "depends_on": ["MS-002"], "deliverables": ["WU-0001 closeout"], "linked_work_units": ["WU-0001"] },
+    { "id": "MS-004", "name": "SupplierRegistry MVP (CRUD + cardinality + history)", "target_date": "2026-06-12", "duration_days": 7, "depends_on": ["MS-002"], "deliverables": ["WU-0002 closeout"], "linked_work_units": ["WU-0002"], "parallel_to": ["MS-003"] },
+    { "id": "MS-005", "name": "AuditLogService MVP", "target_date": "2026-06-12", "duration_days": 5, "depends_on": ["MS-002"], "deliverables": ["WU-0005 closeout"], "linked_work_units": ["WU-0005"], "parallel_to": ["MS-003", "MS-004"] },
+    { "id": "MS-006", "name": "ReportGenerator + on-demand export", "target_date": "2026-06-19", "duration_days": 5, "depends_on": ["MS-003", "MS-004"], "deliverables": ["WU-0003 closeout"], "linked_work_units": ["WU-0003"] },
+    { "id": "MS-007", "name": "Cross-cutting hardening (observability, EU-region IaC, CI gates)", "target_date": "2026-06-26", "duration_days": 5, "depends_on": ["MS-006"], "deliverables": ["WU-0006 closeout"], "linked_work_units": ["WU-0006"] },
+    { "id": "MS-008", "name": "QA hardening + UAT", "target_date": "2026-07-03", "duration_days": 5, "depends_on": ["MS-007"], "deliverables": ["UAT sign-off from STK-002 + STK-003 + STK-004"], "linked_work_units": [] },
+    { "id": "MS-009", "name": "Compliance + security gate", "target_date": "2026-07-03", "duration_days": 5, "depends_on": ["MS-007"], "deliverables": ["external-reviewer sign-off"], "linked_work_units": [], "parallel_to": ["MS-008"] },
+    { "id": "MS-010", "name": "Production cutover + spreadsheet decommission start", "target_date": "2026-07-10", "duration_days": 5, "depends_on": ["MS-008", "MS-009"], "deliverables": ["go-live", "1-week parallel run"], "linked_work_units": [] }
+  ],
+  "critical_path": ["MS-001", "MS-002", "MS-003", "MS-006", "MS-007", "MS-008", "MS-010"],
+  "buffer": {
+    "size_days": 5,
+    "rationale": "10% buffer (~5d on a 50d critical path) absorbs risk PR-003 (M365 spike uncertainty) and PR-005 (compliance availability). Parallel non-critical paths (MS-004, MS-005, MS-009) absorb their own slip."
+  },
+  "duration": { "total_days": 50, "calendar_weeks": 9, "go_live_target": "2026-07-10" }
+}

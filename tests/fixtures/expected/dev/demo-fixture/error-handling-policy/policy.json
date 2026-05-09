@@ -1,0 +1,41 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "structured_error_shape": {
+    "fields": ["code", "message", "category", "correlation_id", "occurred_at", "details?"],
+    "categories": ["validation", "authorization", "not-found", "conflict", "external-dependency", "internal"],
+    "code_format": "SCREAMING_SNAKE_CASE; namespaced (e.g. INV_CORRECTION_WINDOW_EXPIRED, SUP_DEACTIVATE_BLOCKED_HAS_ASSIGNMENTS)",
+    "correlation_id_source": "OpenTelemetry trace_id (32-char hex)"
+  },
+  "throw_vs_return": {
+    "rule": "Throw for unexpected conditions (programming errors, infra failure). Return Result<T,E> for expected business outcomes (validation failure, conflict, authorization).",
+    "rationale": "Domain logic in InventoryService correction-window + SupplierRegistry cardinality returns business-rule failures as values; only programming bugs propagate as exceptions.",
+    "examples": [
+      "Validation of inbound payload: return Result.err({code: 'INV_INVALID_QUANTITY', ...})",
+      "DB connection lost: throw — caught by global handler, returns 503",
+      "Supplier deactivation when assignments exist: return Result.err({code: 'SUP_DEACTIVATE_BLOCKED_HAS_ASSIGNMENTS', details: {affected_skus: [...]}})"
+    ]
+  },
+  "retry_placement": {
+    "rule": "Retry at integration boundaries only (M365 SSO, NetworkShare). Never retry inside domain logic.",
+    "policy": "Exponential backoff, max 3 attempts; circuit-breaker opens after 5 consecutive failures (per arch/integration-design)."
+  },
+  "error_to_log_mapping": {
+    "validation": "INFO — expected user error",
+    "authorization": "WARN — potentially malicious",
+    "not-found": "INFO",
+    "conflict": "INFO — expected business outcome",
+    "external-dependency": "ERROR — actionable; alert on rate threshold",
+    "internal": "ERROR — capture stack + correlation_id; alert immediately"
+  },
+  "user_visible_semantics": {
+    "rule": "Sanitize internal errors (no stack, no SQL state, no internal field names). Return code + safe message + correlation_id.",
+    "internal_field_redaction": "Default-deny; explicitly safe fields whitelisted per error code."
+  },
+  "cross_cutting": {
+    "global_handler": "Fastify setErrorHandler; converts uncaught throws to 500 with code='INT_UNEXPECTED'.",
+    "audit_on_authorization_failure": "Every 401/403 writes to AuditLogService (per FF-0003).",
+    "panic_path": "DB unavailable + retry exhausted → degraded readonly mode; banner displayed; report writes deferred to retry queue."
+  }
+}

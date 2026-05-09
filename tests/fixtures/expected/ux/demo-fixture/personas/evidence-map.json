@@ -1,0 +1,18 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "P-001": [
+    { "finding_id": "F-001", "source": "stakeholder-brief.md", "quote": "Sara is the senior ops lead; she knows the spreadsheet better than anyone." },
+    { "finding_id": "F-002", "source": "interview-snippets.md", "quote": "I notice typos sometimes the same day — I want to fix them, not file a ticket." },
+    { "finding_id": "F-005", "source": "interview-snippets.md", "quote": "When we change suppliers I have to remember which SKUs got swapped." }
+  ],
+  "P-002": [
+    { "finding_id": "F-003", "source": "interview-snippets.md", "quote": "I made a mistake and the error code was useless. No idea what to do." },
+    { "finding_id": "F-006", "source": "stakeholder-brief.md", "quote": "Junior ops use tablets on the floor; the warehouse is too cold for keyboards." }
+  ],
+  "P-003": [
+    { "finding_id": "F-004", "source": "interview-snippets.md", "quote": "If the report's late or the columns shift, my pivots break and I'm stuck rebuilding them." },
+    { "finding_id": "F-007", "source": "stakeholder-brief.md", "quote": "Sometimes month-end falls mid-week, so I need to pull a report on demand." }
+  ]
+}

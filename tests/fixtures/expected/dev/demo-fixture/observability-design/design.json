@@ -1,0 +1,41 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "logging": {
+    "format": "JSON Lines (one log entry per line)",
+    "emitter": "pino",
+    "fields_required": ["ts", "level", "service", "trace_id", "event", "msg"],
+    "fields_optional": ["actor", "target", "duration_ms", "details"],
+    "levels": ["debug", "info", "warn", "error", "fatal"],
+    "redaction_paths": ["details.password", "details.token", "details.contact.email", "details.contact.phone"],
+    "retention": { "hot": "30d", "warm": "1y", "cold": "7y (audit-only)" },
+    "rationale": "Structured logs are queryable + redactable. Pino is dependency-policy-allowlisted."
+  },
+  "metrics": [
+    { "name": "simplestock_screen_load_seconds", "type": "histogram", "dimensions": ["screen", "user_role"], "source_fitness_id": "FF-0001", "description": "Per-screen load latency; p99 watched for FF-0001." },
+    { "name": "simplestock_audit_writes_total", "type": "counter", "dimensions": ["component", "outcome"], "source_fitness_id": "FF-0003", "description": "Audit write count; outcome=success|failure. Alert on failure rate > 0.1%." },
+    { "name": "simplestock_m365_auth_failures_total", "type": "counter", "dimensions": ["reason"], "source_fitness_id": "FF-0005", "description": "M365 SSO failure count; reason=invalid_token|missing_role|circuit_open." },
+    { "name": "simplestock_report_freshness_seconds", "type": "gauge", "dimensions": ["report_id"], "source_fitness_id": "FF-0002", "description": "Time-since-mutation for the most recent data in the latest report. Alert > 5s." },
+    { "name": "simplestock_supplier_cardinality_violations_total", "type": "counter", "dimensions": ["sku_id"], "description": "Single-active-supplier-per-SKU violations caught at write-time. Should be 0." }
+  ],
+  "tracing": {
+    "library": "@opentelemetry/api + @opentelemetry/sdk-node",
+    "sampling": "parent-based; 1.0 for errors, 0.1 for normal operations",
+    "propagation": "W3C Trace Context",
+    "key_spans": [
+      "http.request",
+      "db.query",
+      "audit.write",
+      "m365.auth_handshake",
+      "smb.write"
+    ],
+    "rationale": "Trace_id is the cross-cutting correlation key (per error-handling-policy)."
+  },
+  "dashboards_alerts_seed": [
+    { "name": "FF-0001 screen latency", "panel": "p99(simplestock_screen_load_seconds) by (screen)", "alert": "p99 > 2.0 for 5m" },
+    { "name": "FF-0003 audit-write health", "panel": "rate(simplestock_audit_writes_total[5m]) by (outcome)", "alert": "outcome=failure > 0.001" },
+    { "name": "FF-0005 M365 auth failures", "panel": "rate(simplestock_m365_auth_failures_total[5m])", "alert": "circuit_open >= 1 (page oncall)" },
+    { "name": "FF-0002 report freshness", "panel": "max(simplestock_report_freshness_seconds)", "alert": "> 5s for 1m" }
+  ]
+}

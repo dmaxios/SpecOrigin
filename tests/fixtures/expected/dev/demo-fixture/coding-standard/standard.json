@@ -1,0 +1,34 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "languages": {
+    "typescript": {
+      "base_standard": "@typescript-eslint/recommended-strict + @typescript-eslint/recommended-type-checked",
+      "formatter": { "tool": "prettier", "version": "^3.0", "config": "{ \"singleQuote\": false, \"trailingComma\": \"all\", \"printWidth\": 100 }" },
+      "linter": { "tool": "eslint", "version": "^9.0", "extends": ["eslint:recommended", "plugin:@typescript-eslint/strict-type-checked"] },
+      "severity_overrides": [
+        { "rule": "@typescript-eslint/no-explicit-any", "severity": "error", "rationale": "Strict typing on a 5-year-retention audit-critical system." },
+        { "rule": "@typescript-eslint/no-floating-promises", "severity": "error", "rationale": "Append-only audit writes must not silently fail." },
+        { "rule": "no-console", "severity": "error", "rationale": "Use the structured-log emitter, not console.log (per dev/observability-design)." }
+      ],
+      "deviations": []
+    }
+  },
+  "cross_language": {
+    "indentation": "2 spaces",
+    "line_endings": "LF",
+    "encoding": "UTF-8",
+    "max_line_length": 100,
+    "naming": {
+      "files": "kebab-case (e.g. inventory-service.ts)",
+      "types": "PascalCase",
+      "functions": "camelCase",
+      "constants": "SCREAMING_SNAKE_CASE",
+      "test_files": "*.test.ts colocated with source"
+    },
+    "directory_structure": "src/<component>/{handlers,domain,persistence,types}.ts; tests mirror src/.",
+    "documentation": "TSDoc on exported symbols; one-line WHY comments for non-obvious invariants only."
+  },
+  "rationale": "Single-language project (TypeScript on Node 20 LTS for backend; same compiler for browser bundle). One toolchain reduces context-switching for a 2-dev team."
+}

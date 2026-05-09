@@ -1,0 +1,48 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "scope": {
+    "in": ["BUC-0001 record inventory movement", "BUC-0002 generate weekly finance report", "BUC-0003 manage suppliers", "BUC-0004 export data on demand", "All 6 fitness functions FF-0001..FF-0006", "GDPR-flagged data flows (ENT-0003 contact, ENT-0005 audit)"],
+    "out": ["Multi-tenant isolation (single-tenant deployment per company)", "Mobile UI (web-only)", "Bulk-import historical data (manual SQL ops out of scope)"]
+  },
+  "levels": [
+    { "level": "unit", "owner": "developer", "responsibility": "domain logic correctness; correction-window guards; cardinality invariants" },
+    { "level": "integration", "owner": "developer", "responsibility": "DB constraint enforcement; audit-write coupling" },
+    { "level": "contract", "owner": "developer", "responsibility": "interface stability across deploys (every IFC-NNNN)" },
+    { "level": "system", "owner": "qa", "responsibility": "end-to-end happy paths for critical-path BUCs" },
+    { "level": "non-functional", "owner": "qa", "responsibility": "FF-0001 perf smoke; a11y; resilience under M365 outage" }
+  ],
+  "environments": [
+    { "name": "local", "purpose": "developer iteration", "data_source": "ephemeral fixtures" },
+    { "name": "ci", "purpose": "automated regression on every PR", "data_source": "fresh testcontainers per run" },
+    { "name": "staging", "purpose": "pre-prod system tests + manual exploratory", "data_source": "anonymized snapshot of prod schema" },
+    { "name": "prod-canary", "purpose": "smoke-perf post-deploy", "data_source": "live data, read-only assertions" }
+  ],
+  "entry_criteria": {
+    "unit": ["WU is in implementation"],
+    "integration": ["Unit suite green at WU level"],
+    "contract": ["Both producer + consumer of the interface in implementation"],
+    "system": ["All component-level integration suites green; staging deployed"],
+    "non-functional": ["System tests green; staging deployed with prod-like data volume"]
+  },
+  "exit_criteria": {
+    "unit": ["≥ 0.80 line coverage on owned code; 0 failing"],
+    "integration": ["≥ 0.60 coverage of cross-component flows; 0 failing"],
+    "contract": ["100% of interfaces have a contract test pair; 0 failing"],
+    "system": ["100% of must-priority criteria pass; 0 critical defects open"],
+    "non-functional": ["FF-0001 p99 ≤ 2000ms; axe-core 0 critical violations; M365-outage degraded mode validated"]
+  },
+  "risk_assessment": [
+    { "id": "QR-001", "risk": "Single-active-supplier cardinality enforced only at app layer", "likelihood": "low", "impact": "high (data corruption)", "mitigation": "Integration test with concurrent writes; DB unique constraint on (sku_id, active=true)" },
+    { "id": "QR-002", "risk": "M365 SSO outage blocks all access (vendor lock-in)", "likelihood": "medium", "impact": "high", "mitigation": "Resilience test: simulate M365 503 + assert circuit-breaker degraded-readonly mode" },
+    { "id": "QR-003", "risk": "FF-0002 (no-cache) breaks under load", "likelihood": "low", "impact": "medium", "mitigation": "Contract test asserts mutation-to-read freshness; system test under 5-concurrent-user load" },
+    { "id": "QR-004", "risk": "Audit-write failure is silent", "likelihood": "low", "impact": "high (compliance)", "mitigation": "Static-analysis rule (FF-0003) + integration test that asserts mutation rolls back if audit fails" }
+  ],
+  "schedule_phases": [
+    { "phase": "Unit + integration build-up", "weeks": "W1-W3" },
+    { "phase": "Contract + system harness", "weeks": "W3-W5" },
+    { "phase": "Non-functional + regression baseline", "weeks": "W5-W6" },
+    { "phase": "Hardening + UAT", "weeks": "W6-W7" }
+  ]
+}

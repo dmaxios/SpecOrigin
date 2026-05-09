@@ -1,0 +1,70 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "purpose": "Replace Halberd Trading's spreadsheet-based stock and supplier tracking with a small web application that records inventory movements, surfaces low stock, manages suppliers, and produces the weekly finance report.",
+  "scope": {
+    "in": [
+      "Inventory event recording (receipts, shipments, write-offs)",
+      "Supplier registry + assignment lineage",
+      "Weekly finance report (scheduled + on-demand)",
+      "Audit trail with 7-year retention",
+      "M365 SSO with Ops/Finance/Admin RBAC"
+    ],
+    "out": [
+      "Multi-tenant deployment (single-tenant)",
+      "Mobile-native apps (web responsive only)",
+      "Bulk historical import (one-time SQL ops outside MVP)",
+      "Supplier purchase orders / invoicing"
+    ],
+    "future": [
+      "Bulk supplier reassignment (deferred per O-006)",
+      "Approval workflows for high-value mutations",
+      "Multi-warehouse support"
+    ]
+  },
+  "objectives": [
+    { "id": "OBJ-001", "objective": "Eliminate spreadsheet macros for stock tracking by 2026-09-30", "measurement": "Spreadsheet decommission date in change log; users report no fall-back to spreadsheet" },
+    { "id": "OBJ-002", "objective": "Weekly finance report delivered Monday 10:00 with ≥ 99% reliability over 8 weeks", "measurement": "FF-0001 / scheduler success rate; bookkeeper acceptance" },
+    { "id": "OBJ-003", "objective": "Audit trail meets 7-year retention from go-live", "measurement": "FF-0004 annual review; compliance gate green" },
+    { "id": "OBJ-004", "objective": "All access via M365 SSO; zero local credentials by go-live", "measurement": "FF-0005 static-analysis count = 0" }
+  ],
+  "stakeholders_initial": ["Sara (Ops Lead)", "Marcus (Junior Ops)", "Pam (Finance)", "Sponsor (CFO)", "External reviewer (compliance / IT-security)"],
+  "deliverables": [
+    "Production deployment in EU region",
+    "User-facing screens per ux/wireframes WF-0001..WF-0009",
+    "Operations runbook + audit-review SOP",
+    "ADR set + governance reports across re/, arch/, sec/, dev/, qa/, ux/, pm/"
+  ],
+  "success_criteria": [
+    "All 4 BUC primary flows operational in production",
+    "All 6 fitness functions (FF-0001..FF-0006) green",
+    "Right-to-erasure flow validated against GDPR art-17",
+    "User-acceptance sign-off from Sara, Marcus, Pam"
+  ],
+  "constraints": [
+    "EU data residency (FF-0006)",
+    "M365 SSO is sole identity provider (ADR-arch-001)",
+    "7-year audit retention (FF-0004 / compliance)",
+    "Budget: 2 developers × 7 weeks (~ 70 working days)",
+    "Brownfield: existing spreadsheet remains operational until cutover"
+  ],
+  "assumptions": [
+    "M365 SSO available and stable (circuit-breaker mitigates outages)",
+    "≤ 200 SKUs and ≤ 500 events/week through year-1 (FF-0001 sizing)",
+    "Network share already provisioned for CSV writes",
+    "Compliance review available within 1 week of staging milestone"
+  ],
+  "communication_plan": {
+    "weekly_status": "Friday 14:00; written report; CFO + dev team",
+    "biweekly_review": "Wed 10:00; demo + retro",
+    "decision_escalation": "Sponsor for scope change; external reviewer for compliance/security",
+    "channels": ["Email (status reports)", "Slack #halberd-stock (daily ops)", "Confluence (decision log)"]
+  },
+  "decision_authority": {
+    "sponsor": "Scope changes; budget delta > 10%",
+    "project_lead": "Day-to-day delivery decisions; scope clarifications within frozen scope",
+    "external_reviewer": "Compliance / security architecture decisions"
+  },
+  "methodology": "Iterative scope-by-scope (re → arch+sec → dev+qa → ux → pm); waterfall-style hard gate at production cutover."
+}

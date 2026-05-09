@@ -1,0 +1,43 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "organization_scheme": "task-oriented (BUC-anchored)",
+  "primary_nav": [
+    { "id": "NAV-001", "label": "Inventory", "icon": "boxes", "buc_alignment": "BUC-0001", "default_screen": "WF-0001", "visible_to_roles": ["Ops", "Finance", "Admin"] },
+    { "id": "NAV-002", "label": "Suppliers", "icon": "users-2", "buc_alignment": "BUC-0003", "default_screen": "WF-0004", "visible_to_roles": ["Ops", "Admin"] },
+    { "id": "NAV-003", "label": "Reports", "icon": "file-spreadsheet", "buc_alignment": "BUC-0002 + BUC-0004", "default_screen": "WF-0006", "visible_to_roles": ["Finance", "Admin"] },
+    { "id": "NAV-004", "label": "Audit", "icon": "history", "buc_alignment": "RE-0012", "default_screen": "WF-0008", "visible_to_roles": ["Admin"] }
+  ],
+  "secondary_nav": [
+    { "parent": "NAV-001", "items": [
+      { "label": "Record receipt", "screen": "WF-0002" },
+      { "label": "Record shipment", "screen": "WF-0002" },
+      { "label": "Record write-off", "screen": "WF-0002" },
+      { "label": "Low stock", "screen": "WF-0003" }
+    ]},
+    { "parent": "NAV-002", "items": [
+      { "label": "Active suppliers", "screen": "WF-0004" },
+      { "label": "Add supplier", "screen": "WF-0005" },
+      { "label": "Assignment history", "screen": "WF-0004" }
+    ]},
+    { "parent": "NAV-003", "items": [
+      { "label": "Weekly report archive", "screen": "WF-0006" },
+      { "label": "On-demand export", "screen": "WF-0007" }
+    ]}
+  ],
+  "utility_nav": [
+    { "label": "Profile", "icon": "user", "screen": "WF-0009" },
+    { "label": "Sign out", "icon": "log-out", "action": "auth.signOut" }
+  ],
+  "breadcrumbs": {
+    "enabled": true,
+    "format": "Section > Sub-section > Current",
+    "rationale": "Audit + supplier-history depth makes location ambiguous without breadcrumbs."
+  },
+  "labeling_system": {
+    "convention": "Verb-led for actions ('Record receipt'), noun-led for views ('Low stock')",
+    "tone": "Plain, concrete; avoid system jargon ('SKU' yes — domain term; 'projection' no — implementation term).",
+    "case": "Sentence case for all labels."
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "target_runtime": "<= 30min",
+  "included": [
+    { "test_case_id": "TC-0001", "reason": "mandatory", "rationale": "primary BUC-0001 flow + must priority" },
+    { "test_case_id": "TC-0005", "reason": "mandatory", "rationale": "alternative-flow correction-window; high-risk regression target" },
+    { "test_case_id": "TC-0006", "reason": "mandatory", "rationale": "boundary case for correction window" },
+    { "test_case_id": "TC-0007", "reason": "mandatory", "rationale": "shipment-mutation invariant; non-trivial to debug if broken" },
+    { "test_case_id": "TC-0008", "reason": "mandatory", "rationale": "auth invariant; security-critical" },
+    { "test_case_id": "TC-0010", "reason": "mandatory", "rationale": "FF-0002 freshness contract; block-severity fitness" },
+    { "test_case_id": "TC-0013", "reason": "mandatory", "rationale": "supplier swap atomicity; cardinality invariant" },
+    { "test_case_id": "TC-0014", "reason": "mandatory", "rationale": "concurrency invariant; threat-model high-risk target" },
+    { "test_case_id": "TC-0016", "reason": "mandatory", "rationale": "primary BUC-0003 flow + history retention" },
+    { "test_case_id": "TC-0018", "reason": "mandatory", "rationale": "RBAC guard; security-critical" },
+    { "test_case_id": "TC-0019", "reason": "mandatory", "rationale": "FF-0003 audit-coverage rule; block-severity fitness" },
+    { "test_case_id": "TC-0020", "reason": "mandatory", "rationale": "FF-0003 transaction-rollback semantic; block-severity fitness" },
+    { "test_case_id": "TC-0021", "reason": "mandatory", "rationale": "FF-0006 EU-region rule; block-severity fitness" },
+    { "test_case_id": "TC-0022", "reason": "mandatory", "rationale": "FF-0001 perf threshold; block-severity fitness" },
+    { "test_case_id": "TC-0023", "reason": "mandatory", "rationale": "FF-0005 + threat-model high-risk (M365 outage); resilience" },
+    { "test_case_id": "TC-0009", "reason": "risk-score", "risk_score": 0.78, "rationale": "scheduled job; failure has business impact (Mon 10am SLA)" },
+    { "test_case_id": "TC-0017", "reason": "risk-score", "risk_score": 0.61, "rationale": "should-priority but high change-frequency expected" },
+    { "test_case_id": "TC-0024", "reason": "risk-score", "risk_score": 0.55, "rationale": "a11y regression net" }
+  ],
+  "excluded_with_reason": [
+    { "test_case_id": "TC-0002", "reason": "redundant", "rationale": "covered by integration-level TC-0001 of same criterion" },
+    { "test_case_id": "TC-0003", "reason": "redundant", "rationale": "boundary covered by TC-0006 boundary-class test" },
+    { "test_case_id": "TC-0004", "reason": "redundant", "rationale": "performance-style; covered by TC-0022 perf smoke" },
+    { "test_case_id": "TC-0011", "reason": "non-functional-cadence", "rationale": "exception-flow with retry; runs nightly not per-change" },
+    { "test_case_id": "TC-0012", "reason": "redundant", "rationale": "trivial CRUD; covered by happy-path system test" },
+    { "test_case_id": "TC-0015", "reason": "redundant", "rationale": "system-level; covered by TC-0013 + TC-0014 integration" },
+    { "test_case_id": "TC-0025", "reason": "manual-cadence", "rationale": "annual-review cadence; not in regression" },
+    { "test_case_id": "TC-0026", "reason": "manual-cadence", "rationale": "exploratory; not in automated regression" }
+  ],
+  "estimated_runtime": { "value_seconds": 1410, "value_formatted": "23m 30s", "by_level": { "unit": 0.5, "integration": 480, "contract": 60, "system": 720, "non-functional": 150 } },
+  "regression_coverage": {
+    "criteria_covered": 14,
+    "criteria_total": 16,
+    "coverage_ratio": 0.875,
+    "fitness_covered": 6,
+    "fitness_total": 6,
+    "fitness_ratio": 1.0,
+    "buc_covered": 4,
+    "buc_total": 4,
+    "buc_ratio": 1.0,
+    "gaps": [
+      { "kind": "uncovered_criterion", "id": "AC-0011", "rationale": "alternative-flow; system-level only; covered by integration siblings — accept" },
+      { "kind": "uncovered_criterion", "id": "AC-0014", "rationale": "RBAC integration TC-0018 covers semantically; TC-0014 boundary not duplicated" }
+    ]
+  },
+  "tally": { "included": 18, "excluded": 8, "mandatory": 15, "risk_score": 3 }
+}

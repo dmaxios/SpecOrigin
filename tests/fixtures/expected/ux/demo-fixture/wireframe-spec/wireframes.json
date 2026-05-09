@@ -1,0 +1,17 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "wireframes": [
+    { "id": "WF-0001", "ia_entry": "NAV-001", "name": "Inventory dashboard", "purpose": "At-a-glance current stock + low-stock highlight", "regions": ["header", "kpi-strip", "low-stock-table", "recent-events-feed", "actions-fab"], "primary_buc": "BUC-0001", "viewports": ["desktop-1280", "tablet-768"], "linked_interactions": ["INT-UI-001"] },
+    { "id": "WF-0002", "ia_entry": "NAV-001 > Record event", "name": "Record inventory event", "purpose": "Single form for receipt / shipment / write-off", "regions": ["header", "event-kind-toggle", "sku-search", "quantity-supplier-date", "submit-bar"], "primary_buc": "BUC-0001", "viewports": ["desktop-1280", "tablet-768"], "linked_interactions": ["INT-UI-001", "INT-UI-006"] },
+    { "id": "WF-0003", "ia_entry": "NAV-001 > Low stock", "name": "Low-stock view", "purpose": "Filtered SKU list below threshold; one-click record-receipt", "regions": ["header", "filter-row", "sku-list", "row-action-record"], "primary_buc": "BUC-0001", "viewports": ["desktop-1280"], "linked_interactions": [] },
+    { "id": "WF-0004", "ia_entry": "NAV-002", "name": "Supplier list + assignment history", "purpose": "Browse suppliers; expand to see assigned SKUs and history timeline", "regions": ["header", "supplier-table", "expanded-detail-panel", "actions"], "primary_buc": "BUC-0003", "viewports": ["desktop-1280"], "linked_interactions": ["INT-UI-003"] },
+    { "id": "WF-0005", "ia_entry": "NAV-002 > Add supplier", "name": "Add / edit supplier", "purpose": "Form for supplier CRUD with contact-data validation", "regions": ["header", "form", "submit-bar"], "primary_buc": "BUC-0003", "viewports": ["desktop-1280"], "linked_interactions": [] },
+    { "id": "WF-0006", "ia_entry": "NAV-003 > Weekly archive", "name": "Weekly report archive", "purpose": "List of generated reports with download links", "regions": ["header", "report-list", "preview-panel"], "primary_buc": "BUC-0002", "viewports": ["desktop-1280"], "linked_interactions": ["INT-UI-004"] },
+    { "id": "WF-0007", "ia_entry": "NAV-003 > On-demand", "name": "On-demand export", "purpose": "Configure export (date range, format) and download", "regions": ["header", "config-form", "preview", "download-bar"], "primary_buc": "BUC-0004", "viewports": ["desktop-1280"], "linked_interactions": ["INT-UI-004"] },
+    { "id": "WF-0008", "ia_entry": "NAV-004", "name": "Audit log", "purpose": "Searchable audit trail for Admin role", "regions": ["header", "filter-row", "audit-table", "detail-drawer"], "primary_buc": "RE-0012", "viewports": ["desktop-1280"], "linked_interactions": ["INT-UI-007"] },
+    { "id": "WF-0009", "ia_entry": "utility", "name": "Profile", "purpose": "User profile + sign-out", "regions": ["header", "profile-card", "sign-out"], "primary_buc": "n/a", "viewports": ["desktop-1280", "tablet-768"], "linked_interactions": ["INT-UI-005"] }
+  ],
+  "tally": { "count": 9, "by_primary_buc": { "BUC-0001": 3, "BUC-0002": 1, "BUC-0003": 2, "BUC-0004": 1, "other": 2 }, "viewports_covered": ["desktop-1280", "tablet-768"] }
+}

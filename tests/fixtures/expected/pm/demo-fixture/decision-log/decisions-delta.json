@@ -1,0 +1,17 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "scope": "project-management",
+  "new_entries": [
+    { "id": "PMD-0001", "date": "2026-05-08", "title": "Adopt M365 SSO as sole auth provider", "decision": "Use M365 SSO via OIDC; reject local accounts", "rationale": "Existing tenant; aligns with FF-0005; reduces user-credential management burden", "alternatives_considered": ["self-hosted Keycloak", "AWS Cognito"], "decided_by": "STK-006 (compliance) + STK-001 (sponsor)", "linked_adr": "ADR-arch-001", "linked_risk": "PR-001" },
+    { "id": "PMD-0002", "date": "2026-05-08", "title": "Defer bulk-supplier-reassignment to v2", "decision": "Bulk reassign opportunity O-006 deferred", "rationale": "Single-SKU reassign covers identified scenarios; bulk is convenience not blocker", "alternatives_considered": ["include in MVP (estimated +5d to WU-0002)"], "decided_by": "STK-001", "linked_artifact": "ux/opportunities O-006" },
+    { "id": "PMD-0003", "date": "2026-05-08", "title": "Audit retention 7 years; right-to-erasure preserves hash", "decision": "Hash-preserve audit redaction model approved by compliance", "rationale": "Reconciles GDPR art-17 with audit retention obligations; standard compliance pattern", "alternatives_considered": ["delete entire audit row on erasure (rejected — breaks audit chain)"], "decided_by": "STK-006", "linked_threat": null, "linked_compliance": "GDPR art-17" },
+    { "id": "PMD-0004", "date": "2026-05-08", "title": "Single fixture for measurement (Phase 1)", "decision": "Demo-fixture (SimpleStock) is the v1 baseline; multi-fixture deferred to Phase 5", "rationale": "Establishes a stable comparison surface before extending; multi-fixture multiplies measurement cost", "alternatives_considered": ["3-fixture matrix from start"], "decided_by": "Project lead", "linked_artifact": "docs/design/MEASUREMENT.md" }
+  ],
+  "superseded_entries": [],
+  "review_findings": [
+    { "kind": "consistency-warning", "note": "PMD-0001 (M365 SSO) creates vendor lock-in; mitigation in PR-001 (circuit breaker) is documented but should be revisited annually." },
+    { "kind": "open-thread", "note": "No PMD entry yet for the on-demand export rate-limit policy; flag for clarification once Finance usage patterns observed in W4-W5 testing." }
+  ]
+}

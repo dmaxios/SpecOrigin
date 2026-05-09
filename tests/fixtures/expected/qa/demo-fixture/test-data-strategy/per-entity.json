@@ -1,0 +1,10 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "ENT-0001": { "sourcing": "synthetic factory: makeSku({ id, name, reorder_threshold })", "masking": "n/a (no PII)", "fixture_format": "json + sql seed", "lifecycle_strategy": "per-test factory" },
+  "ENT-0002": { "sourcing": "synthetic factory: makeInventoryEvent({ kind, sku_id, supplier_id, quantity, ts })", "masking": "n/a", "fixture_format": "sql seed", "lifecycle_strategy": "per-test transaction rollback" },
+  "ENT-0003": { "sourcing": "synthetic factory: makeSupplier({ name, contact: redacted })", "masking": "format-preserving for email/phone", "fixture_format": "json", "lifecycle_strategy": "per-test factory; staging uses anonymized snapshot" },
+  "ENT-0004": { "sourcing": "synthetic factory: makeSupplierAssignment({ sku_id, supplier_id, opened_at, closed_at })", "masking": "n/a", "fixture_format": "sql seed", "lifecycle_strategy": "per-test transaction rollback" },
+  "ENT-0005": { "sourcing": "captured during test (audit emitted by mutations under test)", "masking": "PII fields redacted on right-to-erasure path; hash preserved", "fixture_format": "captured (no seed)", "lifecycle_strategy": "ephemeral; assertions validate write occurred" }
+}

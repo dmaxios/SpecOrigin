@@ -1,0 +1,17 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "verdict": "pass",
+  "stage": "pm",
+  "policies_evaluated": [
+    { "id": "GP-CHARTER-COMPLETE", "severity": "block", "result": "pass", "note": "Purpose, scope (in/out/future), 4 objectives, success criteria, constraints, assumptions, communication plan, decision authority, methodology all present." },
+    { "id": "GP-RACI-SANITY", "severity": "block", "result": "pass", "note": "Every deliverable has exactly one A; ≥ 1 R per deliverable; STK-005 R-overload flagged for awareness only." },
+    { "id": "GP-RISK-COVERAGE", "severity": "block", "result": "pass", "note": "8 risks across technical/compliance/schedule/security/organizational; high-likelihood-high-impact threats from sec/threat-model linked (T-0001 → PR-001, T-0004 → PR-004, T-0007 → PR-007)." },
+    { "id": "GP-SCHEDULE-VIABLE", "severity": "block", "result": "pass", "note": "Critical path 50d + 5d buffer = 55d → 9 calendar weeks; matches charter's 'budget: 2 devs × 7 weeks' projection (parallel work units halve serial estimate)." },
+    { "id": "GP-DECISION-LOG", "severity": "block", "result": "pass", "note": "4 decisions with rationale + alternatives + decided_by; cross-references to ADR-arch-001 and risk register present." },
+    { "id": "GP-STATUS-REPORT", "severity": "block", "result": "pass", "note": "Template defined with cadence, audience, 6 sections; archive path declared." },
+    { "id": "GP-STAKEHOLDER-COVERAGE", "severity": "warn", "result": "pass", "note": "All 4 user personas + sponsor + dev team + external reviewer mapped; no orphan deliverable." }
+  ],
+  "tally": { "pass": 7, "warn": 0, "fail": 0, "block_failures": 0 }
+}

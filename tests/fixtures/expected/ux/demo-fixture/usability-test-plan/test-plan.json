@@ -1,0 +1,42 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "test_artifact": "clickdummy",
+  "test_artifact_refs": ["CD-0001", "CD-0002", "CD-0003"],
+  "objectives": [
+    "Verify Operations users can complete BUC-0001 record + correct flow without intervention",
+    "Verify Operations users discover the affected-SKU surfacing on supplier deactivation",
+    "Verify Finance users find the live-data report and trust its freshness"
+  ],
+  "participants": {
+    "per_persona": {
+      "P-001": { "count": 3, "criteria": "≥ 5 years operations experience; tablet-comfortable" },
+      "P-002": { "count": 2, "criteria": "< 1 year on the job; mobile-first" },
+      "P-003": { "count": 2, "criteria": "Bookkeeping background; Excel-fluent" }
+    },
+    "total": 7,
+    "rationale": "Per Nielsen heuristic, ≥ 5 per persona group surfaces ~85% of usability issues; we have small persona groups so 2-3 each."
+  },
+  "tasks": ["UT-001", "UT-002", "UT-003", "UT-004", "UT-005"],
+  "success_metrics": [
+    { "metric": "task_completion_rate", "target": "≥ 80% completion across all tasks", "rationale": "Industry baseline for must-priority flows on a clickable prototype." },
+    { "metric": "avg_time_on_task", "target": "BUC-0001 ≤ 90s; BUC-0003 deactivation ≤ 180s", "rationale": "Anchored on warehouse-floor pace; longer suggests friction." },
+    { "metric": "post_task_confidence", "target": "≥ 4/5 on 'I am confident the system did what I expected'", "rationale": "Subjective trust signal; targets confirmation-design opportunities (O-003)." },
+    { "metric": "error_rate", "target": "≤ 1 user-error per task that requires recovery", "rationale": "Within reasonable boundary for first-encounter flow." }
+  ],
+  "rejection_criteria": [
+    "If completion rate < 60% on BUC-0001 record flow → block; redesign required",
+    "If 3+ participants miss the affected-SKU panel on supplier deactivate → IA review",
+    "If Finance participants do not discover live-data freshness signal → confirmation-design rework"
+  ],
+  "schedule_phases": [
+    { "phase": "Pilot with 1 participant per persona", "weeks": "W4" },
+    { "phase": "Full round (remaining 4 participants)", "weeks": "W4-W5" },
+    { "phase": "Synthesis + report-back", "weeks": "W5" }
+  ],
+  "ethics": {
+    "consent_recording": "All sessions recorded with consent; recordings retained 90 days only",
+    "no_real_pii": "All clickdummy data is synthetic; no participant interacts with real customer data"
+  }
+}

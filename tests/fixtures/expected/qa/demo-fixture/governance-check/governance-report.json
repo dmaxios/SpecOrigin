@@ -1,0 +1,20 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "verdict": "pass",
+  "stage": "qa",
+  "policies_evaluated": [
+    { "id": "GQ-PLAN-COMPLETE", "severity": "block", "result": "pass", "note": "Test plan declares scope, 5 levels with entry/exit criteria, 4 environments." },
+    { "id": "GQ-CRITERIA-COVERAGE", "severity": "block", "result": "pass", "note": "Every BUC primary flow has ≥ 1 must-priority criterion; alt + exception flows covered." },
+    { "id": "GQ-CASES-COVERAGE", "severity": "block", "result": "pass", "note": "16/16 acceptance criteria have ≥ 1 test case." },
+    { "id": "GQ-NEGATIVE-CASES", "severity": "block", "result": "pass", "note": "Every error code in interface contracts has ≥ 1 negative test case." },
+    { "id": "GQ-FITNESS-COVERAGE", "severity": "block", "result": "pass", "note": "FF-0001..FF-0006 each have ≥ 1 test case." },
+    { "id": "GQ-COVERAGE-FLOOR", "severity": "block", "result": "pass", "note": "coverage.overall_score = 0.91 (≥ 0.70 floor)." },
+    { "id": "GQ-DATA-STRATEGY", "severity": "block", "result": "pass", "note": "Strategy covers ENT-0001..ENT-0005; sensitive entity ENT-0003 has masking rule." },
+    { "id": "GQ-REGRESSION-VIABLE", "severity": "block", "result": "pass", "note": "Regression set estimated 23m30s ≤ target 30min; mandatory inclusions present." },
+    { "id": "GQ-NO-PADDING", "severity": "warn", "result": "pass", "note": "Test count 26; criterion count 16; ratio 1.6× (within [0.5×, 5×])." },
+    { "id": "GQ-AUTOMATION-RATIO", "severity": "warn", "result": "pass", "note": "Automation ratio 0.92 (≥ 0.70 target)." }
+  ],
+  "tally": { "pass": 10, "warn": 0, "fail": 0, "block_failures": 0 }
+}

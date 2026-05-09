@@ -1,0 +1,33 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "allowlist_policy": "Allowlist-only direct dependencies; transitives subject to license + CVE checks via Trivy.",
+  "version_pinning": {
+    "direct_dependencies": "exact (npm: ^X.Y.Z disallowed for direct; use X.Y.Z)",
+    "transitives": "lockfile-pinned (package-lock.json committed)",
+    "rationale": "Reproducible builds for a 5-year retention system. ^ ranges introduce drift across environments."
+  },
+  "update_cadence": {
+    "security_patches": "within 7 calendar days of publication for high/critical CVEs",
+    "minor_updates": "monthly batched review; 1 PR per ecosystem",
+    "major_updates": "quarterly RFC-style review; ADR for breaking-API consumers"
+  },
+  "license_posture": {
+    "allowed": ["MIT", "Apache-2.0", "ISC", "BSD-2-Clause", "BSD-3-Clause"],
+    "review_required": ["MPL-2.0", "LGPL-3.0"],
+    "denied": ["GPL-3.0", "AGPL-3.0", "SSPL", "any non-OSI"],
+    "rationale": "Customer-deployment model (private cloud); copyleft introduces redistribution complexity."
+  },
+  "cve_handling": {
+    "tooling": "trivy (SCA wrapper) in CI",
+    "block_threshold": "high or critical CVE on direct or transitive dep",
+    "warn_threshold": "medium CVE; tracked but not blocking",
+    "exception_path": "documented in adr-001-style with expiry date and mitigation"
+  },
+  "lockfile_discipline": {
+    "lockfile": "package-lock.json (npm)",
+    "review": "lockfile diff reviewed manually for any unexpected indirect dep additions",
+    "ci_check": "npm ci --no-audit; lockfile-check workflow rejects out-of-sync"
+  }
+}

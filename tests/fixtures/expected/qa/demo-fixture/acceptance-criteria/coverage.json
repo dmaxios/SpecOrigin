@@ -1,0 +1,19 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "buc_to_criteria": {
+    "BUC-0001": ["AC-0001", "AC-0002", "AC-0003", "AC-0004", "AC-0005"],
+    "BUC-0002": ["AC-0006", "AC-0007", "AC-0008"],
+    "BUC-0003": ["AC-0009", "AC-0010", "AC-0011", "AC-0012"],
+    "BUC-0004": ["AC-0013", "AC-0014"]
+  },
+  "fitness_to_criteria": {
+    "FF-0003": ["AC-0015"],
+    "FF-0006": ["AC-0016"]
+  },
+  "orphan_buc_flows": [],
+  "orphan_error_cases": [],
+  "uncovered_fitness": ["FF-0001", "FF-0002", "FF-0004", "FF-0005"],
+  "uncovered_fitness_note": "FF-0001 (perf), FF-0002 (freshness), FF-0004 (retention), FF-0005 (no-local-credentials) are tested via non-criterion test types (perf smoke, contract-level freshness, manual review, static-analysis); not every fitness function maps to a Given-When-Then AC."
+}

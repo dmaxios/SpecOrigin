@@ -1,0 +1,52 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "levels": [
+    {
+      "level": "unit",
+      "tooling": { "framework": "vitest", "config": "vitest.config.ts" },
+      "coverage_target": 0.80,
+      "rationale": "Domain logic in InventoryService correction-window + SupplierRegistry cardinality is rich enough to warrant high unit coverage.",
+      "applies_to_components": ["CMP-0001", "CMP-0002", "CMP-0003", "CMP-0005"]
+    },
+    {
+      "level": "integration",
+      "tooling": { "framework": "vitest + testcontainers", "config": "vitest.config.integration.ts" },
+      "coverage_target": 0.60,
+      "rationale": "Integration tests run against a real Postgres (testcontainers); validates DB constraints (single-active-supplier) that unit mocks cannot.",
+      "applies_to_components": ["CMP-0001", "CMP-0002", "CMP-0005"]
+    },
+    {
+      "level": "contract",
+      "tooling": { "framework": "pact", "config": "pact-broker (self-hosted)" },
+      "coverage_target": 1.00,
+      "rationale": "Every interface in arch/interfaces.json gets a contract test (consumer-side). Enforces interface-stability guarantees across deploys.",
+      "applies_to_components": ["CMP-0001", "CMP-0002", "CMP-0003", "CMP-0004", "CMP-0005"]
+    },
+    {
+      "level": "system",
+      "tooling": { "framework": "playwright", "config": "playwright.config.ts" },
+      "coverage_target": 0.40,
+      "rationale": "End-to-end happy paths for critical-path BUCs (record-shipment, generate-weekly-report). Not exhaustive — guard rails, not regression net for every UI state.",
+      "applies_to_components": ["CMP-0001", "CMP-0003"]
+    },
+    {
+      "level": "non-functional",
+      "tooling": { "framework": "k6 (perf), axe-core (a11y)", "config": "tests/perf/ + tests/a11y/" },
+      "coverage_target": 0.0,
+      "rationale": "Smoke-perf only against FF-0001 (≤ 2000ms p99); axe-core in CI for accessibility-spec coverage.",
+      "applies_to_components": ["CMP-0001", "CMP-0003"]
+    }
+  ],
+  "cross_language": {
+    "test_data": "fixtures under tests/fixtures/; aligned with qa/test-data-strategy",
+    "ci_gates": "block on unit < 0.75; integration < 0.55; contract < 1.0",
+    "test_naming": "describe('<Subject>', () => { it('<verbs subject>')...})"
+  },
+  "fitness_test_mapping": [
+    { "fitness_id": "FF-0001", "level": "non-functional", "test_ref": "tests/perf/screen-load.k6.ts" },
+    { "fitness_id": "FF-0002", "level": "contract", "test_ref": "tests/contract/report-freshness.test.ts" },
+    { "fitness_id": "FF-0003", "level": "system", "test_ref": "static-analysis-rule + integration audit-coverage assertion" }
+  ]
+}

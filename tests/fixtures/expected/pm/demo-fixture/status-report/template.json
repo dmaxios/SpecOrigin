@@ -1,0 +1,20 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "mode": "template",
+  "template": {
+    "cadence": "weekly (Friday 14:00)",
+    "audience": ["STK-001 (Sponsor)", "Dev team", "STK-002 + STK-003 + STK-004 (user reps)"],
+    "sections": [
+      { "id": "RAG", "name": "Overall RAG status", "fields": ["overall: green|amber|red", "schedule: green|amber|red", "scope: green|amber|red", "budget: green|amber|red", "risk: green|amber|red", "quality: green|amber|red"] },
+      { "id": "PROGRESS", "name": "Progress this week", "fields": ["milestones_hit", "milestones_at_risk", "decisions_made"] },
+      { "id": "NEXT", "name": "Next week's plan", "fields": ["targeted_milestones", "key_dependencies"] },
+      { "id": "RISKS", "name": "Risk delta", "fields": ["new_risks", "closed_risks", "elevated_risks"] },
+      { "id": "ASKS", "name": "Decisions / blockers needing sponsor input", "fields": ["items"] },
+      { "id": "METRICS", "name": "Quality + velocity metrics", "fields": ["coverage_score", "fitness_status", "test_pass_rate", "open_critical_defects"] }
+    ],
+    "delivery": { "channel": "email", "format": "markdown", "archived_to": "spor/artifacts/pm/status-reports/" }
+  },
+  "rationale": "Weekly cadence aligns with biweekly review (Wed 10:00) — sponsor + team get a written touchpoint between reviews."
+}

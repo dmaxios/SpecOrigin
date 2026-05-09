@@ -2,16 +2,20 @@
 
 Hand-authored ground truth for the [demo-fixture sources](../../../sources/re/demo-fixture/). When SpecOrigin runs the `re/`-only pipeline against the sources, the produced artifacts should land within tolerance of these reference files.
 
+## Layout
+
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/re/<skill>/<file>.json`). The `tests/fixtures/expected/` tree mirrors this exactly.
+
 ## Files
 
-| File                    | Produced by                  | Role                                                                  |
-| ----------------------- | ---------------------------- | --------------------------------------------------------------------- |
-| `requirements.json`     | `re/extract-requirements`    | 19 requirements; mixed kinds; deliberate atomicity bundling.          |
-| `defects.json`          | `re/validate-requirements`   | 0 errors, 2 warnings, 3 info — exercises the rule set.                |
-| `quality.json`          | `re/quality-scorer`          | overall 0.892; deterministic + LLM-judgment dimensions split.         |
-| `buc-set.json`          | `re/business-use-cases`      | 4 BUCs covering 13 of 19 requirements; 6 attached as NFR-style.       |
-| `coverage.json`         | `re/business-use-cases`      | per-requirement consumption map with orphan reasons.                  |
-| `governance-report.json`| `re/governance-check`        | verdict `pass` against the Phase 1 default policy set.                |
+| File                                          | Produced by                  | Role                                                                  |
+| --------------------------------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `extract-requirements/requirements.json`      | `re/extract-requirements`    | 19 requirements; mixed kinds; deliberate atomicity bundling.          |
+| `validate-requirements/defects.json`          | `re/validate-requirements`   | 0 errors, 2 warnings, 3 info — exercises the rule set.                |
+| `quality-scorer/quality.json`                 | `re/quality-scorer`          | overall 0.892; deterministic + LLM-judgment dimensions split.         |
+| `business-use-cases/buc-set.json`             | `re/business-use-cases`      | 4 BUCs covering 13 of 19 requirements; 6 attached as NFR-style.       |
+| `business-use-cases/coverage.json`            | `re/business-use-cases`      | per-requirement consumption map with orphan reasons.                  |
+| `governance-check/governance-report.json`     | `re/governance-check`        | verdict `pass` against the Phase 1 default policy set.                |
 
 **Augmented 2026-05-08** with 4 missing-coverage items the original 15-requirement ground truth dropped: write-off events (RE-0016), display-affected-items-before-deactivate (RE-0017), on-demand CSV export (RE-0018), real-time report freshness (RE-0019).
 

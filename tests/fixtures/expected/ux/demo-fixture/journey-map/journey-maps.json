@@ -1,0 +1,62 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "journey_maps": [
+    {
+      "id": "J-001",
+      "buc_id": "BUC-0001",
+      "persona_id": "P-001",
+      "name": "Record a shipment from the warehouse floor",
+      "phases": [
+        { "phase": "trigger", "step": "Truck arrives at dock; Sara confirms quantity", "thoughts": "Get this in the system before lunch", "emotions": "neutral", "pain_points": [], "opportunities": [] },
+        { "phase": "auth", "step": "Open inventory app on tablet; M365 login", "thoughts": "Hope SSO doesn't time out again", "emotions": "mild-frustration", "pain_points": ["Re-auth every 4h interrupts flow"], "opportunities": ["O-001"] },
+        { "phase": "select", "step": "Find SKU in dropdown", "thoughts": "Why is this list not searchable?", "emotions": "frustration", "pain_points": ["200-SKU dropdown is unwieldy"], "opportunities": ["O-002"] },
+        { "phase": "enter", "step": "Type quantity, select supplier, confirm date", "thoughts": "Watch for typo", "emotions": "concentration", "pain_points": [], "opportunities": [] },
+        { "phase": "confirm", "step": "Submit; see updated stock count", "thoughts": "Did it save? Where's the confirmation?", "emotions": "uncertainty", "pain_points": ["Confirmation is too subtle"], "opportunities": ["O-003"] },
+        { "phase": "correction", "step": "Notice typo within 24h, correct", "thoughts": "Glad this works", "emotions": "relief", "pain_points": [], "opportunities": [] }
+      ],
+      "supporting_buc_flows": ["BUC-0001 primary", "BUC-0001 alt-correction"]
+    },
+    {
+      "id": "J-002",
+      "buc_id": "BUC-0002",
+      "persona_id": "P-003",
+      "name": "Receive and process the weekly finance report",
+      "phases": [
+        { "phase": "wait", "step": "Mon 10am — check shared drive for report", "thoughts": "Hope it's on time", "emotions": "anticipation", "pain_points": ["No notification if report is late"], "opportunities": ["O-004"] },
+        { "phase": "open", "step": "Open CSV in Excel", "thoughts": "Same column order as last week?", "emotions": "scrutiny", "pain_points": ["No version field; cannot tell if format changed"], "opportunities": ["O-005"] },
+        { "phase": "validate", "step": "Spot-check totals against last week's", "thoughts": "Numbers look right", "emotions": "neutral", "pain_points": [], "opportunities": [] },
+        { "phase": "import", "step": "Pivot tables refresh; downstream finance work continues", "thoughts": "Done by 11am", "emotions": "satisfaction", "pain_points": [], "opportunities": [] }
+      ],
+      "supporting_buc_flows": ["BUC-0002 primary"]
+    },
+    {
+      "id": "J-003",
+      "buc_id": "BUC-0003",
+      "persona_id": "P-001",
+      "name": "Swap a supplier across multiple SKUs",
+      "phases": [
+        { "phase": "select", "step": "Open Suppliers screen; pick supplier to deactivate", "thoughts": "Need to reassign their items first", "emotions": "neutral", "pain_points": [], "opportunities": [] },
+        { "phase": "discover", "step": "System surfaces the affected-SKU list", "thoughts": "Good — I can see them all at once", "emotions": "relief", "pain_points": [], "opportunities": [] },
+        { "phase": "reassign", "step": "Bulk-reassign to new supplier", "thoughts": "Hope this is atomic", "emotions": "concern", "pain_points": ["No bulk-reassign in MVP — one SKU at a time"], "opportunities": ["O-006"] },
+        { "phase": "deactivate", "step": "Deactivate old supplier", "thoughts": "History should still be queryable", "emotions": "satisfaction", "pain_points": [], "opportunities": [] }
+      ],
+      "supporting_buc_flows": ["BUC-0003 primary", "BUC-0003 alt-deactivation-with-active"]
+    },
+    {
+      "id": "J-004",
+      "buc_id": "BUC-0004",
+      "persona_id": "P-003",
+      "name": "Mid-week on-demand export for month-end timing",
+      "phases": [
+        { "phase": "trigger", "step": "Month-end falls Wed; weekly report not yet generated", "thoughts": "Need current state now", "emotions": "urgency", "pain_points": [], "opportunities": [] },
+        { "phase": "navigate", "step": "Find export option", "thoughts": "Where is this hidden?", "emotions": "frustration", "pain_points": ["On-demand export not in primary nav"], "opportunities": ["O-007"] },
+        { "phase": "export", "step": "Choose format, download CSV", "thoughts": "Same shape as weekly?", "emotions": "trust", "pain_points": [], "opportunities": [] },
+        { "phase": "verify", "step": "Spot-check matches dashboard", "thoughts": "Live data — confirmed", "emotions": "satisfaction", "pain_points": [], "opportunities": [] }
+      ],
+      "supporting_buc_flows": ["BUC-0004 primary"]
+    }
+  ],
+  "tally": { "count": 4, "by_persona": { "P-001": 2, "P-002": 0, "P-003": 2 }, "total_pain_points": 7, "total_opportunities": 7 }
+}

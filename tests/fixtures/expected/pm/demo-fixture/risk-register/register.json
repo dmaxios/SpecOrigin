@@ -1,0 +1,17 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "risk_appetite": "medium — willing to accept residual risk on non-blocking items provided block-severity controls are fully covered.",
+  "risks": [
+    { "id": "PR-001", "category": "technical", "title": "M365 SSO outage blocks all access", "likelihood": "medium", "impact": "high", "score": "high", "mitigation": "Circuit-breaker + degraded readonly mode (per arch/integration-design); operations runbook documents fallback contact list", "owner": "STK-005", "linked_threat": "T-0001 (sec/threat-model)", "linked_objective": "OBJ-004", "status": "mitigated" },
+    { "id": "PR-002", "category": "compliance", "title": "GDPR art-17 right-to-erasure not validated end-to-end", "likelihood": "low", "impact": "high", "score": "medium", "mitigation": "TC-0026 exploratory test + compliance review before go-live; preserve audit hash, redact PII", "owner": "STK-006", "linked_objective": "OBJ-003", "status": "open" },
+    { "id": "PR-003", "category": "schedule", "title": "WU-0004 (AuthGateway) on critical path; estimate uncertainty due to M365 first-time integration", "likelihood": "medium", "impact": "medium", "score": "medium", "mitigation": "Spike in W1 to validate OIDC handshake; parallelize WU-0002 with WU-0001 to absorb any auth slip", "owner": "STK-005", "linked_objective": "OBJ-001", "status": "monitored" },
+    { "id": "PR-004", "category": "technical", "title": "Single-active-supplier cardinality enforced only at app layer", "likelihood": "low", "impact": "high", "score": "medium", "mitigation": "DB unique partial index; integration test for concurrent writes (TC-0014)", "owner": "STK-005", "linked_threat": "T-0004", "status": "mitigated" },
+    { "id": "PR-005", "category": "schedule", "title": "Compliance review (STK-006) availability uncertain; could delay go-live", "likelihood": "medium", "impact": "medium", "score": "medium", "mitigation": "Pre-book review slot in W6; share working artifacts in W5 for incremental feedback", "owner": "STK-001", "status": "open" },
+    { "id": "PR-006", "category": "organizational", "title": "Spreadsheet decommission resistance from longtime users", "likelihood": "medium", "impact": "low", "score": "low", "mitigation": "Phased cutover; Sara (STK-002) as champion; one-week parallel run before decommission", "owner": "STK-002", "linked_objective": "OBJ-001", "status": "open" },
+    { "id": "PR-007", "category": "security", "title": "Audit-write failure silently swallowed; FF-0003 violated", "likelihood": "low", "impact": "high", "score": "medium", "mitigation": "Static-analysis rule (FF-0003); integration test asserts mutation rolls back if audit write fails (TC-0020)", "owner": "STK-005", "linked_threat": "T-0007", "status": "mitigated" },
+    { "id": "PR-008", "category": "technical", "title": "Network share unreachable on Mon 10am report-generation slot", "likelihood": "low", "impact": "medium", "score": "low", "mitigation": "Exponential-backoff retry (3 attempts) + alert; last-good-report fallback in UI (per CD-0003 branch)", "owner": "STK-005", "status": "mitigated" }
+  ],
+  "tally": { "count": 8, "by_score": { "high": 1, "medium": 5, "low": 2 }, "by_category": { "technical": 3, "compliance": 1, "schedule": 2, "security": 1, "organizational": 1 }, "by_status": { "mitigated": 4, "monitored": 1, "open": 3 } }
+}

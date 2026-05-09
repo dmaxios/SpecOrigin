@@ -1,16 +1,16 @@
-# Phase 1 baseline state-machine — `measurement/baseline/`
+# Baseline state-machine — `measurement/baseline/`
 
-Hard-coded sequential implementation of the [demo-fixture](../../spor/sources/re/demo-fixture/) `re/`-only pipeline. Authored as the **token-cost control** for the Phase 1 measurement gate (per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md)).
+Hard-coded sequential implementation of the [demo-fixture](../../spor/sources/re/demo-fixture/) full-pipeline run (re/ → arch/+sec/ → dev/+qa/ → ux/+pm/). Authored as the **token-cost control** for the measurement gate (per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md)).
 
 ## What it does
 
-- Loads each `re/*` SKILL.md as a system prompt.
+- Loads each `<scope>/*` SKILL.md as a system prompt.
 - Calls the Claude API directly (Anthropic SDK; no agent framework).
-- Runs the pipeline in a fixed order — `extract → validate → quality → bucs → governance`.
+- Runs 49 steps in a fixed order across 7 scopes (`re/` 5 → `arch/` 8 → `sec/` 3 → `dev/` 9 → `qa/` 7 → `ux/` 10 → `pm/` 7).
 - Tallies input + output tokens per step and across the run.
-- Optionally compares per-iteration outputs against the [ground truth](../../tests/fixtures/expected/re/demo-fixture/) on key tolerance bands.
+- Optionally compares per-iteration outputs against ground truth at [`tests/fixtures/expected/`](../../tests/fixtures/expected/) on key tolerance bands.
 
-`re/clarification-handler` is **skipped** in the baseline pipeline because resolving clarifications requires user input and would block a non-interactive run; ground truth has no error-severity defects, so the pipeline can complete without it. SpecOrigin's `re/planner` will reach the same conclusion (skip clarification on this fixture); the comparison stays fair.
+`<scope>/clarification-handler` skills are **skipped** in every scope because resolving clarifications requires user input and would block a non-interactive run; ground-truth runs have no error-severity defects, so the pipeline completes without them. SpecOrigin's planners will reach the same conclusion on this fixture; the comparison stays fair.
 
 ## What it is not
 
@@ -22,10 +22,19 @@ Hard-coded sequential implementation of the [demo-fixture](../../spor/sources/re
 Set `ANTHROPIC_API_KEY`, then:
 
 ```bash
+# Full 49-step pipeline, 3 iterations
 npm run measure:baseline -- --repetitions 3 --compare-ground-truth
+
+# Just one scope (qa/), upstream artifacts seeded from ground truth — ~7 LLM calls
+npm run measure:baseline -- --scopes=qa --repetitions 1 --compare-ground-truth
+
+# Two scopes, upstream seeded from a previous full run
+npm run measure:baseline -- \
+    --scopes=ux,pm \
+    --seed-from=measurement/runs/20260509-120000-baseline/baseline/iteration-1
 ```
 
-Common flags:
+Flags:
 
 | Flag                      | Default                                | Purpose                                                                |
 | ------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
@@ -33,29 +42,94 @@ Common flags:
 | `--output <dir>`          | `measurement/runs/<timestamp>-baseline` | Where iteration outputs and `tokens.json` land.                        |
 | `--model <id>`            | `claude-opus-4-7`                      | Model id for every step.                                               |
 | `--repetitions <n>`       | `1`                                    | Number of iterations. Per `MEASUREMENT.md`, use 3 for headline figures. |
-| `--compare-ground-truth`  | off                                    | After each iteration, run light comparison against the demo-fixture ground truth and emit `comparison.json`. |
+| `--compare-ground-truth`  | off                                    | After each iteration, run light comparison against ground truth and emit `comparison.json`. |
+| `--scopes <list>`         | all                                    | Comma-separated subset (e.g. `qa,ux`). Steps from the listed scopes run; everything else is upstream. |
+| `--seed-from <iter-dir>`  | ground truth                           | When `--scopes` is set: load upstream artifacts from a prior iteration directory (nested SKILL.md layout). Defaults to ground truth at `tests/fixtures/expected/`. |
+
+### Per-scope semantics
+
+When `--scopes` is given, the runner partitions PIPELINE into:
+- **stepsToRun** (those in the listed scopes — actually invoke the LLM)
+- **upstreamSteps** (everything else — load their outputs into the in-memory cache)
+
+Upstream artifacts are read from `--seed-from <iter-dir>` if provided, otherwise from `tests/fixtures/expected/<scope>/<fixture-name>/<skill>/<filename>`. Both sources use the same nested layout — no per-source mapping needed.
+
+If a required upstream artifact is missing in the chosen source, the runner errors out with the missing path. The fix is either to supply `--seed-from` pointing at a more complete prior run, or to author the missing ground-truth file.
 
 ## Outputs
+
+The on-disk layout matches each SKILL.md's stated output paths (and the meta runtime's run directory):
 
 ```text
 measurement/runs/<run-id>/baseline/
 ├── iteration-1/
-│   ├── requirements.json
-│   ├── defects.json
-│   ├── quality.json
-│   ├── buc-set.json
-│   ├── coverage.json
-│   └── governance-report.json
+│   ├── re/
+│   │   ├── extract-requirements/{requirements.json}
+│   │   ├── validate-requirements/{defects.json}
+│   │   ├── quality-scorer/{quality.json}
+│   │   ├── business-use-cases/{buc-set.json, coverage.json}
+│   │   └── governance-check/{governance-report.json}
+│   ├── arch/
+│   │   ├── component-design/{component-set.json}
+│   │   ├── data-architecture/{data-model.json}
+│   │   ├── interface-contract/{interfaces.json}
+│   │   ├── fitness-spec/{fitness-specs.json}
+│   │   ├── dependency-graph/{graph.json}
+│   │   ├── integration-design/{integrations.json}
+│   │   ├── quality-attributes/{quality.json}
+│   │   └── governance-check/{governance-report.json}
+│   ├── sec/
+│   │   ├── threat-model/{threat-model.json}
+│   │   ├── compliance-check/{compliance.json}
+│   │   └── policy-check/{violations.json}
+│   ├── dev/
+│   │   ├── refine-prp/{prp.json}
+│   │   ├── decompose-tasks/{tasks.json}
+│   │   ├── coding-standard/{standard.json}
+│   │   ├── test-strategy/{strategy.json}
+│   │   ├── code-review-policy/{policy.json}
+│   │   ├── dependency-policy/{policy.json, allowlist.json}
+│   │   ├── error-handling-policy/{policy.json}
+│   │   ├── observability-design/{design.json}
+│   │   └── governance-check/{governance-report.json}
+│   ├── qa/
+│   │   ├── test-plan/{test-plan.json}
+│   │   ├── acceptance-criteria/{criteria.json, coverage.json}
+│   │   ├── test-cases/{test-cases.json, coverage.json}
+│   │   ├── coverage-analysis/{coverage.json}
+│   │   ├── test-data-strategy/{strategy.json, per-entity.json}
+│   │   ├── regression-set/{regression-set.json}
+│   │   └── governance-check/{governance-report.json}
+│   ├── ux/
+│   │   ├── research-plan/{research-plan.json}
+│   │   ├── personas/{persona-set.json, evidence-map.json}
+│   │   ├── journey-map/{journey-maps.json, opportunities.json}
+│   │   ├── information-architecture/{ia.json, content-model.json}
+│   │   ├── interaction-design/{interactions.json}
+│   │   ├── wireframe-spec/{wireframes.json}
+│   │   ├── clickdummy-spec/{clickdummies.json}
+│   │   ├── accessibility-spec/{spec.json}
+│   │   ├── usability-test-plan/{test-plan.json, tasks.json}
+│   │   └── governance-check/{governance-report.json}
+│   └── pm/
+│       ├── charter/{charter.json}
+│       ├── stakeholder-map/{stakeholder-map.json, raci.json}
+│       ├── risk-register/{register.json}
+│       ├── schedule/{schedule.json}
+│       ├── decision-log/{decisions-delta.json}
+│       ├── status-report/{template.json}
+│       └── governance-check/{governance-report.json}
 ├── iteration-2/...
-├── iteration-3/...
 └── tokens.json     # per-iteration totals + median billable
 ```
+
+The same path scheme is used by the meta runtime (`spor/runs/<run-id>/...`) and by ground truth (`tests/fixtures/expected/<scope>/<fixture>/...`), so artifacts are diff-able across all three with identical path expressions.
 
 ## Token accounting
 
 Per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md):
 
-- **Billable** = `input_tokens + output_tokens` summed across the 5 steps in one iteration.
+- **Billable** = `input_tokens + output_tokens` summed across all steps in one iteration.
 - **Headline figure** = median billable across the 3 iterations.
 - **Comparison metric** = `(baseline_median - specorigin_median) / baseline_median`. Phase 1 gate: `≥ 0.30`.
 
@@ -63,20 +137,48 @@ This baseline does **not** use prompt caching. The SpecOrigin path running throu
 
 ## Quality regression check
 
-When invoked with `--compare-ground-truth`, each iteration runs four light tolerance checks:
+When invoked with `--compare-ground-truth`, each iteration runs structural tolerance checks across all scopes that ran. Sample of the bands:
 
-| Artifact                  | Tolerance                                               |
-| ------------------------- | ------------------------------------------------------- |
-| `requirements.json`       | count within ±2 of 15.                                  |
-| `defects.json`            | `counts.error == 0`.                                    |
-| `quality.json`            | `overall_score` within ±0.05 of 0.873.                  |
-| `governance-report.json`  | `verdict == "pass"`.                                    |
+| Artifact                                          | Tolerance                                               |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| `re/extract-requirements/requirements.json`       | count within ±3 of 19.                                  |
+| `re/validate-requirements/defects.json`           | `counts.error == 0`.                                    |
+| `re/quality-scorer/quality.json`                  | `overall_score` within ±0.05 of 0.892.                  |
+| `re/governance-check/governance-report.json`      | `verdict == "pass"`.                                    |
+| `arch/component-design/component-set.json`        | 4 ≤ component count ≤ 7 (ground truth 5).               |
+| `arch/dependency-graph/graph.json`                | 0 critical cycles.                                      |
+| `arch/quality-attributes/quality.json`            | `overall_score` within ±0.10 of 0.871.                  |
+| `arch/governance-check/governance-report.json`    | `verdict == "pass"`.                                    |
+| `sec/threat-model/threat-model.json`              | All 6 STRIDE categories present.                        |
+| `sec/compliance-check/compliance.json`            | `tally.gap == 0`.                                       |
+| `sec/policy-check/violations.json`                | `tally.block == 0`.                                     |
+| `dev/refine-prp/prp.json`                         | 4 ≤ work-unit count ≤ 8.                                |
+| `dev/decompose-tasks/tasks.json`                  | task count within ±5 of 26; 0 tasks > 8h.               |
+| `dev/governance-check/governance-report.json`     | `verdict == "pass"`.                                    |
+| `qa/acceptance-criteria/criteria.json`            | criterion count within ±4 of 16.                        |
+| `qa/test-cases/test-cases.json`                   | test-case count within ±6 of 26.                        |
+| `qa/coverage-analysis/coverage.json`              | `overall_score` within ±0.05 of 0.91.                   |
+| `qa/governance-check/governance-report.json`      | `verdict == "pass"`.                                    |
+| `ux/personas/persona-set.json`                    | 2 ≤ persona count ≤ 5.                                  |
+| `ux/journey-map/journey-maps.json`                | journey count ≥ 3.                                      |
+| `ux/wireframe-spec/wireframes.json`               | 6 ≤ wireframe count ≤ 12.                               |
+| `ux/clickdummy-spec/clickdummies.json`            | 2 ≤ clickdummy count ≤ 5.                               |
+| `ux/accessibility-spec/spec.json`                 | WCAG 2.x AA target; ≥ 8 requirements.                   |
+| `ux/governance-check/governance-report.json`      | `verdict == "pass"`.                                    |
+| `pm/charter/charter.json`                         | ≥ 3 objectives; ≥ 3 in-scope items.                     |
+| `pm/stakeholder-map/stakeholder-map.json`         | 4 ≤ stakeholder count ≤ 12.                             |
+| `pm/risk-register/register.json`                  | risk count within ±3 of 8.                              |
+| `pm/schedule/schedule.json`                       | critical-path length ≥ 3; ≥ 6 milestones.               |
+| `pm/governance-check/governance-report.json`      | `verdict == "pass"`.                                    |
 
-A failure in any of these indicates a *correctness regression*, not a token comparison signal. Investigate before logging a measurement run.
+A failure in any band indicates a *correctness regression*, not a token comparison signal. Investigate before logging a measurement run.
+
+When `--scopes` filters the run, the comparator silently skips checks for artifacts not produced (their `tryRead` returns undefined, gating the corresponding check).
 
 ## Limitations
 
 - Runs are non-deterministic (LLM stochasticity). Three repetitions, median figure.
 - No prompt caching; baseline is conservatively expensive. See note above.
-- `re/clarification-handler` skipped (interactive). Both paths skip it on this fixture.
+- `<scope>/clarification-handler` skipped (interactive). Both paths skip it on this fixture.
 - The comparison harness is *light* — full tolerance per [`MEASUREMENT.md`](../../docs/design/MEASUREMENT.md) is broader; the in-runner check is the structural floor only.
+- A full 49-step run is roughly 5× the original re/-only run in token cost. Use `--scopes` for iterative work on a single scope.

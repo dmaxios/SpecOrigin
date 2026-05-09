@@ -1,0 +1,80 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "component_set_path": "tests/fixtures/expected/arch/demo-fixture/component-set.json",
+  "interfaces_path": "tests/fixtures/expected/arch/demo-fixture/interfaces.json",
+  "fitness_specs_path": "tests/fixtures/expected/arch/demo-fixture/fitness-specs.json",
+  "work_units": [
+    {
+      "id": "WU-0001",
+      "title": "InventoryService MVP — record events, current stock query, correction window",
+      "component_id": "CMP-0001",
+      "owned_requirement_ids": ["RE-0001", "RE-0002", "RE-0003", "RE-0006", "RE-0009", "RE-0016"],
+      "interfaces": ["IFC-0001", "IFC-0002"],
+      "dependencies": ["WU-0004"],
+      "effort_estimate_days": 8,
+      "risk": "medium",
+      "rationale": "Core domain: event log + projections + 24h correction guard. Depends on AuthGateway for RBAC."
+    },
+    {
+      "id": "WU-0002",
+      "title": "SupplierRegistry — supplier CRUD, single-active-supplier enforcement, deactivation guard",
+      "component_id": "CMP-0002",
+      "owned_requirement_ids": ["RE-0007", "RE-0008", "RE-0015", "RE-0017"],
+      "interfaces": ["IFC-0003", "IFC-0004"],
+      "dependencies": ["WU-0004"],
+      "effort_estimate_days": 5,
+      "risk": "medium",
+      "rationale": "Cardinality invariant + assignment-history are the load-bearing logic. Affected-items list before deactivate is a UI-coupled flow."
+    },
+    {
+      "id": "WU-0003",
+      "title": "ReportGenerator — scheduled weekly + on-demand CSV export",
+      "component_id": "CMP-0003",
+      "owned_requirement_ids": ["RE-0005", "RE-0018", "RE-0019"],
+      "interfaces": ["IFC-0005"],
+      "dependencies": ["WU-0001", "WU-0002"],
+      "effort_estimate_days": 4,
+      "risk": "low",
+      "rationale": "Read-side projection; live data only (no cache, FF-0002). Network-share write requires SMB integration."
+    },
+    {
+      "id": "WU-0004",
+      "title": "AuthGateway — M365 SSO, RBAC enforcement, no local accounts",
+      "component_id": "CMP-0004",
+      "owned_requirement_ids": ["RE-0010", "RE-0011"],
+      "interfaces": ["IFC-0007"],
+      "dependencies": [],
+      "effort_estimate_days": 6,
+      "risk": "high",
+      "rationale": "Vendor lock-in (ADR-arch-001); circuit breaker required for M365 outage. Critical-path entry point — every other WU depends on it."
+    },
+    {
+      "id": "WU-0005",
+      "title": "AuditLogService — append-only mutation log, 7-year retention",
+      "component_id": "CMP-0005",
+      "owned_requirement_ids": ["RE-0012"],
+      "interfaces": ["IFC-0006"],
+      "dependencies": ["WU-0004"],
+      "effort_estimate_days": 4,
+      "risk": "medium",
+      "rationale": "FF-0003 mandates 100% mutation coverage (static-analysis enforced); FF-0004 mandates retention."
+    },
+    {
+      "id": "WU-0006",
+      "title": "Cross-cutting — observability, deployment, EU-region IaC",
+      "component_id": null,
+      "owned_requirement_ids": ["RE-0014"],
+      "interfaces": [],
+      "dependencies": ["WU-0001", "WU-0002", "WU-0003", "WU-0004", "WU-0005"],
+      "effort_estimate_days": 5,
+      "risk": "medium",
+      "rationale": "Terraform region allowlist (FF-0006); structured logs, Prometheus metrics, OpenTelemetry tracing per dev/observability-design."
+    }
+  ],
+  "dependency_cycles": [],
+  "critical_path": ["WU-0004", "WU-0001", "WU-0003", "WU-0006"],
+  "total_estimate_days": 32,
+  "notes": "Critical path = 32d × 1 dev or ~16d × 2 devs assuming WU-0002 parallel with WU-0001 after WU-0004."
+}

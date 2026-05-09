@@ -2,13 +2,17 @@
 
 Hand-authored ground truth for the security stage of the SimpleStock demo-fixture. Consumes the [arch/ ground truth](../../arch/demo-fixture/) and represents what a `sec/` review (whether standalone or consultation-driven) should produce.
 
+## Layout
+
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/sec/<skill>/<file>.json`). Note that `sec/policy-check` produces `violations.json` (not `policy-violations.json` — that was a legacy mismatch, now corrected).
+
 ## Files
 
-| File                       | Produced by               | Role                                                                |
-| -------------------------- | ------------------------- | ------------------------------------------------------------------- |
-| `threat-model.json`        | `sec/threat-model`        | STRIDE over 5 components + 4 trust boundaries; 8 threats; 2 high-risk on supplier contacts |
-| `compliance.json`          | `sec/compliance-check`    | GDPR-only; 6 controls evaluated; 2 addressed, 2 partial, 2 N/A        |
-| `policy-violations.json`   | `sec/policy-check`        | 0 block, 2 warn (least-privilege on audit log; secret-scan config absent) |
+| File                                          | Produced by               | Role                                                                |
+| --------------------------------------------- | ------------------------- | ------------------------------------------------------------------- |
+| `threat-model/threat-model.json`              | `sec/threat-model`        | STRIDE over 5 components + 4 trust boundaries; 8 threats; 2 high-risk on supplier contacts |
+| `compliance-check/compliance.json`            | `sec/compliance-check`    | GDPR-only; 6 controls evaluated; 2 addressed, 2 partial, 2 N/A        |
+| `policy-check/violations.json`                | `sec/policy-check`        | 0 block, 2 warn (least-privilege on audit log; secret-scan config absent) |
 
 ## Tolerance for SpecOrigin runs
 

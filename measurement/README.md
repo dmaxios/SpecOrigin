@@ -11,14 +11,16 @@ Code in this directory exists **solely for empirical validation of SpecOrigin's 
 ```text
 measurement/
 ├── README.md                           # this file
-├── baseline/                           # Phase 1 baseline state-machine
+├── baseline/                           # baseline state-machine (full 7-scope pipeline)
 │   ├── README.md                       # how to run + interpret
-│   └── run.ts                          # the runner
+│   └── run.ts                          # the runner (49 steps; --scopes filter for partial runs)
 └── runs/                               # gitignored — measurement run outputs
     └── <run-id>/
-        ├── baseline/                   # outputs from a baseline run
+        ├── baseline/                   # outputs from a baseline run (nested per-skill layout)
         └── specorigin/                 # outputs from a SpecOrigin run (when captured)
 ```
+
+The baseline runner output, the meta-orchestrator's `spor/runs/<run-id>/...` output, and the [ground truth](../tests/fixtures/expected/) all share one nested path scheme — `<scope>/<skill-basename>/<filename>` matching each SKILL.md's stated output paths. Artifacts are diff-able across all three with identical path expressions.
 
 ## What "measurement" means in this project
 
@@ -33,13 +35,30 @@ Two reasons:
 
 ## Lifecycle
 
-| Phase | What lives here                                                                           |
-| ----- | ----------------------------------------------------------------------------------------- |
-| 1     | `baseline/` — re/-only baseline pipeline against the demo-fixture.                        |
-| 2     | `baseline/` extended (or sibling baselines) for arch/+sec/.                               |
-| 3     | E2E baseline + cross-scope measurement.                                                   |
-| 5     | Multi-fixture measurement runners.                                                        |
-| **6** | **This directory is deleted.** ADR-001 has been validated (or amended) on the basis of   |
-|       | the measurement results; the code is no longer load-bearing.                              |
+| Phase    | What lives here                                                                           |
+| -------- | ----------------------------------------------------------------------------------------- |
+| 1        | `baseline/` — re/ baseline pipeline against the demo-fixture.                             |
+| 2        | `baseline/` extended for arch/+sec/.                                                      |
+| 3        | E2E baseline + cross-scope measurement.                                                   |
+| v2       | `baseline/` extended for dev/+qa/.                                                        |
+| v3       | `baseline/` extended for ux/+pm/. Full 7-scope pipeline reaches 49 steps.                 |
+| (current)| `baseline/run.ts` supports `--scopes` filter + `--seed-from` for per-scope iterative runs. |
+| 5        | Multi-fixture measurement runners.                                                        |
+| **6**    | **This directory is deleted.** ADR-001 has been validated (or amended) on the basis of   |
+|          | the measurement results; the code is no longer load-bearing.                              |
 
 When the directory is deleted, the corresponding lines in `.gitignore` and `package.json` are removed in the same commit.
+
+## Per-scope partial runs
+
+A full 49-step pipeline against the demo-fixture is expensive (≈ 5× the original re/-only baseline). For iterative work on a single scope, use:
+
+```bash
+# Seed upstream scopes from ground truth (zero prior-run dependency)
+npm run measure:baseline -- --scopes=qa --repetitions 1 --compare-ground-truth
+
+# Seed upstream scopes from a previous full run
+npm run measure:baseline -- --scopes=ux,pm --seed-from=measurement/runs/<prior>/baseline/iteration-1
+```
+
+See [`baseline/README.md`](baseline/README.md) for full flag reference.

@@ -1,0 +1,15 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "interactions": [
+    { "id": "INT-UI-001", "name": "Type-ahead SKU search", "trigger": "User types 1+ chars in SKU field", "states": ["empty", "loading", "results", "no-match", "error"], "feedback_timing": "results within 300ms; loading spinner after 500ms only", "keyboard_support": "arrow keys navigate; Enter selects; Esc clears", "linked_components": ["CMP-0001"], "linked_buc": "BUC-0001" },
+    { "id": "INT-UI-002", "name": "Inline correction within 24h window", "trigger": "User clicks 'Edit' on a recent event", "states": ["editable", "submitting", "saved", "expired-window"], "feedback_timing": "save toast within 200ms; expired-window message immediate", "keyboard_support": "Tab through fields; Enter submits", "linked_components": ["CMP-0001"], "linked_buc": "BUC-0001" },
+    { "id": "INT-UI-003", "name": "Affected-SKU surfacing on supplier deactivation", "trigger": "User clicks 'Deactivate' on supplier with active assignments", "states": ["confirming", "blocked-with-list", "reassigning", "deactivated"], "feedback_timing": "list rendered within 1s for ≤ 200 SKUs", "keyboard_support": "Tab through list; selectable rows with Space", "linked_components": ["CMP-0002"], "linked_buc": "BUC-0003" },
+    { "id": "INT-UI-004", "name": "Live-data report preview", "trigger": "User opens Reports section", "states": ["last-generated", "regenerating", "live-preview"], "feedback_timing": "preview renders within 2s under load (FF-0001)", "keyboard_support": "Tab between report-list and preview; Enter activates download", "linked_components": ["CMP-0003"], "linked_buc": "BUC-0002 + BUC-0004" },
+    { "id": "INT-UI-005", "name": "M365 SSO redirect", "trigger": "Unauthenticated request", "states": ["redirecting", "authenticating-at-m365", "callback-processing", "authenticated", "circuit-open-degraded"], "feedback_timing": "transitions ≤ 500ms each; circuit-open shows banner immediately", "keyboard_support": "n/a (browser-driven)", "linked_components": ["CMP-0004"], "linked_buc": "all" },
+    { "id": "INT-UI-006", "name": "Submit-confirm on inventory event", "trigger": "User clicks 'Submit' on event form", "states": ["validating", "submitting", "saved-toast", "audio-cue", "error-toast"], "feedback_timing": "toast within 200ms; audio cue immediate", "keyboard_support": "Enter submits; Esc cancels", "linked_components": ["CMP-0001"], "linked_buc": "BUC-0001" },
+    { "id": "INT-UI-007", "name": "Audit-trail filter and search", "trigger": "Admin opens Audit screen", "states": ["loading", "filtered", "empty-result"], "feedback_timing": "≤ 1s for filtered query (≤ 10k entries)", "keyboard_support": "Tab through filters; Enter applies", "linked_components": ["CMP-0005"], "linked_buc": "RE-0012 audit visibility" }
+  ],
+  "tally": { "count": 7, "components_covered": 5, "buc_coverage": ["BUC-0001", "BUC-0002", "BUC-0003", "BUC-0004"] }
+}

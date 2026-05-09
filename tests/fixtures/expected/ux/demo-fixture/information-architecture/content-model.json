@@ -1,0 +1,19 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "content_types": [
+    { "id": "CT-001", "name": "SKU", "data_entity": "ENT-0001", "fields": ["id", "name", "reorder_threshold", "current_stock"], "visible_in": ["WF-0001", "WF-0002", "WF-0003", "WF-0007"] },
+    { "id": "CT-002", "name": "InventoryEvent", "data_entity": "ENT-0002", "fields": ["kind", "sku_id", "supplier_id", "quantity", "ts", "actor"], "visible_in": ["WF-0001", "WF-0008"] },
+    { "id": "CT-003", "name": "Supplier", "data_entity": "ENT-0003", "fields": ["id", "name", "contact"], "visible_in": ["WF-0004", "WF-0005"] },
+    { "id": "CT-004", "name": "SupplierAssignment", "data_entity": "ENT-0004", "fields": ["sku_id", "supplier_id", "opened_at", "closed_at"], "visible_in": ["WF-0004"] },
+    { "id": "CT-005", "name": "AuditEntry", "data_entity": "ENT-0005", "fields": ["actor", "action", "target", "before", "after", "ts"], "visible_in": ["WF-0008"] },
+    { "id": "CT-006", "name": "Report", "data_entity": null, "fields": ["title", "generated_at", "format", "download_url"], "visible_in": ["WF-0006", "WF-0007"] }
+  ],
+  "relationships": [
+    { "from": "CT-002", "to": "CT-001", "kind": "references", "label": "applies-to" },
+    { "from": "CT-002", "to": "CT-003", "kind": "references", "label": "from-supplier" },
+    { "from": "CT-004", "to": "CT-001", "kind": "references", "label": "for-sku" },
+    { "from": "CT-004", "to": "CT-003", "kind": "references", "label": "for-supplier" }
+  ]
+}

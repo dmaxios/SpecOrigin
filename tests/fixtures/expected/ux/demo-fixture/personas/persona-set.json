@@ -1,0 +1,68 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "personas": [
+    {
+      "id": "P-001",
+      "name": "Sara — Operations Lead",
+      "role": "Senior Operations User",
+      "actor_alignment": "Operations user (BUC-0001, BUC-0003)",
+      "demographics": "30s, 7 years at the company, comfortable with desktop tools, no formal IT training",
+      "goals": [
+        "Record receipts and shipments without leaving the warehouse floor",
+        "Spot low-stock SKUs at a glance",
+        "Reassign suppliers without losing assignment history"
+      ],
+      "frustrations": [
+        "Spreadsheet macros break when columns change",
+        "No clear undo for typos within the first 24h",
+        "Supplier deactivation surprises — items are silently orphaned"
+      ],
+      "context_of_use": "Desktop in the office adjacent to warehouse; occasional tablet on the floor; gloves on cold-storage days",
+      "tech_comfort": "Medium — pivot tables yes, scripting no",
+      "primary_devices": ["desktop-windows", "tablet-ipad"],
+      "linked_research_findings": ["F-001", "F-002", "F-005"]
+    },
+    {
+      "id": "P-002",
+      "name": "Marcus — Junior Ops",
+      "role": "New Operations User",
+      "actor_alignment": "Operations user (BUC-0001, BUC-0003 light usage)",
+      "demographics": "20s, 6 months on the job, mobile-first, no spreadsheet history",
+      "goals": [
+        "Learn the system without breaking it",
+        "Get audit feedback when he records something wrong"
+      ],
+      "frustrations": [
+        "Cryptic error messages with no remediation guidance",
+        "Can't tell when an action is irreversible until after the fact"
+      ],
+      "context_of_use": "Tablet on the warehouse floor primarily",
+      "tech_comfort": "High on consumer apps; low on business software",
+      "primary_devices": ["tablet-ipad", "mobile-android"],
+      "linked_research_findings": ["F-003", "F-006"]
+    },
+    {
+      "id": "P-003",
+      "name": "Pam — Finance Bookkeeper",
+      "role": "Finance User",
+      "actor_alignment": "Finance user (BUC-0002, BUC-0004)",
+      "demographics": "40s, 15 years bookkeeping experience, deeply Excel-fluent",
+      "goals": [
+        "Receive the weekly report at the same time, in the same format, every Monday",
+        "Pull on-demand exports when month-end timing requires it",
+        "Verify data has not been retroactively edited (audit trail visible)"
+      ],
+      "frustrations": [
+        "Reports delivered late or in inconsistent format break her downstream pivot tables",
+        "Cannot tell whether a number she sees is live or cached"
+      ],
+      "context_of_use": "Desktop, dedicated office, two monitors",
+      "tech_comfort": "High in Excel; medium in browser-based tools",
+      "primary_devices": ["desktop-windows"],
+      "linked_research_findings": ["F-004", "F-007"]
+    }
+  ],
+  "tally": { "count": 3, "by_role": { "operations": 2, "finance": 1 }, "evidence_grounded": 3, "speculative": 0 }
+}

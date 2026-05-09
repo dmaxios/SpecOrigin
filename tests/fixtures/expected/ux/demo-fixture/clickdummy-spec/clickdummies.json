@@ -1,0 +1,76 @@
+{
+  "run_id": "demo-fixture-ground-truth",
+  "generated_at": "2026-05-08T00:00:00Z",
+  "fixture": "demo-fixture",
+  "clickdummies": [
+    {
+      "id": "CD-0001",
+      "linked_journey": "J-001",
+      "entry_wireframe": "WF-0001",
+      "goal": "Operations user records a shipment from the warehouse floor and corrects a typo within 24h",
+      "click_path": [
+        { "step": 1, "from_wireframe": "WF-0001", "interaction_id": "INT-UI-001", "user_action": "click", "target_element": "actions-fab", "to_wireframe": "WF-0002", "transition": "slide" },
+        { "step": 2, "from_wireframe": "WF-0002", "interaction_id": "INT-UI-001", "user_action": "type", "target_element": "sku-search", "to_wireframe": "WF-0002", "transition": "instant" },
+        { "step": 3, "from_wireframe": "WF-0002", "interaction_id": "INT-UI-001", "user_action": "click", "target_element": "sku-search-result", "to_wireframe": "WF-0002", "transition": "instant" },
+        { "step": 4, "from_wireframe": "WF-0002", "interaction_id": "INT-UI-006", "user_action": "type", "target_element": "quantity-supplier-date", "to_wireframe": "WF-0002", "transition": "instant" },
+        { "step": 5, "from_wireframe": "WF-0002", "interaction_id": "INT-UI-006", "user_action": "click", "target_element": "submit-bar", "to_wireframe": "WF-0001", "transition": "fade" },
+        { "step": 6, "from_wireframe": "WF-0001", "interaction_id": "INT-UI-002", "user_action": "click", "target_element": "recent-events-feed:row", "to_wireframe": "WF-0002", "transition": "slide" },
+        { "step": 7, "from_wireframe": "WF-0002", "interaction_id": "INT-UI-002", "user_action": "type", "target_element": "quantity-supplier-date", "to_wireframe": "WF-0002", "transition": "instant" },
+        { "step": 8, "from_wireframe": "WF-0002", "interaction_id": "INT-UI-002", "user_action": "click", "target_element": "submit-bar", "to_wireframe": "WF-0001", "transition": "fade" }
+      ],
+      "state_variations": [
+        { "component": "actions-fab", "states": ["default", "hover", "active"] },
+        { "component": "sku-search", "states": ["empty", "loading", "results"] },
+        { "component": "quantity-input", "states": ["empty", "filled", "validation-error"] },
+        { "component": "submit-bar", "states": ["enabled", "submitting", "success-toast"] }
+      ],
+      "stub_data_refs": ["fixture:200-skus-mixed-stock", "fixture:5-active-suppliers"],
+      "branches": [
+        { "trigger": "user submits with quantity = 0", "alternative_path_steps": ["validation-error toast on quantity-input"] },
+        { "trigger": "user attempts correction at 24h+1min", "alternative_path_steps": ["expired-window message; submit disabled"] }
+      ]
+    },
+    {
+      "id": "CD-0002",
+      "linked_journey": "J-003",
+      "entry_wireframe": "WF-0004",
+      "goal": "Operations user reassigns SKUs from supplier-A to supplier-B and deactivates supplier-A",
+      "click_path": [
+        { "step": 1, "from_wireframe": "WF-0004", "interaction_id": "INT-UI-003", "user_action": "click", "target_element": "supplier-table:row[name=supplier-A]", "to_wireframe": "WF-0004", "transition": "instant" },
+        { "step": 2, "from_wireframe": "WF-0004", "interaction_id": "INT-UI-003", "user_action": "click", "target_element": "expanded-detail-panel:deactivate-button", "to_wireframe": "WF-0004", "transition": "instant" },
+        { "step": 3, "from_wireframe": "WF-0004", "interaction_id": "INT-UI-003", "user_action": "click", "target_element": "affected-skus-list:row", "to_wireframe": "WF-0004", "transition": "instant" },
+        { "step": 4, "from_wireframe": "WF-0004", "interaction_id": "INT-UI-003", "user_action": "select", "target_element": "reassign-supplier-dropdown", "to_wireframe": "WF-0004", "transition": "instant" },
+        { "step": 5, "from_wireframe": "WF-0004", "interaction_id": "INT-UI-003", "user_action": "click", "target_element": "reassign-confirm", "to_wireframe": "WF-0004", "transition": "fade" },
+        { "step": 6, "from_wireframe": "WF-0004", "interaction_id": "INT-UI-003", "user_action": "click", "target_element": "expanded-detail-panel:deactivate-button", "to_wireframe": "WF-0004", "transition": "fade" }
+      ],
+      "state_variations": [
+        { "component": "expanded-detail-panel", "states": ["collapsed", "loading", "active-with-assignments", "no-active-assignments"] },
+        { "component": "deactivate-button", "states": ["enabled", "blocked", "confirming"] },
+        { "component": "affected-skus-list", "states": ["loading", "populated", "empty"] }
+      ],
+      "stub_data_refs": ["fixture:supplier-A-with-active-assignments", "fixture:supplier-B-active"],
+      "branches": [
+        { "trigger": "user attempts deactivate without reassigning", "alternative_path_steps": ["blocked-with-list state shown; deactivate disabled"] }
+      ]
+    },
+    {
+      "id": "CD-0003",
+      "linked_journey": "J-002",
+      "entry_wireframe": "WF-0006",
+      "goal": "Finance user opens the weekly report on Monday and validates contents are live (FF-0002)",
+      "click_path": [
+        { "step": 1, "from_wireframe": "WF-0006", "interaction_id": "INT-UI-004", "user_action": "click", "target_element": "report-list:row[date=this-monday]", "to_wireframe": "WF-0006", "transition": "instant" },
+        { "step": 2, "from_wireframe": "WF-0006", "interaction_id": "INT-UI-004", "user_action": "click", "target_element": "preview-panel:download-csv", "to_wireframe": "WF-0006", "transition": "instant" }
+      ],
+      "state_variations": [
+        { "component": "preview-panel", "states": ["last-generated", "regenerating", "live-preview-with-timestamp"] },
+        { "component": "download-csv", "states": ["enabled", "downloading", "error-network-share"] }
+      ],
+      "stub_data_refs": ["fixture:5-weeks-of-reports", "fixture:report-fresh-vs-stale"],
+      "branches": [
+        { "trigger": "scheduled run failed (network share unreachable)", "alternative_path_steps": ["error banner + last-good-report fallback shown"] }
+      ]
+    }
+  ],
+  "tally": { "count": 3, "total_path_length": 16, "branches_covered": 4, "state_variations_total": 11 }
+}
