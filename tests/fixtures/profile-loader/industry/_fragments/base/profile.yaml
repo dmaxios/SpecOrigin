@@ -1,0 +1,21 @@
+$id: "urn:specorigin:profiles:base:1"
+kind: industry-fragment
+name: base
+version: 1.0.0
+applies_to: [re, arch]
+regulatory_context:
+  - framework: GDPR
+    clauses: [art-25]
+    rationale: "from base"
+principles:
+  - id: P-001
+    statement: "Base principle"
+    severity: should
+defaults:
+  re.quality-scorer:
+    weight: 0.5
+    note: "base"
+references:
+  - name: GDPR
+    url: https://example.invalid/gdpr
+valid_until: "2027-01-01"

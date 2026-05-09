@@ -205,11 +205,214 @@ This ADR's adoption is the v4 deliverable. Phased:
 6. **Planner integration.** `dev/planner` reads project config and injects profile paths. Cross-planner conflict surfacing in `metadata.profile_conflicts[]`.
 7. **Decision on broader rollout.** If steps 4–6 validate the pattern, extend profile sensitivity to the rest of the dev/+qa/ skills, then arch/+sec/, then re/+ux/+pm/ in subsequent rounds.
 
+## Composition (amended 2026-05-10)
+
+The **first revision** of this ADR (2026-05-09) deferred profile composition. After authoring the first four profiles, copy/paste of cross-cutting defaults (Keycloak, PostgreSQL, web-SPA conventions) across language-rooted tech profiles violated the framework's own DRY discipline. This section records the composition mechanism that resolves it.
+
+### Mechanism: `includes` (composition by reference)
+
+A profile may reference other profiles via a top-level `includes` field. At load time, the referenced profiles are merged into the outer profile to form a single effective profile that consuming skills see.
+
+```yaml
+# Illustrative example of a curated umbrella profile that uses includes.
+# Deliberately fictional — see §Project-description-driven-composition below for why
+# umbrella profiles per language-stack combination are NOT the recommended pattern.
+# .specorigin/profiles/tech/corp-customer-platform-stack/profile.yaml
+$id: urn:specorigin:profiles:corp-customer-platform-stack:1
+kind: tech
+name: corp-customer-platform-stack
+version: 1.0.0
+title: "Corp customer-platform reference stack — vetted, named combination"
+
+includes:
+  - tech/_fragments/web-spa-frontend
+  - tech/_fragments/jvm-spring-boot
+  - tech/_fragments/keycloak-iam
+  - tech/_fragments/postgres-relational
+  - tech/_fragments/deploy-cloud
+
+# Outer profile only carries combination-specific opinions (e.g. internal
+# bill-of-materials version pins, internal-registry mirror config). Everything
+# else is inherited from the five fragments above.
+defaults:
+  dev.dependency-policy:
+    internal_mirror: "https://artifactory.corp.example/repo"
+```
+
+### Three rationales considered, one chosen
+
+| Option            | Why we considered it                                         | Why we did not pick it                                                                |
+| ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| **A. Inheritance** (`extends` parent) | Familiar OO mental model.                                    | Diamond problem with multiple parents; resolution chain hard to debug; rigid hierarchy. |
+| **B. Multi-pin**  | Maximum orthogonality — `tech: [jvm, web-spa, keycloak, postgres, cloud]`. | Project config explodes (5+ pins); discoverability suffers; conflict surface across siblings is real. |
+| **C. Includes** (chosen) | DRY at authorship time, single-pin simplicity at consumption time. Order is well-defined and debuggable. | Schema amendment + small merge helper. Acceptable cost. |
+
+### Profile kinds
+
+The schema's `kind` enum is extended:
+
+| Kind                | Pinnable in project config? | Required fields                       | Notes                                                |
+| ------------------- | --------------------------- | ------------------------------------- | ---------------------------------------------------- |
+| `industry`          | yes                         | full set (per original schema)        | A regular industry profile (the user's pin point).   |
+| `industry-fragment` | **no**                      | relaxed: `name`, `kind`, `version` required; `applies_to`, `valid_until`, `owner` optional | A reusable cross-cutting building block for industry profiles. |
+| `tech`              | yes                         | full set                              | A regular tech profile (the user's pin point).       |
+| `tech-fragment`     | **no**                      | relaxed (same as industry-fragment)   | A reusable cross-cutting building block for tech profiles. |
+
+Fragments cannot be pinned directly in `.specorigin/config.yaml`. They are reusable content, not user-facing axes. The planner rejects a config that pins a fragment.
+
+### `includes` field shape
+
+```yaml
+includes:
+  - tech/_fragments/web-spa-frontend          # path relative to .specorigin/profiles/
+  - tech/_fragments/keycloak-iam
+  - industry/medical-device-iec62304          # a regular profile can also be included
+                                              # (an industry profile that extends another via includes)
+```
+
+- Each entry is a path to a profile directory (the directory containing `profile.yaml`), relative to `.specorigin/profiles/`.
+- Both fragments and regular profiles can be included. The kind of the *outer* profile (the one declaring `includes`) determines pinnability; the kind of *included* profiles is irrelevant for inclusion semantics.
+- Order matters — later `includes` win on conflict against earlier ones. Outer profile's explicit fields beat all includes (see merge semantics below).
+
+### Merge semantics
+
+The merge runs **at load time**, recursively. For an outer profile and N included profiles:
+
+| Field                      | Merge rule                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `$id`, `kind`, `name`, `version`, `title`, `description` | Outer profile only. Includes do not contribute these.                                  |
+| `applies_to`               | Union (deduplicated). Outer profile's entries are appended last, no precedence implication.              |
+| `regulatory_context[]`     | Concatenation (deduplicated by `framework + clauses[0]`). Order: includes first (in declaration order), outer last. |
+| `principles[]`             | Concatenation. Within the merged list, principles are deduplicated by `id` — outer wins on collision.   |
+| `defaults`                 | Recursive deep-merge. Object keys: outer profile + later includes win on collision; arrays append (not replaced) unless a key has a documented "replace-not-merge" semantic in the consuming skill. |
+| `precedence`               | Outer profile's value if present; otherwise first include that declares it.                             |
+| `valid_until`              | Outer profile's value if present; otherwise the **earliest** value from any include (so an outer profile can't extend its lifetime past its content's validity). |
+| `owner`                    | Outer profile's value if present; otherwise concatenated from includes ("X (via fragment Y)").          |
+| `references[]`             | Concatenation (deduplicated by `name + url`).                                                           |
+
+**Outer profile's explicit fields always beat included fields.** A consuming skill reading `defaults.dev.coding-standard.languages.java.base_standard` from a merged profile gets:
+1. The outer profile's value if explicitly set, else
+2. The value from the latest-declared `includes` entry that declares it, else
+3. The value from earlier `includes`, else
+4. Undefined (skill falls back to its own default).
+
+### Cycle detection + missing-include handling
+
+The loader fails fast if:
+- An included path points to a non-existent profile directory.
+- An include cycle is detected (A includes B includes A).
+- A regular profile is pinned in `.specorigin/config.yaml` but its `kind` is a fragment.
+
+These are loader-level errors, not skill-level ones — they fail the planner before any action runs.
+
+### Resolution order (extended from original ADR §Conflict-resolution)
+
+The original resolution order was:
+> explicit `parameters.*` > industry-must > tech-defaults > industry-should > skill-default
+
+With composition, this becomes:
+
+1. Explicit `parameters.*` from the user / orchestrator.
+2. Industry profile's `must`-severity principles (applied as constraints, not defaults).
+3. **Merged industry profile's `defaults`** (post-include-merge).
+4. **Merged tech profile's `defaults`** (post-include-merge).
+5. Industry profile's `should`-severity principles (applied as defaults).
+6. Skill's own default.
+
+Steps 3 and 4 each see a single effective profile, regardless of how many includes contributed to it. The merge is invisible to the consuming skill — it gets one merged document.
+
+### Authoring guidance
+
+- **Prefer fragments for "5+ profiles will repeat this content."** Below that, accept the duplication.
+- **Fragments should be single-concern.** A fragment that mixes Keycloak + PostgreSQL + cloud-deployment is harder to compose than three single-concern fragments. *Deployment-mode fragments are split per-mode: `deploy-onprem` + `deploy-cloud`, not a combined "or" fragment.* This keeps each fragment a single proposition.
+- **Fragments live under `_fragments/` subdirectory** of their kind. The leading underscore signals "infrastructure, not user-facing pin point" (echoes `_partials/` conventions in static-site generators).
+- **Fragment names match concept**, not implementation. Name a fragment `keycloak-iam`, not `keycloak-25.0`. Version pins live inside the fragment's `defaults`, not its name.
+
+### Project-description-driven composition (added 2026-05-10)
+
+Hand-authoring an umbrella profile per stack combination ("web + JVM + Keycloak + Postgres + cloud" as one file; "web + .NET + Keycloak + Postgres + cloud" as another; etc.) is a **combinatorial trap**. Each new aspect (message broker, cache, monitoring stack) multiplies the umbrella count. Most combinations are never authored, so users either pin a wrong-but-close umbrella or have no profile at all.
+
+The framework therefore supports two composition modes — and **prefers the dynamic mode** for arbitrary stacks:
+
+| Mode                                  | Where composition lives                                | Right for...                                                                 |
+| ------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **A. Curated umbrella profile**       | Hand-authored `profile.yaml` with `includes: [...]`.   | A *named, vetted* combination — e.g. `web-spa-node-ts` for the demo-fixture. |
+| **B. Project-description-driven** (preferred for arbitrary stacks) | Project config declares aspects; a resolver maps each aspect to a fragment at planning time. | Most real projects. No combinatorial bloat. |
+
+#### Project description block
+
+Projects opt into dynamic composition by declaring a `project:` block in `.specorigin/config.yaml`:
+
+```yaml
+profiles:
+  industry: medical-software-de    # always pin one industry (or none for generic)
+  # tech: <umbrella> is mutually exclusive with the project: block below.
+project:
+  frontend: spa
+  backend_language: java
+  backend_framework: spring-boot
+  iam: keycloak
+  database: postgres
+  deployment: [cloud]              # array — multiple values allowed where the aspect is multi-valued
+fixture: demo-fixture
+```
+
+Validated values per aspect (initial registry; extensible per ADR amendment):
+
+| Aspect              | Valid values (initial)                                                  | Cardinality |
+| ------------------- | ----------------------------------------------------------------------- | ----------- |
+| `frontend`          | `spa`, `server-rendered`, `mobile-native`, `embedded`, `none`           | single      |
+| `backend_language`  | `typescript`, `java`, `kotlin`, `dotnet`, `python`, `go`, `rust`, `c`   | single      |
+| `backend_framework` | language-dependent: `spring-boot`/`quarkus` for jvm; `aspnet`/`minimal-apis` for .NET; `fastapi`/`django`/`flask` for python; `fastify`/`nest` for typescript; etc. | single |
+| `iam`               | `keycloak`, `okta`, `auth0`, `entra-id`, `cognito`, `none`              | single      |
+| `database`          | `postgres`, `mysql`, `mssql`, `oracle`, `mongodb`, `dynamodb`, `none`   | single      |
+| `deployment`        | `cloud`, `on-prem` (or both)                                            | multi       |
+
+#### Resolver
+
+A small **aspect → fragment registry** maps each `<aspect, value>` pair to a fragment path. The registry lives in code (`load-profile.ts`), not as authored content — the source of truth for "what fragments exist and how they're invoked" is one place, mechanical.
+
+```
+resolver(project) → [
+  tech/_fragments/web-spa-frontend,
+  tech/_fragments/jvm-spring-boot,
+  tech/_fragments/keycloak-iam,
+  tech/_fragments/postgres-relational,
+  tech/_fragments/deploy-cloud,
+]
+```
+
+The planner then synthesizes a virtual tech profile equivalent to a hand-authored umbrella that included those fragments. From the consuming-skill side, there's no observable difference between a curated umbrella and a project-description-resolved one — both deliver a merged profile.
+
+#### Mutual exclusion
+
+A project pins **either** an umbrella tech profile (`profiles.tech: <name>`) **or** a `project:` block — not both. The validator rejects the conflict so the user makes an explicit choice.
+
+The industry profile is independent — `profiles.industry` is set in either case.
+
+#### When to add a curated umbrella
+
+Add a curated umbrella when:
+- The combination is named and stable (e.g. an internal "platform" reference stack).
+- The combination is exercised by a fixture/template/measurement and pinning a single name is more ergonomic than enumerating aspects.
+- The combination has been *vetted* — i.e. someone has run a SpecOrigin pipeline against it and confirmed the fragments compose without conflict.
+
+Otherwise, prefer the `project:` block. Authoring an umbrella for "this is one customer's specific stack" is exactly the bloat this section exists to prevent.
+
+#### When to extend the resolver registry
+
+Adding a new aspect (e.g. `message_broker: kafka | rabbitmq`) requires:
+1. A new line in the resolver registry mapping the aspect's valid values to fragment paths.
+2. New fragments at the mapped paths (`tech/_fragments/kafka`, `tech/_fragments/rabbitmq`).
+3. An ADR amendment entry recording the registry extension.
+
+Adding a new value to an existing aspect (e.g. `database: cassandra`) requires only steps 1 and 2.
+
 ## Out of scope (this ADR)
 
 - **A profile marketplace or registry.** SpecOrigin v4 ships a small set; broader curation is downstream.
 - **Auto-detection of profile** from project metadata (e.g. inferring "this is a medical device" from `package.json`). Project pinning is explicit and intentional.
-- **Profile inheritance / extension** (e.g. `fintech-us` extends `fintech-eu`). The first round uses flat profiles; inheritance is a future increment if needed.
+- **Multi-pin model (option B above) for project config.** Composition is via `includes` inside a profile, not via multiple profile pins per axis. If a project's complexity exceeds what one industry profile + one tech profile (each composed from fragments) can express, that signals the project should be split or a hybrid profile authored.
 - **Translating regulatory text to skill behavior in detail.** Profiles encode *which* frameworks apply and *what* principles must hold — they do not encode the framework's full text or generate compliance documentation. That is a downstream specialty.
 
 ## Alternatives considered
@@ -247,3 +450,5 @@ Skip profiles until after measurement validation. **Rejected**: measurement vali
 ## Amendment history
 
 - *2026-05-09* — ADR-004 created in Draft status. Promotion to Accepted is gated on the v4 adoption plan completing through step 5 (contrasting profile produces visibly divergent output) without falsifying the assumptions in this ADR.
+- *2026-05-10* — **Composition section added.** Promoted profile composition from "out of scope" to in-scope. Introduced the `includes` mechanism, fragment kinds (`industry-fragment`, `tech-fragment`), merge semantics, and updated resolution order. Triggered by the v4 wave-2 authoring round: copy/paste of Keycloak/PostgreSQL/web-SPA defaults across three language-rooted tech profiles violated DRY. The composition mechanism resolves this without breaking the original ADR's "one industry profile + one tech profile per project" rule — composition happens inside profiles, not at the project-pin level.
+- *2026-05-10* — **Project-description-driven composition added** as the preferred mode for arbitrary stacks. Triggered partway through the v4 wave-2 authoring round when the umbrella tech profiles (`web-jvm-keycloak`, `web-dotnet-keycloak`, `web-python-keycloak`) were recognized as combinatorial artifacts with no authored content beyond their language slice + a fixed `includes` list. The resolver-driven approach replaces them: project config declares orthogonal aspects, a resolver registry maps each aspect to a fragment, the planner composes the effective profile at planning time. Curated umbrella profiles remain allowed for vetted, named combinations. *Deployment-mode fragments split per-mode (`deploy-onprem`, `deploy-cloud`) per single-concern fragment principle.*

@@ -1,0 +1,8 @@
+$id: "urn:specorigin:profiles:cycle-b:1"
+kind: industry
+name: cycle-b
+version: 1.0.0
+title: "Cycle B"
+applies_to: [re]
+includes:
+  - industry/cycle-a

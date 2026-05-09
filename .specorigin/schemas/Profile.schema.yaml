@@ -14,8 +14,13 @@ description: >
   A single SpecOrigin profile artifact. Profiles encapsulate industry-specific
   (regulatory, terminology) or technology-specific (language, framework, deployment)
   defaults that skills consume. Two orthogonal axes: kind=industry | kind=tech.
+  Fragments (kind=industry-fragment | kind=tech-fragment) are reusable building
+  blocks composed via the `includes` field; they are not directly pinnable in
+  project config. Per ADR-004 §Composition.
 type: object
-required: [$id, kind, name, version, title, applies_to]
+# Conditional required-field set: regular profiles require the full set;
+# fragments require a relaxed set (see allOf below).
+required: [$id, kind, name, version]
 additionalProperties: false
 
 properties:
@@ -28,10 +33,24 @@ properties:
 
   kind:
     type: string
-    enum: [industry, tech]
+    enum: [industry, tech, industry-fragment, tech-fragment]
     description: >
-      Profile axis. industry = domain regulation, compliance, terminology. tech =
-      language, framework, deployment topology, tooling defaults.
+      Profile axis + role. industry/tech = directly pinnable in .specorigin/config.yaml.
+      industry-fragment/tech-fragment = reusable building blocks composed via the
+      `includes` field of regular profiles; not directly pinnable.
+
+  includes:
+    type: array
+    description: >
+      Paths to other profile directories (relative to .specorigin/profiles/) whose
+      content is merged into this profile at load time. Order matters — later includes
+      win on conflict. Both fragments and regular profiles can be included. The kind
+      of the *outer* profile determines pinnability; included profiles' kinds do not
+      affect inclusion semantics. Per ADR-004 §Merge-semantics.
+    default: []
+    items:
+      type: string
+      pattern: "^(industry|tech)/(_fragments/)?[a-z][a-z0-9-]*$"
 
   name:
     type: string
@@ -98,7 +117,11 @@ properties:
       properties:
         id:
           type: string
-          pattern: "^P-[0-9]{3}$"
+          pattern: "^P-([A-Z][A-Z0-9]*-)?[0-9]{3}$"
+          description: >
+            Principle id. Bare form `P-NNN` for regular profiles. Fragment-prefixed
+            form `P-XXX-NNN` (e.g. `P-WSPA-001`) for fragment principles to avoid
+            collision when merged into an outer profile. Per ADR-004 §Authoring-guidance.
         statement: { type: string, minLength: 3 }
         binds_to:
           type: array
@@ -169,3 +192,24 @@ properties:
         name: { type: string }
         url: { type: string, format: uri }
         version: { type: string }
+
+# Conditional required-field set per kind. Regular profiles need the full
+# pinnable set; fragments need only the minimum identity fields. Per ADR-004
+# §Composition: fragments are reusable building blocks, not user-facing pin points.
+allOf:
+  - if:
+      properties:
+        kind:
+          enum: [industry, tech]
+    then:
+      required: [$id, kind, name, version, title, applies_to]
+  - if:
+      properties:
+        kind:
+          enum: [industry-fragment, tech-fragment]
+    then:
+      required: [$id, kind, name, version]
+      # Fragments may declare title/applies_to but need not. They typically populate
+      # principles + defaults + regulatory_context only. valid_until and owner are
+      # optional on fragments because their lifecycle is controlled by the outer
+      # profile that includes them.

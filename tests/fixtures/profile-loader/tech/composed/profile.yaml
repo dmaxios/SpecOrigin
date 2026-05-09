@@ -1,0 +1,15 @@
+$id: "urn:specorigin:profiles:tech-composed:1"
+kind: tech
+name: tech-composed
+version: 1.0.0
+title: "Tech composed (a + b + outer override)"
+applies_to: [dev]
+includes:
+  - tech/_fragments/a
+  - tech/_fragments/b
+defaults:
+  dev.coding-standard:
+    cross_language:
+      max_line_length: 120     # outer beats both fragments
+    languages:
+      kotlin: { from: outer }   # outer-only language

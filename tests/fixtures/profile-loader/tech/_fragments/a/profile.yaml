@@ -1,0 +1,10 @@
+$id: "urn:specorigin:profiles:a:1"
+kind: tech-fragment
+name: a
+version: 1.0.0
+defaults:
+  dev.coding-standard:
+    cross_language:
+      max_line_length: 80
+    languages:
+      java: { from: a }

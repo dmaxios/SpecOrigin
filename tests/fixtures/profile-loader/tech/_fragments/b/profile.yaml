@@ -1,0 +1,11 @@
+$id: "urn:specorigin:profiles:b:1"
+kind: tech-fragment
+name: b
+version: 1.0.0
+defaults:
+  dev.coding-standard:
+    cross_language:
+      max_line_length: 100   # later include wins
+      indent: 4
+    languages:
+      python: { from: b }

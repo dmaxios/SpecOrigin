@@ -1,0 +1,102 @@
+# ProjectConfig — schema for .specorigin/config.yaml at the repo root.
+#
+# Authoritative reference: ADR-004 §Composition (Project-description-driven composition).
+#
+# A project pins exactly one of:
+#   (a) a curated umbrella tech profile (`profiles.tech`), OR
+#   (b) a project-description block (`project`) whose aspects the resolver maps to fragments.
+# The two are mutually exclusive — see the `oneOf` constraint at the bottom.
+#
+# An industry profile is independent of either choice and is set via `profiles.industry`.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:ProjectConfig:1"
+title: ProjectConfig
+description: >
+  Per-project SpecOrigin configuration. Lives at .specorigin/config.yaml. Pins industry
+  profile + (umbrella tech profile OR project-description aspects). The planner reads
+  this file on every run and injects parameters.industry_profile_path /
+  parameters.tech_profile_path into the actions it emits.
+type: object
+required: [version]
+additionalProperties: false
+
+properties:
+  version:
+    type: integer
+    enum: [1]
+    description: Schema version. Bumps on breaking changes only.
+
+  profiles:
+    type: object
+    additionalProperties: false
+    properties:
+      industry:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Industry profile name (e.g. small-business-saas, medical-software-de). Resolves to
+          .specorigin/profiles/industry/<name>/profile.yaml. Optional — projects with no
+          specific industry context may omit it (planner emits a clarification).
+      tech:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Curated umbrella tech profile name (e.g. web-spa-node-ts). Resolves to
+          .specorigin/profiles/tech/<name>/profile.yaml. Mutually exclusive with the
+          `project` block below — pin one or the other.
+
+  project:
+    type: object
+    additionalProperties: false
+    description: >
+      Project-description block for dynamic tech-profile composition. Each declared aspect
+      is resolved to a fragment by the resolver registry in load-profile.ts. Mutually
+      exclusive with `profiles.tech` above.
+    properties:
+      frontend:
+        type: string
+        enum: [spa, server-rendered, mobile-native, embedded, none]
+      backend_language:
+        type: string
+        enum: [typescript, java, kotlin, dotnet, python, go, rust, c]
+      backend_framework:
+        type: string
+        description: >
+          Language-dependent. Common values: spring-boot/quarkus (jvm); aspnet/minimal-apis
+          (dotnet); fastapi/django/flask (python); fastify/nest (typescript). The resolver
+          rejects invalid combinations (e.g. backend_language=python with backend_framework=spring-boot).
+      iam:
+        type: string
+        enum: [keycloak, okta, auth0, entra-id, cognito, none]
+      database:
+        type: string
+        enum: [postgres, mysql, mssql, oracle, mongodb, dynamodb, none]
+      deployment:
+        type: array
+        items:
+          type: string
+          enum: [cloud, on-prem]
+        minItems: 1
+        uniqueItems: true
+        description: >
+          One or both. The resolver includes the corresponding deploy-cloud / deploy-onprem
+          fragment for each value declared.
+
+  fixture:
+    type: string
+    description: >
+      Fixture name used by measurement/baseline/run.ts to locate ground truth at
+      tests/fixtures/expected/<scope>/<fixture>/...
+
+# Mutual exclusion: pin EITHER an umbrella tech profile OR a project-description block,
+# not both. Industry profile may be set in either case.
+allOf:
+  - if:
+      required: [project]
+    then:
+      not:
+        required: [profiles]
+        properties:
+          profiles:
+            required: [tech]

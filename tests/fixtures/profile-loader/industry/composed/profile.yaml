@@ -1,0 +1,31 @@
+$id: "urn:specorigin:profiles:composed:1"
+kind: industry
+name: composed
+version: 2.0.0
+title: "Composed industry profile (extends base)"
+applies_to: [dev, qa]
+includes:
+  - industry/_fragments/base
+regulatory_context:
+  - framework: BDSG
+    clauses: ["§ 4"]
+    rationale: "from outer"
+principles:
+  - id: P-001
+    statement: "Outer overrides base principle"
+    severity: must
+  - id: P-002
+    statement: "Outer-only principle"
+    severity: should
+defaults:
+  re.quality-scorer:
+    weight: 0.9
+    note: "outer wins"
+    extra: "from outer"
+  arch.fitness-spec:
+    new_field: true
+references:
+  - name: BDSG
+    url: https://example.invalid/bdsg
+valid_until: "2026-01-01"
+owner: "outer-owner"

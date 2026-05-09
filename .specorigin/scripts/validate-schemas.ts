@@ -18,6 +18,8 @@ import addFormats from "ajv-formats";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const SCHEMA_DIR = join(REPO_ROOT, ".specorigin", "schemas");
+const PROFILES_DIR = join(REPO_ROOT, ".specorigin", "profiles");
+const PROFILE_SCHEMA_NAME = "Profile.schema.yaml";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [k: string]: JsonValue };
 
@@ -129,7 +131,44 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  process.stderr.write(`schema validation OK (${Object.keys(docs).length} schema(s) checked)\n`);
+  // Validate every profile.yaml against the Profile schema.
+  // Uses a non-strict Ajv instance because the Profile schema's `allOf` conditional
+  // `required` (per kind) is rejected by strict-mode `strictRequired`. Strict mode
+  // remains in effect for the schema-of-schemas check above.
+  const profileSchema = docs[PROFILE_SCHEMA_NAME];
+  let profileCount = 0;
+  if (profileSchema !== undefined) {
+    const dataAjv = new Ajv2020({ strict: false, allErrors: true });
+    addFormats(dataAjv);
+    const profileValidator = dataAjv.compile(profileSchema as object);
+    const profilePaths = await glob("**/profile.yaml", { cwd: PROFILES_DIR });
+    for (const rel of profilePaths.sort()) {
+      const abs = join(PROFILES_DIR, rel);
+      let doc: JsonValue;
+      try {
+        doc = yaml.load(readFileSync(abs, "utf-8")) as JsonValue;
+      } catch (err) {
+        errors.push(`profile ${rel}: YAML parse error: ${(err as Error).message}`);
+        continue;
+      }
+      profileValidator(doc);
+      const validationErrors = profileValidator.errors;
+      if (validationErrors && validationErrors.length > 0) {
+        errors.push(`profile ${rel}: ${dataAjv.errorsText(validationErrors)}`);
+      }
+      profileCount++;
+    }
+  }
+
+  if (errors.length > 0) {
+    process.stderr.write("schema validation FAILED:\n");
+    for (const e of errors) process.stderr.write(`  - ${e}\n`);
+    return 1;
+  }
+
+  process.stderr.write(
+    `schema validation OK (${Object.keys(docs).length} schema(s) checked, ${profileCount} profile(s) validated)\n`,
+  );
   return 0;
 }
 
