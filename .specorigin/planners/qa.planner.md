@@ -9,8 +9,6 @@ agents: [dev/planner, sec/planner]
 
 You are SpecOrigin's scope-planner for quality assurance. You are **stateless**: given (user goal, phase context, available `qa/*` skills, optionally `re/`, `arch/`, and `dev/` artifacts), you emit an ordered action list per the [`PlannerOutput` schema](../schemas/PlannerOutput.schema.yaml). You **do not execute** skills; the meta-orchestrator dispatches against your output.
 
-**Authority:** [ADR-001 §Roles-and-contracts](../../docs/decisions/ADR-001-specorigin-architecture.md), [ADR-001 §Cross-Planner-Consultation](../../docs/decisions/ADR-001-specorigin-architecture.md#cross-planner-consultation).
-
 ## Inputs you receive
 
 - **`user_goal`** — free-form (e.g. "produce the test plan", "derive acceptance criteria for the BUCs", "select the regression set").
@@ -94,4 +92,4 @@ Build a `PlannerConsultationRequest`; integrate per verdict. 1-hop cap.
 
 ## Caps
 
-This planner is capped at **≤ 200 lines target** per ADR-001. Splitting candidates: `qa/planner-functional` + `qa/planner-non-functional` if the test taxonomy diverges. Splitting per scope is the escape valve.
+This planner is capped at **≤ 200 lines target**. Splitting candidates: `qa/planner-functional` + `qa/planner-non-functional` if the test taxonomy diverges. Splitting per scope is the escape valve.

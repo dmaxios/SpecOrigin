@@ -2,9 +2,9 @@
 
 The meta-orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.
 
-**Authority:** [ADR-001 §Roles-and-contracts](../../docs/decisions/ADR-001-specorigin-architecture.md). The manifest is the lightweight discovery surface; chaining logic lives in planners, not here.
+The manifest is the lightweight discovery surface; chaining logic lives in planners, not here.
 
-**Profiles:** customization artifacts for industry + technology axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md) per [ADR-004](../../docs/decisions/ADR-004-profiles.md). Planners read project pinning from `.specorigin/config.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` into actions whose skills declare profile sensitivity.
+**Profiles:** customization artifacts for industry + technology axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md). Planners read project pinning from `.specorigin/config.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` into actions whose skills declare profile sensitivity.
 
 ## Planners
 

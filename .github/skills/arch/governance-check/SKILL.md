@@ -26,7 +26,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 ## Skill Execution
 
-**Methodology** — script-first per ADR-001 design principle 8. Every check is a deterministic predicate against a configured threshold. The LLM is not invoked for v2; if a future policy needs judgment, it is added to `configs/arch/governance.yaml` with `method: llm`.
+**Methodology** — script-first. Every check is a deterministic predicate against a configured threshold. The LLM is not invoked for v2; if a future policy needs judgment, it is added to `configs/arch/governance.yaml` with `method: llm`.
 
 ### Phase 2 default policies
 

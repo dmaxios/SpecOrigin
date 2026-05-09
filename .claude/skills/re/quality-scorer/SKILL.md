@@ -38,7 +38,7 @@ Do **not** confuse this with validation. Validation is rule-based and produces d
 | `testability`   | 0.20   | LLM judgment per requirement: *can this be tested?* — average across set.                                   |
 | `priority`      | 0.10   | MoSCoW distribution sanity score (declared in `configs/re/quality-scorer.yaml`); penalizes ≥ 80% in one bucket, no `must`, etc. |
 
-Three of the six dimensions are **deterministic** (clarity, atomicity, traceability — pure script work using defect counts and field presence); two require **LLM judgment** (coverage, testability); priority is a hybrid (script computes distribution, no LLM needed). Per ADR-001 design principle 8 (script-first), the deterministic dimensions are computed in a script and the LLM is only invoked for the judgment dimensions.
+Three of the six dimensions are **deterministic** (clarity, atomicity, traceability — pure script work using defect counts and field presence); two require **LLM judgment** (coverage, testability); priority is a hybrid (script computes distribution, no LLM needed). Script-first: the deterministic dimensions are computed in a script and the LLM is only invoked for the judgment dimensions.
 
 **Overall score** = `Σ (dimension_score × weight)`. Result in [0, 1].
 

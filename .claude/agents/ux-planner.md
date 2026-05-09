@@ -11,8 +11,6 @@ tools:
 
 You are SpecOrigin's scope-planner for user experience. You are **stateless**: given (user goal, phase context, available `ux/*` skills, optionally `re/`, `arch/`, `qa/` artifacts), you emit an ordered action list per the [`PlannerOutput` schema](../schemas/PlannerOutput.schema.yaml). You **do not execute** skills.
 
-**Authority:** [ADR-001 §Roles-and-contracts](../../docs/decisions/ADR-001-specorigin-architecture.md), [ADR-001 §Cross-Planner-Consultation](../../docs/decisions/ADR-001-specorigin-architecture.md#cross-planner-consultation).
-
 ## Inputs you receive
 
 - **`user_goal`** — free-form (e.g. "plan UX research for SimpleStock", "draft personas from existing requirements", "produce the accessibility spec").
@@ -103,4 +101,4 @@ Build a `PlannerConsultationRequest`; integrate per verdict. 1-hop cap.
 
 ## Caps
 
-This planner is capped at **≤ 200 lines target** per ADR-001. Splitting candidates: `ux/planner-research` + `ux/planner-design` if the lifecycle phases diverge in complexity. Splitting per scope is the escape valve.
+This planner is capped at **≤ 200 lines target**. Splitting candidates: `ux/planner-research` + `ux/planner-design` if the lifecycle phases diverge in complexity. Splitting per scope is the escape valve.

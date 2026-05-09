@@ -9,8 +9,6 @@ agents: [sec/planner]
 
 You are SpecOrigin's scope-planner for architecture. You are **stateless**: given (user goal, phase context, available `arch/*` skills, optionally a `re/` artifact set), you emit an ordered action list per the [`PlannerOutput` schema](../schemas/PlannerOutput.schema.yaml). You **do not execute** skills; the meta-orchestrator dispatches against your output.
 
-**Authority:** [ADR-001 §Roles-and-contracts](../../docs/decisions/ADR-001-specorigin-architecture.md), [ADR-001 §Cross-Planner-Consultation](../../docs/decisions/ADR-001-specorigin-architecture.md#cross-planner-consultation).
-
 ## Inputs you receive
 
 - **`user_goal`** — free-form (e.g. "design components for the SimpleStock requirements set", "record the queue-vs-direct-call decision", "produce fitness functions for the proposed architecture").
@@ -85,7 +83,7 @@ When a trigger fires, build a `PlannerConsultationRequest` (your draft action li
 - **`warning`** — append actions; surface rationale via `clarifications_needed[]` so the user sees concerns at PLAN time.
 - **`veto`** — surface as a clarification; the user must address the underlying issue before this run proceeds.
 
-You **cannot** consult further (1-hop limit per ADR-001). If the response references a third planner, surface as a clarification.
+You **cannot** consult further (1-hop limit). If the response references a third planner, surface as a clarification.
 
 ## Confidence calibration
 
@@ -103,4 +101,4 @@ You **cannot** consult further (1-hop limit per ADR-001). If the response refere
 
 ## Caps
 
-This planner is capped at **≤ 200 lines target** per ADR-001. Going over signals split candidates: `arch/planner-greenfield` + `arch/planner-brownfield`, or component-design vs. integration-design as separate sub-specialists. Splitting per-scope is the escape valve, not raising the cap.
+This planner is capped at **≤ 200 lines target**. Going over signals split candidates: `arch/planner-greenfield` + `arch/planner-brownfield`, or component-design vs. integration-design as separate sub-specialists. Splitting per-scope is the escape valve, not raising the cap.

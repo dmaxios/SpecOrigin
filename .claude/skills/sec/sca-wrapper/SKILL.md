@@ -11,7 +11,7 @@ Use this skill when the audit subject has dependency manifests (`package.json`, 
 - In a standalone `sec/`-primary review.
 - Recommended via consultation when an integration design names a third-party library or container base image.
 
-This skill is a **tool wrapper** for SCA tooling (Trivy, Snyk Open Source, OWASP Dependency-Check, npm audit, pip-audit). Per ADR-001 design principle 7, no from-scratch CVE matching.
+This skill is a **tool wrapper** for SCA tooling (Trivy, Snyk Open Source, OWASP Dependency-Check, npm audit, pip-audit). Defer to the established tool's CVE database; no from-scratch CVE matching.
 
 ## Prerequisites
 

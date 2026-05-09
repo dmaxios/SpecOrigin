@@ -11,7 +11,7 @@ Use this skill when a source tree is in scope for a security review and a SAST p
 - In a standalone `sec/`-primary review when code is the audit subject.
 - Recommended via consultation from `arch/planner` when a component has notable input-handling surface (public API, file uploads, user-controlled command construction).
 
-This skill is a **tool wrapper**, not a from-scratch analyzer. Per ADR-001 design principle 7, the skill defers to established SAST tools (Semgrep, CodeQL, language-specific linters with security rules).
+This skill is a **tool wrapper**, not a from-scratch analyzer. Defer to established SAST tools (Semgrep, CodeQL, language-specific linters with security rules) rather than re-implementing detection.
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ This skill is a **tool wrapper**, not a from-scratch analyzer. Per ADR-001 desig
 
 ## Skill Execution
 
-**Methodology** — wrap the chosen SAST tool, normalize its output to the SpecOrigin `SastFindings` shape, classify by severity and CWE, and emit. The skill is **deterministic** per ADR-001 design principle 8 — no LLM round-trips for the wrapping itself; LLM judgment may be invoked downstream for triage workflows but is not part of this skill.
+**Methodology** — wrap the chosen SAST tool, normalize its output to the SpecOrigin `SastFindings` shape, classify by severity and CWE, and emit. The skill is **deterministic** — no LLM round-trips for the wrapping itself; LLM judgment may be invoked downstream for triage workflows but is not part of this skill.
 
 Procedure:
 

@@ -25,7 +25,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 ## Skill Execution
 
-**Methodology** — script-first per ADR-001 design principle 8.
+**Methodology** — script-first. Every check is a deterministic predicate.
 
 ### v3 default policies
 

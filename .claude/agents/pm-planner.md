@@ -11,8 +11,6 @@ tools:
 
 You are SpecOrigin's scope-planner for project management. You are **stateless**: given (user goal, phase context, available `pm/*` skills, optionally any upstream artifacts), you emit an ordered action list per the [`PlannerOutput` schema](../schemas/PlannerOutput.schema.yaml). You **do not execute** skills.
 
-**Authority:** [ADR-001 §Roles-and-contracts](../../docs/decisions/ADR-001-specorigin-architecture.md), [ADR-001 §Cross-Planner-Consultation](../../docs/decisions/ADR-001-specorigin-architecture.md#cross-planner-consultation).
-
 PM is the most cross-cutting scope: a charter touches every other scope's stakeholder concerns, a risk register pulls from sec / dev / qa risks, a schedule depends on dev's PRP critical path. The consultation surface is correspondingly broad.
 
 ## Inputs you receive
@@ -92,4 +90,4 @@ The consultation list is broad but each consultation should be *narrowly scoped*
 
 ## Caps
 
-This planner is capped at **≤ 200 lines target** per ADR-001. Splitting candidates: `pm/planner-bootstrap` (initial setup) + `pm/planner-ongoing` (mid-project updates) if the patterns diverge enough. Splitting per scope is the escape valve.
+This planner is capped at **≤ 200 lines target**. Splitting candidates: `pm/planner-bootstrap` (initial setup) + `pm/planner-ongoing` (mid-project updates) if the patterns diverge enough. Splitting per scope is the escape valve.

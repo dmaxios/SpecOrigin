@@ -23,7 +23,7 @@ The check is **policy compliance**, not regulatory compliance — that's `sec/co
 
 ## Skill Execution
 
-**Methodology** — script-first per ADR-001 design principle 8 for the deterministic checks; LLM judgment is reserved only for natural-language policies (e.g. *"sensitive data must not be logged in plaintext"* — requires reading log-related contracts and assessing). The skill processes one artifact at a time but emits a single consolidated violation list.
+**Methodology** — script-first for the deterministic checks; LLM judgment is reserved only for natural-language policies (e.g. *"sensitive data must not be logged in plaintext"* — requires reading log-related contracts and assessing). The skill processes one artifact at a time but emits a single consolidated violation list.
 
 ### Phase 2 default policy set
 

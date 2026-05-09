@@ -11,7 +11,7 @@ Use this skill when a source tree is in scope for a security review. Typical pos
 - In a standalone `sec/`-primary review when a code path is in scope.
 - Recommended via consultation when `arch/integration-design` produces a vendor-specific integration with API-key or token handling.
 
-This skill is a **tool wrapper**, not a from-scratch scanner. Per ADR-001 design principle 7 (pattern-driven), the skill defers to established tools (gitleaks, trufflehog, detect-secrets) rather than re-implementing detection.
+This skill is a **tool wrapper**, not a from-scratch scanner. Defer to established tools (gitleaks, trufflehog, detect-secrets) rather than re-implementing detection.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ This skill is a **tool wrapper**, not a from-scratch scanner. Per ADR-001 design
 
 ## Skill Execution
 
-**Methodology** — wrap the chosen tool, normalize its output to the SpecOrigin `SecretFindings` shape, classify findings by confidence, and emit. The skill is **deterministic** — per ADR-001 design principle 8, no LLM round-trips. The tool reports raw findings; the wrapper deduplicates, classifies, and formats.
+**Methodology** — wrap the chosen tool, normalize its output to the SpecOrigin `SecretFindings` shape, classify findings by confidence, and emit. The skill is **deterministic** — no LLM round-trips. The tool reports raw findings; the wrapper deduplicates, classifies, and formats.
 
 Procedure:
 

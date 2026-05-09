@@ -22,7 +22,7 @@ Do **not** use this skill standalone in early plans — without contracts, edges
 
 ## Skill Execution
 
-**Methodology** — graph theory + public-domain architecture-quality patterns. The skill performs deterministic structural analysis: cycle detection (Tarjan's strongly-connected-components algorithm conceptually), reachability, fan-in/fan-out tallies. Per ADR-001 §Design-Principles-Reference (script-first), most of this skill is deterministic; LLM judgment is reserved for *interpreting* the structure (e.g. "this cycle implies a missing event bus") not detecting it.
+**Methodology** — graph theory + public-domain architecture-quality patterns. The skill performs deterministic structural analysis: cycle detection (Tarjan's strongly-connected-components algorithm conceptually), reachability, fan-in/fan-out tallies. Most of this skill is script-first; LLM judgment is reserved for *interpreting* the structure (e.g. "this cycle implies a missing event bus") not detecting it.
 
 Procedure:
 

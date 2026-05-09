@@ -47,7 +47,7 @@ Apply each rule below to every requirement. A rule produces zero or more defects
 
 For each defect, emit `{ id, requirement_id, rule, severity, description, suggested_fix }`. The `suggested_fix` is best-effort: split text for `R-ATOMIC`, replacement word for `R-CLARITY`, "add testable criterion" for `R-TESTABLE`, etc. The user's clarification step (`re/clarification-handler`) consumes these.
 
-**Dispatch mode hint:** *light* per ADR-001 dispatch rules. Most checks are deterministic regex/string ops; only `R-CLARITY` and `R-TESTABLE` need language judgment, and they are bounded per-requirement work. Inline dispatch is correct for this skill on typical input volumes (≤ a few hundred requirements).
+**Dispatch mode hint:** *light*. Most checks are deterministic regex/string ops; only `R-CLARITY` and `R-TESTABLE` need language judgment, and they are bounded per-requirement work. Inline dispatch is correct for this skill on typical input volumes (≤ a few hundred requirements).
 
 ## Outputs
 

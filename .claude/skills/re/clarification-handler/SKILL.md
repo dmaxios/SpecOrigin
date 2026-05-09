@@ -29,7 +29,7 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
 
 ## Skill Execution
 
-**Methodology** — script-first per ADR-001 design principle 8 for the application of edits; LLM judgment is reserved for the limited case where the user's `manual_edit` payload is free-form prose that needs reconciling with the requirement's structure.
+**Methodology** — script-first for the application of edits; LLM judgment is reserved for the limited case where the user's `manual_edit` payload is free-form prose that needs reconciling with the requirement's structure.
 
 Procedure:
 

@@ -23,7 +23,7 @@ Do **not** confuse this with `arch/governance-check`. Quality scoring produces *
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain ISO/IEC 25010 product-quality characteristics. The skill scores eight attributes; weights derive from the project's `configs/arch/quality-rubric.yaml` (when authored; default weights below). Per ADR-001 design principle 8 (script-first), structural attributes are deterministic; semantic attributes need LLM judgment.
+**Methodology** — derived from public-domain ISO/IEC 25010 product-quality characteristics. The skill scores eight attributes; weights derive from the project's `configs/arch/quality-rubric.yaml` (when authored; default weights below). Script-first: structural attributes are computed deterministically; semantic attributes need LLM judgment.
 
 ### Default rubric (Phase 2)
 
