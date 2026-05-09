@@ -41,7 +41,9 @@ Procedure:
 
 ### Profile sensitivity
 
-Per ADR-004, this skill is profile-sensitive. The tech profile drives language choice, formatter, linter, severity overrides, and cross-language conventions:
+Per [ADR-004](../../../../docs/decisions/ADR-004-profiles.md), this skill is profile-sensitive. The meta-orchestrator pre-merges the project's effective profiles (resolving `includes` and project-description-driven composition) and provides them as **single merged paths** via `parameters.industry_profile_path` and `parameters.tech_profile_path`. Skills do **not** load raw profile YAML or perform merging.
+
+The tech profile (when present) drives language choice, formatter, linter, severity overrides, and cross-language conventions. Read `defaults.dev.coding-standard.*` from the merged tech-profile document:
 
 - `defaults.dev.coding-standard.languages.<lang>.base_standard` — overrides the default community style guide for that language.
 - `defaults.dev.coding-standard.languages.<lang>.formatter` — `{ tool, version, config }` overriding step 1 defaults.
@@ -49,9 +51,17 @@ Per ADR-004, this skill is profile-sensitive. The tech profile drives language c
 - `defaults.dev.coding-standard.languages.<lang>.severity_overrides[]` — appended to severity overrides, keyed by lint rule id.
 - `defaults.dev.coding-standard.cross_language` — replaces cross-language conventions wholesale.
 
-The industry profile contributes only to severity escalation: if the industry profile's `principles[]` include `severity: must` items binding to `dev.coding-standard`, lift the corresponding lint-rule severities (e.g. `must` security principle → escalate `eslint-plugin-security` rules from warn to error).
+The industry profile (when present) contributes via `principles[]` with `binds_to` containing `dev.coding-standard`: lift the corresponding lint-rule severities for `must`-severity principles (e.g. `must` security principle → escalate `eslint-plugin-security` rules from warn to error).
 
-**Resolution order**: explicit `parameters.*` > industry-profile `must` > tech-profile `defaults` > industry-profile `should` > skill default. If an unrecognized field appears under `defaults.dev.coding-standard.*`, emit a `summary.md` warning (not a hard fail) so profiles can ship ahead of skill awareness.
+**Precedence within this skill** (after merge has already happened upstream):
+
+1. Explicit `parameters.*` from the user / orchestrator (e.g. user-provided `parameters.languages: ["java"]`).
+2. Industry-profile `must`-severity principles binding to `dev.coding-standard` (escalate severities).
+3. Tech-profile `defaults.dev.coding-standard.*` (these are the effective defaults).
+4. Industry-profile `should`-severity principles (informational nudges).
+5. Skill's own default (when no profile is pinned).
+
+If an unrecognized field appears under `defaults.dev.coding-standard.*`, emit a `summary.md` warning (not a hard fail) so profiles can ship ahead of skill awareness.
 
 **Dispatch mode hint:** *light*. Fast structured authoring against a small input.
 

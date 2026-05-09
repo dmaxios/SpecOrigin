@@ -109,8 +109,9 @@ On the first action of a fresh run:
 
 1. Generate a `run_id` (format: `<YYYYMMDD>-<HHMMSS>-<short-slug>`; the slug derives from the user's intent).
 2. Create `spor/runs/<run-id>/`.
-3. Inside, create per-scope subdirs as needed when actions from that scope land.
-4. Stamp the run id in every action's working directory.
+3. **Resolve project profile pinning.** Per [ADR-004 §Composition](../../docs/decisions/ADR-004-profiles.md#composition-amended-2026-05-10), invoke `npx tsx .specorigin/scripts/resolve-project-profiles.ts spor/runs/<run-id>/_context` to read `.specorigin/config.yaml`, apply includes-merge + project-description-driven composition, and write effective profiles to that context dir. Capture the script's stdout summary; thread its `industry_profile_effective_path` + `tech_profile_effective_path` into every scope-planner consultation as fixed inputs. Surface any `clarifications_needed[]` it emits at PLAN & APPROVE alongside planner-level clarifications.
+4. Create per-scope subdirs as needed when actions from that scope land.
+5. Stamp the run id in every action's working directory.
 
 The data root (`spor/`) and subdir names are configurable in `.specorigin/configs/project.yaml`. Read those once at run-start.
 

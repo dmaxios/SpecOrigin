@@ -14,9 +14,10 @@
     "validate:schemas": "tsx .specorigin/scripts/validate-schemas.ts",
     "smoke": "tsx tests/build-smoke.ts",
     "test:load-profile": "tsx tests/load-profile.test.ts",
+    "test:resolve-project-profiles": "tsx tests/resolve-project-profiles.test.ts",
     "measure:baseline": "tsx measurement/baseline/run.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run validate:schemas && npm run build:check && npm run smoke && npm run test:load-profile"
+    "ci": "npm run typecheck && npm run validate:schemas && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+/**
+ * Resolve project profile pinning to merged effective profiles.
+ *
+ * Authoritative reference: ADR-004 (Profiles for Industry + Technology Customization).
+ *
+ * Reads .specorigin/config.yaml, validates against ProjectConfig schema, applies the
+ * includes-merge (industry + tech-umbrella case) or project-description-driven resolver
+ * (tech project-description case), and writes a single merged "effective" profile per
+ * axis to `<run-context-dir>/`. The meta-orchestrator runs this script at run start
+ * and threads the resulting paths into every scope-planner consultation.
+ *
+ * Outputs:
+ *   <context-dir>/industry-profile-effective.json   (when an industry profile is pinned)
+ *   <context-dir>/tech-profile-effective.json       (when a tech profile or project block is pinned)
+ *   <context-dir>/resolution-summary.json           (always — paths + clarifications)
+ *
+ * Stdout: a JSON envelope with the paths above + a clarifications_needed[] array
+ * (for the meta-orchestrator to surface to the user via PLAN & APPROVE).
+ *
+ * Usage:
+ *   npx tsx .specorigin/scripts/resolve-project-profiles.ts <run-context-dir>
+ *   # e.g. npx tsx .specorigin/scripts/resolve-project-profiles.ts spor/runs/20260510-150000-some-run/_context
+ *
+ * Exit codes:
+ *   0 — success (effective profiles written; clarifications may still be present)
+ *   1 — fatal error (config invalid, missing profile, cycle, etc.)
+ *   2 — usage error
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import yaml from "js-yaml";
+import {
+  loadProfile,
+  composeProjectTechProfile,
+  ProjectDescription,
+  MergedProfile,
+} from "./load-profile.js";
+
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
+const CONFIG_PATH = join(REPO_ROOT, ".specorigin", "config.yaml");
+
+interface RawConfig {
+  version?: number;
+  profiles?: { industry?: string; tech?: string };
+  project?: ProjectDescription;
+  fixture?: string;
+}
+
+interface Clarification {
+  source: string;
+  question: string;
+  proposal?: string;
+}
+
+interface ResolutionSummary {
+  config_path: string;
+  industry_profile_pinned: string | null;
+  industry_profile_effective_path: string | null;
+  tech_pinning_mode: "umbrella" | "project-description" | "none";
+  tech_profile_pinned_or_aspects: string | ProjectDescription | null;
+  tech_profile_effective_path: string | null;
+  fixture: string | null;
+  clarifications_needed: Clarification[];
+  generated_at: string;
+}
+
+function loadConfig(): RawConfig | null {
+  if (!existsSync(CONFIG_PATH)) return null;
+  const raw = yaml.load(readFileSync(CONFIG_PATH, "utf-8"));
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error(`config.yaml: top-level must be a mapping (${CONFIG_PATH})`);
+  }
+  return raw as RawConfig;
+}
+
+function writeEffective(contextDir: string, name: string, profile: MergedProfile): string {
+  const out = join(contextDir, `${name}.json`);
+  writeFileSync(out, JSON.stringify(profile, null, 2) + "\n");
+  return out;
+}
+
+async function main(args: string[]): Promise<number> {
+  if (args.length < 1) {
+    process.stderr.write("usage: resolve-project-profiles.ts <run-context-dir>\n");
+    return 2;
+  }
+  const contextDir = resolve(args[0]);
+  mkdirSync(contextDir, { recursive: true });
+
+  const cfg = loadConfig();
+  const summary: ResolutionSummary = {
+    config_path: CONFIG_PATH,
+    industry_profile_pinned: null,
+    industry_profile_effective_path: null,
+    tech_pinning_mode: "none",
+    tech_profile_pinned_or_aspects: null,
+    tech_profile_effective_path: null,
+    fixture: null,
+    clarifications_needed: [],
+    generated_at: new Date().toISOString(),
+  };
+
+  if (cfg === null) {
+    summary.clarifications_needed.push({
+      source: "resolve-project-profiles",
+      question:
+        "No .specorigin/config.yaml found. Pin an industry profile and a tech profile (umbrella) " +
+        "or a project: description block, OR confirm the run should proceed without profile context.",
+    });
+    writeFileSync(
+      join(contextDir, "resolution-summary.json"),
+      JSON.stringify(summary, null, 2) + "\n",
+    );
+    process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+    return 0;
+  }
+
+  summary.fixture = cfg.fixture ?? null;
+
+  // --- Industry profile resolution ----------------------------------------
+  if (cfg.profiles?.industry) {
+    const name = cfg.profiles.industry;
+    summary.industry_profile_pinned = name;
+    try {
+      const merged = loadProfile(`industry/${name}`);
+      summary.industry_profile_effective_path = writeEffective(
+        contextDir,
+        "industry-profile-effective",
+        merged,
+      );
+    } catch (err) {
+      throw new Error(
+        `industry profile resolution failed for "${name}": ${(err as Error).message}`,
+      );
+    }
+  } else {
+    summary.clarifications_needed.push({
+      source: "resolve-project-profiles",
+      question:
+        "No industry profile is pinned. Add `profiles.industry: <name>` to .specorigin/config.yaml " +
+        "(e.g. small-business-saas, medical-software-de, fintech-eu) or accept generic-baseline output.",
+      proposal: "small-business-saas",
+    });
+  }
+
+  // --- Tech profile resolution --------------------------------------------
+  const hasTechUmbrella = Boolean(cfg.profiles?.tech);
+  const hasProjectBlock = Boolean(cfg.project && Object.keys(cfg.project).length > 0);
+
+  if (hasTechUmbrella && hasProjectBlock) {
+    throw new Error(
+      "config.yaml: profiles.tech (umbrella) and project: block are mutually exclusive. " +
+        "Pin one or the other, not both.",
+    );
+  }
+
+  if (hasTechUmbrella) {
+    const name = cfg.profiles!.tech!;
+    summary.tech_pinning_mode = "umbrella";
+    summary.tech_profile_pinned_or_aspects = name;
+    try {
+      const merged = loadProfile(`tech/${name}`);
+      summary.tech_profile_effective_path = writeEffective(
+        contextDir,
+        "tech-profile-effective",
+        merged,
+      );
+    } catch (err) {
+      throw new Error(
+        `tech profile resolution failed for umbrella "${name}": ${(err as Error).message}`,
+      );
+    }
+  } else if (hasProjectBlock) {
+    summary.tech_pinning_mode = "project-description";
+    summary.tech_profile_pinned_or_aspects = cfg.project!;
+    try {
+      const merged = composeProjectTechProfile(cfg.project!);
+      summary.tech_profile_effective_path = writeEffective(
+        contextDir,
+        "tech-profile-effective",
+        merged,
+      );
+    } catch (err) {
+      throw new Error(
+        `tech profile resolution failed for project description: ${(err as Error).message}`,
+      );
+    }
+  } else {
+    summary.clarifications_needed.push({
+      source: "resolve-project-profiles",
+      question:
+        "No tech profile is pinned. Either set `profiles.tech: <umbrella-name>` or declare a " +
+        "`project:` block in .specorigin/config.yaml. The skill defaults will be used otherwise.",
+    });
+  }
+
+  // --- Emit summary -------------------------------------------------------
+  writeFileSync(
+    join(contextDir, "resolution-summary.json"),
+    JSON.stringify(summary, null, 2) + "\n",
+  );
+  process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+  return 0;
+}
+
+const isMain =
+  import.meta.url === `file://${process.argv[1]}` ||
+  process.argv[1].endsWith("resolve-project-profiles.ts");
+if (isMain) {
+  main(process.argv.slice(2)).then(rc => process.exit(rc)).catch(err => {
+    process.stderr.write(`ERROR: ${(err as Error).message}\n`);
+    process.exit(1);
+  });
+}

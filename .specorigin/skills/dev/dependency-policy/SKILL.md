@@ -57,19 +57,29 @@ Procedure:
 
 ### Profile sensitivity
 
-Per ADR-004, this skill is profile-sensitive. The tech profile drives package manager, pinning rules, license posture, and CVE thresholds:
+Per [ADR-004](../../../../docs/decisions/ADR-004-profiles.md), this skill is profile-sensitive. The meta-orchestrator pre-merges the project's effective profiles and provides them as **single merged paths** via `parameters.industry_profile_path` and `parameters.tech_profile_path`. Skills do **not** load raw profile YAML or perform merging.
+
+The tech profile (when present) drives package manager, pinning rules, license posture, and CVE thresholds. Read `defaults.dev.dependency-policy.*` from the merged tech-profile document:
 
 - `defaults.dev.dependency-policy.package_manager` — overrides the default ecosystem inferred from `languages[]`.
 - `defaults.dev.dependency-policy.pinning` — `{ direct, transitives, lockfile }` overriding step 2 defaults.
-- `defaults.dev.dependency-policy.license` — `{ allowed[], review_required[], denied[] }` overriding step 4 defaults wholesale (denied-list is union of profile + skill default for safety).
+- `defaults.dev.dependency-policy.license` — `{ allowed[], review_required[], denied[] }` overriding step 4 defaults wholesale.
 - `defaults.dev.dependency-policy.cve` — `{ tooling, block_threshold, warn_threshold }` overriding step 5 defaults.
 
-The industry profile contributes to license posture and CVE SLAs:
+The industry profile (when present) contributes via `principles[]` binding to `dev.dependency-policy`:
 
-- `must`-severity industry principle binding to `dev.dependency-policy` with a license assertion → escalate that license to denied (e.g. medical-device profile may forbid network-fetched dependencies wholesale).
+- `must`-severity industry principle with a license assertion → escalate that license to denied (e.g. medical-device profile may forbid network-fetched dependencies wholesale).
 - `must`-severity principle on update cadence → tighten CVE handling SLAs.
 
-**Resolution order**: explicit `parameters.*` > industry-profile `must` > tech-profile `defaults` > industry-profile `should` > skill default. Denied-license lists are *unioned* across profiles + defaults (never subtracted) — a profile cannot remove a default-denied license.
+**Precedence within this skill** (after merge has already happened upstream):
+
+1. Explicit `parameters.*` from the user / orchestrator.
+2. Industry-profile `must`-severity principles binding to `dev.dependency-policy`.
+3. Tech-profile `defaults.dev.dependency-policy.*` (these are the effective defaults).
+4. Industry-profile `should`-severity principles (informational nudges).
+5. Skill's own default (when no profile is pinned).
+
+**Safety invariant — denied-list union.** Denied-license lists are always *unioned* across profiles + skill defaults; a profile cannot remove a default-denied license. The list of denied licenses in the final policy is `denied_default ∪ denied_industry ∪ denied_tech`.
 
 **Dispatch mode hint:** *light*. Structured authoring.
 
