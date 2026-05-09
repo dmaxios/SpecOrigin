@@ -1,0 +1,82 @@
+$id: "urn:specorigin:profiles:deploy-cloud:1"
+kind: tech-fragment
+name: deploy-cloud
+version: 1.0.0
+title: "Cloud-native deployment (vendor-neutral)"
+
+description: >
+  Cloud-native deployment to a managed orchestrator. Managed services are first-class
+  dependencies (described as capabilities, not vendor names). Region pinning explicit.
+  Observability via OTel export. IaC as the deployment contract. Secrets via cloud
+  secret service.
+
+applies_to:
+  - arch
+  - sec
+  - dev
+
+principles:
+  - id: P-CL-001
+    statement: "Container-based deployment to a managed orchestrator (Kubernetes / ECS / Cloud Run / App Service / Container Apps / equivalent)."
+    binds_to: [arch.integration-design, dev.refine-prp]
+    severity: should
+    rationale: "Managed orchestration removes operational toil; the framework is neutral about which vendor's orchestrator."
+
+  - id: P-CL-002
+    statement: "Managed services pinned as capabilities, not vendor names (e.g. 'object storage', 'managed relational database') so the architecture can move between clouds without re-architecting."
+    binds_to: [arch.integration-design, arch.dependency-graph]
+    severity: should
+    rationale: "Vendor-lock by capability-name still permits switch; vendor-lock by S3-API specifics requires architectural rework."
+
+  - id: P-CL-003
+    statement: "Region pinning is explicit. Project config or industry profile asserts allowed regions; cross-region data movement requires documented rationale."
+    binds_to: [arch.integration-design, sec.policy-check, sec.compliance-check]
+    severity: must
+    rationale: "Data residency drives compliance posture (GDPR art-44+, FedRAMP, etc.); silent cross-region replication is a known compliance failure pattern."
+
+  - id: P-CL-004
+    statement: "Observability via OpenTelemetry export to a managed backend; vendor-specific SDKs avoided where OTel coverage is sufficient."
+    binds_to: [dev.observability-design]
+    severity: should
+    rationale: "OTel is the industry-standard tracing/metrics protocol; staying on it preserves backend portability."
+
+  - id: P-CL-005
+    statement: "IaC (Terraform / Pulumi / CDK / Bicep / Helm+ArgoCD) is the deployment contract. Manual console actions in production are exceptions documented in the runbook, not the path."
+    binds_to: [arch.integration-design, dev.refine-prp, pm.charter]
+    severity: must
+    rationale: "IaC is the only auditable record of production state; click-ops produces undocumented drift."
+
+  - id: P-CL-006
+    statement: "Secrets stored in a cloud-vendor secret service (AWS Secrets Manager / Azure Key Vault / GCP Secret Manager / HashiCorp Vault if multi-cloud); never in source, environment files, or container images."
+    binds_to: [sec.policy-check, dev.dependency-policy]
+    severity: must
+    rationale: "Reduces secret-leak blast radius; rotations + access auditing become first-class."
+
+defaults:
+  arch.integration-design:
+    deployment_topology: cloud-native
+    container_runtime: docker
+    orchestration_options: [kubernetes, ecs, cloud-run, app-service, container-apps]
+    iac_required: true
+    secrets_management: cloud-vendor-secret-service
+
+  dev.observability-design:
+    tracing_export: opentelemetry-otlp
+    metrics_export: opentelemetry-otlp
+    logs_destination: cloud-managed-backend
+
+  sec.policy-check:
+    region_pinning: explicit-required
+    cross_region_replication: requires-rationale
+    secrets_in_source: forbidden
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: OpenTelemetry
+    url: https://opentelemetry.io
+  - name: SLSA Build levels
+    url: https://slsa.dev/spec/v1.0/levels
+  - name: NIST SP 800-204C — Strategies for the Integration of DevSecOps in Cloud-Native Applications
+    url: https://csrc.nist.gov/publications/detail/sp/800-204c/final

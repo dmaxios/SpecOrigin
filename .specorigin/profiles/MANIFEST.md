@@ -4,25 +4,81 @@ Profiles are the framework's customization surface for industry-specific (regula
 
 **Authority:** [ADR-004 §Decision](../../docs/decisions/ADR-004-profiles.md). The manifest is the lightweight discovery surface; per-profile content lives in each profile's directory (PROFILE.md + profile.yaml).
 
-**Update protocol** — same as the skills manifest: hand-edited, CI-linted against the actual `.specorigin/profiles/` tree. Adding a profile requires a manifest line in the same change.
+**Update protocol** — same as the skills manifest: hand-edited, CI-linted against the actual `.specorigin/profiles/` tree. Adding a profile or fragment requires a manifest line in the same change.
+
+## Two composition modes
+
+Per [ADR-004 §Composition](../../docs/decisions/ADR-004-profiles.md#composition-amended-2026-05-10):
+
+- **A. Curated umbrella profiles** — a single hand-authored profile pinned in `.specorigin/config.yaml` as `profiles.tech: <name>`. Right for *named, vetted* combinations (e.g. demo-fixture).
+- **B. Project-description-driven composition** — project config declares orthogonal aspects under `project:`; the resolver in [`.specorigin/scripts/load-profile.ts`](../scripts/load-profile.ts) maps each aspect to a fragment at planning time. **Preferred for arbitrary stacks.**
+
+Industry profiles are always single-pin (`profiles.industry: <name>`); composition on the industry side is via the `includes` mechanism (e.g. `medical-software-de` includes `medical-device-iec62304`).
 
 ## Industry profiles
 
-| Profile                          | Description                                                                                       | Status |
-| -------------------------------- | ------------------------------------------------------------------------------------------------- | ------ |
-| `industry/small-business-saas`   | Generic small-business SaaS baseline. Modest GDPR exposure, no specialized regulatory regime.      | v4     |
-| `industry/medical-device-iec62304` | Medical-device software per IEC 62304 + FDA 510(k) submission baseline. Class B/C software, audit-grade traceability, MISRA-aware code. | v4     |
+| Profile                            | Description                                                                                                                              | Status |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `industry/small-business-saas`     | Generic small-business SaaS baseline. Modest GDPR exposure, no specialized regulatory regime.                                              | v4     |
+| `industry/medical-device-iec62304` | Medical-device software per IEC 62304 + FDA 510(k) submission baseline. Class B/C software, audit-grade traceability, MISRA-aware code.   | v4     |
+| `industry/medical-software-de`     | German medical software — MPDG + § 75c SGB V + BSI IT-Grundschutz + DiGA-V (optional) + DSGVO/BDSG. Includes `medical-device-iec62304` as base. | v4     |
+| `industry/energy-software-de`      | German energy sector — § 11 EnWG + BNetzA IT-Sicherheitskatalog + KRITIS-V + NIS2UmsuCG + ISO 27001/27019 + TR-03109.                     | v4     |
+| `industry/fintech-eu`              | EU financial services — DORA + MiFID II + PSD2/PSD3 + EBA ICT + eIDAS + AMLD + GDPR + BaFin BAIT/VAIT/KAIT.                              | v4     |
+| `industry/fintech-us`              | US financial services — SOX + GLBA + PCI DSS + FFIEC + NIST 800-53/CSF + state breach-notification + NYDFS + CCPA/CPRA.                  | v4     |
 
-## Technology profiles
+## Technology profiles (curated umbrellas)
 
-| Profile                       | Description                                                                                       | Status |
-| ----------------------------- | ------------------------------------------------------------------------------------------------- | ------ |
-| `tech/web-spa-node-ts`        | Web SPA frontend + Node/TypeScript backend; cloud-native deployment; standard observability stack. | v4     |
-| `tech/embedded-c-misra`       | Embedded firmware in C with MISRA-C 2012 compliance; deterministic timing; no dynamic allocation.  | v4     |
+| Profile                       | Description                                                                                                | Status |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
+| `tech/web-spa-node-ts`        | Web SPA + Node/TypeScript backend; cloud-native; standard observability stack. Demo-fixture's pinned stack. | v4     |
+| `tech/embedded-c-misra`       | Embedded firmware in C with MISRA-C 2012 compliance; deterministic timing; no dynamic allocation.           | v4     |
+
+For arbitrary backend-language combinations, prefer the project-description block in `.specorigin/config.yaml` over authoring a new umbrella profile (see ADR-004 §Project-description-driven-composition).
+
+## Technology fragments
+
+Single-concern building blocks composed via `includes` (in curated umbrellas) or via the resolver (in project-description-driven composition). Not directly pinnable in project config.
+
+### Infrastructure fragments
+
+| Fragment                                | Concern                                                                       | Status |
+| --------------------------------------- | ----------------------------------------------------------------------------- | ------ |
+| `tech/_fragments/web-spa-frontend`      | SPA frontend conventions: Vite, WCAG 2.1 AA, evergreen browsers, Testing Library + Playwright. | v4     |
+| `tech/_fragments/keycloak-iam`          | Keycloak IAM: OIDC + SAML, realm-modelled roles, client-credentials S2S, structured event-log. | v4     |
+| `tech/_fragments/postgres-relational`   | PostgreSQL 16+ as primary RDBMS: forward-only migrations, TLS+SCRAM-SHA-256, WAL+PITR backups. | v4     |
+| `tech/_fragments/deploy-onprem`         | On-premise deployment: no managed-cloud deps, air-gapped capable, signed-artifact distribution, full version pinning. | v4     |
+| `tech/_fragments/deploy-cloud`          | Cloud-native deployment: managed orchestrator, vendor-neutral capabilities, OTel observability, IaC contract.   | v4     |
+
+### Language fragments
+
+| Fragment                              | Concern                                                                         | Status |
+| ------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| `tech/_fragments/jvm-spring-boot`     | JVM (Java 21 LTS / Kotlin 2.0+) with Spring Boot. Maven/Gradle. JUnit 5 + AssertJ + Mockito + testcontainers. | v4     |
+| `tech/_fragments/dotnet-aspnet`       | .NET 8 LTS with ASP.NET Core. xUnit + FluentAssertions + Moq + Testcontainers.NET. NuGet central package management. | v4     |
+| `tech/_fragments/python-fastapi`      | Python 3.12+ with FastAPI + Pydantic v2. Ruff (formatter+linter). pytest + httpx + testcontainers-python. uv/Poetry. | v4     |
+
+## Resolver registry
+
+The aspect → fragment mapping for project-description-driven composition lives in [`.specorigin/scripts/load-profile.ts`](../scripts/load-profile.ts) (see `ASPECT_REGISTRY`). Adding a new aspect or value requires:
+
+1. New entry in `ASPECT_REGISTRY` mapping the aspect+value to a fragment path.
+2. Authored fragment at the mapped path.
+3. ADR-004 amendment entry recording the registry extension.
+
+Currently registered aspects: `frontend`, `backend_language` × `backend_framework` (composite), `iam`, `database`, `deployment`. See `ProjectConfig.schema.yaml` for valid values.
 
 ## Status values
 
-- `v4 (planned)` — directory and PROFILE.md authored; profile.yaml in flight.
-- `v4` — fully authored; consumed by ≥ 1 adapted skill.
-- `v4.N (extended)` — additional defaults sections added in a later increment.
+- `v4 (planned)` — directory + PROFILE.md authored; profile.yaml in flight.
+- `v4` — fully authored; schema-validated; load-profile test passes.
+- `v4.N (extended)` — additional defaults added in a later increment.
 - `superseded by <ref>` — replaced by a newer profile.
+
+## Authoring guidance
+
+Per ADR-004 §Authoring-guidance:
+
+- **Prefer fragments for "5+ profiles will repeat this content."** Below that, accept the duplication.
+- **Fragments should be single-concern.** Deployment-mode fragments are split per-mode (`deploy-onprem`, `deploy-cloud`), not combined.
+- **Fragment names match concept**, not implementation. Name `keycloak-iam`, not `keycloak-25.0`.
+- **Curated umbrella profiles** are reserved for vetted, named combinations (templates, demo fixtures). Arbitrary user combinations should use project-description composition.

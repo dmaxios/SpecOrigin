@@ -1,0 +1,210 @@
+$id: "urn:specorigin:profiles:fintech-eu:1"
+kind: industry
+name: fintech-eu
+version: 1.0.0
+title: "EU financial-services software (DORA + MiFID II + PSD2/PSD3 + BaFin BAIT/VAIT/KAIT layered)"
+
+description: >
+  EU financial-services software with German-specific BaFin layer. DORA as the
+  cross-cutting backbone (ICT risk + incidents + third-party + resilience-testing).
+  PSD2 SCA on payments. MiFID II for investment services. EBA ICT guidance. eIDAS for
+  trust services. AMLD for KYC. Layered with GDPR + national data-protection law.
+
+applies_to:
+  - re
+  - arch
+  - sec
+  - dev
+  - qa
+  - pm
+
+regulatory_context:
+  - framework: "DORA (Digital Operational Resilience Act, EU 2022/2554)"
+    clauses:
+      - "Articles 5-15 ICT risk management"
+      - "Articles 17-23 ICT incident reporting"
+      - "Articles 24-27 digital operational resilience testing"
+      - "Articles 28-44 ICT third-party risk + register"
+    rationale: "Mandatory from 2025-01. Single most important EU financial-IT framework; applies to virtually all financial entities including third-party providers."
+
+  - framework: "MiFID II (2014/65/EU)"
+    clauses:
+      - "Annex II algorithmic trading + market making"
+      - "Article 25 best-execution + transaction reporting"
+      - "Recordkeeping (5-7 years depending on record type)"
+    rationale: "Investment-services regulation; applies when in-scope."
+
+  - framework: "PSD2 (Directive (EU) 2015/2366) + PSD3 (in transition)"
+    clauses:
+      - "Strong Customer Authentication (RTS Article 4)"
+      - "Secure communication (RTS Article 27+)"
+      - "Open Banking access for AISP/PISP"
+    rationale: "Payment-services regulation; SCA + secure-comm baseline."
+
+  - framework: "GDPR + national data-protection (BDSG in DE)"
+    clauses:
+      - "art-32 security of processing"
+      - "art-44+ third-country transfers"
+    rationale: "Personal-data baseline; layered with sector-specifics."
+
+  - framework: "BaFin BAIT / VAIT / KAIT"
+    clauses:
+      - "BAIT — Bankaufsichtliche Anforderungen an die IT (banks)"
+      - "VAIT — Versicherungsaufsichtliche Anforderungen an die IT (insurance)"
+      - "KAIT — Kapitalverwaltungsaufsichtliche Anforderungen an die IT (capital management)"
+    rationale: "German supervisor IT-governance guidance; applicable based on the entity type. DORA partly subsumes; BaFin still publishes complementary guidance."
+
+  - framework: "EBA Guidelines on ICT and security risk management"
+    clauses:
+      - "EBA/GL/2019/04"
+    rationale: "EU-wide bank IT-risk guidance; harmonized with DORA in many areas; supervisors expect alignment."
+
+  - framework: "eIDAS (910/2014; eIDAS 2.0 in transition)"
+    clauses:
+      - "Trust services framework"
+      - "Qualified electronic signatures + seals"
+    rationale: "Electronic-identification + trust-service substrate; relevant when projects sign documents or onboard customers digitally."
+
+  - framework: "AMLD 5+6 (Directives (EU) 2018/843 + 2018/1673)"
+    clauses:
+      - "KYC + Customer Due Diligence"
+      - "Suspicious-transaction reporting"
+    rationale: "Anti-money-laundering baseline; layered with national implementations."
+
+principles:
+  - id: P-FE-001
+    statement: "ICT risk register maintained current per DORA Articles 5-15; categorized by criticality + impact; reviewed at minimum quarterly."
+    binds_to: [pm.risk-register, sec.policy-check]
+    severity: must
+    rationale: "DORA-mandated; foundational for the rest of the framework."
+
+  - id: P-FE-002
+    statement: "ICT incident reporting plan operational from go-live: severe incidents to NCA (BaFin in Germany) within DORA-mandated initial-notification SLA (currently 4h initial, 72h intermediate, 1 month final)."
+    binds_to: [pm.risk-register, pm.status-report, sec.policy-check]
+    severity: must
+    rationale: "DORA Articles 17-23; non-compliance carries supervisory action + reputational cost."
+
+  - id: P-FE-003
+    statement: "Digital-operational-resilience testing program documented + scheduled: includes vulnerability assessments, scenario-based testing, threat-led penetration testing for significant entities."
+    binds_to: [qa.test-plan, sec.policy-check]
+    severity: must
+    rationale: "DORA Articles 24-27; testing rigor scales with entity criticality."
+
+  - id: P-FE-004
+    statement: "ICT third-party register maintained: critical providers + concentration risk + exit strategies. Outsourcing-relationship contractual provisions per DORA Article 30."
+    binds_to: [pm.risk-register, pm.charter, arch.integration-design]
+    severity: must
+    rationale: "DORA Articles 28-30; especially relevant for cloud providers + payment processors + KYC vendors."
+
+  - id: P-FE-005
+    statement: "Strong Customer Authentication (PSD2 SCA) on payment-initiation flows: 2-of-3 factors (knowledge / possession / inherence); dynamic-linking on transactions."
+    binds_to: [arch.interface-contract, sec.policy-check, qa.acceptance-criteria]
+    severity: must
+    rationale: "PSD2 RTS; non-compliance both regulatory + fraud-loss-risk."
+
+  - id: P-FE-006
+    statement: "Audit retention >= 7 years for financial-record-keeping; specific record types may require 10 years per MiFID II / AMLD / national tax law."
+    binds_to: [arch.fitness-spec, qa.test-data-strategy]
+    severity: must
+    rationale: "Multiple-framework convergent floor; project escalates per specific record class."
+
+  - id: P-FE-007
+    statement: "Segregation of duties enforced in authorization model: maker / approver / operator separated; overrides logged with justification."
+    binds_to: [arch.interface-contract, sec.policy-check, qa.acceptance-criteria]
+    severity: must
+    rationale: "Anti-fraud baseline + DORA + BaFin expectations; standard banking-control pattern."
+
+  - id: P-FE-008
+    statement: "AML / KYC flow documented (whether the project is the primary KYC system or touches identity/transaction flows): customer-due-diligence levels, screening, suspicious-transaction-reporting hooks."
+    binds_to: [arch.interface-contract, arch.integration-design, sec.compliance-check]
+    severity: must
+    rationale: "AMLD baseline; even non-KYC-primary systems must integrate cleanly with the AML stack."
+
+  - id: P-FE-009
+    statement: "Personal-data processing in EU regions; out-of-EU transfers require Article 44+ mechanism + DPIA + sectoral-compatibility check."
+    binds_to: [arch.integration-design, sec.policy-check, sec.compliance-check]
+    severity: must
+    rationale: "GDPR + EBA + BaFin alignment on data-residency for financial entities."
+
+  - id: P-FE-010
+    statement: "DPO designated and named in pm.charter; DPO independent from operational ICT roles per BDSG § 38 (DE) / equivalent national provisions."
+    binds_to: [pm.charter, pm.stakeholder-map]
+    severity: must
+    rationale: "GDPR art-37 + national; DPO independence is a frequently audited point."
+
+defaults:
+  re.quality-scorer:
+    weight_overrides:
+      regulatory-traceability: 0.45     # heavy financial regulatory weight
+
+  arch.fitness-spec:
+    mandatory-characteristics:
+      - data-residency-eu
+      - audit-trail-retention
+      - reliability
+      - security
+      - resilience-testing
+    incident_response_initial_sla_hours: 4    # DORA initial-notification floor
+
+  sec.compliance-check:
+    frameworks_required: [DORA, GDPR, "PSD2", "EBA-GL-2019-04"]
+    framework_optional: ["MiFID II", "PSD3", "BAIT", "VAIT", "KAIT", "eIDAS", "AMLD"]
+
+  sec.policy-check:
+    data_residency:
+      default: EU
+    incident_reporting:
+      nca_initial_sla_hours: 4
+      nca_intermediate_sla_hours: 72
+      nca_final_sla_days: 30
+      dpa: required-when-personal-data-breach
+    authorization:
+      sca_required_on_payments: true
+      segregation_of_duties: enforced
+
+  pm.charter:
+    suggested-objectives:
+      - "DORA-compliant ICT risk register operational + reviewed quarterly."
+      - "ICT incident-reporting plan with named NCA contact (BaFin DE / equivalent)."
+      - "ICT third-party register including concentration-risk + exit-strategy per critical provider."
+      - "DPO designated; independence from operational ICT roles documented."
+
+  pm.risk-register:
+    methodology: DORA-aligned
+    additional_required_categories:
+      - ict-third-party
+      - ict-incident
+      - resilience-testing
+      - aml-compliance
+
+  qa.test-plan:
+    additional_test_levels:
+      - level: resilience-testing
+        rationale: "DORA Articles 24-27 — vulnerability + scenario-based testing; threat-led pentest for significant entities."
+      - level: regulatory-acceptance-fin
+        rationale: "DORA + sectoral conformance evidence; SCA-flow tests; segregation-of-duties tests."
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-09"
+
+owner: "SpecOrigin reference profiles working group (EU/DE chapter)"
+
+references:
+  - name: DORA (Digital Operational Resilience Act, Regulation (EU) 2022/2554)
+    url: https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+  - name: MiFID II (Directive 2014/65/EU)
+    url: https://eur-lex.europa.eu/eli/dir/2014/65/oj
+  - name: PSD2 (Directive (EU) 2015/2366)
+    url: https://eur-lex.europa.eu/eli/dir/2015/2366/oj
+  - name: BaFin BAIT
+    url: https://www.bafin.de/EN/Aufsicht/BankenFinanzdienstleister/MaSI/MaSI_node.html
+  - name: BaFin VAIT
+    url: https://www.bafin.de/EN/Aufsicht/VersichererPensionsfonds/Aufsichtsregeln/VAIT/vait_node.html
+  - name: EBA Guidelines on ICT and security risk management (EBA/GL/2019/04)
+    url: https://www.eba.europa.eu/regulation-and-policy/internal-governance/guidelines-on-ict-and-security-risk-management
+  - name: eIDAS (Regulation (EU) 910/2014)
+    url: https://eur-lex.europa.eu/eli/reg/2014/910/oj
+  - name: AMLD 5 (Directive (EU) 2018/843)
+    url: https://eur-lex.europa.eu/eli/dir/2018/843/oj

@@ -1,0 +1,185 @@
+$id: "urn:specorigin:profiles:energy-software-de:1"
+kind: industry
+name: energy-software-de
+version: 1.0.0
+title: "German energy-sector software (BNetzA IT-Sicherheitskatalog + KRITIS + NIS2UmsuCG + ISO 27019)"
+
+description: >
+  Software for German energy sector — network operators, generation/distribution,
+  energy-trading platforms, smart-meter gateways. Layered regulatory frame: § 11 EnWG +
+  BNetzA IT-Sicherheitskatalog, KRITIS-V, NIS2UmsuCG (German NIS2 implementation),
+  ISO 27001 + ISO/IEC 27019, TR-03109 (smart metering), DSGVO + BDSG.
+
+applies_to:
+  - re
+  - arch
+  - sec
+  - dev
+  - qa
+  - pm
+
+regulatory_context:
+  - framework: "§ 11 EnWG (Energiewirtschaftsgesetz)"
+    clauses:
+      - "IT-Sicherheitskatalog der Bundesnetzagentur (current edition)"
+    rationale: "BNetzA-mandated IT-security baseline for grid operators; ISO 27001 certification required for grid-relevant IT."
+
+  - framework: BSI-KritisV
+    clauses:
+      - "Energy sector thresholds (electricity ≥ 3,700 MWh/year + gas + heat thresholds)"
+    rationale: "Triggers KRITIS reporting + audit obligations when sector thresholds met."
+
+  - framework: NIS2UmsuCG (NIS2-Umsetzungs- und Cybersicherheitsstärkungsgesetz)
+    clauses:
+      - "Scope expansion vs. NIS1; personal liability for management on non-compliance"
+    rationale: "German implementation of EU NIS2 Directive (2022/2555); covers operators of essential + important entities in the energy sector."
+
+  - framework: "ISO 27001 + ISO/IEC 27019"
+    clauses:
+      - "ISO 27001 ISMS general"
+      - "ISO/IEC 27019 energy-utility process-control extensions (SCADA, EMS, DMS)"
+    rationale: "Energy-sector-specific ISMS controls; § 11 EnWG mandates ISO 27001 certification for grid operators."
+
+  - framework: TR-03109 (BSI Smart Metering)
+    clauses:
+      - "Technical guidelines for smart-meter gateway operation"
+    rationale: "Applies when the project involves metering-data processing; SMGW security architecture is a separate regulated area."
+
+  - framework: "EU NIS2 Directive (2022/2555)"
+    clauses:
+      - "Cybersecurity baseline for essential + important entities"
+    rationale: "EU baseline; German-specific layering via NIS2UmsuCG."
+
+  - framework: "DSGVO + BDSG"
+    clauses:
+      - "GDPR art-32"
+      - "BDSG personal-data provisions"
+      - "Directive (EU) 2019/944 (smart-meter data classification)"
+    rationale: "Smart-meter consumption data is personal data when linked to a household; customer portals process personal data per DSGVO+BDSG."
+
+principles:
+  - id: P-EN-001
+    statement: "ISO 27001 + ISO/IEC 27019 ISMS in scope for any grid-operating or grid-adjacent software; certification scope documented in pm.charter."
+    binds_to: [pm.charter, sec.compliance-check, sec.policy-check]
+    severity: must
+    rationale: "§ 11 EnWG mandates 27001 for grid operators; 27019 adds energy-sector-specific controls covering SCADA + control rooms."
+
+  - id: P-EN-002
+    statement: "BNetzA IT-Sicherheitskatalog conformance for software touching grid operations; gap analysis documented; remediation plan tracked in pm.risk-register."
+    binds_to: [pm.charter, pm.risk-register, sec.policy-check]
+    severity: must
+    rationale: "Direct BNetzA requirement; vendors selling to grid operators are pulled into the obligation through procurement."
+
+  - id: P-EN-003
+    statement: "Strict segregation between IT (office, customer-facing) and OT (process-control, SCADA, EMS, DMS) network zones; cross-zone interfaces are explicit + monitored."
+    binds_to: [arch.component-design, arch.dependency-graph, arch.integration-design, sec.threat-model]
+    severity: must
+    rationale: "Energy-sector incident pattern: lateral movement from IT to OT through poorly-controlled bridges. Segmentation is the primary defense."
+
+  - id: P-EN-004
+    statement: "KRITIS-classified incidents reported to BSI within 24h of awareness; severe events to BNetzA where regulatory-affecting."
+    binds_to: [pm.risk-register, pm.status-report, sec.policy-check]
+    severity: must
+    rationale: "BSI-KritisV § 8b incident reporting; non-compliance carries six-figure fines + personal-liability under NIS2UmsuCG."
+
+  - id: P-EN-005
+    statement: "Personal data (smart-meter consumption tied to household, customer-portal data) processed in EU regions, Germany preferred. Out-of-region processing requires explicit ADR with DPIA + EnWG-compatibility assessment."
+    binds_to: [arch.integration-design, sec.policy-check, sec.compliance-check]
+    severity: must
+    rationale: "DSGVO art-44+; energy-sector data-residency expectations from BNetzA."
+
+  - id: P-EN-006
+    statement: "Smart-meter gateway integrations conform to TR-03109; SMGW-relevant code paths documented in arch.interface-contract."
+    binds_to: [arch.interface-contract, sec.policy-check]
+    severity: must
+    rationale: "BSI-mandated SMGW architecture; deviation defeats the metering trust model."
+
+  - id: P-EN-007
+    statement: "Datenschutzbeauftragter (DPO) designated and named in pm.charter for any project processing customer or smart-meter data."
+    binds_to: [pm.charter, pm.stakeholder-map]
+    severity: must
+    rationale: "DSGVO art-37 + BDSG; mandatory for energy-sector processors."
+
+  - id: P-EN-008
+    statement: "When AI/ML elements drive grid forecasting, dispatch decisions, or load shedding, evaluate against EU AI Act risk tiers; high-risk classifications mandate additional governance + auditability."
+    binds_to: [pm.risk-register, sec.compliance-check]
+    severity: should
+    rationale: "EU AI Act (entered force 2024) classifies grid-management AI as potentially high-risk; assessment is the planning-stage obligation."
+
+defaults:
+  re.quality-scorer:
+    weight_overrides:
+      regulatory-traceability: 0.45    # heavy regulatory weight; rivals medical sector
+
+  arch.fitness-spec:
+    mandatory-characteristics:
+      - it-ot-segregation
+      - data-residency-eu
+      - audit-trail-retention
+      - reliability
+      - security
+    incident_response_sla_hours: 24    # KRITIS floor
+
+  arch.component-design:
+    network_zones_required: [IT, OT]
+    cross_zone_interfaces_documented: true
+
+  sec.compliance-check:
+    frameworks_required: [GDPR, BDSG, "EnWG § 11", "BNetzA IT-Sicherheitskatalog", "ISO 27001", "ISO 27019", NIS2UmsuCG]
+    framework_optional: ["TR-03109", "EU AI Act"]
+
+  sec.policy-check:
+    data_residency:
+      default: EU
+      preferred: DE
+    incident_reporting:
+      bsi: required-when-kritis
+      bnetza: required-when-grid-affecting
+      dpa: required-when-personal-data-breach
+    network_segregation: it-ot-strict
+
+  pm.charter:
+    suggested-objectives:
+      - "ISO 27001 + ISO/IEC 27019 certification scope documented from project inception."
+      - "BNetzA IT-Sicherheitskatalog gap analysis completed before grid integration."
+      - "DPO designated; KRITIS classification clarified."
+      - "Incident-reporting plan operational from go-live (BSI 24h SLA)."
+
+  pm.risk-register:
+    additional_required_categories:
+      - regulatory-de
+      - it-ot-bridge
+      - data-residency
+      - kritis-incident-reporting
+
+  qa.test-plan:
+    additional_test_levels:
+      - level: regulatory-acceptance-de
+        rationale: "BNetzA IT-Sicherheitskatalog conformance + ISO 27019 control evidence."
+      - level: ot-fault-injection
+        rationale: "OT-side fault scenarios + recovery; required for grid-relevant software."
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-09"
+
+owner: "SpecOrigin reference profiles working group (DE chapter)"
+
+references:
+  - name: EnWG (Energiewirtschaftsgesetz)
+    url: https://www.gesetze-im-internet.de/enwg_2005/
+  - name: BNetzA IT-Sicherheitskatalog
+    url: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/Versorgungssicherheit/IT-Sicherheit/start.html
+  - name: BSI-KritisV
+    url: https://www.gesetze-im-internet.de/bsi-kritisv/
+  - name: NIS2-Umsetzungs- und Cybersicherheitsstärkungsgesetz (NIS2UmsuCG)
+    url: https://www.bmi.bund.de/SharedDocs/gesetzgebungsverfahren/DE/nis-2-richtlinie-umsetzung.html
+  - name: ISO/IEC 27001
+    url: https://www.iso.org/standard/27001
+  - name: ISO/IEC 27019 (Energy utility industry-specific)
+    url: https://www.iso.org/standard/68091.html
+  - name: BSI TR-03109 (Smart Metering)
+    url: https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Smart-metering/TR-03109/tr03109_node.html
+  - name: EU NIS2 Directive (2022/2555)
+    url: https://eur-lex.europa.eu/eli/dir/2022/2555/oj

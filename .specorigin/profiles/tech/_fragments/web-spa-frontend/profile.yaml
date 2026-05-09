@@ -1,0 +1,85 @@
+$id: "urn:specorigin:profiles:web-spa-frontend:1"
+kind: tech-fragment
+name: web-spa-frontend
+version: 1.0.0
+title: "Web SPA frontend conventions (cross-cutting)"
+
+description: >
+  Shared frontend conventions for SPAs (React / Vue / Svelte / Solid / Angular). Build
+  tooling (Vite preferred), accessibility (WCAG 2.1 AA + axe-core), browser-evergreen
+  target, frontend test approach (Testing Library + Playwright). Composed via includes
+  by language-rooted web tech profiles.
+
+applies_to:
+  - dev
+  - qa
+  - ux
+
+principles:
+  - id: P-WSPA-001
+    statement: "WCAG 2.1 AA conformance for user-facing surfaces; axe-core integrated in CI; manual review required for AA criteria not automatable."
+    binds_to: [ux.accessibility-spec, qa.test-plan]
+    severity: should
+    rationale: "Industry-baseline web accessibility. EAA mandates AA from 2025-06 in EU; conformance below AA is a regulatory risk."
+
+  - id: P-WSPA-002
+    statement: "Browser support: evergreen (last 2 major versions of Chrome / Firefox / Safari / Edge); IE not supported; legacy browsers require explicit ADR."
+    binds_to: [dev.coding-standard, qa.test-plan]
+    severity: should
+    rationale: "Avoids transpilation/polyfill cost beyond what evergreen browsers support natively."
+
+  - id: P-WSPA-003
+    statement: "Frontend build via Vite preferred for new projects; webpack acceptable for legacy."
+    binds_to: [dev.coding-standard, dev.dependency-policy]
+    severity: should
+    rationale: "Vite is the modern ecosystem default; simpler config, faster HMR, ESM-native."
+
+  - id: P-WSPA-004
+    statement: "Component-level tests (Testing Library family) + end-to-end tests (Playwright) for critical-path flows."
+    binds_to: [dev.test-strategy, qa.test-plan]
+    severity: should
+    rationale: "Component tests verify rendered output + interaction; Playwright covers cross-browser end-to-end."
+
+  - id: P-WSPA-005
+    statement: "i18n hooks present from v1, even when shipping a single locale; avoid retrofit later."
+    binds_to: [ux.information-architecture, dev.coding-standard]
+    severity: informational
+    rationale: "Cheap if added early, expensive to retrofit."
+
+defaults:
+  ux.accessibility-spec:
+    target_conformance_level: "WCAG 2.1 AA"
+    automated_tooling: "axe-core in CI"
+    manual_review_required: true
+
+  dev.test-strategy:
+    frontend_levels:
+      - level: component
+        tooling: { framework: "Testing Library (React/Vue/Svelte/Angular variants)" }
+        coverage_target: 0.70
+      - level: e2e
+        tooling: { framework: playwright }
+        coverage_target: 0.40
+
+  dev.coding-standard:
+    frontend_build:
+      preferred: vite
+      acceptable_legacy: webpack
+    frontend_browser_targets:
+      evergreen: true
+      legacy_ie: not_supported
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: WCAG 2.1
+    url: https://www.w3.org/TR/WCAG21/
+  - name: axe-core
+    url: https://www.deque.com/axe/
+  - name: Vite
+    url: https://vitejs.dev
+  - name: Playwright
+    url: https://playwright.dev
+  - name: Testing Library
+    url: https://testing-library.com

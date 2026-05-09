@@ -1,0 +1,221 @@
+$id: "urn:specorigin:profiles:fintech-us:1"
+kind: industry
+name: fintech-us
+version: 1.0.0
+title: "US financial-services software (SOX + GLBA + PCI DSS + FFIEC + NIST + state regimes)"
+
+description: >
+  US financial-services software. SOX audit-trail rigor for systems feeding financial
+  reporting. GLBA Safeguards Rule as privacy/security baseline. PCI DSS 4.0+ scope when
+  card data in scope. FFIEC IT examination readiness. NIST SP 800-53 Moderate baseline.
+  State breach-notification compliance. Optional NYDFS layer for NY operations.
+
+applies_to:
+  - re
+  - arch
+  - sec
+  - dev
+  - qa
+  - pm
+
+regulatory_context:
+  - framework: "SOX (Sarbanes-Oxley Act, 2002)"
+    clauses:
+      - "Section 302 CEO/CFO certifications"
+      - "Section 404 Internal Control over Financial Reporting"
+    rationale: "Audit-trail + change-control rigor for any system whose data feeds 10-K/10-Q financial reporting."
+
+  - framework: "GLBA (Gramm-Leach-Bliley Act)"
+    clauses:
+      - "Privacy Rule (16 CFR 313)"
+      - "Safeguards Rule (16 CFR 314, FTC final 2021 amendments)"
+    rationale: "Privacy + security baseline for financial institutions handling nonpublic personal information."
+
+  - framework: "PCI DSS"
+    clauses:
+      - "Current version (4.0+); 12 control families"
+    rationale: "Mandatory when card data is in flight or at rest; scope can be reduced via segmentation."
+
+  - framework: "FFIEC IT Handbook"
+    clauses:
+      - "Operations booklet"
+      - "Information Security booklet"
+      - "Outsourcing booklet"
+      - "Audit booklet"
+    rationale: "Federal banking-regulator examination guidance; vendors selling to FFIEC-supervised entities are pulled into the obligations."
+
+  - framework: "FINRA Rules"
+    clauses:
+      - "Rule 4511 (recordkeeping)"
+      - "Rule 3110 (supervisory procedures)"
+    rationale: "Applies when broker-dealer activities are in scope."
+
+  - framework: "SEC Rule 17a-4"
+    clauses:
+      - "Recordkeeping format (WORM or audit-trail equivalent)"
+    rationale: "Broker-dealer regulatory records have specific retention + format requirements."
+
+  - framework: "NIST SP 800-53"
+    clauses:
+      - "Moderate baseline (default)"
+      - "High baseline (for systems handling significant financial-impact data)"
+    rationale: "Federal control catalog; widely used in private sector for FFIEC alignment + government-counterparty engagements."
+
+  - framework: "NIST Cybersecurity Framework (CSF) 2.0"
+    clauses:
+      - "Govern + Identify + Protect + Detect + Respond + Recover"
+    rationale: "Risk-management oriented framework; complements SP 800-53 controls."
+
+  - framework: "State breach-notification laws"
+    clauses:
+      - "50 states + DC + territories — varying SLAs"
+      - "California (CCPA/CPRA), New York (SHIELD Act + NYDFS 500), Texas, Massachusetts (Reg 17)"
+    rationale: "All 50 states have breach-notification regimes; specific carriers + state-resident counts trigger overlapping obligations."
+
+  - framework: "NYDFS Cybersecurity Regulation (23 NYCRR 500)"
+    clauses:
+      - "Section 500.04 CISO designation"
+      - "Section 500.17 cyber-event reporting (72h)"
+    rationale: "Applies to financial entities operating in New York; broader than other state cyber regimes."
+
+  - framework: "CCPA / CPRA"
+    clauses:
+      - "Consumer data-rights (access, deletion, opt-out of sale, opt-out of automated decision-making)"
+      - "Service-provider contractual provisions"
+    rationale: "Applies above revenue/data thresholds when California consumers are processed."
+
+principles:
+  - id: P-FU-001
+    statement: "SOX-grade audit trails for any system whose data feeds financial reporting: append-only, NTP-synced, retained at least 7 years, immutable from the application path."
+    binds_to: [arch.fitness-spec, dev.observability-design, qa.test-cases]
+    severity: must
+    rationale: "SOX 404 requirement; without it, the financial-statements certifications are at risk."
+
+  - id: P-FU-002
+    statement: "GLBA Safeguards Rule controls implemented (FTC 2021 amendments): designated qualified individual (CISO equivalent), risk assessment + remediation, written information security program, periodic testing."
+    binds_to: [pm.charter, sec.policy-check, sec.compliance-check]
+    severity: must
+    rationale: "FTC enforces; recent amendments tightened expectations on actual implementation evidence (not just paper policy)."
+
+  - id: P-FU-003
+    statement: "PCI DSS scope decision recorded explicitly: in-scope (with segmentation map) or out-of-scope (with no card data flowing through systems-under-design)."
+    binds_to: [arch.dependency-graph, sec.policy-check, pm.charter]
+    severity: must
+    rationale: "PCI DSS scope creep is the primary breach-cost driver; explicit scope decision controls cost + audit overhead."
+
+  - id: P-FU-004
+    statement: "Audit retention >= 7 years (default); broker-dealer + tax records 7-10 years per FINRA + IRS specifics."
+    binds_to: [arch.fitness-spec, qa.test-data-strategy]
+    severity: must
+    rationale: "Convergent floor across SOX + FINRA; project escalates per specific record class."
+
+  - id: P-FU-005
+    statement: "State breach-notification plan documented: state-portfolio identified, SLAs mapped (≤ 30 days convergent floor), carrier notice + AG notice + consumer notice flows defined."
+    binds_to: [pm.risk-register, pm.status-report, sec.policy-check]
+    severity: must
+    rationale: "All 50 states + territories; ad-hoc compliance after a breach is materially more expensive than pre-staged."
+
+  - id: P-FU-006
+    statement: "NIST SP 800-53 Moderate baseline as the control reference; gaps to FFIEC IT Handbook expectations explicitly tracked."
+    binds_to: [arch.fitness-spec, sec.compliance-check, sec.policy-check]
+    severity: must
+    rationale: "FFIEC examination process maps cleanly to NIST 800-53; pre-aligning saves examination cycles."
+
+  - id: P-FU-007
+    statement: "When NY operations exist (parameters.ny_operations=true), additional NYDFS controls: CISO designation, multi-factor authentication for all privileged + remote access, 72h incident reporting to NYDFS Superintendent."
+    binds_to: [pm.charter, sec.policy-check]
+    severity: must
+    rationale: "23 NYCRR 500 enforcement risk; NYDFS imposes meaningful penalties."
+
+  - id: P-FU-008
+    statement: "When CA consumers > thresholds (parameters.ccpa_in_scope=true), CCPA/CPRA data-rights flows operational: consumer access, deletion, opt-out of sale, opt-out of ADM (automated decision-making)."
+    binds_to: [arch.interface-contract, sec.policy-check, sec.compliance-check]
+    severity: must
+    rationale: "CCPA enforcement by CA AG + CPPA; rights-flow gaps surface in regulator inquiries."
+
+  - id: P-FU-009
+    statement: "Encryption: data-at-rest (AES-256 or FIPS-140-validated equivalent); data-in-transit (TLS 1.2+ with strong cipher suites); FIPS-140 validated cryptography for any systems supporting government counterparties."
+    binds_to: [arch.data-architecture, arch.integration-design, sec.policy-check]
+    severity: must
+    rationale: "GLBA Safeguards + state laws + FFIEC + NIST baseline."
+
+  - id: P-FU-010
+    statement: "Designated qualified individual (CISO equivalent) named in pm.charter and reachable for regulator inquiries."
+    binds_to: [pm.charter, pm.stakeholder-map]
+    severity: must
+    rationale: "GLBA + NYDFS designation requirement + FFIEC governance expectation."
+
+defaults:
+  re.quality-scorer:
+    weight_overrides:
+      regulatory-traceability: 0.40
+
+  arch.fitness-spec:
+    mandatory-characteristics:
+      - audit-trail-immutability
+      - audit-trail-retention
+      - reliability
+      - security
+      - encryption-at-rest
+    audit_retention_years: 7
+    encryption_minimum: "AES-256 / TLS 1.2+"
+
+  sec.compliance-check:
+    frameworks_required: [SOX, GLBA, "FFIEC IT Handbook", "NIST SP 800-53 Moderate", "State breach-notification (state portfolio)"]
+    framework_optional: ["PCI DSS", FINRA, "SEC Rule 17a-4", "NIST CSF", "23 NYCRR 500", CCPA, CPRA]
+
+  sec.policy-check:
+    audit_immutability: required
+    incident_reporting:
+      ny_dfs_sla_hours: 72
+      state_breach_notification_floor_days: 30
+    encryption:
+      data_at_rest: AES-256
+      data_in_transit: "TLS 1.2+"
+      fips_140_validation: required-when-government-counterparty
+
+  pm.charter:
+    suggested-objectives:
+      - "Designated qualified individual (CISO equivalent) named + accessible to regulators."
+      - "PCI DSS scope decision documented (in-scope with segmentation, or out-of-scope with rationale)."
+      - "FFIEC IT Handbook gap analysis completed before significant releases."
+      - "State breach-notification plan operational; carrier + AG + consumer notice flows pre-staged."
+
+  pm.risk-register:
+    additional_required_categories:
+      - sox-financial-reporting
+      - state-breach-notification
+      - third-party-risk
+      - ffiec-examination
+
+  qa.test-plan:
+    additional_test_levels:
+      - level: regulatory-acceptance-us
+        rationale: "SOX audit-trail tests + GLBA safeguards-rule evidence + PCI DSS control tests where in scope."
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-09"
+
+owner: "SpecOrigin reference profiles working group (US chapter)"
+
+references:
+  - name: Sarbanes-Oxley Act
+    url: https://www.govinfo.gov/content/pkg/PLAW-107publ204/pdf/PLAW-107publ204.pdf
+  - name: GLBA Safeguards Rule (16 CFR 314)
+    url: https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314
+  - name: PCI DSS
+    url: https://www.pcisecuritystandards.org
+  - name: FFIEC IT Examination Handbook
+    url: https://ithandbook.ffiec.gov
+  - name: NIST SP 800-53 Rev 5
+    url: https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final
+  - name: NIST Cybersecurity Framework 2.0
+    url: https://www.nist.gov/cyberframework
+  - name: 23 NYCRR 500 (NYDFS Cybersecurity Regulation)
+    url: https://www.dfs.ny.gov/industry_guidance/cybersecurity
+  - name: CCPA / CPRA
+    url: https://oag.ca.gov/privacy/ccpa
+  - name: SEC Rule 17a-4
+    url: https://www.ecfr.gov/current/title-17/chapter-II/part-240/section-240.17a-4

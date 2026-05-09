@@ -1,0 +1,77 @@
+$id: "urn:specorigin:profiles:keycloak-iam:1"
+kind: tech-fragment
+name: keycloak-iam
+version: 1.0.0
+title: "Keycloak IAM (self-hosted, OIDC + SAML, realm-modelled)"
+
+description: >
+  Keycloak as the project's identity and access management. Self-hosted (current LTS)
+  with PostgreSQL backend. Single realm per environment by default. OIDC for browsers,
+  client-credentials for service-to-service. Realm-level roles for cross-app reuse.
+
+applies_to:
+  - arch
+  - sec
+  - dev
+
+principles:
+  - id: P-KC-001
+    statement: "Authentication via OIDC; SAML acceptable for federation with legacy IdPs but not the default."
+    binds_to: [arch.interface-contract, sec.policy-check]
+    severity: must
+    rationale: "OIDC is the modern standard for browser-driven auth; SAML retained for federation where legacy partners require it."
+
+  - id: P-KC-002
+    statement: "Service-to-service auth uses client-credentials grant with short-lived JWT access tokens; never long-lived API keys for internal services."
+    binds_to: [arch.integration-design, sec.policy-check]
+    severity: must
+    rationale: "Eliminates static credentials in service deployments; rotation is automatic via Keycloak token lifecycle."
+
+  - id: P-KC-003
+    statement: "Roles modelled at the realm level for cross-application reuse; client-roles only for application-scoped permissions."
+    binds_to: [arch.interface-contract]
+    severity: should
+    rationale: "Realm-roles enable consistent role nomenclature across services; client-roles are the right shape for app-internal scoping."
+
+  - id: P-KC-004
+    statement: "Token lifetimes: 5-minute access; 30-minute refresh; override only with documented session-policy rationale."
+    binds_to: [sec.policy-check]
+    severity: should
+    rationale: "Industry-standard balance: short access tokens limit credential-replay window; 30-minute refresh balances UX vs security."
+
+  - id: P-KC-005
+    statement: "Keycloak event listener forwards authentication + admin events to centralized audit log."
+    binds_to: [dev.observability-design, sec.policy-check]
+    severity: must
+    rationale: "Auth events are audit-mandatory; centralization enables correlation with application-level audit."
+
+defaults:
+  arch.interface-contract:
+    auth_protocol: OIDC
+    auth_provider: keycloak
+    service_to_service_grant: client-credentials
+    token_format: JWT
+
+  sec.policy-check:
+    auth_baseline:
+      protocol: OIDC
+      access_token_ttl_seconds: 300
+      refresh_token_ttl_seconds: 1800
+      mtls_optional: true
+
+  dev.observability-design:
+    auth_audit:
+      source: keycloak-event-listener
+      events: [LOGIN, LOGIN_ERROR, LOGOUT, REFRESH_TOKEN, CLIENT_LOGIN, IMPERSONATE, REGISTER, UPDATE_PASSWORD, REMOVE_TOTP]
+      forwarding: structured-log
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: Keycloak
+    url: https://www.keycloak.org
+  - name: OpenID Connect Core 1.0
+    url: https://openid.net/specs/openid-connect-core-1_0.html
+  - name: OAuth 2.0 Authorization Framework (RFC 6749)
+    url: https://datatracker.ietf.org/doc/html/rfc6749

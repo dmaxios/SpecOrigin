@@ -1,0 +1,151 @@
+$id: "urn:specorigin:profiles:python-fastapi:1"
+kind: tech-fragment
+name: python-fastapi
+version: 1.0.0
+title: "Python 3.12+ backend with FastAPI"
+
+description: >
+  FastAPI conventions on Python 3.12+. Type hints required (mypy --strict). Ruff for
+  formatter + linter. pytest + pytest-asyncio + httpx + testcontainers-python. uv (or
+  Poetry) for dependency management. structlog for JSON logging. Pydantic v2+ for schema.
+
+applies_to:
+  - dev
+  - qa
+
+principles:
+  - id: P-PY-001
+    statement: "Python 3.12+ (current stable). 3.11 acceptable only for legacy-compatibility windows with explicit ADR."
+    binds_to: [dev.coding-standard, dev.dependency-policy]
+    severity: should
+    rationale: "Python release cadence is 12 months; 3.12+ has materially better typing + performance over 3.11."
+
+  - id: P-PY-002
+    statement: "Type hints on all public APIs; mypy in --strict mode in CI; missing annotations are build-failing."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Untyped Python decays into a maintenance liability quickly; strict typing is the modern default for production code."
+
+  - id: P-PY-003
+    statement: "Ruff is the canonical formatter + linter; Black + isort + Flake8 + pylint are not added alongside Ruff."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Ruff replaces all four in modern projects; running both in parallel produces conflicting opinions and wastes CI time."
+
+  - id: P-PY-004
+    statement: "Test stack: pytest + pytest-asyncio + httpx + testcontainers-python; unittest acceptable for legacy migration only."
+    binds_to: [dev.test-strategy, qa.test-plan]
+    severity: should
+    rationale: "Modern Python test stack; unittest is fine but pytest's fixture model is materially better for integration tests."
+
+  - id: P-PY-005
+    statement: "Dependency management via uv (preferred) or Poetry; lockfile committed; never bare requirements.txt with floating versions on production projects."
+    binds_to: [dev.dependency-policy]
+    severity: must
+    rationale: "Reproducible installs require a lockfile; floating versions in requirements.txt is a known incident pattern."
+
+  - id: P-PY-006
+    statement: "Logging: structlog (preferred) or stdlib logging with python-json-logger; production sink emits JSON Lines."
+    binds_to: [dev.observability-design]
+    severity: must
+    rationale: "Structured logs are queryable; matches the framework-wide logging baseline."
+
+  - id: P-PY-007
+    statement: "Pydantic v2+ for request/response schema validation; matches FastAPI's native idiom and is materially faster than v1."
+    binds_to: [dev.coding-standard, arch.interface-contract]
+    severity: must
+    rationale: "FastAPI is built around Pydantic v2; v1 is end-of-life and has known performance issues."
+
+defaults:
+  dev.coding-standard:
+    languages:
+      python:
+        version: ">=3.12"
+        base_standard: "PEP 8 + PEP 484 (type hints) + PEP 257 (docstrings)"
+        formatter:
+          tool: ruff
+          version: ">=0.5.0"
+          config: "pyproject.toml [tool.ruff]"
+        linter:
+          tool: ruff
+          extends: ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "PT", "RUF"]
+        type_checker:
+          tool: mypy
+          mode: strict
+        severity_overrides:
+          - rule: "ruff:RUF100 (unused noqa)"
+            severity: error
+          - rule: "ruff:S (security via flake8-bandit ruleset)"
+            severity: error
+    cross_language:
+      indentation: "4 spaces"
+      line_endings: LF
+      encoding: UTF-8
+      max_line_length: 100
+    package_naming: "snake_case (e.g. project.module.submodule)"
+
+  dev.dependency-policy:
+    package_manager: "uv (preferred) | poetry"
+    pinning:
+      direct: exact-or-compatible (~=X.Y.Z)
+      transitives: lockfile-pinned
+      lockfile: "uv.lock OR poetry.lock (committed)"
+    license:
+      allowed: [Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, PSF-2.0]
+      review_required: [MPL-2.0, LGPL-3.0]
+      denied: [GPL-3.0, AGPL-3.0, SSPL]
+    cve:
+      tooling: "pip-audit + Snyk (or equivalent)"
+      block_threshold: high
+      warn_threshold: medium
+
+  dev.test-strategy:
+    levels:
+      - level: unit
+        tooling: { framework: "pytest + pytest-asyncio" }
+        coverage_target: 0.80
+      - level: integration
+        tooling: { framework: "pytest + httpx (async client) + testcontainers-python" }
+        coverage_target: 0.60
+      - level: contract
+        tooling: { framework: "Pact Python" }
+        coverage_target: 1.00
+      - level: system
+        tooling: { framework: "pytest + httpx + Playwright (Python bindings)" }
+        coverage_target: 0.40
+
+  dev.observability-design:
+    logging:
+      library: "structlog (preferred) | stdlib logging + python-json-logger"
+      format: "JSON Lines"
+    metrics:
+      library: "prometheus-client + OpenTelemetry export"
+    tracing:
+      library: "OpenTelemetry SDK for Python + opentelemetry-instrumentation-fastapi"
+
+  dev.error-handling-policy:
+    pattern: "Pydantic validation errors at the boundary (FastAPI handles automatically); domain errors raised as typed exceptions caught by exception handlers; Result-style via returns library or returns-result acceptable for explicit-flow projects."
+
+  arch.interface-contract:
+    schema_validation: pydantic-v2
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: FastAPI
+    url: https://fastapi.tiangolo.com
+  - name: Python release cycle
+    url: https://devguide.python.org/versions/
+  - name: Ruff
+    url: https://docs.astral.sh/ruff/
+  - name: mypy
+    url: https://mypy-lang.org
+  - name: pytest
+    url: https://docs.pytest.org
+  - name: testcontainers-python
+    url: https://testcontainers.com/modules/python/
+  - name: uv (Astral)
+    url: https://docs.astral.sh/uv/
+  - name: Pydantic v2
+    url: https://docs.pydantic.dev/latest/

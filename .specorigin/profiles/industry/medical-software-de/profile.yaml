@@ -1,0 +1,176 @@
+$id: "urn:specorigin:profiles:medical-software-de:1"
+kind: industry
+name: medical-software-de
+version: 1.0.0
+title: "Medical software for the German market (MPDG + § 75c SGB V + BSI IT-Grundschutz, layered on IEC 62304)"
+
+description: >
+  German medical software regulatory layer. Includes industry/medical-device-iec62304 as
+  the EU/IEC 62304 baseline; adds MPDG (German MDR implementation), § 75c SGB V (hospital
+  IT-security), BSI IT-Grundschutz, optional DiGA-V (digital health applications),
+  and DSGVO + BDSG (GDPR + German Federal Data Protection Act).
+
+includes:
+  - industry/medical-device-iec62304
+
+applies_to:
+  - re
+  - arch
+  - sec
+  - dev
+  - qa
+  - pm
+
+regulatory_context:
+  - framework: MPDG (Medizinprodukterecht-Durchführungsgesetz)
+    clauses:
+      - "§ 4 Notification obligations to BfArM"
+      - "§ 24 Post-market surveillance"
+    rationale: "German implementation of EU MDR (2017/745). Replaces the old MPG since 2021. BfArM is the German competent authority."
+
+  - framework: "§ 75c SGB V"
+    clauses:
+      - "IT-security obligations for hospitals (since 2022)"
+    rationale: "Mandates state-of-the-art IT security per BSI orientation for hospital operators; applies regardless of MDR classification of the software."
+
+  - framework: BSI IT-Grundschutz
+    clauses:
+      - "IT-Grundschutz-Kompendium (current edition)"
+      - "IT-Grundschutz-Profil for healthcare (where published)"
+    rationale: "German-government information-security baseline; provides concrete controls for § 75c implementation."
+
+  - framework: "BSI-KritisV"
+    clauses:
+      - "Healthcare sector thresholds"
+    rationale: "Triggers KRITIS reporting + audit obligations when the operator exceeds the inpatient-case threshold (currently ≥ 30,000/year per 2018 BSI-KritisV). Mostly relevant to large hospitals + hospital-group operators."
+
+  - framework: DiGA-V (Digitale-Gesundheitsanwendungen-Verordnung)
+    clauses:
+      - "BfArM listing process for reimbursable digital health applications"
+    rationale: "Optional — applies when the project pursues BfArM listing for statutory-insurance reimbursement. Gated by parameters.diga_listing_pursued."
+
+  - framework: "DSGVO + BDSG (GDPR + German Federal Data Protection Act)"
+    clauses:
+      - "GDPR art-9 (special categories — health data)"
+      - "GDPR art-32 (security of processing)"
+      - "BDSG § 22 (employee health data; special-category processing)"
+    rationale: "Health data is GDPR special category; BDSG layers German-specific provisions including employee-data and special-category-threshold rules."
+
+principles:
+  - id: P-DE-001
+    statement: "Notification to BfArM (Federal Institute for Drugs and Medical Devices) before market placement; BfArM tracking number recorded in pm.charter."
+    binds_to: [pm.charter, pm.decision-log]
+    severity: must
+    rationale: "MPDG § 4 notification obligation; without it, market placement is non-compliant."
+
+  - id: P-DE-002
+    statement: "Post-market surveillance plan documented and active from go-live; vigilance reporting to BfArM for serious incidents within MPDG/MDR-mandated timelines."
+    binds_to: [pm.charter, pm.risk-register, pm.status-report]
+    severity: must
+    rationale: "MPDG § 24 + MDR Article 87; vigilance is not optional once the device is on the market."
+
+  - id: P-DE-003
+    statement: "When the customer is a hospital, the software meets state-of-the-art IT-security per BSI orientation (§ 75c SGB V), even when the software itself is not MDR-classified."
+    binds_to: [arch.fitness-spec, sec.policy-check, sec.compliance-check]
+    severity: must
+    rationale: "§ 75c applies to hospital operators; vendors selling to hospitals are pulled into the security obligation through procurement requirements."
+
+  - id: P-DE-004
+    statement: "BSI IT-Grundschutz baseline applied to development, deployment, and operations environments. IT-Grundschutz-Profil for healthcare scenarios used as the concrete implementation reference where available."
+    binds_to: [arch.fitness-spec, sec.policy-check, dev.observability-design]
+    severity: must
+    rationale: "Concrete control catalog backed by BSI; aligns with § 75c expectations + KRITIS where applicable."
+
+  - id: P-DE-005
+    statement: "Personal-data processing pinned to EU regions (Germany preferred) by default; out-of-region processing requires explicit ADR with DPIA (Data Protection Impact Assessment) addendum."
+    binds_to: [arch.integration-design, sec.policy-check, sec.compliance-check]
+    severity: must
+    rationale: "GDPR art-44+; Schrems II implications; data-residency is the foundation of compliance posture for German healthcare data."
+
+  - id: P-DE-006
+    statement: "Datenschutzbeauftragter (Data Protection Officer / DPO) designated and named in pm.charter; DPO contact info exposed to data subjects per BDSG § 38."
+    binds_to: [pm.charter, pm.stakeholder-map]
+    severity: must
+    rationale: "DPO is mandatory for organizations processing health data at scale; not having one is a baseline non-compliance."
+
+  - id: P-DE-007
+    statement: "Regulator-facing technical-file documentation in German (BfArM-submitted artifacts). Internal documentation may remain English. Translations are version-controlled and re-checked on every change."
+    binds_to: [re.extract-requirements, arch.decision-record]
+    severity: should
+    rationale: "BfArM accepts German; reviewer ergonomics + legal authority of the regulator-facing language."
+
+  - id: P-DE-008
+    statement: "When DiGA listing is pursued (parameters.diga_listing_pursued=true), additional DiGA-V requirements apply: ISO 13485 + ISO 27001 mandatory; FHIR-based interoperability; transparency reporting; post-market study within 12 months of listing."
+    binds_to: [pm.charter, pm.risk-register, qa.test-plan, arch.interface-contract]
+    severity: must
+    rationale: "DiGA-V process requirements; without these, BfArM listing fails."
+
+  - id: P-DE-009
+    statement: "When KRITIS qualification applies (parameters.kritis_applies=true), incident-reporting to BSI within 24h of awareness; bi-annual proof of state-of-the-art (Stand der Technik) compliance."
+    binds_to: [pm.risk-register, pm.status-report, sec.policy-check]
+    severity: must
+    rationale: "BSI-KritisV § 8a + IT-Sicherheitsgesetz 2.0; non-compliance carries six-figure fines + reputational risk."
+
+defaults:
+  re.quality-scorer:
+    weight_overrides:
+      regulatory-traceability: 0.50    # heavier than baseline IEC 62304 (which is 0.40) — DE adds a layer
+
+  arch.fitness-spec:
+    mandatory-characteristics-de-additions:
+      - data-residency-eu
+      - audit-trail-retention-bdsg
+    incident_response_sla_hours: 24    # KRITIS / § 75c floor
+
+  sec.compliance-check:
+    frameworks_required: [GDPR, BDSG, MDR, MPDG, "IEC 62304", "BSI IT-Grundschutz"]
+    framework_optional: [KRITIS, "DiGA-V", "ISO 27001"]
+
+  sec.policy-check:
+    data_residency:
+      default: EU
+      preferred: DE
+      out_of_region_requires: ADR-with-DPIA-addendum
+    incident_reporting:
+      bsi: required-when-kritis
+      bfarm: required-for-mdr-vigilance
+      dpa: required-when-personal-data-breach   # data protection authority
+
+  pm.charter:
+    suggested-objectives-de-additions:
+      - "BfArM notification completed before market placement; tracking number recorded."
+      - "DPO designated; contact exposed per BDSG § 38."
+      - "Post-market surveillance plan operational from go-live."
+      - "When DiGA listing pursued: ISO 13485 + ISO 27001 + post-market study planned within 12 months."
+
+  pm.risk-register:
+    additional_required_categories:
+      - regulatory-de
+      - data-residency
+      - incident-reporting
+
+  qa.test-plan:
+    additional_test_levels:
+      - level: regulatory-acceptance-de
+        rationale: "Technical-file-aligned tests proving conformance to MPDG + § 75c (where applicable) + DiGA-V (where applicable)."
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-09"
+
+owner: "SpecOrigin reference profiles working group (DE chapter)"
+
+references:
+  - name: MPDG (Medizinprodukterecht-Durchführungsgesetz)
+    url: https://www.gesetze-im-internet.de/mpdg/
+  - name: "§ 75c SGB V"
+    url: https://www.gesetze-im-internet.de/sgb_5/__75c.html
+  - name: BSI IT-Grundschutz-Kompendium
+    url: https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html
+  - name: BSI-KritisV
+    url: https://www.gesetze-im-internet.de/bsi-kritisv/
+  - name: DiGA-V (BfArM-Leitfaden)
+    url: https://www.bfarm.de/EN/Medical-devices/Tasks/DiGA-and-DiPA/_node.html
+  - name: BDSG (Bundesdatenschutzgesetz)
+    url: https://www.gesetze-im-internet.de/bdsg_2018/

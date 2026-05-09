@@ -1,0 +1,72 @@
+$id: "urn:specorigin:profiles:deploy-onprem:1"
+kind: tech-fragment
+name: deploy-onprem
+version: 1.0.0
+title: "On-premise / customer-data-center deployment"
+
+description: >
+  Deployment to customer-controlled infrastructure. Air-gapped operation supported.
+  No runtime dependency on managed cloud services. Self-hostable substitutes for
+  every external dependency. Version pinning at every layer for reproducibility.
+
+applies_to:
+  - arch
+  - sec
+  - dev
+
+principles:
+  - id: P-OP-001
+    statement: "No runtime dependency on managed cloud services (S3, managed Redis, DynamoDB, etc.). Self-hostable equivalents (MinIO, Redis-OSS, PostgreSQL) are the defaults."
+    binds_to: [arch.integration-design, dev.dependency-policy]
+    severity: must
+    rationale: "Air-gapped on-prem cannot reach managed-cloud APIs; using one breaks the deployment mode."
+
+  - id: P-OP-002
+    statement: "Deployment artifact = container image + IaC (Helm chart / Ansible / Terraform). Customer's orchestrator and OS dictate runtime; the artifact must be portable."
+    binds_to: [arch.integration-design, dev.refine-prp]
+    severity: must
+    rationale: "Standard container + IaC contract works across customer environments without reauthoring."
+
+  - id: P-OP-003
+    statement: "Air-gapped operation supported: no telemetry-home; license validation offline; updates delivered as signed artifacts."
+    binds_to: [arch.integration-design, sec.policy-check]
+    severity: must
+    rationale: "Many on-prem customers run in regulated environments where outbound network access is forbidden."
+
+  - id: P-OP-004
+    statement: "Version pinning at every layer: OS image, container runtime, application image, schema migrations."
+    binds_to: [dev.dependency-policy, arch.integration-design]
+    severity: must
+    rationale: "Reproducibility under change-control regimes; a customer must be able to recreate a known-good deployment from artifacts alone."
+
+  - id: P-OP-005
+    statement: "Application is HTTP-only behind a customer reverse proxy by default; TLS termination at customer's edge. mTLS between application services is optional and project-specific."
+    binds_to: [arch.integration-design]
+    severity: should
+    rationale: "Customer reverse proxies (NGINX, HAProxy, F5) commonly handle TLS; pushing TLS into the application duplicates that responsibility."
+
+defaults:
+  arch.integration-design:
+    deployment_topology: on-premise
+    container_runtime: docker
+    orchestration_optional: [kubernetes, docker-swarm, docker-compose]
+    artifact_distribution: signed-tarball-or-registry-mirror
+    runtime_managed_services: forbidden
+
+  dev.dependency-policy:
+    network_fetch_at_runtime: forbidden
+    version_pinning: exact-required
+    sbom: required
+
+  sec.policy-check:
+    air_gapped_capable: true
+    telemetry_home: forbidden
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: BSI IT-Grundschutz (relevance for KRITIS on-prem)
+    url: https://www.bsi.bund.de/EN/Topics/ITGrundschutz/itgrundschutz_node.html
+  - name: SLSA (Supply-chain Levels for Software Artifacts)
+    url: https://slsa.dev

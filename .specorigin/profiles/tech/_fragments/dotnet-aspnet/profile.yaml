@@ -1,0 +1,144 @@
+$id: "urn:specorigin:profiles:dotnet-aspnet:1"
+kind: tech-fragment
+name: dotnet-aspnet
+version: 1.0.0
+title: ".NET 8 LTS backend with ASP.NET Core"
+
+description: >
+  ASP.NET Core conventions on .NET 8 LTS (or current LTS). dotnet CLI build. Microsoft
+  conventions enforced via .editorconfig + dotnet format. Roslyn analyzers + StyleCop +
+  NetAnalyzers; nullable reference types enabled. xUnit + FluentAssertions + Moq +
+  Testcontainers.NET. NuGet with central package management.
+
+applies_to:
+  - dev
+  - qa
+
+principles:
+  - id: P-NET-001
+    statement: ".NET LTS pinning: project targets the current LTS at time of pin; non-LTS major versions only with explicit ADR justification."
+    binds_to: [dev.coding-standard, dev.dependency-policy]
+    severity: must
+    rationale: ".NET LTS gets ~3 years of vendor support; non-LTS gets 18 months and creates upgrade pressure."
+
+  - id: P-NET-002
+    statement: "Nullable reference types enabled (<Nullable>enable</Nullable> in csproj or <Project>); CI rejects new code with nullable warnings."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Eliminates null-reference exceptions at compile time; modern .NET projects without nullable enabled accumulate technical debt."
+
+  - id: P-NET-003
+    statement: "Code style enforced by .editorconfig + 'dotnet format --verify-no-changes' in CI; build fails on format mismatch."
+    binds_to: [dev.coding-standard, dev.code-review-policy]
+    severity: must
+    rationale: "Reviewer attention should focus on logic, not formatting."
+
+  - id: P-NET-004
+    statement: "Static analysis via Roslyn analyzers + StyleCop.Analyzers + Microsoft.CodeAnalysis.NetAnalyzers; <TreatWarningsAsErrors>true</TreatWarningsAsErrors> in production csproj."
+    binds_to: [dev.coding-standard, sec.sast-wrapper]
+    severity: must
+    rationale: "Treats analyzer findings as blocking, not advisory; high-quality code as the default."
+
+  - id: P-NET-005
+    statement: "Test stack: xUnit (preferred) + FluentAssertions + Moq; integration tests via Testcontainers.NET; no static-mocking via private reflection without explicit ADR."
+    binds_to: [dev.test-strategy, qa.test-plan]
+    severity: should
+    rationale: "Modern .NET test stack; reflection-based mocking signals refactor opportunity."
+
+  - id: P-NET-006
+    statement: "Logging: Microsoft.Extensions.Logging facade + Serilog implementation; production sink emits structured JSON."
+    binds_to: [dev.observability-design]
+    severity: must
+    rationale: "MEL facade keeps the impl swap painless; Serilog's structured-JSON sink integrates with managed observability backends."
+
+  - id: P-NET-007
+    statement: "Dependency management: NuGet central package management (Directory.Packages.props) with PackageVersion entries; PackageReference entries in csproj omit Version attribute."
+    binds_to: [dev.dependency-policy]
+    severity: must
+    rationale: "Centralized version management eliminates skew across multi-project solutions; NuGet's first-party feature, not a workaround."
+
+defaults:
+  dev.coding-standard:
+    languages:
+      "C#":
+        version: "12 (matching .NET 8)"
+        base_standard: "Microsoft .NET Coding Conventions"
+        formatter:
+          tool: "dotnet format"
+          config: ".editorconfig"
+        linter:
+          tool: "Roslyn analyzers + StyleCop.Analyzers + Microsoft.CodeAnalysis.NetAnalyzers"
+          severity: "TreatWarningsAsErrors=true in production csproj"
+        nullable_reference_types: enabled
+        severity_overrides:
+          - rule: "CA1062 (Validate parameter)"
+            severity: error
+          - rule: "CS8600 (nullable annotation violation)"
+            severity: error
+    cross_language:
+      indentation: "4 spaces"
+      line_endings: CRLF  # Windows-default; project may override
+      encoding: "UTF-8 with BOM"
+      max_line_length: 160
+    build_tool: "dotnet CLI (csproj SDK-style)"
+
+  dev.dependency-policy:
+    package_manager: nuget
+    pinning:
+      direct: "Central Package Management (Directory.Packages.props)"
+      transitives: "transitive-pinned (TransitivePinningEnabled=true)"
+      lockfile: "packages.lock.json (RestorePackagesWithLockFile=true)"
+    license:
+      allowed: [Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause]
+      review_required: [MPL-2.0, LGPL-3.0]
+      denied: [GPL-3.0, AGPL-3.0, SSPL]
+    cve:
+      tooling: "dotnet list package --vulnerable + Snyk (or equivalent)"
+      block_threshold: high
+      warn_threshold: medium
+
+  dev.test-strategy:
+    levels:
+      - level: unit
+        tooling: { framework: "xUnit + FluentAssertions + Moq" }
+        coverage_target: 0.80
+      - level: integration
+        tooling: { framework: "xUnit + Testcontainers.NET" }
+        coverage_target: 0.60
+      - level: contract
+        tooling: { framework: "Pact .NET" }
+        coverage_target: 1.00
+      - level: system
+        tooling: { framework: "WebApplicationFactory (HTTP) + Playwright (UI)" }
+        coverage_target: 0.40
+
+  dev.observability-design:
+    logging:
+      facade: "Microsoft.Extensions.Logging"
+      implementation: Serilog
+      format: "JSON via Serilog.Sinks.Console with CompactJsonFormatter (or equivalent)"
+    metrics:
+      library: "System.Diagnostics.Metrics + OpenTelemetry export"
+    tracing:
+      library: "OpenTelemetry SDK for .NET"
+
+  dev.error-handling-policy:
+    pattern: "Result<T, TError> for expected outcomes (FluentResults / OneOf libraries) OR throw for exceptional conditions."
+    global_handler: "ASP.NET Core ExceptionHandlerMiddleware"
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: .NET LTS lifecycle
+    url: https://dotnet.microsoft.com/platform/support/policy/dotnet-core
+  - name: .NET coding conventions
+    url: https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions
+  - name: Roslyn analyzers
+    url: https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview
+  - name: xUnit
+    url: https://xunit.net
+  - name: Testcontainers for .NET
+    url: https://testcontainers.com/modules/dotnet/
+  - name: NuGet Central Package Management
+    url: https://learn.microsoft.com/nuget/consume-packages/central-package-management

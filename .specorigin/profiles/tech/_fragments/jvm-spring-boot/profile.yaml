@@ -1,0 +1,144 @@
+$id: "urn:specorigin:profiles:jvm-spring-boot:1"
+kind: tech-fragment
+name: jvm-spring-boot
+version: 1.0.0
+title: "JVM backend with Spring Boot (Java 21 LTS or Kotlin 2.0+)"
+
+description: >
+  Spring Boot conventions on Java 21 LTS (preferred) or Kotlin 2.0+. Maven or Gradle
+  build. Google Java Style or Kotlin official style. SpotBugs + PMD (or Detekt).
+  JUnit 5 + AssertJ + Mockito + testcontainers. SLF4J + Logback structured JSON.
+
+applies_to:
+  - dev
+  - qa
+
+principles:
+  - id: P-JVM-001
+    statement: "Java 21 LTS preferred; Kotlin 2.0+ acceptable when the project has explicit Kotlin justification."
+    binds_to: [dev.coding-standard, dev.dependency-policy]
+    severity: should
+    rationale: "Java 21 LTS gets ~5 years of vendor support; Kotlin is fine but adds a second-language toolchain to maintain."
+
+  - id: P-JVM-002
+    statement: "Build artifacts pinned by Spring Boot BOM (dependency-management plugin); transitive versions consistent across modules."
+    binds_to: [dev.dependency-policy]
+    severity: must
+    rationale: "Spring's BOM is the canonical way to avoid version-skew across the Spring ecosystem; bypassing it produces hard-to-debug runtime conflicts."
+
+  - id: P-JVM-003
+    statement: "Code style enforced by Spotless in CI (Google Java Style for Java, ktlint for Kotlin); CI fails on style violations."
+    binds_to: [dev.coding-standard, dev.code-review-policy]
+    severity: must
+    rationale: "Reviewer attention should focus on logic, not formatting; tooling-enforced style removes the latter from review."
+
+  - id: P-JVM-004
+    statement: "Static analysis (SpotBugs + PMD for Java; Detekt for Kotlin) runs in CI as build-failing; warnings tracked at the PR level."
+    binds_to: [dev.coding-standard, sec.sast-wrapper]
+    severity: must
+    rationale: "JVM static analyzers catch null-deref, resource-leak, and security-anti-pattern classes that compilation alone misses."
+
+  - id: P-JVM-005
+    statement: "Test stack: JUnit 5 + AssertJ + Mockito; integration tests via testcontainers; no PowerMock or Byteman without explicit ADR."
+    binds_to: [dev.test-strategy, qa.test-plan]
+    severity: should
+    rationale: "Modern JVM test stack; PowerMock/Byteman are signals that production code is hard to test (refactor, don't reach for bytecode tricks)."
+
+  - id: P-JVM-006
+    statement: "Logging: SLF4J facade + Logback implementation; production appender emits structured JSON (logstash-logback-encoder or equivalent)."
+    binds_to: [dev.observability-design]
+    severity: must
+    rationale: "Structured logs are queryable; SLF4J facade keeps the logging-impl swap painless."
+
+defaults:
+  dev.coding-standard:
+    languages:
+      java:
+        version: "21"
+        base_standard: "Google Java Style"
+        formatter:
+          tool: "spotless (with google-java-format)"
+          config: "spotless.gradle / spotless-maven-plugin"
+        linter:
+          tool: "SpotBugs + PMD"
+          severity: "error on findings of priority 1-2"
+        severity_overrides:
+          - rule: "PMD-AvoidCatchingThrowable"
+            severity: error
+          - rule: "SpotBugs-NP_NULL_PARAM_DEREF"
+            severity: error
+      kotlin:
+        version: "2.0"
+        base_standard: "Kotlin official style"
+        formatter:
+          tool: "spotless (with ktlint)"
+        linter:
+          tool: "Detekt"
+    cross_language:
+      indentation: "4 spaces"
+      line_endings: LF
+      encoding: UTF-8
+      max_line_length: 120
+    build_tool: "maven (preferred) | gradle"
+    package_naming: "reverse-domain (e.g. com.example.project.module)"
+
+  dev.dependency-policy:
+    package_manager: "maven-central"
+    pinning:
+      direct: "BOM-pinned via Spring Boot dependency-management"
+      transitives: "BOM-resolved"
+      lockfile: "pom.xml / gradle.lockfile committed"
+    license:
+      allowed: [Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, EPL-2.0, CDDL-1.0]
+      review_required: [MPL-2.0, LGPL-2.1, LGPL-3.0]
+      denied: [GPL-3.0, AGPL-3.0, SSPL]
+    cve:
+      tooling: "OWASP Dependency-Check + Snyk (or equivalent)"
+      block_threshold: high
+      warn_threshold: medium
+
+  dev.test-strategy:
+    levels:
+      - level: unit
+        tooling: { framework: "JUnit 5 + AssertJ + Mockito" }
+        coverage_target: 0.80
+      - level: integration
+        tooling: { framework: "JUnit 5 + Spring Test + testcontainers" }
+        coverage_target: 0.60
+      - level: contract
+        tooling: { framework: "Spring Cloud Contract OR Pact" }
+        coverage_target: 1.00
+      - level: system
+        tooling: { framework: "RestAssured (HTTP-level) + Playwright (UI-level)" }
+        coverage_target: 0.40
+
+  dev.observability-design:
+    logging:
+      facade: SLF4J
+      implementation: Logback
+      format: "JSON via logstash-logback-encoder"
+    metrics:
+      library: Micrometer
+    tracing:
+      library: "OpenTelemetry Java agent"
+
+  dev.error-handling-policy:
+    pattern: "Result-style via Vavr's Either<L, R> (or Spring's ResponseEntity for HTTP); reserved exceptions for unrecoverable conditions."
+    global_handler: "@ControllerAdvice for HTTP layer"
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: Spring Boot
+    url: https://spring.io/projects/spring-boot
+  - name: Google Java Style Guide
+    url: https://google.github.io/styleguide/javaguide.html
+  - name: JUnit 5 (Jupiter)
+    url: https://junit.org/junit5/
+  - name: testcontainers
+    url: https://testcontainers.com
+  - name: SpotBugs
+    url: https://spotbugs.github.io
+  - name: Spotless
+    url: https://github.com/diffplug/spotless

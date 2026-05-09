@@ -1,0 +1,79 @@
+$id: "urn:specorigin:profiles:postgres-relational:1"
+kind: tech-fragment
+name: postgres-relational
+version: 1.0.0
+title: "PostgreSQL relational database (current LTS)"
+
+description: >
+  PostgreSQL 16+ as the project's primary relational database. Schema migrations as
+  first-class artifacts (forward-only by default). TLS connections. SCRAM-SHA-256 auth.
+  WAL archiving + nightly base backups; PITR validated quarterly.
+
+applies_to:
+  - arch
+  - dev
+  - qa
+
+principles:
+  - id: P-PG-001
+    statement: "Schema migrations are versioned, sequentially numbered, and forward-only by default; rollback procedures documented per breaking change."
+    binds_to: [arch.data-architecture, dev.refine-prp, qa.test-data-strategy]
+    severity: must
+    rationale: "Forward-only migrations match common production-deployment patterns; explicit rollback discipline avoids ad-hoc recovery during incidents."
+
+  - id: P-PG-002
+    statement: "TLS enabled for all client connections; SCRAM-SHA-256 password auth or client-certificate auth; never trust authentication on production."
+    binds_to: [arch.integration-design, sec.policy-check]
+    severity: must
+    rationale: "PostgreSQL supports TLS + SCRAM by default in current LTS; using anything weaker is a regression."
+
+  - id: P-PG-003
+    statement: "Application-layer connection pooling (HikariCP / asyncpg-pool / Npgsql / equivalent); avoid PgBouncer in front of stateful sessions unless transaction-pooling mode is explicitly safe for the workload."
+    binds_to: [arch.integration-design]
+    severity: should
+    rationale: "Pooling at the app layer matches modern Java/.NET/Python idioms; PgBouncer-in-front adds a hop with subtle session semantics."
+
+  - id: P-PG-004
+    statement: "Backups: WAL archiving continuously; base backups nightly; PITR (point-in-time-recovery) capability validated quarterly via restore drill."
+    binds_to: [arch.fitness-spec, qa.test-plan]
+    severity: must
+    rationale: "Backup-without-restore-drill is theatre; PITR validation ensures the backup is actually usable."
+
+  - id: P-PG-005
+    statement: "Schema integration tests run against a real PostgreSQL instance (testcontainers, ephemeral docker, or equivalent), not a SQL mock."
+    binds_to: [dev.test-strategy, qa.test-data-strategy]
+    severity: should
+    rationale: "DB-mock false positives are a known integration-test anti-pattern; real-DB tests catch constraint and SQL-dialect issues."
+
+defaults:
+  arch.data-architecture:
+    database: postgres
+    minimum_version: "16"
+    connection_security:
+      tls: required
+      auth: SCRAM-SHA-256
+      client_cert_auth: optional
+
+  arch.integration-design:
+    database_pooling: application-layer
+
+  qa.test-data-strategy:
+    integration_db: testcontainers-postgres
+    schema_migration_tested: true
+
+  arch.fitness-spec:
+    backup_posture:
+      wal_archiving: continuous
+      base_backup_cadence: nightly
+      pitr_validated: quarterly
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: PostgreSQL Documentation
+    url: https://www.postgresql.org/docs/current/
+  - name: SCRAM-SHA-256 (RFC 7677)
+    url: https://datatracker.ietf.org/doc/html/rfc7677
+  - name: Testcontainers for PostgreSQL
+    url: https://testcontainers.com/modules/postgres/
