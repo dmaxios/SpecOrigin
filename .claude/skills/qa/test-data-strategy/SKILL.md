@@ -22,7 +22,7 @@ Do **not** use this skill to author actual fixture data — that's downstream to
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain test-data patterns: object-mother / factory pattern, anonymization techniques (k-anonymity, differential privacy where applicable), data-classification-driven masking (per GDPR Art. 32, HIPAA Safe Harbor).
+**Methodology** — primary: ISTQB CTFL §4 (Test analysis and design) + §5 (Managing test activities). Full catalog + supplementary references (object-mother / factory pattern; anonymization techniques: k-anonymity, differential privacy; data-classification-driven masking; GDPR Art. 32, HIPAA Safe Harbor): `docs/methodology/qa-scope.md`.
 
 Procedure:
 

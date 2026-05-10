@@ -25,7 +25,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 ## Skill Execution
 
-**Methodology** — script-first. Every check is a deterministic predicate.
+**Methodology** — primary: ISTQB CTFL §5 (test monitoring and control; entry/exit criteria). Full catalog: `docs/methodology/qa-scope.md`. Execution is **script-first**: every check is a deterministic predicate.
 
 ### v2 default policies
 

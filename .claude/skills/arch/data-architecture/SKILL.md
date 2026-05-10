@@ -21,7 +21,7 @@ Do **not** use this skill for entity-level field-list bikeshedding — derive th
 
 ## Skill Execution
 
-**Methodology** — derived from Domain-Driven Design tactical patterns (entities, value objects, aggregates) and CAP/PACELC reasoning for cross-component consistency. The skill produces a **logical data model** (entities + relationships + ownership), not a physical one (no DDL, no storage-engine selection).
+**Methodology** — primary: iSAQB CPSA-F §2 (Designing software architecture; data architecture patterns). Full catalog + supplementary references (DDD tactical patterns: entities, value objects, aggregates; CAP/PACELC reasoning): `docs/methodology/arch-scope.md`. The skill produces a **logical data model** (entities + relationships + ownership), not a physical one (no DDL, no storage-engine selection).
 
 Procedure:
 

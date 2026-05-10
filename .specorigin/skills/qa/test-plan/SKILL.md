@@ -25,7 +25,7 @@ Do **not** confuse this with the dev test-strategy: dev's strategy declares the 
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain test-planning standards: IEEE 829 / ISO/IEC/IEEE 29119 test documentation, ISTQB foundation principles, risk-based testing.
+**Methodology** — primary: ISTQB CTFL §5 (Managing the test activities — test planning) + §1 (Fundamentals). Full catalog + supplementary references (IEEE 829 / ISO/IEC/IEEE 29119 test documentation; risk-based testing): `docs/methodology/qa-scope.md`.
 
 Procedure:
 

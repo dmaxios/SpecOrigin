@@ -29,7 +29,7 @@ Do **not** use this skill to score test *quality* — coverage is breadth, quali
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain coverage taxonomies: requirement coverage, code coverage (deferred to runtime tooling), interface coverage, decision coverage. This skill computes *artifact-level* coverage; runtime code coverage is downstream and combined via `qa/governance-check`.
+**Methodology** — primary: ISTQB CTFL §4 (coverage criteria) + §1 (test-completeness fundamentals). Full catalog + supplementary references (public-domain coverage taxonomies: requirement, code, interface, decision coverage): `docs/methodology/qa-scope.md`. This skill computes *artifact-level* coverage; runtime code coverage is downstream and combined via `qa/governance-check`.
 
 Procedure:
 

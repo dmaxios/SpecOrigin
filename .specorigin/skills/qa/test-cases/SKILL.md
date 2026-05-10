@@ -24,7 +24,7 @@ Do **not** use this skill to author code — even test code. The output is *test
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain test-design techniques: equivalence partitioning, boundary value analysis (Myers, *The Art of Software Testing*), state-transition testing, decision-table testing, exploratory-testing charters where structured cases don't fit.
+**Methodology** — primary: ISTQB CTFL §4 (Test analysis and design — equivalence partitioning, boundary value analysis, decision tables, state transition testing). Full catalog + supplementary references (Myers, *The Art of Software Testing*; exploratory-testing charters): `docs/methodology/qa-scope.md`.
 
 Procedure:
 

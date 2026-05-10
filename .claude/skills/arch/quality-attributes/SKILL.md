@@ -23,7 +23,7 @@ Do **not** confuse this with `arch/governance-check`. Quality scoring produces *
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain ISO/IEC 25010 product-quality characteristics. The skill scores eight attributes; weights derive from the project's `configs/arch/quality-rubric.yaml` (when authored; default weights below). Script-first: structural attributes are computed deterministically; semantic attributes need LLM judgment.
+**Methodology** — primary: iSAQB CPSA-F §4 (Software architecture and quality) + §1 (Architecture in context — drivers). Full catalog + supplementary references (ISO/IEC 25010 product-quality characteristics, ATAM/SAAM evaluation methods): `docs/methodology/arch-scope.md`. The skill scores eight attributes; weights derive from the project's `configs/arch/quality-rubric.yaml` (when authored; default weights below). Script-first: structural attributes are computed deterministically; semantic attributes need LLM judgment.
 
 ### Default rubric (Phase 2)
 

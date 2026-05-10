@@ -22,7 +22,7 @@ The skill covers both **sync** (request/response over HTTP, gRPC, function calls
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain interface-design standards: OpenAPI 3.x for sync HTTP, AsyncAPI for events, Protocol Buffers for gRPC, CloudEvents envelope for cross-system event transport. The skill produces **runtime-neutral contracts** in JSON Schema 2020-12 + a thin metadata wrapper; concrete OpenAPI/AsyncAPI emission is a downstream concern.
+**Methodology** — primary: iSAQB CPSA-F §3 (Specifying and communicating SWA — interface specification). Full catalog + supplementary references (OpenAPI 3.x, AsyncAPI, Protocol Buffers, CloudEvents envelope): `docs/methodology/arch-scope.md`. The skill produces **runtime-neutral contracts** in JSON Schema 2020-12 + a thin metadata wrapper; concrete OpenAPI/AsyncAPI emission is a downstream concern.
 
 Procedure:
 

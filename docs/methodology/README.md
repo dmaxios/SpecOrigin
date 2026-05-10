@@ -1,0 +1,59 @@
+# SpecOrigin methodology grounding
+
+Every SpecOrigin skill cites the public-domain methodology body that underwrites its behavior. This directory is the **central catalog** of those citations: each scope has a `<scope>-scope.md` document mapping its skills to primary and supplementary methodology references. Individual SKILL.md files keep a short inline pointer to this directory rather than repeating the full reference list.
+
+## Why methodology grounding matters
+
+1. **Clean-room provenance.** Skills must be defensibly derived from public-domain sources, not from any organization's proprietary materials. Naming the underwriting body per skill makes that boundary auditable.
+
+2. **LLM reasoning frame.** When a skill is dispatched, the methodology citation tells the executing model what reasoning frame to apply (e.g., "use IREB §5 validation patterns" vs. "infer from scratch"). This is signal, not boilerplate.
+
+3. **Update path.** When a methodology body releases a revised syllabus (CPRE 4.x → 5.x, ISTQB CTFL update, etc.), this catalog is the one place to track the impact across skills.
+
+## The primary + supplementary pattern
+
+For each scope:
+
+- **Primary methodology body** — one widely-recognized syllabus or standard that maps cleanly to most skills in the scope. Where possible, an EU-origin Foundation-Level syllabus is preferred (open distribution, public-domain access, cross-EU regulatory alignment with the industry profiles already shipped in `.specorigin/profiles/industry/`).
+- **Supplementary references** — additional standards, books, or specifications that cover sub-domains the primary body doesn't address in depth (e.g., specific test-design techniques, specific architecture views).
+
+A skill's SKILL.md cites the primary body inline by section, and points at this directory for the full mapping. The encyclopedic per-scope rationale lives here, once.
+
+## Status by scope
+
+| Scope    | Primary methodology body | Catalog doc | Status |
+| -------- | ------------------------ | ----------- | ------ |
+| `re/`    | IREB CPRE-FL             | [re-scope.md](re-scope.md) | active |
+| `arch/`  | iSAQB CPSA-F             | [arch-scope.md](arch-scope.md) | active |
+| `qa/`    | ISTQB CTFL               | [qa-scope.md](qa-scope.md) | active |
+| `dev/`   | *aggregate (no single body)* | — | planned |
+| `sec/`   | *aggregate (OWASP + NIST)* | — | planned |
+| `ux/`    | *aggregate (ISO 9241-210, WCAG, Nielsen)* | — | planned |
+| `pm/`    | *PRINCE2 or PMBOK (TBD)* | — | planned |
+
+Three scopes (`re/`, `arch/`, `qa/`) have a clean primary syllabus following the IREB / iSAQB / ISTQB Foundation-Level pattern. The remaining four either lack a single dominant body (`dev/`, `sec/`) or have a stronger pull toward standards-bundles than syllabi (`ux/`, `pm/`). Their catalog docs will document the aggregate-citation approach when authored.
+
+## How a SKILL.md cites methodology
+
+The convention each skill follows:
+
+```md
+**Methodology** — primary: <Body> §<Section> (<short purpose>).
+Full catalog + supplementary references: docs/methodology/<scope>-scope.md.
+```
+
+This keeps the inline grounding visible to dispatchers (LLMs and humans alike) while delegating the encyclopedic detail to the catalog. Token cost per SKILL.md is ~15-20 tokens for the methodology block; the catalog is loaded only by reviewers and authoring sessions.
+
+## Clean-room compliance
+
+All methodology bodies cited under SpecOrigin are public-domain or openly-distributed:
+
+- **IREB CPRE-FL** — Foundation Level Handbook openly distributed; certifications are commercial but the syllabus and reference material are free.
+- **iSAQB CPSA-F** — same pattern as IREB; Foundation Level handbook is open.
+- **ISTQB CTFL** — same pattern; syllabus and glossary are openly distributed.
+- **ISO/IEC standards** (29148, 25010, 42010, 29119, etc.) — paywalled in full but their structure, section names, and high-level content are widely-published and public-domain referenceable.
+- **IEEE standards** (829, 1219) — same as ISO.
+- **OWASP** — openly licensed (Creative Commons).
+- **Books** (Building Evolutionary Architectures, Release It, The Art of Software Testing, Domain-Driven Design, Pragmatic Programmer, etc.) — copyrighted but cited for *concept reference*, not text reuse, which is standard scholarly practice.
+
+No proprietary or organization-internal methodology is referenced.

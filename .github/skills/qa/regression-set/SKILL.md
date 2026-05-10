@@ -27,7 +27,7 @@ Do **not** use this skill to select smoke / sanity tests for individual PRs (tha
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain risk-based testing and regression-selection patterns: include-by-priority, include-by-risk, time-budget-constrained selection.
+**Methodology** — primary: ISTQB CTFL §5 (Managing the test activities — regression testing, risk-based selection). Full catalog + supplementary references (risk-based testing patterns; time-budget-constrained selection): `docs/methodology/qa-scope.md`.
 
 Procedure:
 

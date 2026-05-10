@@ -21,7 +21,7 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
 
 ## Skill Execution
 
-**Methodology** — script-first for application of edits; LLM judgment reserved for `manual_value` payloads needing reconciliation with artifact structure (e.g. user provides a runtime budget as "fast" instead of a duration — the skill rejects).
+**Methodology** — primary: ISTQB CTFL §5 (Managing the test activities — clarification cycles in test planning). Full catalog: `docs/methodology/qa-scope.md`. Execution is **script-first** for application of edits; LLM judgment reserved for `manual_value` payloads needing reconciliation with artifact structure (e.g. user provides a runtime budget as "fast" instead of a duration — the skill rejects).
 
 Procedure:
 

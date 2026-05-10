@@ -21,7 +21,7 @@ Do **not** use this skill to refine an existing component set — that path is `
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain architecture-decomposition patterns: Domain-Driven Design bounded contexts, IEEE 42010 architecture description, arc42 component view, 4+1 logical view. The skill identifies **cohesive groups of responsibilities** rather than decomposing along dependency lines or layer lines.
+**Methodology** — primary: iSAQB CPSA-F §2 (Designing software architecture; decomposition patterns). Full catalog + supplementary references (DDD bounded contexts, IEEE/ISO/IEC 42010, arc42 component view, 4+1 logical view): `docs/methodology/arch-scope.md`. The skill identifies **cohesive groups of responsibilities** rather than decomposing along dependency lines or layer lines.
 
 Procedure:
 

@@ -1,0 +1,59 @@
+# `arch/` scope methodology
+
+## Primary methodology body — iSAQB CPSA-F
+
+The **iSAQB Certified Professional for Software Architecture — Foundation Level** (CPSA-F) curriculum is the primary unifying methodology reference for the `arch/` scope.
+
+### Why iSAQB CPSA-F
+
+- **Purpose-built for software architecture.** Direct architecture analog to IREB CPRE for RE.
+- **EU/German origin.** Same alignment with the EU-leaning industry profiles as IREB.
+- **Open curriculum.** Foundation Level handbook openly distributed (Hofmeister, Knodel, Kruchten, Rozanski, Woods, et al.).
+- **Cross-references the right standards.** CPSA-F itself anchors on IEEE/ISO/IEC 42010 (architecture description), ISO/IEC 25010 (product quality), and the canonical architecture literature — so citing CPSA-F brings those along by reference.
+
+### iSAQB CPSA-F section reference
+
+| Section | Topic | arch/ skills it underwrites |
+| ------- | ----- | --------------------------- |
+| §1      | Architecture in context (drivers, stakeholders, quality requirements) | quality-attributes, fitness-spec |
+| §2      | Designing software architecture (decomposition, patterns) | component-design, data-architecture, integration-design |
+| §3      | Specifying and communicating SWA (views, ADRs, IEEE 42010) | decision-record, dependency-graph, interface-contract |
+| §4      | SWA and quality (ISO 25010, fitness functions, ATAM/SAAM) | quality-attributes, fitness-spec, governance-check |
+| §5      | Tools and methods | (cross-cutting; not skill-specific) |
+
+## Per-skill mapping
+
+| Skill | Primary citation | Supplementary references |
+| ----- | ---------------- | ------------------------- |
+| `arch/component-design` | iSAQB CPSA-F §2 (Designing SWA) | DDD bounded contexts; IEEE/ISO/IEC 42010 (architecture description); arc42 component view; 4+1 logical view |
+| `arch/decision-record` | iSAQB CPSA-F §3 (Specifying and communicating SWA) | Michael Nygard ADR format (de-facto industry standard) |
+| `arch/fitness-spec` | iSAQB CPSA-F §4 (SWA and quality) | *Building Evolutionary Architectures* (Ford, Parsons, Kua); ISO/IEC 25010 quality characteristics |
+| `arch/quality-attributes` | iSAQB CPSA-F §4 (SWA and quality) + §1 (drivers) | ISO/IEC 25010 (eight quality characteristics); ATAM/SAAM (SEI architecture evaluation methods) |
+| `arch/data-architecture` | iSAQB CPSA-F §2 (Designing SWA) | DDD tactical patterns (entities, value objects, aggregates); CAP/PACELC reasoning |
+| `arch/integration-design` | iSAQB CPSA-F §2 (Designing SWA — integration patterns) | *Release It* (Nygard); Enterprise Integration Patterns (Hohpe, Woolf); CloudEvents spec |
+| `arch/interface-contract` | iSAQB CPSA-F §3 (Specifying and communicating SWA) | OpenAPI 3.x; AsyncAPI; Protocol Buffers; CloudEvents envelope |
+| `arch/dependency-graph` | iSAQB CPSA-F §3 (Specifying and communicating SWA — view techniques) | graph theory (Tarjan's strongly-connected-components); public-domain coupling/cohesion patterns |
+| `arch/governance-check` | iSAQB CPSA-F §4 (Quality) — gate concept | configurable policy gates per `configs/arch/governance.yaml` |
+| `arch/clarification-handler` | (process-level; no specific citation) | (no methodology body needed) |
+
+## Supplementary reference catalog
+
+- **IEEE/ISO/IEC 42010** (Systems and software engineering — Architecture description) — defines architecture description, viewpoints, concerns. The single most important standards anchor for arch/.
+- **ISO/IEC 25010** (Software product quality model) — eight quality characteristics (functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability, portability) with sub-characteristics.
+- **arc42** (open-source software architecture template) — twelve-section architecture documentation template; complementary to ADRs.
+- **4+1 architectural view model** (Kruchten, 1995) — logical, process, development, physical views + scenarios.
+- **C4 model** (Simon Brown) — system / container / component / code abstraction levels for diagramming.
+- **ATAM** (Architecture Tradeoff Analysis Method, SEI) — quality-attribute-driven architecture evaluation.
+- **SAAM** (Software Architecture Analysis Method, SEI) — earlier scenario-based evaluation method.
+- **Michael Nygard ADR format** — Title · Status · Context · Decision · Consequences. Public domain; de-facto industry standard.
+- **Building Evolutionary Architectures** (Ford, Parsons, Kua) — fitness-functions concept and patterns.
+- **Release It** (Michael Nygard) — production-grade integration patterns (circuit breaker, bulkhead, timeouts, retry).
+- **Enterprise Integration Patterns** (Hohpe, Woolf) — message-oriented integration patterns; foundation of much arch/ integration-design content.
+- **CloudEvents** (CNCF) — vendor-neutral specification for describing event data.
+- **OpenAPI 3.x / AsyncAPI / Protocol Buffers** — interface-contract formats for sync HTTP, async events, and gRPC respectively.
+- **Domain-Driven Design** (Evans) — strategic patterns (bounded contexts, ubiquitous language) and tactical patterns (entities, value objects, aggregates).
+- **CAP theorem** (Brewer) and **PACELC** (Abadi) — consistency/availability tradeoff frames for distributed data architecture.
+
+## Clean-room rationale
+
+The arch/ scope citations were already well-grounded in the original authoring round (IEEE 42010, ISO/IEC 25010, Nygard ADRs, *Building Evolutionary Architectures*, etc.). The 2026-05-10 catalog round added **iSAQB CPSA-F** as the unifying primary reference — for consistency with the IREB CPRE-FL pattern in re/, and to give the scope a single EU-origin Foundation-Level syllabus that authors and reviewers can anchor on. The pre-existing citations were preserved as supplementary references, since they often go deeper than CPSA-F's foundation-level coverage (e.g., specific patterns from *Release It* or specific format specs like OpenAPI).

@@ -22,7 +22,7 @@ Do **not** use this skill on requirements that lack BUCs — the BUC's primary +
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain BDD patterns (Given-When-Then; Cucumber/Gherkin) and decision-table testing (ISTQB).
+**Methodology** — primary: ISTQB CTFL §4 (Test analysis and design — specification techniques). Full catalog + supplementary references (BDD patterns: Given-When-Then, Cucumber/Gherkin; decision-table testing): `docs/methodology/qa-scope.md`.
 
 Procedure:
 

@@ -27,7 +27,7 @@ Do **not** use this skill for:
 
 ## Skill Execution
 
-**Methodology** — Michael Nygard's ADR format (public domain). Sections in order: Title · Status · Context · Decision · Consequences. Optional sections per Phase 2 default: Alternatives Considered · Decision Drivers · References.
+**Methodology** — primary: iSAQB CPSA-F §3 (Specifying and communicating SWA — architecture decisions). Full catalog + supplementary references (Michael Nygard's ADR format — public domain de-facto standard): `docs/methodology/arch-scope.md`. Sections in order: Title · Status · Context · Decision · Consequences. Optional sections per Phase 2 default: Alternatives Considered · Decision Drivers · References.
 
 Procedure:
 

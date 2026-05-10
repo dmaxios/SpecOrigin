@@ -21,7 +21,7 @@ Do **not** use this skill to define functional requirements as fitness functions
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain *Building Evolutionary Architectures* fitness-function patterns and ISO/IEC 25010 (Software product quality) characteristics. A fitness function has four required parts: a *characteristic* (what quality), a *measurable* (what to observe), a *threshold* (the number), and a *measurement-method* (how the check runs).
+**Methodology** — primary: iSAQB CPSA-F §4 (Software architecture and quality). Full catalog + supplementary references (*Building Evolutionary Architectures*, ISO/IEC 25010 quality characteristics): `docs/methodology/arch-scope.md`. A fitness function has four required parts: a *characteristic* (what quality), a *measurable* (what to observe), a *threshold* (the number), and a *measurement-method* (how the check runs).
 
 Procedure:
 

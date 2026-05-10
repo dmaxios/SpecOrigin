@@ -28,7 +28,7 @@ This skill applies the user's answers; it does **not** rerun structural skills (
 
 ## Skill Execution
 
-**Methodology** — script-first for the application of edits; LLM judgment is reserved for `manual_value` payloads that need reconciling with the artifact's structure (e.g. user provides a textual threshold "fast" instead of a number — the skill rejects, doesn't guess).
+**Methodology** — primary: iSAQB CPSA-F §3 (Specifying and communicating SWA — clarification cycles in architecture work). Full catalog: `docs/methodology/arch-scope.md`. Execution is **script-first** for the application of edits; LLM judgment is reserved for `manual_value` payloads that need reconciling with the artifact's structure (e.g. user provides a textual threshold "fast" instead of a number — the skill rejects, doesn't guess).
 
 Procedure:
 

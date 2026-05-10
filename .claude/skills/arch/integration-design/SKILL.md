@@ -21,7 +21,7 @@ Do **not** use this skill on internal component edges — those are covered by `
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain integration patterns: circuit breaker, retry with exponential backoff, idempotency keys, dead-letter queues, the saga pattern for distributed coordination, the outbox pattern for at-least-once event publishing. Sources: *Release It* / *Enterprise Integration Patterns* foundational concepts; CloudEvents spec for event envelopes.
+**Methodology** — primary: iSAQB CPSA-F §2 (Designing software architecture; integration patterns). Full catalog + supplementary references (*Release It*, Enterprise Integration Patterns, CloudEvents spec): `docs/methodology/arch-scope.md`. Patterns applied: circuit breaker, retry with exponential backoff, idempotency keys, dead-letter queues, the saga pattern for distributed coordination, the outbox pattern for at-least-once event publishing.
 
 Procedure:
 
