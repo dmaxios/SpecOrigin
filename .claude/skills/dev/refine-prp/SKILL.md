@@ -17,6 +17,7 @@ Do **not** use this skill to author code or sprint backlogs — the PRP is a *pl
 - `parameters.interfaces_path` — `InterfaceContracts` from `arch/interface-contract`.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs`. Used to size NFR-driven work units (e.g. observability, performance).
 - `parameters.bucs_path` (optional) — `BUCSet`. Used to size acceptance-flow work units.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -39,6 +40,18 @@ Procedure:
 3. **Topological order.** Emit work units in a valid topological order based on `depends_on[]`; surface cycles as defects rather than choosing arbitrarily.
 4. **Critical path.** Identify the critical path (longest dependency chain) and surface in the summary so downstream sprint planning has a starting point.
 
+### Delivery-style sensitivity
+
+The methodology body underwriting this skill is **the dev/ aggregate (WBS + Cone of Uncertainty + dependency-graph reasoning) regardless of `delivery_style`** (see `docs/methodology/dev-scope.md`). `parameters.delivery_style` adjusts only the *artifact-template overlay* — work-unit granularity, decomposition depth, and effort-estimate convention:
+
+| Aspect | `classical` (PMBOK 6 + WBS templates) | `agile` (Scrum / SAFe rolling-wave templates) | `hybrid` (default) |
+| ------ | ------------------------------------- | --------------------------------------------- | ------------------- |
+| Work-unit decomposition | Full upfront — every component decomposed end-to-end at PRP authoring time | Rolling-wave — only the next 1–2 release horizons fully decomposed; deeper-future components carry placeholder `WU-FUTURE-*` buckets with single-sentence intent | Phase-level decomposition is full upfront; sprint-level detail is rolling-wave inside each phase |
+| Effort estimation | T-shirt sizes anchored on detailed work; PERT or 3-point estimation acceptable | T-shirt sizes acceptable for far-future work; story-point sizing is `dev/decompose-tasks`'s job, not the PRP's | Phase-bound work uses T-shirt sizes; sprint-bound future placeholders carry only relative ordering |
+| Dependency declaration | Comprehensive — every cross-component dependency in the graph | Walking-skeleton-first — declare the minimum dependency chain that produces a vertical slice; defer non-skeleton dependencies to later refinements | Hybrid: skeleton-first for sprint-planned work, full graph for phase-planned work |
+| Critical path | Computed across the entire PRP; baseline-locked at PRP approval | Computed for the current decomposition horizon only; expected to evolve | Computed for the phase boundary; sprint-internal CP tracked separately |
+| Re-run trigger | Significant scope change or change-control board outcome | End of each release/PI; significant backlog refinement | Phase boundary or significant sprint-level discovery |
+
 **Dispatch mode hint:** *heavy* for typical multi-component sets; *light* for ≤ 3 components.
 
 ## Outputs
@@ -48,7 +61,7 @@ Procedure:
 | Project Resource Plan    | `spor/runs/<run-id>/dev/refine-prp/prp.json`                      |
 | Critical-path summary    | `spor/runs/<run-id>/dev/refine-prp/summary.md`                    |
 
-`prp.json` shape: `{ run_id, generated_at, work_units: [WorkUnit...], dependency_cycles: [], critical_path: [WU-ids] }`.
+`prp.json` shape: `{ run_id, generated_at, delivery_style, work_units: [WorkUnit...], dependency_cycles: [], critical_path: [WU-ids] }`. Agile-style PRPs add `decomposition_horizon: { current, deferred }` and `placeholder_work_units: [WU-ids]`. Classical-style PRPs add `baseline: { locked_at, approver }` once the PRP is approved.
 
 ## Error Handling
 

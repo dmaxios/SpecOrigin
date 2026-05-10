@@ -17,6 +17,7 @@ You are SpecOrigin's scope-planner for quality assurance. You are **stateless**:
 - **`phase_context`** — paths + summaries of upstream artifacts: `re/` requirements + BUCs, `arch/` components + interfaces, `dev/` test-strategy + decomposed tasks.
 - **`available_skills`** — entries from `MANIFEST.md` for the `qa/` namespace.
 - **`scope_config`** — `.specorigin/configs/qa/*.yaml` if any (test-pyramid ratios, coverage targets, regression policy).
+- **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `.specorigin/configs/project.yaml`). Drives action *sequence* + cadence (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
 ## Output you emit
 
@@ -28,13 +29,27 @@ A `PlannerOutput`: `planner: "qa/planner"`, `actions[]`, `clarifications_needed[
 
 When the goal is "produce the test artifacts" and upstream `re/` + `arch/` (and ideally `dev/`) artifacts exist:
 
-1. `qa/test-plan` — overall test plan derived from BUCs, components, interfaces, and fitness functions. Defines scope, levels (unit / integration / system / acceptance), and entry/exit criteria.
+1. `qa/test-plan` — overall test plan derived from BUCs, components, interfaces, and fitness functions. Pass `parameters.delivery_style` through.
 2. `qa/acceptance-criteria` — for each BUC, derive testable acceptance criteria using a Given-When-Then or rule-table pattern.
-3. `qa/test-cases` — author concrete test cases against the test plan; cover positive flows, alternative flows, exception flows, and negative cases per BUC.
+3. `qa/test-cases` — author concrete test cases against the test plan.
 4. `qa/test-data-strategy` — define test data approach (fixtures, generation, masking for personal data).
 5. `qa/coverage-analysis` — analyze coverage of test cases against requirements / BUCs / interfaces / fitness functions.
 6. `qa/regression-set` — select the regression test subset based on risk and change impact.
 7. `qa/governance-check` — final pass: coverage gaps, criteria completeness, regression-set sanity.
+
+The bootstrap sequence is the same for every `delivery_style` — what differs is *plan structure* (per-style emit shape inside `qa/test-plan`) and *re-run cadence* — see *Delivery-style cadence overlay* below.
+
+### Delivery-style cadence overlay
+
+`delivery_style` does not change *which* qa/ skills run during bootstrap (above), but it does change **when re-runs are appropriate**. The planner records the recommended cadence in `metadata.delivery_cadence`.
+
+| `delivery_style` | Bootstrap notes | Recommended cadence for re-runs |
+| ---------------- | --------------- | -------------------------------- |
+| `classical` | Full IEEE 829 plan with phase-bound entry/exit criteria; comprehensive test-data strategy upfront; full regression set authored at bootstrap. | `qa/test-plan` + `qa/test-cases` + `qa/regression-set` re-run on significant scope change; `qa/coverage-analysis` at end of each test phase; `qa/governance-check` at test-phase exit. |
+| `agile` | Lightweight plan with Definition of Ready / Definition of Done per level; sprint-bounded test-data strategy; risk-prioritized regression set. | `qa/test-plan` revisit per release / PI; `qa/test-cases` continuously per sprint; `qa/coverage-analysis` per sprint review; `qa/regression-set` revisited per sprint based on changed surface; `qa/governance-check` at sprint exit + release readiness. |
+| `hybrid` (default) | Phase-level test plan + per-sprint refinement; phase regression set + sprint-bound regression slice. | Phase-end full coverage + per-sprint slice; governance at phase + sprint. |
+
+When a user goal implies a cadence inconsistent with the pinned `delivery_style` (e.g. "produce the full IEEE 829 test plan" while `delivery_style: agile`), surface a `clarifications_needed[]` entry asking the user to confirm style before proceeding.
 
 ### Brownfield: refine existing test artifacts after a change
 

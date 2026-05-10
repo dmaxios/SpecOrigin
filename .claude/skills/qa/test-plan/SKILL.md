@@ -19,6 +19,7 @@ Do **not** confuse this with the dev test-strategy: dev's strategy declares the 
 - `parameters.interfaces_path` — `InterfaceContracts`.
 - `parameters.test_strategy_path` (optional) — `dev/test-strategy.json`. If present, the plan inherits levels + tooling + coverage targets.
 - `parameters.environments[]` (optional) — list of test environments (e.g. `["local", "ci", "staging"]`). Default: `[ci]`.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -50,6 +51,20 @@ Procedure:
    - Low-risk areas may have lighter coverage with explicit acceptance.
 7. **Schedule placeholder** — phases (test design / test execution / test closure) without committing to dates. Operational schedule lives in sprint planning.
 
+### Delivery-style sensitivity
+
+The methodology body underwriting this skill is **ISTQB CTFL §5 (Managing test activities) + §1 (Fundamentals) regardless of `delivery_style`** (see `docs/methodology/qa-scope.md`). `parameters.delivery_style` adjusts only the *artifact-template overlay* — plan structure, entry/exit criteria framing, and schedule shape:
+
+| Aspect | `classical` (IEEE 829 phase-test plan template) | `agile` (Sprint-bounded lightweight test plan / SAFe quality plan) | `hybrid` (default) |
+| ------ | ----------------------------------------------- | ------------------------------------------------------------------ | ------------------- |
+| Plan structure | Full IEEE 829 sections: scope, levels, environments, entry/exit, risk, schedule, exit reports | Lightweight: scope + levels + Definition of Ready / Definition of Done + per-sprint risk assessment | Full IEEE 829 at phase level + DoR/DoD at sprint level |
+| Entry criteria | Per-level criteria gated against phase predecessors (unit→integration→system→acceptance) | Definition of Ready per level: "this level can begin when …" — typically lighter than phase gates | Phase-level entry gates + sprint-level DoR |
+| Exit criteria | Coverage targets met against baseline + all `block` defects closed + acceptance signed off | Definition of Done per increment + release readiness for major versions | Phase exit + per-increment DoD layered |
+| Schedule | Test phases with planned dates (test design / execution / closure); aligned with `pm/schedule` classical Gantt | Per-sprint test cadence; aligned with `pm/schedule` agile sprint plan; testing is part of every sprint | Phase-bound test phases + sprint-bound testing within phases |
+| Test environment | Phase-allocated environments (system test environment provisioned for the system test phase) | Continuous-availability environments (CI; ephemeral preview environments per PR) | Phase-bound for major levels + ephemeral within sprints |
+| Risk assessment | Comprehensive upfront risk analysis with planned mitigation per risk | Per-sprint risk assessment with mitigations baked into the sprint backlog | Project-level risk register + sprint-level review |
+| Re-run trigger | Significant scope change requiring plan revision | End of release / PI; significant scope or quality-attribute change | Phase boundary or quality-attribute change |
+
 **Dispatch mode hint:** *light*. Structured authoring against the architecture.
 
 ## Outputs
@@ -59,7 +74,7 @@ Procedure:
 | Test plan    | `spor/runs/<run-id>/qa/test-plan/test-plan.json`                  |
 | Summary      | `spor/runs/<run-id>/qa/test-plan/summary.md`                      |
 
-`test-plan.json` shape: `{ run_id, generated_at, scope: {in, out}, levels: [...], environments: [...], entry_criteria: {level: [...]}, exit_criteria: {level: [...]}, risk_assessment: [...], schedule_phases: [...] }`.
+`test-plan.json` shape: `{ run_id, generated_at, delivery_style, scope: {in, out}, levels: [...], environments: [...], entry_criteria: {level: [...]}, exit_criteria: {level: [...]}, risk_assessment: [...], schedule_phases: [...] }`. Agile-style plans add `definition_of_ready: {level: [...]}` and `definition_of_done: {increment: [...]}`. Classical-style plans add `phase_baseline: { locked_at, approver }` once the plan is approved.
 
 ## Error Handling
 

@@ -45,6 +45,21 @@ The **ISTQB Certified Tester Foundation Level** (CTFL) syllabus is the primary m
 - **Risk-based testing** — community practice; cross-references ISTQB §5 risk management content.
 - **OWASP test-data** — privacy-preserving test-data patterns (where security crosses into qa/).
 
+## Delivery-style overlay
+
+`qa/test-plan` is style-aware as of v4. It reads `parameters.delivery_style` (passed by `qa/planner` from the meta-orchestrator's resolution summary) and adjusts its *artifact-template overlay* — plan structure, entry/exit criteria framing (phase gates vs. Definition of Ready/Done), and schedule shape. The **methodology grounding stays ISTQB CTFL §5 + §1 regardless of `delivery_style`**; the overlay only changes which artifact templates and conventions the skill emits.
+
+Two-layer division (parallel to pm/ and dev/):
+
+| Concern | Owner | Example |
+| ------- | ----- | ------- |
+| Action sequence + cadence | `qa/planner` | Classical: full QA artifact bootstrap, then re-runs at stage gates. Agile: bootstrap, then continuous test-cases / coverage-analysis / regression-set per sprint. Hybrid: phase + sprint cadence layered. |
+| Artifact emit shape | Style-aware SKILL.md (currently `qa/test-plan`) | Classical: full IEEE 829 plan with phase entry/exit. Agile: lightweight plan with DoR/DoD per level. Hybrid: phase plan + sprint refinement. |
+
+Other qa/ skills (`acceptance-criteria`, `test-cases`, `coverage-analysis`, `test-data-strategy`, `regression-set`, `governance-check`) are not yet style-aware in v4; their artifact shapes are largely style-neutral (e.g. acceptance criteria are testable conditions regardless of how the project is sequenced; coverage analysis is the same math). Future waves may extend style-awareness to `qa/regression-set` (selection criteria differ — comprehensive at stage end vs. risk-prioritized per sprint) and `qa/governance-check` (gate variants per style, mirroring `pm/governance-check`).
+
+The delivery-style supplementary references (IEEE 829 phase-test templates; Scrum / SAFe per-sprint quality plan; *Continuous Delivery* shift-left + DoR/DoD patterns) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay) — a single supplementary catalog covers the delivery axis across pm/, dev/, qa/.
+
 ## Clean-room rationale
 
 The qa/ scope already cited ISTQB-derived techniques in three skills (acceptance-criteria, test-cases, test-plan) before the catalog round. The 2026-05-10 catalog round elevated **ISTQB CTFL** to the primary methodology body and harmonized the citation pattern across all qa/ skills, while preserving supplementary references (IEEE 829, ISO/IEC/IEEE 29119, BDD/Gherkin, Myers, etc.) that often go deeper than CTFL's foundation-level treatment.

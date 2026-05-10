@@ -18,6 +18,7 @@ Do **not** use this skill to author code or detailed test cases. Tasks are *impe
 - `parameters.component_set_path` — `ComponentSet` (for cross-reference of component responsibilities).
 - `parameters.interfaces_path` — `InterfaceContracts` (tasks often map 1:1 with contracts).
 - `parameters.target_granularity` (optional) — `coarse | fine`. Default `fine` (≤ 1-day tasks). `coarse` produces ≤ 3-day tasks for early-stage planning.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -42,6 +43,19 @@ Procedure:
    - `tags[]` — `frontend | backend | data | infra | docs | test` (test tasks here are *test infrastructure*; concrete test cases are `qa/test-cases`).
 3. **Anti-decomposition guard.** When a single work unit produces > 12 tasks at fine granularity, surface a clarification — likely the work unit is too large at the PRP level and should be split there, not over-decomposed here.
 
+### Delivery-style sensitivity
+
+The methodology body underwriting this skill is **the dev/ aggregate (INVEST + standard story-decomposition patterns) regardless of `delivery_style`** (see `docs/methodology/dev-scope.md`). `parameters.delivery_style` adjusts only the *artifact-template overlay* — task shape, decomposition axis, and effort-hint convention:
+
+| Aspect | `classical` (PMBOK 6 + WBS-task templates) | `agile` (INVEST stories + vertical slicing) | `hybrid` (default) |
+| ------ | ------------------------------------------ | ------------------------------------------- | ------------------- |
+| Task shape | Deliverable-centric — each task produces a portion of a deliverable; phase-bound | INVEST user stories — each story is independently shippable, testable, valuable, sized, … | Phase tasks at boundaries + INVEST stories within phases |
+| Decomposition axis | Per work unit, decomposed by deliverable component (UI piece, service piece, doc piece) | Per work unit, vertically sliced — each story spans frontend → backend → data → tests | Vertical slicing within each phase; task-level horizontal where phases require |
+| Effort hint | Hours/days against a baseline schedule (`≤2h | ≤1d | ≤3d`); critical for EVM tracking | Story points (relative sizing); no hour estimate at this level — capacity is sprint-bound | Hours for phase-baseline tasks; story points for sprint-bound stories |
+| Acceptance | Per-task acceptance bullet list (deliverable-shaped: "endpoint returns 200/404 with body X") | User-visible outcomes (Given-When-Then or behavior assertions); cross-references `qa/acceptance-criteria` | Both: deliverable-shaped for phase tasks, user-visible for sprint stories |
+| Anti-decomposition guard | > 12 tasks/WU at fine granularity → split the WU at PRP level | > 8 stories/WU at fine granularity → split the WU at PRP level (smaller threshold; agile favors smaller batches) | Use the relevant threshold per task/story type |
+| `tags[]` semantics | Tag by SDLC phase (design / implement / test / document) | Tag by skill (frontend / backend / data / test / docs) on each story; phase-tags meaningless | Mix: phase-tags on phase tasks; skill-tags on sprint stories |
+
 **Dispatch mode hint:** *heavy* on PRPs with > 8 work units (each work unit gets its own decomposition). Parallel replicas (one per work unit) pay off.
 
 ## Outputs
@@ -51,7 +65,7 @@ Procedure:
 | Task list      | `spor/runs/<run-id>/dev/decompose-tasks/tasks.json`           |
 | Summary        | `spor/runs/<run-id>/dev/decompose-tasks/summary.md`           |
 
-`tasks.json` shape: `{ run_id, generated_at, tasks: [Task...], unbalanced_work_units: [WU-ids that exceeded fine-granularity threshold] }`.
+`tasks.json` shape: `{ run_id, generated_at, delivery_style, tasks: [Task...], unbalanced_work_units: [WU-ids that exceeded fine-granularity threshold] }`. Agile-style outputs add `story_point_scale: [...]` (e.g. modified Fibonacci: 1, 2, 3, 5, 8, 13) when story-point estimation is used.
 
 ## Error Handling
 

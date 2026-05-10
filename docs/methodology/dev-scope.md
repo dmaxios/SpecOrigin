@@ -86,6 +86,19 @@ The dev/ scope shares references with several other scopes, recorded here once a
 - **IPMA ICB 4.0** (pm-scope) — `dev/refine-prp` and `dev/decompose-tasks` cross with §4.13 (Time) and §4.7 (Project structures).
 - **OWASP family** (sec-scope) — `dev/dependency-policy` and `dev/coding-standard` cross with sec-scope for supply-chain and secure-coding aspects.
 
+## Delivery-style overlay
+
+Three dev/ skills are style-aware as of v4: `dev/refine-prp`, `dev/decompose-tasks`, `dev/test-strategy`. They read `parameters.delivery_style` (passed by `dev/planner` from the meta-orchestrator's resolution summary) and adjust their *artifact-template overlay* — work-unit granularity, decomposition shape, and test-strategy sequencing. The **methodology grounding stays the dev/ aggregate (Clean Code + Refactoring + ISO/IEC 25010 + ISTQB CTFL principles + …) regardless of `delivery_style`**; the overlay only changes which artifact templates and conventions each skill emits.
+
+Two-layer division (parallel to pm/):
+
+| Concern | Owner | Example |
+| ------- | ----- | ------- |
+| Action sequence + cadence | `dev/planner` | Classical: full PRP + decomposed-tasks at bootstrap, locked baseline. Agile: walking-skeleton PRP + per-sprint backlog refinement. Hybrid: phase PRP + per-sprint refinement inside phase. |
+| Artifact emit shape | Style-aware SKILL.md | Classical `dev/decompose-tasks`: deliverable-centric tasks, hour estimates. Agile: INVEST stories with story-point estimation. Hybrid: phase tasks + sprint stories layered. |
+
+The delivery-style supplementary references (PMBOK 6 WBS templates; Scrum / SAFe rolling-wave templates; INVEST + vertical slicing patterns; *Continuous Delivery* shift-left patterns; IEEE 829 phase-test templates) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay) — a single supplementary catalog covers the delivery axis across pm/, dev/, qa/.
+
 ## Clean-room rationale
 
 The dev/ scope's references were already grounded in canonical public-domain sources (Clean Code, Refactoring, language style guides, OpenTelemetry, SemVer, RFC 7807, OWASP, etc.) before the catalog round. The 2026-05-10 round consolidated the per-skill citation lists into this catalog and updated the SKILL.md files to the thin-inline + cross-link pattern, with no behavioral changes.
