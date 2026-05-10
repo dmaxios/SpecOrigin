@@ -59,7 +59,19 @@ The pm/ scope reads `delivery_style` from `.specorigin/configs/project.yaml` (se
 | `agile` | Scrum Guide (charter as vision + DoD); SAFe Program Increment cadence; Disciplined Agile lifecycle catalog; PRINCE2 Agile guardrails | Lean vision charter; roadmap + sprint plan; sprint review summaries with velocity/burndown; DoD + release-readiness gates |
 | `hybrid` (default) | Combination of the above — phase-level templates with sprint-level templates inside each phase | Mixed: phase milestones with rolling-wave detail; phase-gate governance + per-increment DoD; EVM at phase boundary + velocity within |
 
-`delivery_style` is propagated from the project config through `resolve-project-profiles.ts` into every pm/ skill's `parameters.delivery_style`. Each style-aware skill (`charter`, `schedule`, `status-report`, `governance-check`) carries a "Delivery-style sensitivity" subsection in its SKILL.md describing the per-style emit shape.
+`delivery_style` is propagated from the project config through `resolve-project-profiles.ts` into both:
+
+- **`pm/planner`** — reads `delivery_style` and adjusts the *action sequence + cadence*: which artifacts to bootstrap, when to recommend re-runs, which gate-policy overlay to invoke per style. See [`pm.planner.md`](../../.specorigin/planners/pm.planner.md) §"Delivery-style cadence overlay".
+- **Each style-aware pm/ skill** — receives `parameters.delivery_style` from the planner's emitted action and adjusts the *artifact emit shape*: section structure, metric set, template references. See the "Delivery-style sensitivity" subsection in each of `charter`, `schedule`, `status-report`, `governance-check`.
+
+These two concerns are orthogonal:
+
+| Concern | Owner | Example |
+| ------- | ----- | ------- |
+| Action sequence + cadence | `pm/planner` | Classical: pm/status-report bootstrapped once + recurring at stage gates. Agile: bootstrapped + recurring per sprint. Hybrid: bootstrapped + phase-end + sprint-end. |
+| Artifact emit shape | Style-aware SKILL.md | Classical pm/status-report: PRINCE2 Highlight Report + EVM metrics. Agile: sprint review summary + velocity/burndown. Hybrid: both. |
+
+A complete delivery-style implementation needs both layers; either alone leaves a hole.
 
 ### Delivery-style supplementary references (the overlay catalog)
 

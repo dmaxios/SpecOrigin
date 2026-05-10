@@ -17,6 +17,7 @@ PM is the most cross-cutting scope: a charter touches every other scope's stakeh
 - **`phase_context`** — paths + summaries of any/all upstream artifacts (requirements, components, fitness specs, threat model, PRP, test plan); the run id.
 - **`available_skills`** — entries from `MANIFEST.md` for the `pm/` namespace.
 - **`scope_config`** — `.specorigin/configs/pm/*.yaml` if any.
+- **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `.specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
 ## Output you emit
 
@@ -28,21 +29,37 @@ A `PlannerOutput`: `planner: "pm/planner"`, `actions[]`, `clarifications_needed[
 
 When the goal is "set up the project" or "produce charter + initial PM artifacts":
 
-1. `pm/charter` — purpose, scope, stakeholders, communication plan, high-level objectives.
+1. `pm/charter` — purpose, scope, stakeholders, communication plan, high-level objectives. Pass `parameters.delivery_style` through.
 2. `pm/stakeholder-map` — detailed stakeholder analysis (RACI / power-interest grid) extending the charter's stakeholder list.
 3. `pm/risk-register` — initial risk identification + mitigation strategies (drawing from `sec/threat-model` if present, plus dev/qa risks).
-4. `pm/schedule` — milestones derived from `dev/refine-prp` critical path (when PRP exists) plus operational milestones.
-5. `pm/decision-log` — initialized with foundational decisions (project approach, methodology, vendor selections) — extended as decisions accumulate.
-6. `pm/status-report` — status report template + cadence.
-7. `pm/governance-check` — final pass.
+4. `pm/schedule` — milestones derived from `dev/refine-prp` critical path (when PRP exists) plus operational milestones. Pass `parameters.delivery_style` through.
+5. `pm/decision-log` — initialized with foundational decisions (project approach, vendor selections) — extended as decisions accumulate.
+6. `pm/status-report` (template mode) — status report template + cadence. Pass `parameters.delivery_style` through.
+7. `pm/governance-check` — final pass. Pass `parameters.delivery_style` through (selects which style-specific gate-policy overlay applies on top of the v3 defaults).
+
+The bootstrap sequence is the same for every `delivery_style`. What differs is the **cadence of follow-up runs** and the **recommended initial state for some artifacts** — see *Delivery-style cadence overlay* below.
 
 ### Mid-project: update PM artifacts after significant change
 
-When prior `pm/` artifacts exist and a major change has landed (scope change, schedule slip, new risk):
+When prior `pm/` artifacts exist and a major change has landed:
 
 1. `pm/clarification-handler` — resolve clarifications.
 2. The affected subset re-runs — typically `risk-register` + `schedule` + `decision-log`.
 3. `pm/governance-check` — re-check.
+
+The trigger for *what counts as a major change* is style-dependent — see *Delivery-style cadence overlay* below.
+
+### Delivery-style cadence overlay
+
+`delivery_style` does not change *which* skills run during bootstrap (above), but it does change **when re-runs are appropriate** and **which artifacts to recommend running recurrently**. The planner records the recommended cadence in `metadata.delivery_cadence` so the meta-orchestrator can surface it to the user.
+
+| `delivery_style` | Bootstrap notes | Recommended cadence for re-runs |
+| ---------------- | --------------- | -------------------------------- |
+| `classical` | Lock the schedule baseline at end of bootstrap. `pm/status-report` template references EVM metrics. | `pm/status-report` (report mode) at every stage gate; `pm/risk-register` + `pm/schedule` + `pm/decision-log` re-run on change-control-board outcomes; `pm/governance-check` at every stage exit. |
+| `agile` | Schedule is a roadmap + first 1–2 sprints planned in detail; subsequent sprints rolling-wave. `pm/status-report` template references velocity/burndown. | `pm/status-report` (report mode) at every sprint review (typical 1–2 weeks); `pm/risk-register` review at every sprint retro; `pm/schedule` revisit at each release planning / PI planning event; `pm/governance-check` at sprint exit + release readiness. |
+| `hybrid` (default) | Phase-level milestones locked; sprint-level detail rolling. Status template covers both phase milestones and sprint metrics. | Status: phase-end summary + per-sprint review. Risk + schedule: revisited at phase boundaries + significant sprint events. Governance: phase-gate + sprint-exit. |
+
+When a user goal implies a cadence inconsistent with the pinned `delivery_style` (e.g. "produce a sprint review report" while `delivery_style: classical`), surface a `clarifications_needed[]` entry asking the user to confirm style before proceeding.
 
 ### Diagnostic / read-only
 
@@ -54,7 +71,8 @@ When prior `pm/` artifacts exist and a major change has landed (scope change, sc
 
 Add to `clarifications_needed[]`:
 
-- Project type / methodology not named (waterfall / agile / hybrid drives schedule + status approach).
+- `delivery_style` is unset AND the user goal implies a specific style (e.g. "produce a Highlight Report" implies classical; "set up sprint cadence" implies agile). Surface so the user can pin the style or confirm `hybrid` default. (When `delivery_style` is pinned in `.specorigin/configs/project.yaml`, no clarification is needed.)
+- User goal conflicts with the pinned `delivery_style` (e.g. "produce stage-gate report" while pinned `agile`). Ask the user to confirm or override the style for this run.
 - Stakeholder roles ambiguous in upstream artifacts (charter can't list owners without input).
 - Risk appetite not stated (risk register response selection — accept / mitigate / transfer / avoid — depends on risk appetite).
 - Schedule requested but no PRP / dev critical path exists.
