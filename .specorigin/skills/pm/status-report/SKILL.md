@@ -74,9 +74,9 @@ Produce a concrete status report against the template:
 
 ### Delivery-style sensitivity
 
-`parameters.delivery_style` selects the report shape and metric set. The ten template sections are populated for every style; specific section content shifts:
+The methodology body underwriting this skill is **IPMA ICB 4.0 §4.10 (Plan and control) + §4.14 (Resources) regardless of `delivery_style`** (see `docs/methodology/pm-scope.md`). `parameters.delivery_style` adjusts only the *artifact-template overlay* — report shape, metric set, and reporting cadence — by selecting from the per-style template references catalogued in `docs/methodology/pm-scope.md#delivery-style-overlay`. The ten template sections are populated for every style; specific section content shifts:
 
-| Section | `classical` (PRINCE2 Highlight + EVM) | `agile` (Sprint review / SAFe PI report) | `hybrid` (default) |
+| Section | `classical` (PRINCE2 Highlight Report + EVM templates) | `agile` (Sprint review / SAFe PI report templates) | `hybrid` (default) |
 | ------- | ------------------------------------- | ----------------------------------------- | ------------------- |
 | Overall status | R/A/G against baseline (CPI/SPI variance) | R/A/G against current sprint goal + release goal | R/A/G against phase milestone + sprint goal |
 | Progress vs. milestones | Milestone variance vs. baseline; EVM (PV, EV, AC, CPI, SPI) | Sprint goal completion %; release-burndown; velocity trend | Phase milestone variance + current sprint summary |

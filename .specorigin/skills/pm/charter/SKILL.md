@@ -44,9 +44,9 @@ Procedure:
 
 ### Delivery-style sensitivity
 
-`parameters.delivery_style` adjusts the charter's emit shape. The ten sections above are populated for every style; their *form* differs:
+The methodology body underwriting this skill is **IPMA ICB 4.0 §4.7 + §4.8 regardless of `delivery_style`** (see `docs/methodology/pm-scope.md`). `parameters.delivery_style` adjusts only the *artifact-template overlay* — what shape the charter takes — by selecting from the per-style template references catalogued in `docs/methodology/pm-scope.md#delivery-style-overlay`. The ten sections above are populated for every style; their form differs:
 
-| Section | `classical` (PRINCE2/PMBOK) | `agile` (Scrum/SAFe) | `hybrid` (default) |
+| Section | `classical` (PRINCE2 PID + PMBOK templates) | `agile` (Scrum / SAFe templates) | `hybrid` (default) |
 | ------- | --------------------------- | --------------------- | ------------------- |
 | Purpose | Business-case-anchored; cites benefits/cost ratio if known | Vision statement + problem statement | Combined business case + vision narrative |
 | Scope | In/out/future as PID-style scope baseline; change-control gates implied | MVP scope + deferred-to-future cuts; change is expected, not gated | High-level scope baseline with phase-internal flexibility |

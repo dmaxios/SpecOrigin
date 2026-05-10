@@ -47,9 +47,9 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 ### Delivery-style sensitivity
 
-`parameters.delivery_style` selects which additional policies apply on top of the v3 defaults above (which apply to every style):
+The methodology body underwriting this skill is **IPMA ICB 4.0 §5.5 (Governance, structures and processes) regardless of `delivery_style`** (see `docs/methodology/pm-scope.md`). `parameters.delivery_style` adjusts only which *gate-policy overlay* applies on top of the v3 defaults above (which apply to every style) — selecting from the per-style template references catalogued in `docs/methodology/pm-scope.md#delivery-style-overlay`.
 
-**Classical** (PRINCE2 / PMBOK stage gates):
+**Classical** (PRINCE2 / PMBOK stage-gate template overlay):
 
 | Policy id              | Severity | Check                                                                                                |
 | ---------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
@@ -57,7 +57,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 | `GP-C-STAGE-GATES`     | block    | Schedule defines explicit stage-gate milestones (e.g. design review, build complete, UAT pass).       |
 | `GP-C-EVM-READY`       | warn     | Status-report template includes EVM metrics (PV/EV/AC/CPI/SPI) when `delivery_style: classical`.      |
 
-**Agile** (Scrum / SAFe / Disciplined Agile):
+**Agile** (Scrum / SAFe / Disciplined Agile template overlay):
 
 | Policy id              | Severity | Check                                                                                                |
 | ---------------------- | -------- | ---------------------------------------------------------------------------------------------------- |

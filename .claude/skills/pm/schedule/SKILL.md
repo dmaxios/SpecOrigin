@@ -50,9 +50,9 @@ Procedure:
 
 ### Delivery-style sensitivity
 
-`parameters.delivery_style` selects the schedule's visualization and granularity. The same milestone set is computed for every style; representation differs:
+The methodology body underwriting this skill is **IPMA ICB 4.0 §4.13 (Time) regardless of `delivery_style`** (see `docs/methodology/pm-scope.md`). `parameters.delivery_style` adjusts only the *artifact-template overlay* — visualization, granularity, and cadence — by selecting from the per-style template references catalogued in `docs/methodology/pm-scope.md#delivery-style-overlay`. The same milestone set is computed for every style; representation differs:
 
-| Aspect | `classical` (PRINCE2/PMBOK) | `agile` (Scrum/SAFe) | `hybrid` (default) |
+| Aspect | `classical` (PRINCE2 / PMBOK + CPM/CCPM templates) | `agile` (Scrum / SAFe roadmap + sprint plan) | `hybrid` (default) |
 | ------ | --------------------------- | --------------------- | ------------------- |
 | Primary representation | WBS + Gantt + Critical Path Method | Roadmap (themes/epics/timeboxes) + sprint plan + initial backlog estimate | Phase-level milestones with rolling-wave detail inside each phase |
 | Time granularity | Days/weeks per work unit | Sprint-length increments (default 2 weeks; configurable per release-train) | Phase-level dates fixed; sprint-level adaptive |
