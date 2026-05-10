@@ -24,7 +24,7 @@ Do **not** use this skill to author visual designs (colors, typography, exact sp
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain interaction-design patterns: Nielsen's 10 usability heuristics (visibility of system status, match between system and real world, user control, consistency, error prevention, recognition over recall, flexibility, aesthetic & minimalist design, error recovery, help & documentation); Norman's *The Design of Everyday Things* affordance / signifier / feedback model.
+**Methodology** — primary: UXQB CPUX-F §4 (Designing the user interaction). Full catalog + supplementary references (Nielsen's 10 usability heuristics; Norman *The Design of Everyday Things* — affordance/signifier/feedback model): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

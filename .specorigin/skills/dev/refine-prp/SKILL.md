@@ -23,7 +23,7 @@ Do **not** use this skill to author code or sprint backlogs — the PRP is a *pl
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain work-decomposition patterns: WBS (Work Breakdown Structure), Cone of Uncertainty for estimates, dependency graph reasoning. The PRP is component-anchored: each component's responsibility maps to one or more work units.
+**Methodology** — primary references: WBS (Work Breakdown Structure); Cone of Uncertainty; dependency-graph reasoning. Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/). The PRP is component-anchored: each component's responsibility maps to one or more work units.
 
 Procedure:
 

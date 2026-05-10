@@ -21,7 +21,7 @@ Do **not** use this skill to actually conduct research (that's an operational ta
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain user-research patterns: ISO 9241-210 *understand context* phase, qualitative + quantitative method taxonomies (Sharon Bowman's *Right Research, Right Method* matrix; Nielsen Norman Group method library descriptions).
+**Methodology** — primary: UXQB CPUX-F §2 (Understanding the context of use). Full catalog + supplementary references (ISO 9241-210 *understand context* phase; Sharon Bowman *Right Research, Right Method* matrix; Nielsen Norman Group method library): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

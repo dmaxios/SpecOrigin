@@ -21,7 +21,7 @@ Do **not** use this skill to author actual logging/metrics code — that's downs
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain observability practices: structured logging conventions, OpenTelemetry semantic conventions, USE/RED method (Brendan Gregg / Tom Wilkie), three-pillar model (logs / metrics / traces).
+**Methodology** — primary references: OpenTelemetry semantic conventions; Google SRE Book (logs/metrics/traces; SLI/SLO/SLA); USE method (Brendan Gregg) and RED method (Tom Wilkie). Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/).
 
 Procedure:
 

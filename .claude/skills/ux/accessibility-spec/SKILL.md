@@ -22,7 +22,7 @@ Do **not** use this skill to audit a running system — that's an operational ac
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain WCAG 2.x success criteria (W3C); ATAG (Authoring Tool Accessibility Guidelines); WAI-ARIA semantic conventions.
+**Methodology** — primary: UXQB CPUX-F §3 (Specifying user requirements with accessibility) + WCAG 2.x success criteria (W3C). Full catalog + supplementary references (ATAG, WAI-ARIA, EAA): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

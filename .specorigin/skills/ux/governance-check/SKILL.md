@@ -29,7 +29,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 ## Skill Execution
 
-**Methodology** — script-first. Every check is a deterministic predicate.
+**Methodology** — primary: UXQB CPUX-F §6 (Conducting usability evaluation — gate concept on evaluation results). Full catalog: `docs/methodology/ux-scope.md`. Execution is **script-first**: every check is a deterministic predicate.
 
 ### v3 default policies
 

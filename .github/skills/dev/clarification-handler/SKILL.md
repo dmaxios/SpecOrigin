@@ -22,7 +22,7 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
 
 ## Skill Execution
 
-**Methodology** — script-first for the application of edits; LLM judgment is reserved for `manual_value` payloads that need reconciling with the artifact's structure (e.g. user provides a textual cadence instead of a duration — the skill rejects with a request for a concrete time bound).
+**Methodology** — *(no single Foundation-Level body; aggregate-citation approach for dev/)*. Full catalog: `docs/methodology/dev-scope.md`. Execution is **script-first** for the application of edits; LLM judgment is reserved for `manual_value` payloads that need reconciling with the artifact's structure (e.g. user provides a textual cadence instead of a duration — the skill rejects with a request for a concrete time bound).
 
 Procedure:
 

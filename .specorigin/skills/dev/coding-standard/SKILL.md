@@ -24,7 +24,7 @@ Do **not** use this skill to author build/CI configs (separate concern) or to en
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain language-community style guides (PEP 8 for Python; TypeScript's official style guide; rustfmt's rationale; Effective Java patterns; etc.) and ISO/IEC 25010 maintainability characteristics. Adopt the established standard for each language; deviations require a per-deviation rationale.
+**Methodology** — primary references: language-community style guides (PEP 8 / Effective Java / TypeScript Deep Dive / rustfmt rationale) + ISO/IEC 25010 maintainability characteristics. Full catalog: `docs/methodology/dev-scope.md` (dev/ uses an aggregate-citation approach — no single Foundation-Level body). Adopt the established standard for each language; deviations require a per-deviation rationale.
 
 Procedure:
 

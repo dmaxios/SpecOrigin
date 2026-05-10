@@ -28,7 +28,7 @@ Do **not** use this skill for architectural decisions (those are `arch/decision-
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain decision-log patterns: ADR-style structured records adapted for project decisions; "decision velocity" tracking from agile retrospectives.
+**Methodology** — primary: IPMA ICB 4.0 §4.5 (Leadership) + §5.1 (Strategy). Full catalog + supplementary references (ADR-style structured records adapted for project decisions; "decision velocity" tracking from agile retrospectives): `docs/methodology/pm-scope.md`.
 
 Procedure:
 

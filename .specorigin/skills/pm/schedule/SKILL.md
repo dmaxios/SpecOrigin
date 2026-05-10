@@ -23,7 +23,7 @@ Do **not** use this skill for sprint-level planning (operational PM tooling), fo
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain scheduling patterns: PMBOK schedule management; Critical Path Method (CPM); Critical Chain Project Management (Goldratt) for buffer sizing; agile rolling-wave planning for early-stage uncertainty.
+**Methodology** — primary: IPMA ICB 4.0 §4.13 (Time). Full catalog + supplementary references (PMBOK schedule management; Critical Path Method; Critical Chain Project Management; agile rolling-wave planning): `docs/methodology/pm-scope.md`.
 
 Procedure:
 

@@ -27,7 +27,7 @@ For `scope: report`:
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain status-report patterns: traffic-light reporting (R/A/G); "what we said we'd do, what we did, what's next" structure; risk-and-issue forward-looking discipline.
+**Methodology** — primary: IPMA ICB 4.0 §4.10 (Plan and control) + §4.14 (Resources). Full catalog + supplementary references (PRINCE2 highlight-report template; traffic-light reporting R/A/G; "what we said we'd do, what we did, what's next" structure): `docs/methodology/pm-scope.md`.
 
 ### Template mode
 

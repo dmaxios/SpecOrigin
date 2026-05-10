@@ -1,0 +1,56 @@
+# `pm/` scope methodology
+
+## Primary methodology body — IPMA ICB 4.0
+
+The **IPMA Individual Competence Baseline 4.0** (ICB 4.0) is the primary methodology reference for the `pm/` scope, paired with the **IPMA Level D (Certified Project Management Associate / CPMA)** Foundation-Level certification frame.
+
+### Why IPMA ICB 4.0
+
+- **Purpose-built for project management.** International Project Management Association is a federation of national PM bodies (German GPM, Austrian pma, Swiss spm, French AFITEP, etc.).
+- **EU/Swiss origin.** IPMA is headquartered in Zurich; aligns with the EU-leaning industry profiles already shipped (`fintech-eu`, `medical-software-de`, `energy-software-de`).
+- **Open competence baseline.** ICB 4.0's structure and 28 competence elements are widely published; the certifications are commercial but the reference frame is openly accessible.
+- **Competence-based, not method-prescriptive.** ICB describes what a project manager needs to know, do, and demonstrate; it does not prescribe a single process. This pairs well with SpecOrigin's tenet of being runtime-neutral: skills capture *what* a charter / risk-register / status-report should contain, not *which* corporate methodology produces it.
+- **Same Foundation-Level pattern as IREB / iSAQB / ISTQB / UXQB.** Level D (CPMA) is the entry-level certification; consistent with the EU-origin Foundation-Level pattern adopted across SpecOrigin scopes.
+
+### ICB 4.0 structure
+
+ICB 4.0 organizes 28 competence elements across three domains:
+
+| Domain | Elements | pm/ skills it underwrites |
+| ------ | -------- | ------------------------- |
+| **Perspective** (5) | Strategy, Governance/structures/processes, Compliance, Power and interest, Culture and values | charter, decision-log, governance-check, stakeholder-map |
+| **People** (10) | Self-reflection/management, Personal integrity, Personal communication, Relationships and engagement, Leadership, Teamwork, Conflict and crisis, Resourcefulness, Negotiation, Results orientation | stakeholder-map (engagement aspects), status-report (communication) |
+| **Practice** (13) | Project design, Requirements/objectives, Scope, Time, Organisation/information, Quality, Finance, Resources, Procurement, Plan and control, Risk and opportunity, Stakeholders, Change and transformation | charter, schedule, risk-register, status-report, decision-log, governance-check |
+
+## Per-skill mapping
+
+| Skill | Primary citation | Supplementary references |
+| ----- | ---------------- | ------------------------- |
+| `pm/charter` | IPMA ICB 4.0 §4.7 (Project structures) + §4.8 (Goals, objectives, benefits) | PRINCE2 (Project Initiation Document template); PMBOK Guide (charter chapter); agile project-charter pattern (Lean PM, modern hybrid) |
+| `pm/stakeholder-map` | IPMA ICB 4.0 §4.6 (Power and interest) + People-domain elements | Mitchell-Agle-Wood salience model (power × legitimacy × urgency); Mendelow power-interest grid; RACI / RASCI / DACI matrices |
+| `pm/risk-register` | IPMA ICB 4.0 §4.11 (Risk and opportunity) | PMBOK risk-management chapter; ISO 31000 risk-management standard; the four mitigation strategies (avoid/transfer/mitigate/accept) |
+| `pm/schedule` | IPMA ICB 4.0 §4.13 (Time) | PMBOK schedule management; Critical Path Method (CPM); Critical Chain (Goldratt) for buffer sizing; agile rolling-wave planning |
+| `pm/decision-log` | IPMA ICB 4.0 §4.5 (Leadership) + §5.1 (Strategy) | ADR-style structured records (Nygard) adapted for project decisions; "decision velocity" tracking from agile retrospectives |
+| `pm/status-report` | IPMA ICB 4.0 §4.10 (Plan and control) + §4.14 (Resources) | PRINCE2 highlight-report template; traffic-light reporting (R/A/G); "what we said we'd do, what we did, what's next" structure |
+| `pm/governance-check` | IPMA ICB 4.0 §5.5 (Governance, structures and processes) | configurable policy gates per `configs/pm/governance.yaml` |
+| `pm/clarification-handler` | (process-level; no specific element) | (no methodology body needed) |
+
+## Supplementary reference catalog
+
+- **PRINCE2** (PRojects IN Controlled Environments, AXELOS) — UK-origin, process-prescriptive method. Provides explicit artifact templates: Project Initiation Document (PID), Project Plan, Risk Register, Daily Log, Lessons Log, Highlight Report, End Stage Report. These templates align tightly with pm/ skill outputs and are the practical reference when authoring concrete artifacts.
+- **PMBOK Guide** (Project Management Body of Knowledge, PMI) — US-origin, framework-based. Earlier editions (6th and prior) used 10 Knowledge Areas + 5 Process Groups; PMBOK 7 reorganized around 12 Principles + 8 Performance Domains. Globally dominant; useful for cross-reference and US/Asia readability.
+- **ISO 21500** (Guidance on project management) and **ISO 21502** (Guidance on project, programme and portfolio management) — international standards harmonized with both ICB and PMBOK. Supplementary for organizations that need ISO-aligned references.
+- **PRINCE2 Agile** — extension of PRINCE2 for agile environments; useful when pm/ skills are applied to agile-method projects.
+- **DSDM Atern / Disciplined Agile** — agile-method frameworks for projects whose lifecycle is sprint-based; cross-reference for status-report cadence.
+- **ISO 31000** (Risk management — Guidelines) — international risk-management standard; complements ICB §4.11.
+- **Mitchell-Agle-Wood salience model** (1997) — public-domain stakeholder-classification framework (power × legitimacy × urgency).
+- **Mendelow power-interest grid** — public-domain stakeholder-prioritization tool.
+- **Critical Path Method (CPM)** and **Critical Chain Project Management (Goldratt)** — public-domain scheduling methods.
+
+## Clean-room rationale
+
+Selected after a follow-up discussion that asked whether IPMA might be a better fit than the originally-considered PRINCE2 or PMBOK. The answer was yes: IPMA ICB 4.0 follows the EU-origin Foundation-Level syllabus pattern that re/, arch/, qa/, and ux/ adopt (IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, UXQB CPUX-F respectively).
+
+PRINCE2 was kept as a strong supplementary reference because its artifact templates (PID, plans, risk register, highlight report, etc.) map directly to pm/ skill outputs and are useful when authoring concrete artifacts. PMBOK and ISO 21500/21502 round out the catalog for global cross-readability.
+
+The 2026-05-10 catalog round elevated IPMA ICB 4.0 to primary across all pm/ skills, restructured the SKILL.md citations to the thin-inline + cross-link pattern, and preserved the prior references (PMBOK, PRINCE2, ISO 31000, Mitchell-Agle-Wood, Mendelow, CPM/CCPM) as supplementary in this catalog.

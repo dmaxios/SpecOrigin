@@ -22,7 +22,7 @@ Do **not** use this skill to author actual tests — that's downstream tooling. 
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain test-pyramid reasoning (Mike Cohn's pyramid; Honeycomb / trophy alternatives), ISTQB foundation principles, and Continuous Delivery test-categorization patterns.
+**Methodology** — primary references: ISTQB CTFL principles (cross-reference: `docs/methodology/qa-scope.md`); Mike Cohn test pyramid; *Continuous Delivery* (Humble & Farley) test-categorization. Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/).
 
 Procedure:
 

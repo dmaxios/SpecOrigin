@@ -22,7 +22,7 @@ Do **not** use this skill to author specific screen layouts — IA is *structura
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain IA references: Rosenfeld & Morville's *Information Architecture for the Web and Beyond* (organization, labeling, navigation, search systems); LATCH classification (Location / Alphabet / Time / Category / Hierarchy); Donna Spencer's content-modeling patterns.
+**Methodology** — primary: UXQB CPUX-F §4 (Designing the user interaction — navigation/structure). Full catalog + supplementary references (Rosenfeld & Morville *IA for the Web and Beyond*; LATCH classification; Donna Spencer content-modeling patterns): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

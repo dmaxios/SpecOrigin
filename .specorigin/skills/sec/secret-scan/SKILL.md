@@ -26,7 +26,7 @@ This skill is a **tool wrapper**, not a from-scratch scanner. Defer to establish
 
 ## Skill Execution
 
-**Methodology** — wrap the chosen tool, normalize its output to the SpecOrigin `SecretFindings` shape, classify findings by confidence, and emit. The skill is **deterministic** — no LLM round-trips. The tool reports raw findings; the wrapper deduplicates, classifies, and formats.
+**Methodology** — primary references: tool-wrapper pattern (gitleaks default; trufflehog/detect-secrets alternates); OWASP Cheat Sheet on credentials; CWE-798 (Hard-coded Credentials), CWE-259 (Hard-coded Password). Full catalog: `docs/methodology/sec-scope.md` (sec/ uses an OWASP-centered aggregate-citation approach). The skill wraps the chosen tool, normalizes its output to the SpecOrigin `SecretFindings` shape, classifies findings by confidence, and emits. **Deterministic** — no LLM round-trips. The tool reports raw findings; the wrapper deduplicates, classifies, and formats.
 
 Procedure:
 

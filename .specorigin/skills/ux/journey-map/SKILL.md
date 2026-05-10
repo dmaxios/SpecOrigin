@@ -22,7 +22,7 @@ Do **not** use this skill to author UI flows or wireframes — journey maps are 
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain journey-mapping patterns: Kalbach's *Mapping Experiences* taxonomy, the experience-mapping standard from Adaptive Path, the *current-state vs. future-state* distinction.
+**Methodology** — primary: UXQB CPUX-F §3 (Specifying the user requirements; experience mapping). Full catalog + supplementary references (Kalbach *Mapping Experiences* taxonomy; Adaptive Path experience-mapping standard; current-state vs. future-state distinction): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

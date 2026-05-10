@@ -23,7 +23,7 @@ Do **not** use this skill to author code or detailed test cases. Tasks are *impe
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain INVEST criteria for backlog items (Independent, Negotiable, Valuable, Estimable, Small, Testable) and standard story-decomposition patterns.
+**Methodology** — primary references: INVEST criteria (Independent, Negotiable, Valuable, Estimable, Small, Testable); standard story-decomposition patterns (vertical slicing, SPIDR, etc.). Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/).
 
 Procedure:
 

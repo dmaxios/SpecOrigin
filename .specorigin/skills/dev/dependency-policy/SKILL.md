@@ -24,7 +24,7 @@ Do **not** use this skill to scan for vulnerabilities — that's `sec/sca-wrappe
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain dependency-management practices: SemVer, pinning vs. floating, lockfile discipline, OWASP dependency-management cheat sheet, OSI license categories.
+**Methodology** — primary references: SemVer 2.0; OSI license categories; OWASP Dependency-Management Cheat Sheet. Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/).
 
 Procedure:
 

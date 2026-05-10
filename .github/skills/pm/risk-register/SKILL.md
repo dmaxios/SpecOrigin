@@ -24,7 +24,7 @@ Do **not** use this skill for issue tracking (issues are realized risks; track t
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain risk-management practices: PMBOK risk-management chapter; ISO 31000 risk-management standard; risk = likelihood × impact; the four mitigation strategies (avoid / transfer / mitigate / accept).
+**Methodology** — primary: IPMA ICB 4.0 §4.11 (Risk and opportunity). Full catalog + supplementary references (PMBOK risk-management chapter; ISO 31000; the four mitigation strategies — avoid/transfer/mitigate/accept): `docs/methodology/pm-scope.md`.
 
 Procedure:
 

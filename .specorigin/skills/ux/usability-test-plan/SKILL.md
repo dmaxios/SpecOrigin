@@ -24,7 +24,7 @@ Do **not** use this skill to actually conduct tests (operational), to write mode
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain usability-testing patterns: Steve Krug's *Rocket Surgery Made Easy* lightweight protocol; Jakob Nielsen's *Usability Engineering* methodology; Krug's "small N, frequent" rather than "large N, infrequent" principle.
+**Methodology** — primary: UXQB CPUX-F §6 (Conducting usability evaluation). Full catalog + supplementary references (Krug *Rocket Surgery Made Easy* lightweight protocol; Nielsen *Usability Engineering*; "small N, frequent" principle): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

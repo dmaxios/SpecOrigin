@@ -27,7 +27,7 @@ Do **not** use this skill to:
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain wireframe-design patterns: low-fi vs. mid-fi distinction (Garrett's *The Elements of User Experience*); content-first design (Petter Silsand / GOV.UK content design patterns); progressive disclosure principles.
+**Methodology** — primary: UXQB CPUX-F §5 (Producing prototypes — low-fi). Full catalog + supplementary references (Garrett *The Elements of User Experience*; content-first design / GOV.UK content design patterns; progressive disclosure principles): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

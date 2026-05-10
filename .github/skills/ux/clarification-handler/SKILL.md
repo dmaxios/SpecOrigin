@@ -21,7 +21,7 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
 
 ## Skill Execution
 
-**Methodology** — script-first for application of edits; LLM judgment reserved for `manual_value` payloads needing reconciliation with artifact structure.
+**Methodology** — primary: UXQB CPUX-F (process-level; clarification cycles in HCD). Full catalog: `docs/methodology/ux-scope.md`. Execution is **script-first** for application of edits; LLM judgment reserved for `manual_value` payloads needing reconciliation with artifact structure.
 
 Procedure:
 

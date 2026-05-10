@@ -26,7 +26,7 @@ This skill is a **tool wrapper**, not a from-scratch analyzer. Defer to establis
 
 ## Skill Execution
 
-**Methodology** — wrap the chosen SAST tool, normalize its output to the SpecOrigin `SastFindings` shape, classify by severity and CWE, and emit. The skill is **deterministic** — no LLM round-trips for the wrapping itself; LLM judgment may be invoked downstream for triage workflows but is not part of this skill.
+**Methodology** — primary references: tool-wrapper pattern (Semgrep default; CodeQL/Bandit/Brakeman/ESLint-security alternates); OWASP Top 10 + CWE Top 25 for finding classification; SARIF for cross-tool normalization. Full catalog: `docs/methodology/sec-scope.md` (sec/ uses an OWASP-centered aggregate-citation approach). The skill wraps the chosen SAST tool, normalizes its output to the SpecOrigin `SastFindings` shape, classifies by severity and CWE, and emits. **Deterministic** — no LLM round-trips for the wrapping itself; LLM judgment may be invoked downstream for triage workflows but is not part of this skill.
 
 Procedure:
 

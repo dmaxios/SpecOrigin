@@ -27,7 +27,7 @@ This skill is a **tool wrapper** for SCA tooling (Trivy, Snyk Open Source, OWASP
 
 ## Skill Execution
 
-**Methodology** — wrap the chosen tool, normalize CVE findings to the SpecOrigin `ScaFindings` shape, classify, and emit. **Deterministic** — no LLM round-trips. The tool produces the findings; the wrapper structures them.
+**Methodology** — primary references: tool-wrapper pattern (Trivy default; Snyk Open Source / OWASP Dependency-Check / npm audit / pip-audit / osv-scanner alternates); OWASP SCVS (Software Component Verification Standard); CVSS v3.1/v4.0 for severity; NVD/OSV.dev/GitHub Advisory Database for vulnerability data. Full catalog: `docs/methodology/sec-scope.md` (sec/ uses an OWASP-centered aggregate-citation approach). The skill wraps the chosen tool, normalizes CVE findings to the SpecOrigin `ScaFindings` shape, classifies, and emits. **Deterministic** — no LLM round-trips. The tool produces the findings; the wrapper structures them.
 
 Procedure:
 

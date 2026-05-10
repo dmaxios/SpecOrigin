@@ -22,7 +22,7 @@ Do **not** use this skill to author CODEOWNERS or PR templates directly — thos
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain code-review research: Code Complete (Steve McConnell) on review effectiveness, Google Engineering Practices on review, OWASP code-review guide for security-sensitive paths.
+**Methodology** — primary references: *Code Complete* (Steve McConnell) on review effectiveness; Google Engineering Practices on review; OWASP Code Review Guide for security-sensitive paths. Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/).
 
 Procedure:
 

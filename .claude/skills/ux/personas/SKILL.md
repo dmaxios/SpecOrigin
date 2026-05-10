@@ -21,7 +21,7 @@ Do **not** use this skill to invent demographic profiles ("Sarah, age 34, mother
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain persona-synthesis patterns: Cooper's goal-directed personas (focus on goals + behaviors, not demographics); Pruitt & Adlin's *The Persona Lifecycle*; evidence-based persona principles (every claim cites a research source).
+**Methodology** — primary: UXQB CPUX-F §2 (Understanding the context of use; user/context characterization). Full catalog + supplementary references (Cooper's goal-directed personas; Pruitt & Adlin *The Persona Lifecycle*; evidence-based persona principles): `docs/methodology/ux-scope.md`.
 
 Procedure:
 

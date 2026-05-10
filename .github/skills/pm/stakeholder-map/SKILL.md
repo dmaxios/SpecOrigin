@@ -20,7 +20,7 @@ Do **not** use this skill to manage individual relationships (operational PM act
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain stakeholder-analysis frameworks: Mitchell-Agle-Wood salience model (power × legitimacy × urgency); Mendelow power-interest grid; RACI / RASCI / DACI matrices.
+**Methodology** — primary: IPMA ICB 4.0 §4.6 (Power and interest) + People-domain elements. Full catalog + supplementary references (Mitchell-Agle-Wood salience model; Mendelow power-interest grid; RACI / RASCI / DACI matrices): `docs/methodology/pm-scope.md`.
 
 Procedure:
 

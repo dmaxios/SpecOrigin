@@ -26,7 +26,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 ## Skill Execution
 
-**Methodology** — script-first. Every check is a deterministic predicate.
+**Methodology** — primary: IPMA ICB 4.0 §5.5 (Governance, structures and processes). Full catalog: `docs/methodology/pm-scope.md`. Execution is **script-first**: every check is a deterministic predicate.
 
 ### v3 default policies
 

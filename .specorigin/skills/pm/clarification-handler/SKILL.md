@@ -22,7 +22,7 @@ Do **not** use this skill for fully-deterministic fixes that should be handled b
 
 ## Skill Execution
 
-**Methodology** — script-first for application of edits; LLM judgment reserved for `manual_value` payloads needing reconciliation with artifact structure.
+**Methodology** — primary: IPMA ICB 4.0 People-domain (negotiation, communication). Full catalog: `docs/methodology/pm-scope.md`. Execution is **script-first** for application of edits; LLM judgment reserved for `manual_value` payloads needing reconciliation with artifact structure.
 
 Procedure:
 

@@ -21,7 +21,7 @@ Do **not** use this skill to author actual error-handling code or middleware —
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain error-handling patterns: Result/Either monads (functional traditions), exceptions for exceptional cases (Effective Java item 69), Problem Details for HTTP APIs (RFC 7807), error-as-data principles.
+**Methodology** — primary references: *Effective Java* item 69 (exceptions for exceptional conditions); RFC 7807 (Problem Details for HTTP APIs); Result/Either monads (functional traditions). Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/).
 
 Procedure:
 

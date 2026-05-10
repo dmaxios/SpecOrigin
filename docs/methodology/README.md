@@ -26,12 +26,12 @@ A skill's SKILL.md cites the primary body inline by section, and points at this 
 | `re/`    | IREB CPRE-FL             | [re-scope.md](re-scope.md) | active |
 | `arch/`  | iSAQB CPSA-F             | [arch-scope.md](arch-scope.md) | active |
 | `qa/`    | ISTQB CTFL               | [qa-scope.md](qa-scope.md) | active |
-| `dev/`   | *aggregate (no single body)* | — | planned |
-| `sec/`   | *aggregate (OWASP + NIST)* | — | planned |
-| `ux/`    | *aggregate (ISO 9241-210, WCAG, Nielsen)* | — | planned |
-| `pm/`    | IPMA ICB 4.0 (planned) — primary; PRINCE2 + PMBOK + ISO 21500/21502 supplementary | — | planned |
+| `ux/`    | UXQB CPUX-F              | [ux-scope.md](ux-scope.md) | active |
+| `pm/`    | IPMA ICB 4.0             | [pm-scope.md](pm-scope.md) | active |
+| `dev/`   | *aggregate (canonical books + standards + style guides)* | [dev-scope.md](dev-scope.md) | active |
+| `sec/`   | *OWASP-centered aggregate (OWASP + NIST + STRIDE)* | [sec-scope.md](sec-scope.md) | active |
 
-Four scopes (`re/`, `arch/`, `qa/`, and the planned `pm/`) follow the EU-origin Foundation-Level syllabus pattern: IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, and IPMA ICB 4.0 (Level D) respectively. The remaining three (`dev/`, `sec/`, `ux/`) lack a single dominant body and will use an aggregate-citation approach when their catalog docs are authored.
+Five scopes (`re/`, `arch/`, `qa/`, `ux/`, `pm/`) follow the EU-origin Foundation-Level syllabus pattern: IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, UXQB CPUX-F, and IPMA ICB 4.0 (Level D) respectively. The remaining two (`dev/`, `sec/`) genuinely lack a single dominant body and use an aggregate-citation approach — the absence of a single primary is recorded explicitly in each catalog doc.
 
 ## How a SKILL.md cites methodology
 

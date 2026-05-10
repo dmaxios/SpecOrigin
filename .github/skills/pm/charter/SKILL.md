@@ -23,7 +23,7 @@ Do **not** use this skill mid-project for routine status updates — that's `pm/
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain charter templates: PMBOK guide chapter on charter; PRINCE2 project mandate / brief; agile project-charter pattern (Lean PM, modern hybrid).
+**Methodology** — primary: IPMA ICB 4.0 §4.7 (Project structures) + §4.8 (Goals, objectives, benefits). Full catalog + supplementary references (PRINCE2 PID; PMBOK charter chapter; agile charter patterns): `docs/methodology/pm-scope.md`.
 
 Procedure:
 

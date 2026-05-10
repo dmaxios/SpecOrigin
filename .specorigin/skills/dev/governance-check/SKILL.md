@@ -28,7 +28,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 ## Skill Execution
 
-**Methodology** — script-first. Every check is a deterministic predicate.
+**Methodology** — *(no single Foundation-Level body; aggregate-citation approach for dev/)*. Full catalog: `docs/methodology/dev-scope.md`. Execution is **script-first**: every check is a deterministic predicate.
 
 ### v2 default policies
 

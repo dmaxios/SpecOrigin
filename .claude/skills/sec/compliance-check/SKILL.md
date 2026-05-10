@@ -23,7 +23,7 @@ This skill checks **regulatory** compliance (externally mandated). Internal/orga
 
 ## Skill Execution
 
-**Methodology** — public-domain regulatory texts and their canonical control mappings: GDPR articles, HIPAA Security Rule (45 CFR §164.302–§164.318), PCI-DSS v4.0 requirements, SOC2 Trust Services Criteria, ISO/IEC 27001:2022 Annex A controls. The skill maps each framework's controls to *evidence types* it expects to find in upstream artifacts, then checks for evidence presence and adequacy.
+**Methodology** — primary references: framework-specific public-domain regulatory texts — GDPR articles; HIPAA Security Rule (45 CFR §164.302–§164.318); PCI-DSS v4.0; SOC2 Trust Services Criteria; ISO/IEC 27001:2022 Annex A. Full catalog: `docs/methodology/sec-scope.md` (sec/ uses an OWASP-centered aggregate-citation approach). The skill maps each framework's controls to *evidence types* it expects to find in upstream artifacts, then checks for evidence presence and adequacy.
 
 Procedure:
 

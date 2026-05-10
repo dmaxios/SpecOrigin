@@ -27,7 +27,7 @@ Do **not** use this skill to:
 
 ## Skill Execution
 
-**Methodology** — derived from public-domain prototype-fidelity patterns: Sketch-style storyboarding; user-flow diagramming; the "happy path + 1 error case" minimum-viable-prototype principle. The output drives downstream prototyping tools that consume structured flow + state specifications.
+**Methodology** — primary: UXQB CPUX-F §5 (Producing prototypes — interactive). Full catalog + supplementary references (Sketch-style storyboarding; user-flow diagramming; "happy path + 1 error case" minimum-viable-prototype principle): `docs/methodology/ux-scope.md`. The output drives downstream prototyping tools that consume structured flow + state specifications.
 
 Procedure:
 
