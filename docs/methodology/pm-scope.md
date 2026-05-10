@@ -47,31 +47,33 @@ ICB 4.0 organizes 28 competence elements across three domains:
 - **Mendelow power-interest grid** — public-domain stakeholder-prioritization tool.
 - **Critical Path Method (CPM)** and **Critical Chain Project Management (Goldratt)** — public-domain scheduling methods.
 
-## Delivery-style sensitivity
+## Delivery-style overlay
 
-The pm/ scope supports three delivery styles via the project-level `delivery_style` field in `.specorigin/configs/project.yaml` (see [ProjectConfig.schema.yaml](../../.specorigin/schemas/ProjectConfig.schema.yaml)):
+**IPMA ICB 4.0 stays primary across every delivery style** — see the per-skill mapping above. ICB is competence-based and method-agnostic by design, so the *what* a project manager needs to know/do/demonstrate is identical for classical, agile, and hybrid teams. The pm/ scope's `delivery_style` field is an **artifact-template + cadence overlay** layered on top of ICB; it does not replace the methodology.
 
-| Value | Methodological reference frame | Artifact shape signals |
-| ----- | ------------------------------ | ----------------------- |
-| `classical` | PRINCE2 (process-prescriptive) + PMBOK 6 (knowledge-area framework) | PID-style charter; WBS+Gantt+CPM schedule; PRINCE2 highlight reports + EVM metrics; stage-gate governance with baseline-locked plans |
-| `agile` | Scrum Guide (Schwaber & Sutherland) + SAFe (Scaled Agile, Inc.) + Disciplined Agile (PMI) + PRINCE2 Agile | Lean vision charter; roadmap+sprint plan; sprint review summaries with velocity/burndown; Definition of Done + release-readiness gates |
-| `hybrid` (default) | Combination — phase-level structure with sprint-level adaptation inside each phase | Mixed: phase milestones with rolling-wave detail; phase-gate governance + per-increment DoD; both EVM at phase boundary and velocity within |
+The pm/ scope reads `delivery_style` from `.specorigin/configs/project.yaml` (see [ProjectConfig.schema.yaml](../../.specorigin/schemas/ProjectConfig.schema.yaml)) — values: `classical | agile | hybrid` (default `hybrid`). Each value selects a different set of artifact templates and reporting cadences. The IPMA competence elements that underwrite each skill (§4.7, §4.8, §4.11, §4.13, §4.10, §4.5, §5.5, etc.) stay constant.
+
+| Value | Artifact-template + cadence overlay (layered on IPMA ICB 4.0) | Resulting artifact shape signals |
+| ----- | ------------------------------------------------------------- | -------------------------------- |
+| `classical` | PRINCE2 PID + processes + Highlight Report; PMBOK 6 charter chapter + EVM metrics; CPM schedule conventions | PID-style charter; WBS + Gantt + CPM schedule; highlight reports + EVM; stage-gate governance with baseline-locked plans |
+| `agile` | Scrum Guide (charter as vision + DoD); SAFe Program Increment cadence; Disciplined Agile lifecycle catalog; PRINCE2 Agile guardrails | Lean vision charter; roadmap + sprint plan; sprint review summaries with velocity/burndown; DoD + release-readiness gates |
+| `hybrid` (default) | Combination of the above — phase-level templates with sprint-level templates inside each phase | Mixed: phase milestones with rolling-wave detail; phase-gate governance + per-increment DoD; EVM at phase boundary + velocity within |
 
 `delivery_style` is propagated from the project config through `resolve-project-profiles.ts` into every pm/ skill's `parameters.delivery_style`. Each style-aware skill (`charter`, `schedule`, `status-report`, `governance-check`) carries a "Delivery-style sensitivity" subsection in its SKILL.md describing the per-style emit shape.
 
-### Delivery-style supplementary references
+### Delivery-style supplementary references (the overlay catalog)
 
-- **PRINCE2** (PRojects IN Controlled Environments) — UK-origin, AXELOS-managed; the canonical classical method with explicit stage gates, products, and processes.
+These bodies are **supplementary** in this scope — they inform per-style artifact templates and cadence patterns, layered on top of IPMA ICB 4.0 (which remains the primary competence-baseline reference for every skill regardless of delivery style):
+
+- **PRINCE2** (PRojects IN Controlled Environments) — UK-origin, AXELOS-managed; canonical classical method with explicit stage gates, products, and processes.
 - **PRINCE2 Agile** — extension of PRINCE2 for agile environments; reference for hybrid-style governance.
-- **PMBOK Guide 6th ed.** — knowledge-area framework that fits classical projects.
+- **PMBOK Guide 6th ed.** — knowledge-area framework that fits classical projects' artifact set.
 - **PMBOK Guide 7th ed.** — principles + performance domains; methodology-agnostic; supports hybrid teams.
-- **Scrum Guide** (Schwaber & Sutherland, openly licensed) — canonical reference for Scrum-style agile.
+- **Scrum Guide** (Schwaber & Sutherland, openly licensed) — canonical reference for Scrum-style agile artifacts.
 - **SAFe** (Scaled Agile Framework, Scaled Agile, Inc.) — popular at scale; Program Increment cadence informs `pm/schedule` agile mode.
 - **Disciplined Agile (DA)** — PMI-acquired methodology toolkit; explicitly supports lifecycle choice (lean/agile/continuous-delivery).
 - **Kanban Method** (David Anderson) — flow-based alternative to sprint-cadenced agile; relevant for projects with continuous delivery rather than fixed iterations.
 - **EVM** (Earned Value Management) — variance-against-baseline reporting referenced by `pm/status-report` classical mode.
-
-The choice of delivery_style does **not** change the primary methodology body (IPMA ICB 4.0 stays the competence frame across all styles); it only changes which artifact templates and reporting cadences each skill emits.
 
 ## Clean-room rationale
 
