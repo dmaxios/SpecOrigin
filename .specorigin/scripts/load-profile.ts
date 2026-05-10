@@ -26,11 +26,12 @@ const DEFAULT_PROFILES_ROOT = join(REPO_ROOT, ".specorigin", "profiles");
 
 export interface RawProfile {
   $id: string;
-  kind: "industry" | "tech" | "industry-fragment" | "tech-fragment";
+  kind: "industry" | "tech" | "delivery" | "industry-fragment" | "tech-fragment" | "delivery-fragment";
   name: string;
   version: string;
   title?: string;
   description?: string;
+  delivery_style?: "classical" | "agile" | "hybrid";
   includes?: string[];
   applies_to?: string[];
   regulatory_context?: { framework: string; clauses?: string[]; rationale?: string }[];
@@ -128,6 +129,11 @@ function resolveOne(path: string, visited: Set<string>, stack: string[], profile
   merged.version = raw.version;
   if (raw.title !== undefined) merged.title = raw.title;
   if (raw.description !== undefined) merged.description = raw.description;
+  // delivery_style: outer wins (custom delivery profiles can override the include's value).
+  // Required field on kind=delivery profiles per Profile.schema.yaml.
+  if (raw.delivery_style !== undefined) {
+    merged.delivery_style = raw.delivery_style;
+  }
 
   // valid_until: outer wins if present; otherwise earliest include date.
   if (raw.valid_until) {

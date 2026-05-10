@@ -1,0 +1,143 @@
+$id: "urn:specorigin:profiles:agile:1"
+kind: delivery
+name: agile
+version: 1.0.0
+title: "Agile delivery — sprint-cadenced, DoD-gated, velocity-tracked"
+delivery_style: agile
+
+description: >
+  Agile project-management delivery overlay: lean charter, roadmap + sprint
+  plan, rolling-wave decomposition, sprint-cadence reporting, Definition of
+  Done + release-readiness governance. IPMA ICB 4.0 remains the primary
+  methodology body underwriting pm/ skills regardless of delivery profile —
+  this profile is an artifact-template overlay, not a methodology replacement
+  (Scrum Guide / SAFe / Disciplined Agile / PRINCE2 Agile are the supplementary
+  template references; see PROFILE.md §Methodology grounding). Right for product-
+  development work where scope evolves through learning and iteration cadence is
+  the operational tempo.
+
+applies_to:
+  - pm
+  - pm.charter
+  - pm.schedule
+  - pm.status-report
+  - pm.governance-check
+  - dev.refine-prp
+  - dev.decompose-tasks
+  - dev.test-strategy
+  - qa.test-plan
+
+principles:
+  - id: P-AG-001
+    statement: "Iterations are time-boxed, not scope-boxed; if scope and time conflict, scope yields."
+    binds_to: [pm.schedule, dev.refine-prp]
+    severity: must
+    rationale: "Foundational Scrum tenet (Schwaber & Sutherland); enables empirical process control."
+
+  - id: P-AG-002
+    statement: "Every increment satisfies the Definition of Done before being declared 'done'; release readiness is a per-increment check."
+    binds_to: [pm.governance-check, qa.test-plan, dev.test-strategy]
+    severity: must
+    rationale: "Scrum DoD discipline; SAFe release-on-demand readiness; prevents 'done-but-not-shippable' state."
+
+  - id: P-AG-003
+    statement: "Backlog refinement is continuous; only the next 1-2 release horizons need detailed decomposition."
+    binds_to: [dev.refine-prp, dev.decompose-tasks]
+    severity: should
+    rationale: "Rolling-wave / walking-skeleton planning; defers detail until uncertainty drops."
+
+  - id: P-AG-004
+    statement: "Status reporting cadence aligns to sprint cadence; velocity / burndown drive forecasting, not Gantt-baseline variance."
+    binds_to: [pm.status-report, pm.schedule]
+    severity: should
+    rationale: "Empirical forecasting (Scrum velocity, throughput, Monte Carlo) outperforms PERT-style estimates in volatile scope."
+
+  - id: P-AG-005
+    statement: "Test strategy is shift-left: tests are part of every increment, not a downstream phase; failing tests block 'done'."
+    binds_to: [dev.test-strategy, qa.test-plan]
+    severity: should
+    rationale: "Continuous Delivery (Humble & Farley); dev/qa boundaries blur in agile; testing is a development practice, not a separate phase."
+
+defaults:
+  pm.charter:
+    template: lean-vision-charter
+    sections:
+      - vision
+      - problem-statement
+      - mvp-scope
+      - team-roster
+      - product-owner
+      - working-agreements
+      - definition-of-done
+      - release-cadence
+      - stakeholders
+      - success-metrics
+
+  pm.schedule:
+    representation: roadmap+sprint-plan
+    granularity: sprint-bound
+    buffer: velocity-reserve+spike-capacity
+    visualization: roadmap-table+sprint-plan
+
+  pm.status-report:
+    cadence-recommendation: "per-sprint review (typically every 1-2 weeks) + per-release/PI"
+    metrics:
+      - traffic-light
+      - sprint-goal-completion
+      - velocity
+      - burndown-or-burnup
+      - cycle-time
+      - blockers
+
+  pm.governance-check:
+    extra-policies:
+      - GP-A-DOD-PRESENT
+      - GP-A-RELEASE-READINESS
+      - GP-A-CADENCE-DECLARED
+      - GP-A-VELOCITY-PLAN
+
+  dev.refine-prp:
+    decomposition: rolling-wave
+    horizon: "next 1-2 releases"
+    estimation: t-shirt-then-story-points
+    walking-skeleton: required
+
+  dev.decompose-tasks:
+    task-shape: invest-stories
+    decomposition-axis: vertical-slicing
+    estimation: story-points
+    story-point-scale: "modified-fibonacci: 1, 2, 3, 5, 8, 13"
+    granularity-threshold: 8-stories-per-WU
+
+  dev.test-strategy:
+    sequencing: continuous
+    pyramid-emphasis: unit-and-integration-heavy
+    gate-semantics: "Definition of Done per increment + release readiness across the increment set"
+    tdd: encouraged
+
+  qa.test-plan:
+    template: lightweight-sprint-bounded
+    entry-exit-framing: definition-of-ready-and-done
+    schedule-shape: per-sprint-test-cadence
+    risk-assessment: per-sprint-with-mitigations-in-backlog
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-10"
+
+owner: "SpecOrigin reference profiles working group"
+
+references:
+  - name: "IPMA ICB 4.0 (Individual Competence Baseline) — primary methodology body for pm/, regardless of delivery profile"
+    url: https://www.ipma.world/individuals/standard/
+  - name: "Scrum Guide (Schwaber & Sutherland) — supplementary template overlay"
+    url: https://scrumguides.org/
+  - name: "SAFe (Scaled Agile Framework) — supplementary template overlay"
+    url: https://www.scaledagileframework.com/
+  - name: "Disciplined Agile (PMI) — supplementary template overlay"
+    url: https://disciplinedagiledelivery.com/
+  - name: "Continuous Delivery (Humble & Farley) — supplementary template overlay for dev/test-strategy + qa/test-plan agile mode"
+    url: https://continuousdelivery.com/
+  - name: "PRINCE2 Agile — supplementary template overlay (hybrid governance)"
+    url: https://www.axelos.com/certifications/propath/prince2-agile

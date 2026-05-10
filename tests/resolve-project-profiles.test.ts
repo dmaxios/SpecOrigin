@@ -11,6 +11,9 @@
  *   4. Mutually-exclusive config   → fails with a clear error.
  *   5. Unknown industry profile    → fails with profile-resolution error.
  *   6. Unsupported aspect combo    → fails (resolver error).
+ *   7. Delivery profile pinned     → loads + derives delivery_style from profile.
+ *   8. Delivery mutually-exclusive → profiles.delivery + delivery_style fails.
+ *   9. Unknown delivery profile    → fails with profile-resolution error.
  *
  * Each case spawns the script as a subprocess against an isolated config + context dir
  * so the live `.specorigin/configs/project.yaml` is not touched.
@@ -241,6 +244,88 @@ fixture: demo-fixture
     const r = runScript(ctx);
     assertEq(r.code, 1, "case 6: exit 1 (fatal)");
     assertContains(r.stderr, "unsupported backend_language+framework", "case 6: error mentions unsupported combo");
+  },
+);
+
+// --------------------------------------------------------------------------
+// Case 7: delivery profile pinned (Phase 3)
+// --------------------------------------------------------------------------
+process.stderr.write("\ntest 7: delivery profile pinned\n");
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+  delivery: classical
+fixture: demo-fixture
+`,
+  () => {
+    const ctx = join(tmpRoot, "case-7-delivery-profile");
+    const r = runScript(ctx);
+    assertEq(r.code, 0, "case 7: exit 0");
+    const summary = JSON.parse(readFileSync(join(ctx, "resolution-summary.json"), "utf-8"));
+    assertEq(summary.delivery_pinning_mode, "profile", "case 7: delivery mode = profile");
+    assertEq(summary.delivery_profile_pinned, "classical", "case 7: delivery profile name");
+    assertEq(summary.delivery_style, "classical", "case 7: delivery_style derived from profile");
+    assertEq(
+      existsSync(join(ctx, "delivery-profile-effective.json")),
+      true,
+      "case 7: delivery effective profile written",
+    );
+    const effective = JSON.parse(
+      readFileSync(join(ctx, "delivery-profile-effective.json"), "utf-8"),
+    );
+    assertEq(effective.kind, "delivery", "case 7: effective profile kind=delivery");
+    assertEq(effective.delivery_style, "classical", "case 7: effective profile carries delivery_style");
+  },
+);
+
+// --------------------------------------------------------------------------
+// Case 8: profiles.delivery + delivery_style mutually exclusive
+// --------------------------------------------------------------------------
+process.stderr.write("\ntest 8: mutually-exclusive profiles.delivery + delivery_style\n");
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+  delivery: agile
+delivery_style: classical
+fixture: demo-fixture
+`,
+  () => {
+    const ctx = join(tmpRoot, "case-8-delivery-conflict");
+    const r = runScript(ctx);
+    assertEq(r.code, 1, "case 8: exit 1 (fatal)");
+    assertContains(
+      r.stderr,
+      "mutually exclusive",
+      "case 8: error message says 'mutually exclusive'",
+    );
+  },
+);
+
+// --------------------------------------------------------------------------
+// Case 9: unknown delivery profile
+// --------------------------------------------------------------------------
+process.stderr.write("\ntest 9: unknown delivery profile\n");
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+  delivery: nonexistent-delivery-xyz
+fixture: demo-fixture
+`,
+  () => {
+    const ctx = join(tmpRoot, "case-9-delivery-unknown");
+    const r = runScript(ctx);
+    assertEq(r.code, 1, "case 9: exit 1 (fatal)");
+    assertContains(
+      r.stderr,
+      "delivery profile resolution failed",
+      "case 9: error mentions delivery resolution",
+    );
   },
 );
 

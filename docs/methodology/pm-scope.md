@@ -51,7 +51,12 @@ ICB 4.0 organizes 28 competence elements across three domains:
 
 **IPMA ICB 4.0 stays primary across every delivery style** — see the per-skill mapping above. ICB is competence-based and method-agnostic by design, so the *what* a project manager needs to know/do/demonstrate is identical for classical, agile, and hybrid teams. The pm/ scope's `delivery_style` field is an **artifact-template + cadence overlay** layered on top of ICB; it does not replace the methodology.
 
-The pm/ scope reads `delivery_style` from `.specorigin/configs/project.yaml` (see [ProjectConfig.schema.yaml](../../.specorigin/schemas/ProjectConfig.schema.yaml)) — values: `classical | agile | hybrid` (default `hybrid`). Each value selects a different set of artifact templates and reporting cadences. The IPMA competence elements that underwrite each skill (§4.7, §4.8, §4.11, §4.13, §4.10, §4.5, §5.5, etc.) stay constant.
+The pm/ scope reads `delivery_style` from `.specorigin/configs/project.yaml` (see [ProjectConfig.schema.yaml](../../.specorigin/schemas/ProjectConfig.schema.yaml)) — values: `classical | agile | hybrid` (default `hybrid`). As of v4 Phase 3, `delivery_style` can be set in two mutually-exclusive ways:
+
+- **Simple form** — `delivery_style: classical | agile | hybrid` field in project.yaml.
+- **Profile form** — `profiles.delivery: <name>` field, which loads a delivery profile from `.specorigin/profiles/delivery/<name>/profile.yaml`. Three baselines ship: `classical`, `agile`, `hybrid`. Custom profiles compose on top via the `includes` mechanism (e.g. a `safe-pi-quarterly` profile could include `delivery/agile`). The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field.
+
+Either way, the value flows downstream identically: each value selects a different set of artifact templates and reporting cadences. The IPMA competence elements that underwrite each skill (§4.7, §4.8, §4.11, §4.13, §4.10, §4.5, §5.5, etc.) stay constant.
 
 | Value | Artifact-template + cadence overlay (layered on IPMA ICB 4.0) | Resulting artifact shape signals |
 | ----- | ------------------------------------------------------------- | -------------------------------- |

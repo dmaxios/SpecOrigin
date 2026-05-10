@@ -1,0 +1,135 @@
+$id: "urn:specorigin:profiles:classical:1"
+kind: delivery
+name: classical
+version: 1.0.0
+title: "Classical delivery — stage-gate, baseline-locked, EVM-reported"
+delivery_style: classical
+
+description: >
+  Classical project-management delivery overlay: stage-gate cadence,
+  baseline-locked plans, comprehensive upfront artifacts, EVM-backed reporting.
+  IPMA ICB 4.0 remains the primary methodology body underwriting pm/ skills
+  regardless of delivery profile — this profile is an artifact-template overlay,
+  not a methodology replacement (PRINCE2 / PMBOK 6 / IEEE 829 are the supplementary
+  template references; see PROFILE.md §Methodology grounding). Right for projects
+  with stable scope, regulatory milestones, formal change-control boards, and
+  stage-gate funding.
+
+applies_to:
+  - pm
+  - pm.charter
+  - pm.schedule
+  - pm.status-report
+  - pm.governance-check
+  - dev.refine-prp
+  - dev.decompose-tasks
+  - dev.test-strategy
+  - qa.test-plan
+
+principles:
+  - id: P-CL-001
+    statement: "Schedule baseline is locked at project initiation; subsequent changes require change-control board (CCB) evidence."
+    binds_to: [pm.schedule, pm.governance-check, dev.refine-prp]
+    severity: must
+    rationale: "PRINCE2 baseline-management principle; enables EVM variance computation."
+
+  - id: P-CL-002
+    statement: "Stage gates define explicit entry/exit criteria; promotion across a gate requires governance verdict."
+    binds_to: [pm.schedule, pm.governance-check, qa.test-plan]
+    severity: must
+    rationale: "PMBOK process-group boundary; PRINCE2 stage-management discipline."
+
+  - id: P-CL-003
+    statement: "Status reports include EVM metrics (PV, EV, AC, CPI, SPI) computed against the locked baseline."
+    binds_to: [pm.status-report]
+    severity: should
+    rationale: "PMBOK monitoring + controlling discipline; CPI/SPI are the canonical variance signals."
+
+  - id: P-CL-004
+    statement: "PRP is decomposed end-to-end at authoring time; effort estimated with PERT or 3-point estimation; critical path computed across the entire plan."
+    binds_to: [dev.refine-prp]
+    severity: should
+    rationale: "Classical scheduling assumes scope is known; rolling-wave is an exception, not the default."
+
+  - id: P-CL-005
+    statement: "Test phases (design / execution / closure) are explicit with planned dates; test execution gated against test-design completion."
+    binds_to: [qa.test-plan]
+    severity: should
+    rationale: "IEEE 829 phase-test-types; aligns with PRINCE2 stage-gate cadence."
+
+defaults:
+  pm.charter:
+    template: prince2-pid
+    sections:
+      - background
+      - business-case
+      - project-definition
+      - project-approach
+      - team-structure
+      - role-descriptions
+      - controls
+      - communication-management
+      - configuration-management
+      - risk-management
+      - quality-management
+      - project-plan
+      - benefits-review
+
+  pm.schedule:
+    representation: gantt+cpm
+    granularity: days
+    buffer: critical-chain-aggregated
+    visualization: mermaid-gantt
+
+  pm.status-report:
+    cadence-recommendation: "weekly highlight + monthly executive + per-stage end-of-stage report"
+    metrics:
+      - traffic-light
+      - milestone-variance-vs-baseline
+      - evm: { pv: required, ev: required, ac: required, cpi: required, spi: required }
+
+  pm.governance-check:
+    extra-policies:
+      - GP-C-BASELINE-LOCKED
+      - GP-C-STAGE-GATES
+      - GP-C-EVM-READY
+
+  dev.refine-prp:
+    decomposition: full-upfront
+    estimation: pert-or-three-point
+    critical-path-scope: entire-prp
+
+  dev.decompose-tasks:
+    task-shape: deliverable-centric
+    effort-hint: hours-and-days
+    estimation: hour-budget
+    granularity-threshold: 12-tasks-per-WU
+
+  dev.test-strategy:
+    sequencing: phase-bound
+    pyramid-emphasis: balanced-with-system-tests-prominent
+    gate-semantics: "test phase exit = block defects closed + coverage met against baseline"
+
+  qa.test-plan:
+    template: ieee-829-phase-test
+    entry-exit-framing: phase-bound
+    schedule-shape: test-design-then-execution-then-closure
+
+precedence:
+  industry_over_tech: true
+
+valid_until: "2027-05-10"
+
+owner: "SpecOrigin reference profiles working group"
+
+references:
+  - name: "IPMA ICB 4.0 (Individual Competence Baseline) — primary methodology body for pm/, regardless of delivery profile"
+    url: https://www.ipma.world/individuals/standard/
+  - name: "PRINCE2 (PRojects IN Controlled Environments) — supplementary template overlay"
+    url: https://www.axelos.com/certifications/propath/prince2-project-management
+  - name: "PMBOK Guide 6th edition (PMI) — supplementary template overlay"
+    url: https://www.pmi.org/pmbok-guide-standards
+  - name: "IEEE 829 (Standard for Software and System Test Documentation) — qa/test-plan template overlay"
+    url: https://standards.ieee.org/ieee/829/3787/
+  - name: "EVM (Earned Value Management) — PMI Practice Standard for status-report classical mode"
+    url: https://www.pmi.org/pmbok-guide-standards

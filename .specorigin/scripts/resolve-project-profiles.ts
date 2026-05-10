@@ -43,7 +43,7 @@ const CONFIG_PATH = join(REPO_ROOT, ".specorigin", "configs", "project.yaml");
 
 interface RawConfig {
   version?: string;
-  profiles?: { industry?: string; tech?: string };
+  profiles?: { industry?: string; tech?: string; delivery?: string };
   project_description?: ProjectDescription;
   fixture?: string;
   delivery_style?: "classical" | "agile" | "hybrid";
@@ -66,6 +66,9 @@ interface ResolutionSummary {
   tech_profile_effective_path: string | null;
   fixture: string | null;
   delivery_style: "classical" | "agile" | "hybrid";
+  delivery_pinning_mode: "profile" | "string" | "default";
+  delivery_profile_pinned: string | null;
+  delivery_profile_effective_path: string | null;
   clarifications_needed: Clarification[];
   generated_at: string;
 }
@@ -103,6 +106,9 @@ async function main(args: string[]): Promise<number> {
     tech_profile_effective_path: null,
     fixture: null,
     delivery_style: "hybrid",
+    delivery_pinning_mode: "default",
+    delivery_profile_pinned: null,
+    delivery_profile_effective_path: null,
     clarifications_needed: [],
     generated_at: new Date().toISOString(),
   };
@@ -124,7 +130,54 @@ async function main(args: string[]): Promise<number> {
   }
 
   summary.fixture = cfg.fixture ?? null;
-  summary.delivery_style = cfg.delivery_style ?? "hybrid";
+
+  // --- Delivery resolution ------------------------------------------------
+  // Two pinning modes (mutually exclusive — schema enforces this):
+  //   (a) profiles.delivery: <name>  → load + merge the delivery profile, derive
+  //                                     delivery_style from the profile's required field.
+  //   (b) delivery_style: <value>    → simpler shortcut; no profile loaded.
+  //   default: hybrid                  when neither is set.
+  const hasDeliveryProfile = Boolean(cfg.profiles?.delivery);
+  const hasDeliveryString = Boolean(cfg.delivery_style);
+
+  if (hasDeliveryProfile && hasDeliveryString) {
+    throw new Error(
+      "project.yaml: profiles.delivery and delivery_style are mutually exclusive. " +
+        "Pin one or the other, not both.",
+    );
+  }
+
+  if (hasDeliveryProfile) {
+    const name = cfg.profiles!.delivery!;
+    summary.delivery_pinning_mode = "profile";
+    summary.delivery_profile_pinned = name;
+    try {
+      const merged = loadProfile(`delivery/${name}`);
+      summary.delivery_profile_effective_path = writeEffective(
+        contextDir,
+        "delivery-profile-effective",
+        merged,
+      );
+      // Derive delivery_style from the merged profile's required field.
+      const mergedStyle = (merged as { delivery_style?: "classical" | "agile" | "hybrid" })
+        .delivery_style;
+      if (mergedStyle !== "classical" && mergedStyle !== "agile" && mergedStyle !== "hybrid") {
+        throw new Error(
+          `delivery profile "${name}" missing required delivery_style field ` +
+            `(must be one of classical | agile | hybrid)`,
+        );
+      }
+      summary.delivery_style = mergedStyle;
+    } catch (err) {
+      throw new Error(
+        `delivery profile resolution failed for "${name}": ${(err as Error).message}`,
+      );
+    }
+  } else if (hasDeliveryString) {
+    summary.delivery_pinning_mode = "string";
+    summary.delivery_style = cfg.delivery_style!;
+  }
+  // else: default mode — summary.delivery_style stays "hybrid", path stays null.
 
   // --- Industry profile resolution ----------------------------------------
   if (cfg.profiles?.industry) {

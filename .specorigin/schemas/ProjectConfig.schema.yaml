@@ -70,6 +70,17 @@ properties:
           Curated umbrella tech profile name (e.g. web-spa-node-ts). Resolves to
           .specorigin/profiles/tech/<name>/profile.yaml. Mutually exclusive with
           `project_description` below — pin one or the other.
+      delivery:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Delivery profile name (e.g. classical, agile, hybrid, or a custom
+          profile composing the baselines). Resolves to
+          .specorigin/profiles/delivery/<name>/profile.yaml. Mutually exclusive
+          with the simpler `delivery_style` string field below — pin one or the
+          other. The resolver derives `delivery_style` from the pinned profile's
+          required `delivery_style` field, so style-aware planners and skills
+          consume the same value either way.
 
   project_description:
     type: object
@@ -118,17 +129,22 @@ properties:
     type: string
     enum: [classical, agile, hybrid]
     description: >
-      Project delivery methodology. Influences the emit shape of style-aware
-      pm/ skills (charter, schedule, status-report, governance-check) and may
-      affect downstream qa/ + dev/ skills in future waves. Default "hybrid"
-      when unset (most projects mix elements of both).
+      Simpler-form delivery methodology pin. Used when no delivery profile is
+      pinned via `profiles.delivery` above; ignored when one is. Mutually
+      exclusive with `profiles.delivery` (see `allOf` at the bottom). Default
+      "hybrid" when both are unset.
         classical — PRINCE2/PMBOK-style: PID, WBS+Gantt+CPM, highlight
                     reports + EVM, stage-gate governance.
         agile     — Scrum/SAFe/Disciplined-Agile-style: lean charter,
                     roadmap+sprint plan, sprint review+burndown, DoD/release
                     readiness governance.
         hybrid    — milestone gates with rolling-wave / sprint detail
-                    inside each phase. Default.
+                    inside each phase.
+
+      For richer composition (custom delivery profiles, fragment-based
+      composition, per-skill delivery defaults), pin via `profiles.delivery`
+      instead. The resolver surfaces the same `delivery_style` value to
+      downstream consumers regardless of which pinning mode is used.
 
   data_root:
     type: string
@@ -162,8 +178,10 @@ properties:
           When true, run output lives at <data_root>/<runs>/<run-id>/<scope>/...; when
           false, at <data_root>/<runs>/<run-id>/<skill-id>/... (no scope intermediate).
 
-# Mutual exclusion: pin EITHER an umbrella tech profile OR a project_description block,
-# not both. Industry profile may be set in either case.
+# Mutual exclusions:
+#   - tech axis: profiles.tech XOR project_description (not both)
+#   - delivery axis: profiles.delivery XOR delivery_style (not both — same content,
+#                    one form is just richer than the other)
 allOf:
   - if:
       required: [project_description]
@@ -173,3 +191,11 @@ allOf:
         properties:
           profiles:
             required: [tech]
+  - if:
+      required: [delivery_style]
+    then:
+      not:
+        required: [profiles]
+        properties:
+          profiles:
+            required: [delivery]

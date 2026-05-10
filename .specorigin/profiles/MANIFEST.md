@@ -1,6 +1,6 @@
 # SpecOrigin profiles manifest
 
-Profiles are the framework's customization surface for industry-specific (regulatory, terminology) and technology-specific (language, framework, deployment) defaults. Per [ADR-004](../../docs/decisions/ADR-004-profiles.md), they are configuration artifacts consumed by skills via `parameters.industry_profile_path` and `parameters.tech_profile_path`.
+Profiles are the framework's customization surface for industry-specific (regulatory, terminology), technology-specific (language, framework, deployment), and delivery-specific (classical/agile/hybrid project-management cadence) defaults. Per [ADR-004](../../docs/decisions/ADR-004-profiles.md), they are configuration artifacts consumed by skills via `parameters.industry_profile_path`, `parameters.tech_profile_path`, and `parameters.delivery_profile_path`.
 
 **Authority:** [ADR-004 §Decision](../../docs/decisions/ADR-004-profiles.md). The manifest is the lightweight discovery surface; per-profile content lives in each profile's directory (PROFILE.md + profile.yaml).
 
@@ -34,6 +34,18 @@ Industry profiles are always single-pin (`profiles.industry: <name>`); compositi
 | `tech/embedded-c-misra`       | Embedded firmware in C with MISRA-C 2012 compliance; deterministic timing; no dynamic allocation.           | v4     |
 
 For arbitrary backend-language combinations, prefer the project-description block in `.specorigin/config.yaml` over authoring a new umbrella profile (see ADR-004 §Project-description-driven-composition).
+
+## Delivery profiles (v4 Phase 3)
+
+Customization surface for project-management delivery cadence (classical / agile / hybrid). Pin via `profiles.delivery: <name>` in `.specorigin/configs/project.yaml` for richer composition; pin via `delivery_style: classical|agile|hybrid` for the simpler shortcut form (mutually exclusive). The resolver derives `delivery_style` from the pinned delivery profile's required `delivery_style` field, so style-aware planners and skills consume the same value either way.
+
+| Profile                | Description                                                                                                | Status |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
+| `delivery/classical`   | Stage-gate, baseline-locked, EVM-reported. PRINCE2 / PMBOK 6 / IEEE 829 supplementary template references. IPMA ICB 4.0 stays primary. | v4     |
+| `delivery/agile`       | Sprint-cadenced, DoD-gated, velocity-tracked. Scrum / SAFe / Disciplined Agile / PRINCE2 Agile supplementary template references. IPMA ICB 4.0 stays primary. | v4     |
+| `delivery/hybrid`      | Phase milestones with sprint-cadence detail inside. PRINCE2 Agile / PMBOK 7 / Disciplined Agile supplementary template references. Default delivery profile. IPMA ICB 4.0 stays primary. | v4     |
+
+Custom delivery profiles compose on top of these baselines via the `includes` mechanism (e.g. `safe-pi-quarterly` could include `delivery/agile` and add SAFe-specific PI conventions).
 
 ## Technology fragments
 

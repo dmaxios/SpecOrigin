@@ -1,22 +1,28 @@
-# Profile — schema for SpecOrigin profile artifacts (industry + tech axes).
+# Profile — schema for SpecOrigin profile artifacts (industry + tech + delivery axes).
 #
 # Authoritative reference: ADR-004 (Profiles for Industry + Technology Customization).
+# Delivery axis added in v4 Phase 3 (promotion of delivery_style from project-config
+# string to a third profile axis).
 #
 # Profiles are configuration artifacts that customize skill behavior for a specific
-# industrial sector (industry profile) or implementation stack (tech profile). They do
-# not introduce a new scope. Skills consume them via parameters.industry_profile_path
-# and parameters.tech_profile_path. See ADR-004 for full rationale.
+# industrial sector (industry profile), implementation stack (tech profile), or
+# project-management delivery style (delivery profile). They do not introduce a new
+# scope. Skills consume them via parameters.industry_profile_path,
+# parameters.tech_profile_path, and parameters.delivery_profile_path. See ADR-004
+# for full rationale.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "urn:specorigin:schemas:Profile:1"
 title: Profile
 description: >
   A single SpecOrigin profile artifact. Profiles encapsulate industry-specific
-  (regulatory, terminology) or technology-specific (language, framework, deployment)
-  defaults that skills consume. Two orthogonal axes: kind=industry | kind=tech.
-  Fragments (kind=industry-fragment | kind=tech-fragment) are reusable building
-  blocks composed via the `includes` field; they are not directly pinnable in
-  project config. Per ADR-004 §Composition.
+  (regulatory, terminology), technology-specific (language, framework, deployment),
+  or delivery-style-specific (classical/agile/hybrid project-management cadence)
+  defaults that skills consume. Three orthogonal axes:
+  kind=industry | kind=tech | kind=delivery.
+  Fragments (kind=industry-fragment | kind=tech-fragment | kind=delivery-fragment)
+  are reusable building blocks composed via the `includes` field; they are not
+  directly pinnable in project config. Per ADR-004 §Composition.
 type: object
 # Conditional required-field set: regular profiles require the full set;
 # fragments require a relaxed set (see allOf below).
@@ -33,11 +39,12 @@ properties:
 
   kind:
     type: string
-    enum: [industry, tech, industry-fragment, tech-fragment]
+    enum: [industry, tech, delivery, industry-fragment, tech-fragment, delivery-fragment]
     description: >
-      Profile axis + role. industry/tech = directly pinnable in .specorigin/configs/project.yaml.
-      industry-fragment/tech-fragment = reusable building blocks composed via the
-      `includes` field of regular profiles; not directly pinnable.
+      Profile axis + role. industry/tech/delivery = directly pinnable in
+      .specorigin/configs/project.yaml. industry-fragment/tech-fragment/delivery-fragment
+      = reusable building blocks composed via the `includes` field of regular profiles;
+      not directly pinnable.
 
   includes:
     type: array
@@ -50,7 +57,7 @@ properties:
     default: []
     items:
       type: string
-      pattern: "^(industry|tech)/(_fragments/)?[a-z][a-z0-9-]*$"
+      pattern: "^(industry|tech|delivery)/(_fragments/)?[a-z][a-z0-9-]*$"
 
   name:
     type: string
@@ -73,6 +80,19 @@ properties:
     type: string
     description: >
       Longer prose description. Optional; PROFILE.md sibling carries the full rationale.
+
+  delivery_style:
+    type: string
+    enum: [classical, agile, hybrid]
+    description: >
+      Required when kind=delivery. Declares which delivery mode this profile
+      customizes (classical/agile/hybrid). The resolver surfaces this value
+      as `delivery_style` in the resolution summary so style-aware planners
+      and skills get the same value whether the project pins a delivery
+      profile or sets the simpler `delivery_style` string in project.yaml.
+      Custom delivery profiles inheriting via `includes` should redeclare this
+      field (outer wins per ADR-004 §Merge-semantics) — typically matching the
+      base profile's value.
 
   applies_to:
     type: array
@@ -206,7 +226,15 @@ allOf:
   - if:
       properties:
         kind:
-          enum: [industry-fragment, tech-fragment]
+          enum: [delivery]
+    then:
+      required: [$id, kind, name, version, title, applies_to, delivery_style]
+      # delivery profiles additionally require delivery_style so the resolver
+      # can surface it without name-pattern parsing.
+  - if:
+      properties:
+        kind:
+          enum: [industry-fragment, tech-fragment, delivery-fragment]
     then:
       required: [$id, kind, name, version]
       # Fragments may declare title/applies_to but need not. They typically populate

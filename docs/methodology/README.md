@@ -44,6 +44,19 @@ Full catalog + supplementary references: docs/methodology/<scope>-scope.md.
 
 This keeps the inline grounding visible to dispatchers (LLMs and humans alike) while delegating the encyclopedic detail to the catalog. Token cost per SKILL.md is ~15-20 tokens for the methodology block; the catalog is loaded only by reviewers and authoring sessions.
 
+## Delivery axis (cross-scope)
+
+In addition to per-scope methodology bodies, SpecOrigin supports a **delivery axis** parallel to the industry/tech profile axes (per ADR-004 §Profile-axes). The delivery axis carries a project's PM cadence (classical / agile / hybrid) and overlays artifact templates on top of the scope methodology bodies. It does NOT change the primary methodology body of any scope — IPMA ICB 4.0 stays primary for pm/, the dev/ aggregate stays primary for dev/, ISTQB CTFL stays primary for qa/, regardless of delivery profile.
+
+Two pinning modes (mutually exclusive) in `.specorigin/configs/project.yaml`:
+
+| Mode | Field | Use when |
+|---|---|---|
+| Profile pin | `profiles.delivery: <name>` (e.g. `classical`, `agile`, `hybrid`, or a custom profile composing the baselines) | Custom delivery profiles, fragment-based composition, per-skill delivery defaults |
+| String shortcut | `delivery_style: classical \| agile \| hybrid` | Simpler form when no customization needed |
+
+The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field, so style-aware planners and skills consume the same value either way. Baseline delivery profiles are catalogued in [`.specorigin/profiles/MANIFEST.md`](../../.specorigin/profiles/MANIFEST.md#delivery-profiles-v4-phase-3); per-style overlay references (PRINCE2, PMBOK, Scrum, SAFe, etc.) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay).
+
 ## Clean-room compliance
 
 All methodology bodies cited under SpecOrigin are public-domain or openly-distributed:
