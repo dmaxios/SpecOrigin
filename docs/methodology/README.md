@@ -29,9 +29,9 @@ A skill's SKILL.md cites the primary body inline by section, and points at this 
 | `dev/`   | *aggregate (no single body)* | — | planned |
 | `sec/`   | *aggregate (OWASP + NIST)* | — | planned |
 | `ux/`    | *aggregate (ISO 9241-210, WCAG, Nielsen)* | — | planned |
-| `pm/`    | *PRINCE2 or PMBOK (TBD)* | — | planned |
+| `pm/`    | IPMA ICB 4.0 (planned) — primary; PRINCE2 + PMBOK + ISO 21500/21502 supplementary | — | planned |
 
-Three scopes (`re/`, `arch/`, `qa/`) have a clean primary syllabus following the IREB / iSAQB / ISTQB Foundation-Level pattern. The remaining four either lack a single dominant body (`dev/`, `sec/`) or have a stronger pull toward standards-bundles than syllabi (`ux/`, `pm/`). Their catalog docs will document the aggregate-citation approach when authored.
+Four scopes (`re/`, `arch/`, `qa/`, and the planned `pm/`) follow the EU-origin Foundation-Level syllabus pattern: IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, and IPMA ICB 4.0 (Level D) respectively. The remaining three (`dev/`, `sec/`, `ux/`) lack a single dominant body and will use an aggregate-citation approach when their catalog docs are authored.
 
 ## How a SKILL.md cites methodology
 
