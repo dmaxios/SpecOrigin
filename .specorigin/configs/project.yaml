@@ -27,6 +27,11 @@ profiles:
 # Default fixture used by measurement/baseline/run.ts to locate ground truth.
 fixture: demo-fixture
 
+# Delivery methodology for pm/ skill outputs (and future qa/+dev/ extensions).
+# Values: classical | agile | hybrid. SpecOrigin itself runs in a hybrid mode
+# (milestone-driven phases with rolling-wave detail inside each).
+delivery_style: hybrid
+
 # Optional: project-description block for dynamic tech-profile composition.
 # When present, replaces profiles.tech. Each declared aspect maps to a
 # tech-fragment via the resolver registry in load-profile.ts.

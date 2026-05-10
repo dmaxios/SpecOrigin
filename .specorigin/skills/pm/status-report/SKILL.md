@@ -17,6 +17,7 @@ Do **not** use this skill for stand-alone executive summaries (those have differ
 - `parameters.scope` — `template | report`.
 - `parameters.charter_path` — `ProjectCharter`.
 - `parameters.stakeholder_map_path` — for audience targeting.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 For `scope: report`:
 - `parameters.schedule_path` — `pm/schedule.json` (milestones to report against).
@@ -70,6 +71,24 @@ Produce a concrete status report against the template:
    - JSON (canonical, machine-readable).
    - Markdown (human-readable, distributable).
 5. Include forward-looking sections (upcoming work, action items) — backward-looking-only reports lose value.
+
+### Delivery-style sensitivity
+
+`parameters.delivery_style` selects the report shape and metric set. The ten template sections are populated for every style; specific section content shifts:
+
+| Section | `classical` (PRINCE2 Highlight + EVM) | `agile` (Sprint review / SAFe PI report) | `hybrid` (default) |
+| ------- | ------------------------------------- | ----------------------------------------- | ------------------- |
+| Overall status | R/A/G against baseline (CPI/SPI variance) | R/A/G against current sprint goal + release goal | R/A/G against phase milestone + sprint goal |
+| Progress vs. milestones | Milestone variance vs. baseline; EVM (PV, EV, AC, CPI, SPI) | Sprint goal completion %; release-burndown; velocity trend | Phase milestone variance + current sprint summary |
+| Accomplishments | Stage-completion deliverables | Completed stories / accepted increments | Both |
+| Upcoming work | Next stage's planned deliverables | Next sprint's goal + top backlog items | Next phase milestone + next sprint |
+| Risks/issues | Risk-register-driven; CAB escalation triggers | Sprint blockers + impediment log + risk register | Both |
+| Decisions | Stage-gate decisions + change-control board outcomes | Sprint retro outcomes + steering decisions | Both |
+| Action items | Stage-bound items with owners + due dates | Sprint backlog items + impediments | Both |
+| Metrics | EVM (CPI, SPI), milestone variance, defect-density vs. baseline | Velocity, burndown/burnup, sprint goal achievement, cycle time | EVM at phase boundary + sprint metrics within |
+| Appendix | Detailed artifacts: PID, baseline plan, change log | Sprint backlog snapshot, release plan, retro notes | Both |
+
+For `template` mode, `delivery_style` records which section variants the project will use; reports thereafter must conform to the template's chosen variants.
 
 **Dispatch mode hint:** *light*. Structured composition.
 

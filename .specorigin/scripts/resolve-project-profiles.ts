@@ -46,6 +46,7 @@ interface RawConfig {
   profiles?: { industry?: string; tech?: string };
   project_description?: ProjectDescription;
   fixture?: string;
+  delivery_style?: "classical" | "agile" | "hybrid";
   // Other fields (project identity, data_root, data_subdirs, conventions) are
   // present in project.yaml but not consumed by the resolver — ignored here.
 }
@@ -64,6 +65,7 @@ interface ResolutionSummary {
   tech_profile_pinned_or_aspects: string | ProjectDescription | null;
   tech_profile_effective_path: string | null;
   fixture: string | null;
+  delivery_style: "classical" | "agile" | "hybrid";
   clarifications_needed: Clarification[];
   generated_at: string;
 }
@@ -100,6 +102,7 @@ async function main(args: string[]): Promise<number> {
     tech_profile_pinned_or_aspects: null,
     tech_profile_effective_path: null,
     fixture: null,
+    delivery_style: "hybrid",
     clarifications_needed: [],
     generated_at: new Date().toISOString(),
   };
@@ -121,6 +124,7 @@ async function main(args: string[]): Promise<number> {
   }
 
   summary.fixture = cfg.fixture ?? null;
+  summary.delivery_style = cfg.delivery_style ?? "hybrid";
 
   // --- Industry profile resolution ----------------------------------------
   if (cfg.profiles?.industry) {

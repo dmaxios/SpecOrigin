@@ -20,6 +20,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.decision_log_path` — from `pm/decision-log`.
 - `parameters.status_report_template_path` — from `pm/status-report` (template mode).
 - `parameters.policy_path` (optional) — `configs/pm/governance.yaml`. v3 default policies (below) used otherwise.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary. Selects which gate variant applies (see Delivery-style sensitivity below).
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -43,9 +44,34 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 | `GP-OBJECTIVES-MEASURABLE` | warn  | ≥ 80% of charter objectives are measurable (have explicit metric + threshold).                       |
 | `GP-FOLLOWUP-AGE`      | warn     | No decision-log entry has follow-ups stale > 30 days unaddressed.                                   |
 
+### Delivery-style sensitivity
+
+`parameters.delivery_style` selects which additional policies apply on top of the v3 defaults above (which apply to every style):
+
+**Classical** (PRINCE2 / PMBOK stage gates):
+
+| Policy id              | Severity | Check                                                                                                |
+| ---------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `GP-C-BASELINE-LOCKED` | block    | Schedule baseline is locked at charter approval and any change since carries change-control evidence. |
+| `GP-C-STAGE-GATES`     | block    | Schedule defines explicit stage-gate milestones (e.g. design review, build complete, UAT pass).       |
+| `GP-C-EVM-READY`       | warn     | Status-report template includes EVM metrics (PV/EV/AC/CPI/SPI) when `delivery_style: classical`.      |
+
+**Agile** (Scrum / SAFe / Disciplined Agile):
+
+| Policy id              | Severity | Check                                                                                                |
+| ---------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `GP-A-DOD-PRESENT`     | block    | Charter or schedule declares a Definition of Done applicable to every increment.                     |
+| `GP-A-RELEASE-READINESS`| block   | Charter declares release-readiness criteria (or maps to upstream `qa/governance-check` exit).        |
+| `GP-A-CADENCE-DECLARED`| block    | Schedule declares sprint cadence (length, ceremonies) and release cadence.                            |
+| `GP-A-VELOCITY-PLAN`   | warn     | Status-report template includes velocity / burndown metrics when `delivery_style: agile`.            |
+
+**Hybrid** (default — both phase gates and sprint criteria):
+
+Apply the **classical phase-gate** policies (`GP-C-BASELINE-LOCKED`, `GP-C-STAGE-GATES`) at the phase boundary AND the **agile sprint-criteria** policies (`GP-A-DOD-PRESENT`, `GP-A-CADENCE-DECLARED`) within each phase. `GP-C-EVM-READY` and `GP-A-VELOCITY-PLAN` apply as warnings.
+
 ### Verdict
 
-- **`pass`** — all `block`-severity policies pass.
+- **`pass`** — all `block`-severity policies pass (defaults + style-specific).
 - **`fail`** — any `block`-severity policy fails. Promotion refused.
 
 **Dispatch mode hint:** *light*. Structural checks.

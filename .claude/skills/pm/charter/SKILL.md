@@ -16,7 +16,7 @@ Do **not** use this skill mid-project for routine status updates — that's `pm/
 - `parameters.requirements_path` (optional) — `RequirementsSet` if exists; informs scope statement.
 - `parameters.bucs_path` (optional) — `BUCSet`; informs success criteria.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs`; informs measurable objectives.
-- `parameters.methodology` (optional) — `waterfall | agile | hybrid | kanban | …`. Default `agile`.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; can be overridden per-run. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 - `parameters.target_release_date` (optional) — informs schedule narrative.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
@@ -39,7 +39,26 @@ Procedure:
 7. **Constraints + assumptions.** Time, budget, technical, regulatory. Assumptions become risks if invalidated — feed `pm/risk-register`.
 8. **Communication plan summary.** Cadence + audience + channel for project communication. Detailed plan can extend to a sub-document; a one-paragraph summary in the charter is the minimum.
 9. **Decision authority.** Who decides what (project sponsor / steering committee / project manager). Foundational for `pm/decision-log` later.
-10. **Methodology.** Acknowledge the chosen approach so artifact cadence and ceremonies are consistent.
+10. **Delivery style.** Record `delivery_style` (classical / agile / hybrid) so artifact cadence and ceremonies are consistent across the scope.
+
+### Delivery-style sensitivity
+
+`parameters.delivery_style` adjusts the charter's emit shape. The ten sections above are populated for every style; their *form* differs:
+
+| Section | `classical` (PRINCE2/PMBOK) | `agile` (Scrum/SAFe) | `hybrid` (default) |
+| ------- | --------------------------- | --------------------- | ------------------- |
+| Purpose | Business-case-anchored; cites benefits/cost ratio if known | Vision statement + problem statement | Combined business case + vision narrative |
+| Scope | In/out/future as PID-style scope baseline; change-control gates implied | MVP scope + deferred-to-future cuts; change is expected, not gated | High-level scope baseline with phase-internal flexibility |
+| Objectives | SMART, baseline-locked at charter approval | Outcome-focused (OKR-shaped is fine); revisited each release | SMART for milestones, outcome-focused for sprint-level work |
+| Stakeholders | Detailed roster with sign-off authorities | Lightweight: Product Owner, sponsors, key users | Mixed: phase-gate authorities + agile roles |
+| Deliverables | Itemised end-of-stage deliverables | Per-release / per-increment deliverables | Phase-end deliverables + intra-phase increments |
+| Success criteria | Tied to acceptance against the scope baseline | Tied to outcome metrics + Definition of Done | Both: phase exit criteria + per-increment DoD |
+| Constraints + assumptions | Comprehensive upfront list | Lightweight; assumptions are revisited each sprint | Phase-level upfront + sprint-level rolling |
+| Communication plan | Stage-gate cadence (weekly highlight, end-of-stage report) | Sprint cadence (daily standup → review → retro) + steerco | Phase-gate cadence + sprint cadence |
+| Decision authority | Steering committee + change-control board | Product Owner + sponsor + working agreements | Steerco for phase decisions; PO for sprint decisions |
+| Delivery style | `classical` recorded; references PRINCE2 PID conventions | `agile` recorded; references Scrum/SAFe ceremonies | `hybrid` recorded; phase + sprint cadence both named |
+
+When `delivery_style` is unset (legacy or pre-config runs), default to `hybrid` — most real projects mix elements of both and `hybrid` reads as "honest about that".
 
 **Dispatch mode hint:** *light*. Structured authoring against requirements + BUCs.
 
@@ -51,7 +70,7 @@ Procedure:
 | Charter document | `spor/runs/<run-id>/pm/charter/charter.md` (human-readable)       |
 | Summary          | `spor/runs/<run-id>/pm/charter/summary.md`                        |
 
-`charter.json` shape: `{ run_id, generated_at, purpose, scope: {in, out, future}, objectives, stakeholders_initial, deliverables, success_criteria, constraints, assumptions, communication_plan, decision_authority, methodology }`.
+`charter.json` shape: `{ run_id, generated_at, delivery_style, purpose, scope: {in, out, future}, objectives, stakeholders_initial, deliverables, success_criteria, constraints, assumptions, communication_plan, decision_authority }`.
 
 The `.md` form is the human-readable charter rendered from the JSON. Both are committed; the JSON is canonical.
 
@@ -60,7 +79,7 @@ The `.md` form is the human-readable charter rendered from the JSON. Both are co
 - **Out-of-scope list empty** — emit but flag in summary; charters without explicit out-of-scope tend to fail.
 - **Objective without measurement** — emit but flag.
 - **No stakeholders identified** — fail.
-- **Methodology in conflict with implied cadence** (e.g. waterfall with weekly retros) — fail with the conflict surfaced.
+- **`delivery_style` in conflict with implied cadence** (e.g. `classical` with daily-standup language; `agile` with stage-gate-baseline language) — fail with the conflict surfaced.
 
 ## Definition of Done
 

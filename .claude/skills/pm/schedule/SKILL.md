@@ -17,6 +17,7 @@ Do **not** use this skill for sprint-level planning (operational PM tooling), fo
 - `parameters.prp_path` (optional) — `dev/refine-prp` work units + critical path. When absent, schedule is at the "milestone-only" granularity.
 - `parameters.risk_register_path` (optional) — `pm/risk-register`. High-priority risks affect buffer sizing.
 - `parameters.target_release_date` (optional) — overrides charter's date if present.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -44,11 +45,22 @@ Procedure:
    - Critical-Chain-style aggregated buffer at the project end (consumes individual task safety estimates).
    - Buffer size = `f(critical-path-length, risk-priority-distribution)`. Default formula: 1.5x raw critical path duration when risk register has any `critical` risks; 1.3x when only `high`; 1.1x for medium-risk projects.
    - Document the buffer-sizing rationale in the schedule.
-5. **Roll-out cadence.** Map milestones to project-management methodology:
-   - Agile / iterative — milestones map to sprint goals or release increments.
-   - Waterfall — phase gates.
-   - Hybrid — explicit which approach applies per milestone.
-6. **Schedule visualization seed.** Produce a Mermaid Gantt-chart fragment in summary so reviewers can read the schedule in a single glance.
+5. **Roll-out cadence** — see Delivery-style sensitivity below.
+6. **Schedule visualization seed.** Produce a visualization fragment in summary so reviewers can read the schedule in a single glance. Format depends on `delivery_style` (Mermaid Gantt for `classical`/`hybrid`, sprint roadmap table for `agile`).
+
+### Delivery-style sensitivity
+
+`parameters.delivery_style` selects the schedule's visualization and granularity. The same milestone set is computed for every style; representation differs:
+
+| Aspect | `classical` (PRINCE2/PMBOK) | `agile` (Scrum/SAFe) | `hybrid` (default) |
+| ------ | --------------------------- | --------------------- | ------------------- |
+| Primary representation | WBS + Gantt + Critical Path Method | Roadmap (themes/epics/timeboxes) + sprint plan + initial backlog estimate | Phase-level milestones with rolling-wave detail inside each phase |
+| Time granularity | Days/weeks per work unit | Sprint-length increments (default 2 weeks; configurable per release-train) | Phase-level dates fixed; sprint-level adaptive |
+| Critical path | Full dependency-network CPM | "Walking-skeleton-first" + critical-feature ordering; CPM is *not* the artifact, dependencies are | CPM at the phase boundary; sprint-internal dependencies tracked separately |
+| Buffer allocation | Critical-Chain aggregated buffer at project end | Story-point velocity reserve + spike capacity per sprint | Phase buffer + sprint capacity reserve |
+| Visualization | Mermaid Gantt; baseline locked at approval | Roadmap table with epics × release; sprint plan as separate output | Mermaid Gantt for phases + roadmap table for sprint-level |
+| Acceptance | Per-milestone acceptance criteria + change-control board for moves | Definition of Done per increment; release readiness for major versions | Both: phase exit criteria + per-increment DoD |
+| Re-planning trigger | Variance against baseline (CPM slippage, milestone slip > X days) | Sprint retro / quarterly PI planning (SAFe) / release planning (Scrum) | Phase-end review + sprint retro |
 
 **Dispatch mode hint:** *light* — structural composition against PRP + charter.
 
@@ -57,10 +69,10 @@ Procedure:
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
 | Schedule         | `spor/runs/<run-id>/pm/schedule/schedule.json`                    |
-| Gantt chart      | `spor/runs/<run-id>/pm/schedule/gantt.md` (Mermaid)               |
+| Visualization    | `spor/runs/<run-id>/pm/schedule/gantt.md` (Mermaid Gantt for classical/hybrid; sprint-roadmap table for agile) |
 | Summary          | `spor/runs/<run-id>/pm/schedule/summary.md`                       |
 
-`schedule.json` shape: `{ run_id, generated_at, methodology, milestones: [...], critical_path: [milestone_ids], buffer: { size, rationale } }`.
+`schedule.json` shape: `{ run_id, generated_at, delivery_style, milestones: [...], critical_path: [milestone_ids], buffer: { size, rationale } }`. Agile-style schedules add `release_plan: [...]` and `sprint_plan_seed: [...]` siblings; classical-style schedules add `wbs: [...]` and `baseline: { ... }`. Hybrid carries the union of phase + sprint fields.
 
 ## Error Handling
 

@@ -90,6 +90,7 @@ fixture: demo-fixture
     assertEq(summary.industry_profile_pinned, "small-business-saas", "case 1: industry pinned");
     assertEq(summary.tech_pinning_mode, "umbrella", "case 1: tech mode = umbrella");
     assertEq(summary.tech_profile_pinned_or_aspects, "web-spa-node-ts", "case 1: tech umbrella name");
+    assertEq(summary.delivery_style, "hybrid", "case 1: delivery_style defaults to hybrid when unset");
     assertEq(summary.clarifications_needed.length, 0, "case 1: no clarifications");
     assertEq(existsSync(join(ctx, "industry-profile-effective.json")), true, "case 1: industry effective written");
     assertEq(existsSync(join(ctx, "tech-profile-effective.json")), true, "case 1: tech effective written");
@@ -112,6 +113,7 @@ project_description:
   database: postgres
   deployment: [cloud]
 fixture: demo-fixture
+delivery_style: agile
 `,
   () => {
     const ctx = join(tmpRoot, "case-2-project-desc");
@@ -120,6 +122,7 @@ fixture: demo-fixture
     const summary = JSON.parse(readFileSync(join(ctx, "resolution-summary.json"), "utf-8"));
     assertEq(summary.industry_profile_pinned, "medical-software-de", "case 2: industry pinned");
     assertEq(summary.tech_pinning_mode, "project-description", "case 2: tech mode = project-description");
+    assertEq(summary.delivery_style, "agile", "case 2: delivery_style passes through when set");
     assertEq(summary.clarifications_needed.length, 0, "case 2: no clarifications");
     // Effective tech profile should be a synthesized merge of 5 fragments.
     const effective = JSON.parse(readFileSync(join(ctx, "tech-profile-effective.json"), "utf-8"));
