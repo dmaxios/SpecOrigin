@@ -1760,6 +1760,12 @@ interface Args {
   scopes: Scope[] | null;
   /** Path to a previous iteration directory (nested layout) used to seed upstream artifacts. */
   seedFrom: string | null;
+  /** Path to a resolution-summary.json (from resolve-project-profiles.ts) whose
+   *  cache_boundaries the run should cross-reference in its summary. The baseline
+   *  itself does not include framework artifacts in its prompts, so this is
+   *  diagnostic only: it records which Tier 1 files the SpecOrigin path WOULD
+   *  cache so the comparison's tier mapping is auditable. */
+  resolutionSummary: string | null;
   /** When true: skip the LLM round-trip and emit a wiring-only report (no API spend).
    * Use to verify cache_control breakpoints, prompt assembly, and seed wiring before
    * authorizing a billable run. */
@@ -1779,6 +1785,7 @@ function parseArguments(): Args {
       "compare-ground-truth": { type: "boolean", default: false },
       scopes: { type: "string" },
       "seed-from": { type: "string" },
+      "resolution-summary": { type: "string" },
       "dry-run": { type: "boolean", default: false },
     },
   });
@@ -1805,8 +1812,51 @@ function parseArguments(): Args {
     compareGroundTruth: Boolean(values["compare-ground-truth"]),
     scopes,
     seedFrom: values["seed-from"] ? resolve(values["seed-from"]) : null,
+    resolutionSummary: values["resolution-summary"] ? resolve(values["resolution-summary"]) : null,
     dryRun: Boolean(values["dry-run"]),
   };
+}
+
+interface CacheBoundary {
+  files: string[];
+  hash: string;
+}
+
+interface ImportedResolution {
+  tier_1: CacheBoundary;
+  tier_2: Record<string, CacheBoundary>;
+  tier_3_note: string;
+  source_path: string;
+}
+
+function loadResolutionSummary(path: string): ImportedResolution | null {
+  try {
+    const raw = readFileSync(path, "utf-8");
+    const doc = JSON.parse(raw) as {
+      cache_boundaries?: {
+        tier_1?: CacheBoundary;
+        tier_2?: Record<string, CacheBoundary>;
+        tier_3_note?: string;
+      };
+    };
+    if (!doc.cache_boundaries || !doc.cache_boundaries.tier_1) {
+      process.stderr.write(
+        `  WARN: ${path} has no cache_boundaries.tier_1 — running without tier cross-reference.\n`,
+      );
+      return null;
+    }
+    return {
+      tier_1: doc.cache_boundaries.tier_1,
+      tier_2: doc.cache_boundaries.tier_2 ?? {},
+      tier_3_note: doc.cache_boundaries.tier_3_note ?? "",
+      source_path: path,
+    };
+  } catch (err) {
+    process.stderr.write(
+      `  WARN: failed to read ${path}: ${(err as Error).message} — running without tier cross-reference.\n`,
+    );
+    return null;
+  }
 }
 
 async function main(): Promise<number> {
@@ -1824,6 +1874,19 @@ async function main(): Promise<number> {
   const client: Anthropic | null = args.dryRun ? null : new Anthropic();
   const baselineDir = join(args.output, "baseline");
   mkdirSync(baselineDir, { recursive: true });
+
+  // Optional: cross-reference the resolver's per-tier cache boundaries.
+  // Diagnostic only — the baseline doesn't include framework artifacts in its
+  // prompts, but recording the SpecOrigin-path tier mapping makes the
+  // comparison's tier accounting auditable.
+  const resolution = args.resolutionSummary ? loadResolutionSummary(args.resolutionSummary) : null;
+  if (resolution) {
+    process.stderr.write(
+      `  cross-referencing resolver cache_boundaries from ${args.resolutionSummary}\n` +
+        `    tier_1: ${resolution.tier_1.files.length} file(s), hash ${resolution.tier_1.hash.slice(0, 12)}…\n` +
+        `    tier_2: ${Object.keys(resolution.tier_2).length} planner(s)\n`,
+    );
+  }
 
   // Resolve scope filter and the upstream/run partition.
   const requestedScopes = args.scopes;
@@ -2002,6 +2065,52 @@ async function main(): Promise<number> {
   const cacheableSurface = allCreate + allRead;
   const cacheHitRate = cacheableSurface > 0 ? allRead / cacheableSurface : 0;
 
+  // Per-skill cache reuse sanity checks. Iteration 1 should never read cache;
+  // iteration 2+ for the same skill name should always read (within 5-min TTL).
+  // Flag deviations — they indicate either a TTL miss (run paced too slowly) or
+  // a cache invalidation event (skill prompt changed between calls).
+  // Skipped under --dry-run since cache fields are always 0 there.
+  interface SkillCacheStat {
+    skill: string;
+    appearances: number;
+    cold_iterations: number;
+    warm_iterations: number;
+    anomalies: string[];
+  }
+  const perSkill = new Map<string, SkillCacheStat>();
+  for (const it of iterations) {
+    for (const s of it.steps) {
+      let stat = perSkill.get(s.name);
+      if (!stat) {
+        stat = { skill: s.name, appearances: 0, cold_iterations: 0, warm_iterations: 0, anomalies: [] };
+        perSkill.set(s.name, stat);
+      }
+      stat.appearances += 1;
+      const isFirstAppearance = stat.appearances === 1;
+      const hasCacheRead = s.cacheReadTokens > 0;
+      if (isFirstAppearance) {
+        stat.cold_iterations += 1;
+        if (hasCacheRead && !args.dryRun) {
+          stat.anomalies.push(
+            `iteration ${it.iteration}: cache_read on first appearance (${s.cacheReadTokens} tokens) — unexpected`,
+          );
+        }
+      } else {
+        if (hasCacheRead) stat.warm_iterations += 1;
+        else {
+          stat.cold_iterations += 1;
+          if (!args.dryRun) {
+            stat.anomalies.push(
+              `iteration ${it.iteration}: no cache_read on repeated skill — TTL expired or prompt drift`,
+            );
+          }
+        }
+      }
+    }
+  }
+  const perSkillStats = [...perSkill.values()].sort((a, b) => a.skill.localeCompare(b.skill));
+  const sanityAnomalies = perSkillStats.flatMap(s => s.anomalies.map(a => `${s.skill}: ${a}`));
+
   const summary = {
     model: args.model,
     fixture: args.fixture,
@@ -2018,11 +2127,35 @@ async function main(): Promise<number> {
       cache_hit_rate: Number(cacheHitRate.toFixed(4)),
       note: "cache_hit_rate = cache_read / (cache_read + cache_creation); 1.0 = perfectly warm, 0 = always cold.",
     },
+    cache_strategy: {
+      version: "tier-3-equivalent",
+      system_block_count: 1,
+      cached_block_label: "skill_body",
+      description:
+        "Baseline harness wraps SYSTEM_WRAPPER + SKILL.md body in a single cache_control: ephemeral block. " +
+        "Tier-3-equivalent: per-skill reuse within the 5-min TTL only. No Tier 1 prefix is included — the " +
+        "baseline does not carry framework artifacts (meta + cross-scope MANIFEST + project.yaml + " +
+        "effective profiles); those belong to the SpecOrigin path and are recorded here for cross-reference only.",
+      specorigin_path_tier_reference: resolution
+        ? {
+            source: resolution.source_path,
+            tier_1: {
+              file_count: resolution.tier_1.files.length,
+              hash: resolution.tier_1.hash,
+            },
+            tier_2_planners: Object.keys(resolution.tier_2).sort(),
+            tier_3_note: resolution.tier_3_note,
+          }
+        : null,
+    },
+    per_skill_cache_reuse: perSkillStats,
+    sanity_anomalies: sanityAnomalies,
     notes: [
       "median_billable is the cold-cache (raw) figure — input + output + cache_creation + cache_read tokens summed.",
       "median_billable_steady_state discounts cache reads to 10% and surcharges cache creation to 125% per Anthropic's published rates; use this for the architecture comparison gate (ADR-005 §Measurement).",
       "Compare against the SpecOrigin path's median to compute % savings (per docs/design/MEASUREMENT.md).",
       "Per ADR-005: this baseline uses Tier-3-equivalent cache_control on the SKILL.md system block, so warm-cache iterations within the 5-min TTL benefit from cache reads on repeated skills.",
+      "per_skill_cache_reuse reports per-skill cold/warm iteration counts. sanity_anomalies flags expected-vs-observed mismatches (cache reads on first appearance; missing cache reads on subsequent appearances).",
       args.dryRun
         ? "DRY-RUN MODE: token counts are coarse char/4 estimates, not real API usage. Do not use these figures for gate comparison."
         : "Tokens are API-reported usage counters (input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens).",
@@ -2035,6 +2168,10 @@ async function main(): Promise<number> {
       `median billable (steady state) = ${medianSteady}\n` +
       `cache hit rate                 = ${(cacheHitRate * 100).toFixed(1)}% (${allRead} read / ${allCreate} created)\n`,
   );
+  if (sanityAnomalies.length > 0) {
+    process.stderr.write(`cache sanity anomalies (${sanityAnomalies.length}):\n`);
+    for (const a of sanityAnomalies) process.stderr.write(`  - ${a}\n`);
+  }
 
   return 0;
 }

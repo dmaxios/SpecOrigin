@@ -48,6 +48,7 @@ Flags:
 | `--scopes <list>`         | all                                    | Comma-separated subset (e.g. `qa,ux`). Steps from the listed scopes run; everything else is upstream. |
 | `--seed-from <iter-dir>`  | ground truth                           | When `--scopes` is set: load upstream artifacts from a prior iteration directory (nested SKILL.md layout). Defaults to ground truth at `tests/fixtures/expected/`. |
 | `--dry-run`               | off                                    | Build all prompts + emit token *estimates* (char/4 heuristic) without calling the API. Use to verify cache wiring + seed paths + prompt assembly before authorizing a billable run. Skips `ANTHROPIC_API_KEY` check; emits placeholder artifacts. |
+| `--resolution-summary <path>` | none                               | Cross-reference the resolver's `cache_boundaries` (from `resolve-project-profiles.ts` output). The baseline does not include framework artifacts in its prompts, so this is diagnostic only — the resulting `tokens.json` records the Tier 1 file count + hash and the Tier 2 planner set that the SpecOrigin path would cache, making the comparison's tier accounting auditable. |
 
 ### Per-scope semantics
 
@@ -145,6 +146,9 @@ Each step calls the API with the SKILL.md system prompt marked `cache_control: {
 - `iterations[].steps[].cacheCreationTokens` + `cacheReadTokens` — per-step API-reported counters.
 - `iterations[].totals.cacheCreationTokens` + `cacheReadTokens` — per-iteration aggregate.
 - `cache_stats.cache_hit_rate` = `cache_read / (cache_read + cache_creation)`. Expect ~0.66 with 3 iterations (1 cold + 2 warm) on a well-cached run.
+- `cache_strategy` — declares this run's caching contract: `version: "tier-3-equivalent"`, `system_block_count: 1`, `cached_block_label: "skill_body"`. When `--resolution-summary <path>` is supplied, this block also carries `specorigin_path_tier_reference` — the Tier 1 file count + hash and Tier 2 planner set that the SpecOrigin path would cache, so the comparison's tier accounting is auditable end-to-end.
+- `per_skill_cache_reuse` — per-skill `appearances`, `cold_iterations`, `warm_iterations`, `anomalies`. Anomalies flag iteration 1 reading cache (unexpected) or iteration 2+ NOT reading cache for a repeated skill (TTL expired or prompt drift).
+- `sanity_anomalies` — flat list of anomaly messages, surfaced to stderr at run end. Suppressed under `--dry-run` since cache fields are always 0 there.
 
 Use `--dry-run` first to verify the prompt assembly and seed wiring without spending tokens. The dry-run does not exercise cache_control (no API call), but confirms that all SKILL.md system prompts load and all upstream seeds resolve before a billable run is authorized.
 

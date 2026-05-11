@@ -44,11 +44,11 @@ The list below is the recommended order. Items are independent unless a `depends
 
 #### P1.3 Phase 1 measurement run (with cache instrumentation)
 - **Why:** the headline cost-savings claim (≥ 30 % vs. baseline net of envelope) is unverified and now spans a ~2× larger surface. v1's #1 recommendation, still unfired.
-- **Pre-req:** ADR-005 §Adoption-plan items 2–4: cache-boundary annotations in `resolve-project-profiles.ts`; measurement-harness cache-hit telemetry; per-tier invalidation accounting.
+- **Pre-req:** ADR-005 §Adoption-plan items 2–4: cache-boundary annotations in `resolve-project-profiles.ts`; measurement-harness cache-hit telemetry; per-tier invalidation accounting. **DONE** — items 2 + 3 already shipped in prior waves; item 4 instrumentation landed alongside this plan (per-skill cold/warm reuse, `cache_strategy` block, optional `--resolution-summary` cross-reference flag, sanity anomalies suppressed under `--dry-run`).
 - **Output:** measurement run against `demo-fixture`; report under `docs/measurement/2026-05-NN-phase-1.md` with per-tier hit rates + net cost vs baseline + verdict on the 30 % gate.
 - **Acceptance:** report committed; ADR-005 status moves from Draft → Proposed (or Accepted) based on the verdict.
 - **Effort:** M (3–5 days, dominated by harness + analysis).
-- **Status:** open.
+- **Status:** harness ready; the run itself is operator-triggered (~$8–15 in Anthropic API tokens for a 3-iteration baseline + the corresponding SpecOrigin path run; see `measurement/baseline/README.md` + `measurement/MAXPRO-RUNBOOK.md`).
 - **depends:** independent of P1.1, P1.2; do in parallel if possible.
 
 #### P1.4 `tests/integration/safety-defaults.test.ts`
@@ -141,4 +141,5 @@ Carried from v2 §8 + prior session decisions; tracked but not picked up here:
 ## Working notes / log
 
 - 2026-05-12 — plan authored against v2 assessment. P0.1 (CI red) was already resolved in `cfda393` and is recorded as Done; this plan starts from a green CI.
-- 2026-05-12 — P1.1 + P1.2 + P2.1 + P2.3 landed (shortest path to a healthier baseline). CI green with the two new gates: `validate:dag` (DAG correctness) + extended `validate:schemas` (SKILL.md frontmatter against `SkillFrontmatter.schema.yaml`). Remaining headline gate is P1.3 (Phase 1 measurement) — requires LLM-API budget authorization to fire the run; the harness instrumentation pre-reqs (ADR-005 §Adoption-plan items 2–4) can land independently.
+- 2026-05-12 — P1.1 + P1.2 + P2.1 + P2.3 landed (shortest path to a healthier baseline). CI green with the two new gates: `validate:dag` (DAG correctness) + extended `validate:schemas` (SKILL.md frontmatter against `SkillFrontmatter.schema.yaml`).
+- 2026-05-12 — P1.3 prep done: ADR-005 §Adoption-plan items 2–4 are all ✓. Harness now emits `cache_strategy`, `per_skill_cache_reuse`, and `sanity_anomalies` in `tokens.json`; new `--resolution-summary <path>` flag cross-references the resolver's tier-1/tier-2 cache boundaries so the comparison's tier accounting is auditable. ADR-005 items 5–6 (the run + promotion) remain operator-gated on LLM-API budget.
