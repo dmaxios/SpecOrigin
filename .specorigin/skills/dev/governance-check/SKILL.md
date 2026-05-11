@@ -45,6 +45,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 | `GD-REVIEW-POLICY`     | warn     | Code-review policy has reviewer requirements per change-class for the declared team_size.            |
 | `GD-INTEGRATION-COVER` | warn     | Every external integration in `IntegrationDesigns` has a corresponding allowlist entry in dep policy.|
 | `GD-VENDOR-LOCK-FLAG`  | warn     | Vendor-specific dependencies are flagged in the allowlist (consistent with `arch/integrations.json`). |
+| `GD-BRIEF-CAP`         | block    | Every `dev/emit-*` brief from a `delegation: subagent` skill carries `max_iterations` in its frontmatter, matching the producing skill's declared cap and ≤ the schema hard cap (20). |
 
 ### Verdict
 

@@ -9,6 +9,8 @@ consumes:
 - ux/content-strategy/content-strategy.json
 - ux/content-strategy/microcopy.json
 - dev/coding-standard/standard.json
+delegation: subagent
+max_iterations: 5
 ---
 # `dev/emit-ui`
 

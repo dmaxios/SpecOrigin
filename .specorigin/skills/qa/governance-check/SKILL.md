@@ -42,6 +42,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 | `GQ-REGRESSION-VIABLE` | block    | Regression set's estimated runtime ≤ declared target_runtime; mandatory inclusions present.          |
 | `GQ-NO-PADDING`        | warn     | Test count is within `[0.5×, 5×]` of acceptance-criterion count (catches under-coverage and over-generation). |
 | `GQ-AUTOMATION-RATIO`  | warn     | ≥ 70% of test cases have `automated: true` (manual-heavy suites are operational risk).               |
+| `GQ-BRIEF-CAP`         | block    | Every `qa/emit-*` brief from a `delegation: subagent` skill carries `max_iterations` in its frontmatter, matching the producing skill's declared cap and ≤ the schema hard cap (20). |
 
 ### Verdict
 

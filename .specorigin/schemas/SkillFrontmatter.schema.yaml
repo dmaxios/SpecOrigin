@@ -69,6 +69,28 @@ properties:
       Helpers live at .specorigin/skills/integration/<target>/client/ and are
       NOT skills (no SKILL.md). Per ADR-007 §Skill location.
 
+  # Bridge layer: dispatch mode.
+  delegation:
+    type: string
+    enum: [inline, subagent]
+    description: >
+      Bridge-layer dispatch mode. `inline` — the skill renders / emits its
+      output directly (templated transformations, deterministic config
+      emission, render skills). `subagent` — the skill assembles a brief.md
+      and dispatches a downstream code-gen agent (Claude Agent SDK or
+      equivalent) for iterative generation. When `subagent`, max_iterations
+      is required.
+
+  max_iterations:
+    type: integer
+    minimum: 1
+    maximum: 20
+    description: >
+      Cap on subagent compile/test fix loops per dispatch. Required when
+      `delegation: subagent`. Hard policy cap is 20; rationale for any value
+      above ~8 should appear in the skill body. Bounds runaway-loop risk
+      (ADR-006 §Negative).
+
   # Integration-layer mandatory fields (enforced via conditional below).
   target_system:
     type: string
@@ -154,3 +176,11 @@ allOf:
       properties:
         idempotency:
           const: read-only
+
+  - if:
+      properties:
+        delegation:
+          const: subagent
+      required: [delegation]
+    then:
+      required: [max_iterations]

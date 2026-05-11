@@ -10,6 +10,8 @@ consumes:
   - arch/error-catalog/error-catalog.json
   - dev/coding-standard/standard.json
   - dev/error-handling-policy/policy.json
+delegation: subagent
+max_iterations: 5
 ---
 
 # `dev/emit-worker`

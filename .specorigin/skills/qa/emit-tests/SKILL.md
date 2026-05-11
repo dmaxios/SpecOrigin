@@ -13,6 +13,8 @@ consumes:
   - sec/access-control-model/access-control.json
   - dev/test-strategy/strategy.json
   - dev/coding-standard/standard.json
+delegation: subagent
+max_iterations: 5
 ---
 
 # `qa/emit-tests`

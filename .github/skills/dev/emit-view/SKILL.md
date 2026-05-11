@@ -12,6 +12,8 @@ consumes:
 - ux/content-strategy/microcopy.json
 - ux/content-strategy/terminology.json
 - dev/coding-standard/standard.json
+delegation: subagent
+max_iterations: 5
 ---
 # `dev/emit-view`
 

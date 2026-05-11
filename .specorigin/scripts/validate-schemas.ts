@@ -19,7 +19,15 @@ import addFormats from "ajv-formats";
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const SCHEMA_DIR = join(REPO_ROOT, ".specorigin", "schemas");
 const PROFILES_DIR = join(REPO_ROOT, ".specorigin", "profiles");
+const SKILLS_DIR = join(REPO_ROOT, ".specorigin", "skills");
 const PROFILE_SCHEMA_NAME = "Profile.schema.yaml";
+const SKILL_SCHEMA_NAME = "SkillFrontmatter.schema.yaml";
+
+function parseFrontmatter(content: string): unknown {
+  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  if (!match) return null;
+  return yaml.load(match[1]);
+}
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [k: string]: JsonValue };
 
@@ -160,6 +168,33 @@ async function main(): Promise<number> {
     }
   }
 
+  // Validate every SKILL.md frontmatter against SkillFrontmatter schema.
+  const skillSchema = docs[SKILL_SCHEMA_NAME];
+  let skillCount = 0;
+  if (skillSchema !== undefined) {
+    const dataAjv = new Ajv2020({ strict: false, allErrors: true });
+    addFormats(dataAjv);
+    const skillValidator = dataAjv.compile(skillSchema as object);
+    const skillPaths = [
+      ...(await glob("*/*/SKILL.md", { cwd: SKILLS_DIR })),
+      ...(await glob("*/*/*/SKILL.md", { cwd: SKILLS_DIR })),
+    ];
+    for (const rel of skillPaths.sort()) {
+      const abs = join(SKILLS_DIR, rel);
+      const fm = parseFrontmatter(readFileSync(abs, "utf-8"));
+      if (fm === null) {
+        errors.push(`skill ${rel}: no YAML frontmatter`);
+        continue;
+      }
+      skillValidator(fm);
+      const validationErrors = skillValidator.errors;
+      if (validationErrors && validationErrors.length > 0) {
+        errors.push(`skill ${rel}: ${dataAjv.errorsText(validationErrors)}`);
+      }
+      skillCount++;
+    }
+  }
+
   if (errors.length > 0) {
     process.stderr.write("schema validation FAILED:\n");
     for (const e of errors) process.stderr.write(`  - ${e}\n`);
@@ -167,7 +202,7 @@ async function main(): Promise<number> {
   }
 
   process.stderr.write(
-    `schema validation OK (${Object.keys(docs).length} schema(s) checked, ${profileCount} profile(s) validated)\n`,
+    `schema validation OK (${Object.keys(docs).length} schema(s) checked, ${profileCount} profile(s), ${skillCount} skill frontmatter(s) validated)\n`,
   );
   return 0;
 }
