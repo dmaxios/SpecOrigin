@@ -22,7 +22,24 @@ ICB 4.0 organizes 28 competence elements across three domains:
 | **People** (10) | Self-reflection/management, Personal integrity, Personal communication, Relationships and engagement, Leadership, Teamwork, Conflict and crisis, Resourcefulness, Negotiation, Results orientation | stakeholder-map (engagement aspects), status-report (communication) |
 | **Practice** (13) | Project design, Requirements/objectives, Scope, Time, Organisation/information, Quality, Finance, Resources, Procurement, Plan and control, Risk and opportunity, Stakeholders, Change and transformation | charter, schedule, risk-register, status-report, decision-log, governance-check |
 
-## Per-skill mapping
+## For skill authors — how to cite
+
+When authoring or updating a SKILL.md under `pm/`, the Methodology block follows this convention:
+
+```md
+**Methodology** — primary: IPMA ICB 4.0 §<section> (<short purpose>).
+Full catalog: `docs/methodology/pm-scope.md`.
+```
+
+Pick the closest matching ICB 4.0 competence element from the §ICB 4.0 structure table above. When a deeper or sub-domain-specific reference is more direct (PMBOK for charter/schedule templates, ISO 31000 for risk, Mitchell-Agle-Wood for stakeholder analysis), prefer cite-both: IPMA ICB 4.0 as the unifying primary, the deeper body as the specific.
+
+**Delivery-style note:** the §Delivery-style overlay below describes how `parameters.delivery_style` adjusts the artifact-template *overlay* — IPMA ICB 4.0 stays primary regardless of delivery profile (classical, agile, or hybrid). Don't cite PRINCE2/Scrum/SAFe as primary in style-aware SKILL.md files; cite them as supplementary template references.
+
+## For auditors — provenance chain
+
+The per-skill mapping table below records each pm/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+
+### Per-skill mapping
 
 | Skill | Primary citation | Supplementary references |
 | ----- | ---------------- | ------------------------- |
@@ -35,7 +52,7 @@ ICB 4.0 organizes 28 competence elements across three domains:
 | `pm/governance-check` | IPMA ICB 4.0 §5.5 (Governance, structures and processes) | configurable policy gates per `configs/pm/governance.yaml` |
 | `pm/clarification-handler` | (process-level; no specific element) | (no methodology body needed) |
 
-## Supplementary reference catalog
+### Supplementary reference catalog
 
 - **PRINCE2** (PRojects IN Controlled Environments, AXELOS) — UK-origin, process-prescriptive method. Provides explicit artifact templates: Project Initiation Document (PID), Project Plan, Risk Register, Daily Log, Lessons Log, Highlight Report, End Stage Report. These templates align tightly with pm/ skill outputs and are the practical reference when authoring concrete artifacts.
 - **PMBOK Guide** (Project Management Body of Knowledge, PMI) — US-origin, framework-based. Earlier editions (6th and prior) used 10 Knowledge Areas + 5 Process Groups; PMBOK 7 reorganized around 12 Principles + 8 Performance Domains. Globally dominant; useful for cross-reference and US/Asia readability.
@@ -89,7 +106,7 @@ These bodies are **supplementary** in this scope — they inform per-style artif
 - **Kanban Method** (David Anderson) — flow-based alternative to sprint-cadenced agile; relevant for projects with continuous delivery rather than fixed iterations.
 - **EVM** (Earned Value Management) — variance-against-baseline reporting referenced by `pm/status-report` classical mode.
 
-## Clean-room rationale
+### Clean-room rationale
 
 Selected after a follow-up discussion that asked whether IPMA might be a better fit than the originally-considered PRINCE2 or PMBOK. The answer was yes: IPMA ICB 4.0 follows the EU-origin Foundation-Level syllabus pattern that re/, arch/, qa/, and ux/ adopt (IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, UXQB CPUX-F respectively).
 

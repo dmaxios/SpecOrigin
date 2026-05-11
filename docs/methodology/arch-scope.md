@@ -21,7 +21,22 @@ The **iSAQB Certified Professional for Software Architecture — Foundation Leve
 | §4      | SWA and quality (ISO 25010, fitness functions, ATAM/SAAM) | quality-attributes, fitness-spec, governance-check |
 | §5      | Tools and methods | (cross-cutting; not skill-specific) |
 
-## Per-skill mapping
+## For skill authors — how to cite
+
+When authoring or updating a SKILL.md under `arch/`, the Methodology block follows this convention:
+
+```md
+**Methodology** — primary: iSAQB CPSA-F §<section> (<short purpose>).
+Full catalog: `docs/methodology/arch-scope.md`.
+```
+
+Pick the closest matching section from the §iSAQB CPSA-F section reference table above (or §1 for drivers/quality requirements, §2 for designing decomposition + patterns, §3 for specifying/communicating views + ADRs, §4 for SWA + quality + ATAM/SAAM). When a deeper or domain-specific reference is more direct (Nygard's ADR format, ISO/IEC 25010 quality characteristics, *Building Evolutionary Architectures* fitness functions, OpenAPI/AsyncAPI/Protobuf for interfaces, etc.), prefer cite-both: CPSA-F as the unifying primary, the deeper body as the specific.
+
+## For auditors — provenance chain
+
+The per-skill mapping table below records each arch/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+
+### Per-skill mapping
 
 | Skill | Primary citation | Supplementary references |
 | ----- | ---------------- | ------------------------- |
@@ -36,7 +51,7 @@ The **iSAQB Certified Professional for Software Architecture — Foundation Leve
 | `arch/governance-check` | iSAQB CPSA-F §4 (Quality) — gate concept | configurable policy gates per `configs/arch/governance.yaml` |
 | `arch/clarification-handler` | (process-level; no specific citation) | (no methodology body needed) |
 
-## Supplementary reference catalog
+### Supplementary reference catalog
 
 - **IEEE/ISO/IEC 42010** (Systems and software engineering — Architecture description) — defines architecture description, viewpoints, concerns. The single most important standards anchor for arch/.
 - **ISO/IEC 25010** (Software product quality model) — eight quality characteristics (functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability, portability) with sub-characteristics.
@@ -54,6 +69,6 @@ The **iSAQB Certified Professional for Software Architecture — Foundation Leve
 - **Domain-Driven Design** (Evans) — strategic patterns (bounded contexts, ubiquitous language) and tactical patterns (entities, value objects, aggregates).
 - **CAP theorem** (Brewer) and **PACELC** (Abadi) — consistency/availability tradeoff frames for distributed data architecture.
 
-## Clean-room rationale
+### Clean-room rationale
 
 The arch/ scope citations were already well-grounded in the original authoring round (IEEE 42010, ISO/IEC 25010, Nygard ADRs, *Building Evolutionary Architectures*, etc.). The 2026-05-10 catalog round added **iSAQB CPSA-F** as the unifying primary reference — for consistency with the IREB CPRE-FL pattern in re/, and to give the scope a single EU-origin Foundation-Level syllabus that authors and reviewers can anchor on. The pre-existing citations were preserved as supplementary references, since they often go deeper than CPSA-F's foundation-level coverage (e.g., specific patterns from *Release It* or specific format specs like OpenAPI).

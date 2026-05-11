@@ -25,7 +25,22 @@ The CPUX-F syllabus organizes around six topic areas, mapped to the human-centre
 | §5 | Producing prototypes | wireframe-spec, clickdummy-spec |
 | §6 | Conducting usability evaluation | usability-test-plan |
 
-## Per-skill mapping
+## For skill authors — how to cite
+
+When authoring or updating a SKILL.md under `ux/`, the Methodology block follows this convention:
+
+```md
+**Methodology** — primary: UXQB CPUX-F §<section> (<short purpose>).
+Full catalog: `docs/methodology/ux-scope.md`.
+```
+
+Pick the closest matching section from the §CPUX-F structure table above (or §2 for understanding context of use, §3 for specifying user requirements, §4 for designing the user interaction, §5 for producing prototypes, §6 for usability evaluation). When a deeper or domain-specific reference is more direct (WCAG/ATAG/WAI-ARIA for accessibility, Nielsen's heuristics for interaction design, Cooper for personas, Krug for usability testing), prefer cite-both: CPUX-F as the unifying primary, the deeper body as the specific.
+
+## For auditors — provenance chain
+
+The per-skill mapping table below records each ux/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+
+### Per-skill mapping
 
 | Skill | Primary citation | Supplementary references |
 | ----- | ---------------- | ------------------------- |
@@ -41,7 +56,7 @@ The CPUX-F syllabus organizes around six topic areas, mapped to the human-centre
 | `ux/governance-check` | UXQB CPUX-F §6 (gate concept on evaluation results) | configurable policy gates per `configs/ux/governance.yaml` |
 | `ux/clarification-handler` | (process-level; no specific section) | (no methodology body needed) |
 
-## Supplementary reference catalog
+### Supplementary reference catalog
 
 - **ISO 9241-210** (Ergonomics of human-system interaction — Human-centred design for interactive systems) — international standard for HCD process. CPUX-F structure mirrors this directly.
 - **ISO 9241-11** (Usability: Definitions and concepts) — defines effectiveness/efficiency/satisfaction.
@@ -63,7 +78,7 @@ The CPUX-F syllabus organizes around six topic areas, mapped to the human-centre
 - **Sharon Bowman, *Right Research, Right Method*** — research-method-selection matrix.
 - **Nielsen Norman Group library** — open practice articles widely cross-referenced.
 
-## Clean-room rationale
+### Clean-room rationale
 
 Initially the ux/ scope was planned to use an aggregate-citation approach (ISO 9241-210 + WCAG + Nielsen heuristics) because no EU-origin Foundation-Level syllabus had been identified. UXQB CPUX-F was surfaced during the catalog round and recognized as the natural primary — same EU-origin Foundation-Level pattern as IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, and IPMA ICB 4.0. The pre-existing references (Nielsen, Norman, Cooper, WCAG, Krug, etc.) moved to supplementary in this catalog.
 

@@ -22,7 +22,22 @@ The **ISTQB Certified Tester Foundation Level** (CTFL) syllabus is the primary m
 | §5      | Managing the test activities | test-plan, regression-set, governance-check |
 | §6      | Test tools | (cross-cutting; not skill-specific) |
 
-## Per-skill mapping
+## For skill authors — how to cite
+
+When authoring or updating a SKILL.md under `qa/`, the Methodology block follows this convention:
+
+```md
+**Methodology** — primary: ISTQB CTFL §<section> (<short purpose>).
+Full catalog: `docs/methodology/qa-scope.md`.
+```
+
+Pick the closest matching section from the §CTFL section reference table above (or §4 for test analysis and design, §5 for managing test activities). When a deeper or sub-domain-specific reference is more direct (IEEE 829 / ISO/IEC/IEEE 29119 for documentation, BDD/Gherkin for acceptance criteria, Myers's *Art of Software Testing* for test design techniques), prefer cite-both: CTFL as the unifying primary, the deeper body as the specific.
+
+## For auditors — provenance chain
+
+The per-skill mapping table below records each qa/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+
+### Per-skill mapping
 
 | Skill | Primary citation | Supplementary references |
 | ----- | ---------------- | ------------------------- |
@@ -35,7 +50,7 @@ The **ISTQB Certified Tester Foundation Level** (CTFL) syllabus is the primary m
 | `qa/governance-check` | ISTQB CTFL §5 (test monitoring and control; entry/exit criteria) | configurable policy gates per `configs/qa/governance.yaml` |
 | `qa/clarification-handler` | (process-level; no specific citation) | (no methodology body needed) |
 
-## Supplementary reference catalog
+### Supplementary reference catalog
 
 - **IEEE 829** (Standard for Software and System Test Documentation) — established test-documentation taxonomy (test plan, test design specification, test case specification, test procedure specification, test log, etc.); largely subsumed by 29119 but still widely referenced.
 - **ISO/IEC/IEEE 29119** (Software testing standards series) — modern multi-part testing standard: §1 Concepts, §2 Test processes, §3 Test documentation, §4 Test techniques, §5 Keyword-driven testing.
@@ -60,7 +75,7 @@ Other qa/ skills (`acceptance-criteria`, `test-cases`, `coverage-analysis`, `tes
 
 The delivery-style supplementary references (IEEE 829 phase-test templates; Scrum / SAFe per-sprint quality plan; *Continuous Delivery* shift-left + DoR/DoD patterns) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay) — a single supplementary catalog covers the delivery axis across pm/, dev/, qa/.
 
-## Clean-room rationale
+### Clean-room rationale
 
 The qa/ scope already cited ISTQB-derived techniques in three skills (acceptance-criteria, test-cases, test-plan) before the catalog round. The 2026-05-10 catalog round elevated **ISTQB CTFL** to the primary methodology body and harmonized the citation pattern across all qa/ skills, while preserving supplementary references (IEEE 829, ISO/IEC/IEEE 29119, BDD/Gherkin, Myers, etc.) that often go deeper than CTFL's foundation-level treatment.
 

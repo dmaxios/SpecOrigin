@@ -22,7 +22,24 @@ The **IREB Certified Professional for Requirements Engineering — Foundation Le
 | §5      | Requirements Validation and Negotiation | validate-requirements, clarification-handler |
 | §6      | Requirements Management | change-request, governance-check |
 
-## Per-skill mapping
+## For skill authors — how to cite
+
+When authoring or updating a SKILL.md under `re/`, the Methodology block follows this convention:
+
+```md
+**Methodology** — primary: IREB CPRE-FL §<section> (<short purpose>).
+Full catalog: `docs/methodology/re-scope.md`.
+```
+
+Pick the closest matching section from the §CPRE-FL section reference table above (or §3 for documentation, §4 for elicitation, §5 for validation/negotiation, §6 for management). When the skill straddles two sections (e.g. extract-requirements spans §3 + §4), cite both. If no clean CPRE-FL match exists, see §For auditors — Supplementary reference catalog and pick the closest supplementary body with a brief justification in the SKILL.md.
+
+The one exception: `re/reverse-engineering` cites BABOK §10.31 + IEEE-1219 (IREB does not cover reverse engineering); see §For auditors — Per-skill mapping for the precedent.
+
+## For auditors — provenance chain
+
+The per-skill mapping table below records each re/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+
+### Per-skill mapping
 
 | Skill | Primary citation | Supplementary references |
 | ----- | ---------------- | ------------------------- |
@@ -36,7 +53,7 @@ The **IREB Certified Professional for Requirements Engineering — Foundation Le
 | `re/clarification-handler` | IREB CPRE-FL §5 (Validation & Negotiation — clarification cycles) | (no additional) |
 | `re/reverse-engineering` | **BABOK v3 §10.31 (Reverse Engineering)** + IEEE-1219 (Software Maintenance) + ISO/IEC 14764 | IREB CPRE-FL **does not cover** reverse engineering; primary remains BABOK + IEEE here |
 
-## Supplementary reference catalog
+### Supplementary reference catalog
 
 - **BABOK v3** (Business Analysis Body of Knowledge, IIBA) — broader business analysis; specific techniques in §10.x catalog (Stakeholder Analysis §10.34, Document Analysis §10.36, Reverse Engineering §10.31).
 - **IEEE 29148** (Systems and software engineering — Lifecycle processes — Requirements engineering) — standardized requirements attribute set and quality characteristics.
@@ -45,7 +62,7 @@ The **IREB Certified Professional for Requirements Engineering — Foundation Le
 - **IEEE-1219** (Standard for Software Maintenance) — reverse-engineering and maintenance lifecycle.
 - **ISO/IEC 14764** (Software maintenance lifecycle) — maintenance-process counterpart for reverse-engineering grounding.
 
-## Clean-room rationale
+### Clean-room rationale
 
 IREB CPRE-FL was selected after auditing the original re/ authoring round (which cited BABOK v3 + IEEE 29148). BABOK is broader BA where RE is one knowledge area; IREB's CPRE syllabus is purpose-built for RE with section-numbered coverage that maps directly to every re/ skill's domain.
 

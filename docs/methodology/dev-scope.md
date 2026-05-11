@@ -14,7 +14,24 @@ Each `dev/` skill cites the most relevant references from this constellation, wi
 
 The aggregate approach is honest, not a workaround.
 
-## Per-skill mapping
+## For skill authors — how to cite
+
+The dev/ scope uses an aggregate-citation approach (no single Foundation-Level body). When authoring or updating a SKILL.md under `dev/`, the Methodology block follows this convention:
+
+```md
+**Methodology** — primary references: <primary references for this skill>.
+Full catalog: `docs/methodology/dev-scope.md` (aggregate-citation approach for dev/).
+```
+
+Pick the closest matching primary references from the §Per-skill mapping table below. New skills cite the most direct bodies for their domain (e.g. *Clean Code* + language style guides for coding standards; OpenTelemetry + SRE book for observability; SemVer + OWASP cheat sheets for dependencies). When a skill spans test/qa concerns, cross-reference [qa-scope.md](qa-scope.md).
+
+**Delivery-style note:** the §Delivery-style overlay below describes how `parameters.delivery_style` adjusts the artifact-template *overlay* for the 3 style-aware dev/ skills — the aggregate primary references stay constant regardless of delivery profile.
+
+## For auditors — provenance chain
+
+The per-skill mapping table below records each dev/ skill's primary references. The aggregate reference catalog further down documents the bodies the framework draws on; the cross-scope cross-references section connects dev/ to its neighbors (qa-scope for test-strategy, arch-scope for observability, pm-scope for refine-prp + decompose-tasks, sec-scope for dependency-policy + coding-standard).
+
+### Per-skill mapping
 
 | Skill | Primary references | Supplementary references |
 | ----- | ------------------ | ------------------------- |
@@ -29,7 +46,7 @@ The aggregate approach is honest, not a workaround.
 | `dev/governance-check` | *(script-first; configurable policy gates)* | configurable per `configs/dev/governance.yaml` |
 | `dev/clarification-handler` | *(process-level)* | (no methodology body needed) |
 
-## Aggregate reference catalog
+### Aggregate reference catalog
 
 ### Books (canonical references)
 
@@ -77,7 +94,7 @@ The aggregate approach is honest, not a workaround.
 - **USE method** (Brendan Gregg) — Utilization / Saturation / Errors per resource.
 - **RED method** (Tom Wilkie) — Rate / Errors / Duration per service.
 
-## Cross-scope cross-references
+### Cross-scope cross-references
 
 The dev/ scope shares references with several other scopes, recorded here once and cited as supplementary in their own catalogs:
 
@@ -99,7 +116,7 @@ Two-layer division (parallel to pm/):
 
 The delivery-style supplementary references (PMBOK 6 WBS templates; Scrum / SAFe rolling-wave templates; INVEST + vertical slicing patterns; *Continuous Delivery* shift-left patterns; IEEE 829 phase-test templates) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay) — a single supplementary catalog covers the delivery axis across pm/, dev/, qa/.
 
-## Clean-room rationale
+### Clean-room rationale
 
 The dev/ scope's references were already grounded in canonical public-domain sources (Clean Code, Refactoring, language style guides, OpenTelemetry, SemVer, RFC 7807, OWASP, etc.) before the catalog round. The 2026-05-10 round consolidated the per-skill citation lists into this catalog and updated the SKILL.md files to the thin-inline + cross-link pattern, with no behavioral changes.
 

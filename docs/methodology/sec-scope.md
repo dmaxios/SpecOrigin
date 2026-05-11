@@ -19,7 +19,22 @@ OWASP is treated as the closest thing to a primary in this catalog, since it is 
 
 The aggregate approach is honest given the field's structure.
 
-## Per-skill mapping
+## For skill authors — how to cite
+
+The sec/ scope uses an OWASP-centered aggregate approach (no single Foundation-Level body). When authoring or updating a SKILL.md under `sec/`, the Methodology block follows this convention:
+
+```md
+**Methodology** — primary references: <primary references for this skill>.
+Full catalog: `docs/methodology/sec-scope.md` (sec/ uses an OWASP-centered aggregate-citation approach).
+```
+
+Pick the closest matching primary references from the §Per-skill mapping table below. STRIDE is the primary for threat-model; OWASP ASVS + NIST SP 800-53 for policy-check; tool-wrapper pattern + OWASP/NIST/CWE for the wrappers; framework-specific texts (GDPR, HIPAA, PCI-DSS, SOC2, ISO 27001) for compliance-check. When a new sec/ skill is authored, cite the most direct bodies for its domain.
+
+## For auditors — provenance chain
+
+The per-skill mapping table below records each sec/ skill's primary references. The supplementary reference catalog further down documents the OWASP family, NIST family, threat-modeling methods, compliance frameworks, and vulnerability/weakness catalogs the framework draws on, plus the cross-scope cross-references.
+
+### Per-skill mapping
 
 | Skill | Primary references | Supplementary references |
 | ----- | ------------------ | ------------------------- |
@@ -30,7 +45,7 @@ The aggregate approach is honest given the field's structure.
 | `sec/sast-wrapper` | Tool wrapper (Semgrep default; CodeQL, Bandit, Brakeman, ESLint-security alternates) | OWASP Top 10; CWE Top 25; SARIF (Static Analysis Results Interchange Format) for cross-tool normalization |
 | `sec/sca-wrapper` | Tool wrapper (Trivy default; Snyk Open Source, OWASP Dependency-Check, npm audit, pip-audit, osv-scanner alternates) | OWASP SCVS (Software Component Verification Standard); CVSS v3.1 / v4.0 for severity; NVD (National Vulnerability Database); OSV.dev; GitHub Advisory Database |
 
-## Aggregate reference catalog
+### Aggregate reference catalog
 
 ### OWASP family
 
@@ -81,13 +96,13 @@ The aggregate approach is honest given the field's structure.
 
 - **SARIF** (Static Analysis Results Interchange Format, OASIS) — vendor-neutral SAST findings format; foundation for cross-tool normalization in `sec/sast-wrapper`.
 
-## Cross-scope cross-references
+### Cross-scope cross-references
 
 - **dev/coding-standard** + **dev/dependency-policy** cross with sec-scope (OWASP family).
 - **arch/integration-design** + **arch/interface-contract** cross with sec-scope at trust boundaries.
 - **re/quality-scorer** v1.1 includes a `feasibility` dimension that crosses with sec-scope when the tech profile constrains security choices.
 
-## Clean-room rationale
+### Clean-room rationale
 
 The sec/ scope's references were already grounded in canonical public-domain sources (OWASP, NIST, STRIDE, regulatory texts) before the catalog round. The 2026-05-10 round consolidated the per-skill citation lists into this catalog and updated the SKILL.md files to the thin-inline + cross-link pattern, with no behavioral changes.
 
