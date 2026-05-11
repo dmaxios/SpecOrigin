@@ -12,8 +12,7 @@ version: "1"
 # --- Project identity ----------------------------------------------------
 project:
   name: specorigin
-  description: Runtime-neutral, spec-driven SDLC framework (working name).
-  working_name: true            # Final product naming deferred to Phase 6.
+  description: Runtime-neutral, spec-driven SDLC framework.
 
 # --- Active profile pinning ----------------------------------------------
 # Pin exactly one tech mode:

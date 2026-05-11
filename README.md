@@ -1,4 +1,4 @@
-**SpecOrigin** — runtime-neutral, spec-driven SDLC framework (working name; final naming deferred to Phase 6).
+**SpecOrigin** — runtime-neutral, spec-driven SDLC framework.
 
 Architecture: meta-orchestrator + scope-planners + skills, dual-runtime by construction (Copilot Agent Mode + Claude Code). Built under clean-room rules — see [ADR-001](docs/decisions/ADR-001-specorigin-architecture.md).
 

@@ -2,7 +2,7 @@
   "name": "specorigin",
   "version": "0.0.0-phase0",
   "private": true,
-  "description": "Runtime-neutral, spec-driven SDLC framework (working name; final naming deferred to Phase 6).",
+  "description": "Runtime-neutral, spec-driven SDLC framework.",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
