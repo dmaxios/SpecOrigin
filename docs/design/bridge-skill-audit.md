@@ -36,9 +36,9 @@ Skills that don't produce a viewable artifact (gates, clarification handlers, ro
 
 | Spec skill | Spec output | Bridge candidate | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `extract-requirements` | `requirements.json` | `re/render-requirements-doc` | LOW | Markdown/HTML render of the requirements set; JSON is the canonical handoff to arch/. |
-| `validate-requirements` | `defects.json` | `re/render-defects-report` | LOW | Defect-list report for review. |
-| `business-use-cases` | `buc-set.json` | `re/render-use-case-diagrams` | **MEDIUM** | UML use-case diagrams (PlantUML or Mermaid) per actor + BUC. |
+| `extract-requirements` | `requirements.json` | `re/render-requirements-doc` ✓ *(authored 2026-05-11)* | LOW → done | IREB / IEEE 29148-flavored requirements document. JSON remains canonical handoff to arch/; this is the human-readable form. |
+| `validate-requirements` | `defects.json` | `re/render-defects-report` ✓ *(authored 2026-05-11)* | LOW → done | Defect review report grouped by severity + category; cross-references requirements. |
+| `business-use-cases` | `buc-set.json` | `re/render-use-case-diagrams` ✓ *(Wave D)* + `re/render-buc-catalog` ✓ *(authored 2026-05-11)* | MEDIUM → done | Diagrams (actor↔BUC associations via Mermaid) + Cockburn-style narrative catalog. The two are companions: diagrams show *what associates with what*; catalog gives the prose narrative per BUC. |
 | `quality-scorer` | `quality.json` | `re/render-quality-scorecard` | LOW | Scorecard markdown/HTML. |
 | `change-request` | delta | `re/render-cr-doc` | LOW | CR document. |
 | `intake-triage` | routing | — | n/a | Routing decisions are not user-facing artifacts. |

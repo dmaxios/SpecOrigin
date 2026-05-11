@@ -37,6 +37,10 @@
 "re/change-request":        v1.1
 "re/intake-triage":         v1.2
 "re/reverse-engineering":   v1.2
+"re/render-use-case-diagrams": v4 (bridge)
+"re/render-requirements-doc":  v4 (bridge)
+"re/render-buc-catalog":       v4 (bridge)
+"re/render-defects-report":    v4 (bridge)
 
 # arch/ skills -------------------------------------------------------------
 "arch/component-design":     v1

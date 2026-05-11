@@ -91,13 +91,16 @@ When the user's goal is "tell me what's wrong with X" or "score this":
 
 ### Bridge-layer dispatch
 
-The re/ scope has 1 bridge skill (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that turns spec-layer JSON into user-visible artifacts. Append bridge actions when the user goal mentions a viewable diagram, asks for "the full set", or a downstream consultation requests it.
+The re/ scope has 4 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that turn spec-layer JSON into user-visible artifacts (UML diagrams + structured documents + defect reviews). Append bridge actions when the user goal mentions a viewable document / diagram, asks for "the full set", or a downstream consultation requests it.
 
 | Bridge skill | Wave | Consumes |
 |---|---|---|
 | `re/render-use-case-diagrams` | D | `buc-set.json` |
+| `re/render-buc-catalog` | extension | `buc-set.json` + `requirements.json` (optional) |
+| `re/render-requirements-doc` | extension | `requirements.json` + `buc-set.json` (optional) + `defects.json` (optional) |
+| `re/render-defects-report` | extension | `defects.json` + `requirements.json` |
 
-**Policy:** bridge action depends on its consumed spec action via `dependencies[]`. When the goal is purely a bridge ask (e.g. "give me the use-case diagrams") and the spec artifact exists, the bridge action runs standalone. Record produced artifacts in `metadata.bridge_artifacts_produced[]` so the meta-orchestrator can pass them to `integration/planner` if integration dispatch follows. Do not consult `integration/planner` directly — the meta dispatches the integration layer cross-scope.
+**Policy:** bridge action depends on its consumed spec action via `dependencies[]`. When the goal is purely a bridge ask (e.g. "give me the use-case diagrams") and the spec artifact exists, the bridge action runs standalone. The diagrams + BUC catalog are companions — render-use-case-diagrams shows actor↔BUC associations visually; render-buc-catalog provides the Cockburn-style prose narrative for each BUC. Append both when the goal is "produce the full BUC view". Record produced artifacts in `metadata.bridge_artifacts_produced[]` so the meta-orchestrator can pass them to `integration/planner` if integration dispatch follows. Do not consult `integration/planner` directly — the meta dispatches the integration layer cross-scope.
 
 ## When to ask for clarification
 
