@@ -51,6 +51,7 @@
 "arch/render-component-diagram": v4 (bridge)
 "arch/render-er-diagram":          v4 (bridge)
 "arch/render-dependency-graph":    v4 (bridge)
+"arch/render-sequence-diagrams":   v4 (bridge)
 
 # sec/ skills --------------------------------------------------------------
 "sec/threat-model":     v1

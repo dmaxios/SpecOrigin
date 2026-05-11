@@ -25,6 +25,7 @@ This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin
 | `arch/render-component-diagram` | Render a component diagram (Mermaid flowchart, with optional C4 view) from the architecture component set + dependency graph + interface contracts. | v4 (bridge) |
 | `arch/render-dependency-graph`  | Render the component dependency graph as a Mermaid flowchart with cycle + orphan highlighting.                                                      | v4 (bridge) |
 | `arch/render-er-diagram`        | Render an entity-relationship diagram (Mermaid erDiagram syntax) from the architecture data model.                                                  | v4 (bridge) |
+| `arch/render-sequence-diagrams` | Render sequence diagrams (Mermaid sequenceDiagram) per integration flow from integration design + interface contracts.                              | v4 (bridge) |
 
 ## Update protocol
 
