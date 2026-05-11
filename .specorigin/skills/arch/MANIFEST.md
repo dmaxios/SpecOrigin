@@ -1,0 +1,28 @@
+# `arch/` scope manifest (slice)
+
+This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin/scripts/build-manifest.ts` for prompt-cache Tier 2 reuse (per [ADR-005](../../../docs/decisions/ADR-005-prompt-cache-strategy.md)). The `arch/planner` reads this slice rather than the full cross-scope MANIFEST so its Tier 2 cache prefix stays compact and stable across consultations.
+
+## Planner
+
+| Planner        | Description                                                                                                                                                             | Status |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `arch/planner` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/planner` on declared trigger conditions. | v1     |
+
+## `arch/` skills
+
+| Skill                        | Description                                                                                                                                 | Status |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `arch/clarification-handler` | Resolve outstanding architecture clarifications; update affected artifacts (component set, contracts, data model, fitness specs).           | v1     |
+| `arch/component-design`      | Derive the system component set from a validated requirements set and BUCs.                                                                 | v1     |
+| `arch/data-architecture`     | Define the data model, ownership boundaries, persistence model, and consistency guarantees per component.                                   | v1     |
+| `arch/decision-record`       | Author or update an Architecture Decision Record (ADR) for a non-trivial architectural choice.                                              | v1     |
+| `arch/dependency-graph`      | Assemble and validate the component dependency graph; detect cycles and orphan components.                                                  | v1     |
+| `arch/fitness-spec`          | Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements.               | v1     |
+| `arch/governance-check`      | Final gate for the arch/ scope. Coverage, ADR completeness, dependency-graph health, fitness coverage, and policy gates from configs/arch/. | v1     |
+| `arch/integration-design`    | Design external integration patterns — sync/async, retry, idempotency, error semantics — for boundary interfaces.                           | v1     |
+| `arch/interface-contract`    | Define interface contracts (sync/async, schemas) for every cross-component edge in the dependency graph.                                    | v1     |
+| `arch/quality-attributes`    | Score the proposed architecture against the SpecOrigin architecture quality rubric.                                                         | v1     |
+
+## Update protocol
+
+Generated from each SKILL.md / planner.md frontmatter + `.specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.

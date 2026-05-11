@@ -8,8 +8,9 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "build": "tsx .specorigin/scripts/build.ts",
-    "build:check": "tsx .specorigin/scripts/build.ts --check",
+    "build": "npm run build:manifest && tsx .specorigin/scripts/build.ts",
+    "build:check": "tsx .specorigin/scripts/build-manifest.ts --check && tsx .specorigin/scripts/build.ts --check",
+    "build:manifest": "tsx .specorigin/scripts/build-manifest.ts",
     "watch": "tsx .specorigin/scripts/watch.ts",
     "validate:schemas": "tsx .specorigin/scripts/validate-schemas.ts",
     "smoke": "tsx tests/build-smoke.ts",

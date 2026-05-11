@@ -17,7 +17,7 @@ PM is the most cross-cutting scope: a charter touches every other scope's stakeh
 
 - **`user_goal`** — free-form (e.g. "draft the project charter", "build the risk register", "produce the schedule").
 - **`phase_context`** — paths + summaries of any/all upstream artifacts (requirements, components, fitness specs, threat model, PRP, test plan); the run id.
-- **`available_skills`** — entries from `MANIFEST.md` for the `pm/` namespace.
+- **`available_skills`** — entries from `.specorigin/skills/pm/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
 - **`scope_config`** — `.specorigin/configs/pm/*.yaml` if any.
 - **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `.specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 

@@ -13,7 +13,7 @@ You are SpecOrigin's scope-planner for development. You are **stateless**: given
 
 - **`user_goal`** — free-form (e.g. "produce a development plan for the SimpleStock components", "draft the test strategy", "establish the dependency policy").
 - **`phase_context`** — paths + summaries of upstream `arch/` artifacts (component set, interfaces, fitness specs, integrations) and prior `dev/` artifacts; the run id.
-- **`available_skills`** — entries from `MANIFEST.md` for the `dev/` namespace.
+- **`available_skills`** — entries from `.specorigin/skills/dev/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
 - **`scope_config`** — `.specorigin/configs/dev/*.yaml` if any (coding-standard refs, dependency allowlists, observability targets). v2 default: empty; skills carry sensible defaults.
 - **`profile_context`** — paths to the run's effective profiles, populated by the meta-orchestrator's profile-resolution bootstrap:
   - `industry_profile_effective_path` — path to `spor/runs/<run-id>/_context/industry-profile-effective.json` (a single merged document with includes already resolved). May be `null` when no industry is pinned.

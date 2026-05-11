@@ -1,0 +1,103 @@
+# Skill + planner statuses, keyed by name.
+#
+# This file is the SOURCE OF TRUTH for the status column in
+# `.specorigin/skills/MANIFEST.md`. The build-manifest.ts script reads this
+# file plus each skill's SKILL.md frontmatter (name, description) and emits
+# the manifest. Hand-editing the manifest is a build-check error per the
+# §Update protocol section of the manifest itself.
+#
+# Status conventions (per .specorigin/skills/MANIFEST.md §Update protocol):
+#   - vN              : live; part of SDLC scope version N
+#   - vN.M            : incremental addition within version N
+#   - vN (stub)       : placeholder authored, real content in flight
+#   - vN (planned)    : scope identified, authoring deferred
+#   - vN (deferred)   : explicitly postponed
+#   - "superseded by <ref>" : replaced by a newer skill
+#
+# Clean-room project-plan phases (0-6) are tracked in README.md + ADR-001 —
+# NOT here. This sidecar is purely about SDLC scope versions.
+
+# Planners ------------------------------------------------------------------
+"re/planner":   v1
+"arch/planner": v1
+"sec/planner":  v1
+"dev/planner":  v2
+"qa/planner":   v2
+"ux/planner":   v3
+"pm/planner":   v3
+
+# re/ skills ---------------------------------------------------------------
+"re/extract-requirements":  v1
+"re/validate-requirements": v1
+"re/business-use-cases":    v1
+"re/quality-scorer":        v1
+"re/governance-check":      v1
+"re/clarification-handler": v1
+"re/change-request":        v1.1
+"re/intake-triage":         v1.2
+"re/reverse-engineering":   v1.2
+
+# arch/ skills -------------------------------------------------------------
+"arch/component-design":     v1
+"arch/decision-record":      v1
+"arch/fitness-spec":         v1
+"arch/interface-contract":   v1
+"arch/data-architecture":    v1
+"arch/dependency-graph":     v1
+"arch/quality-attributes":   v1
+"arch/integration-design":   v1
+"arch/governance-check":     v1
+"arch/clarification-handler": v1
+
+# sec/ skills --------------------------------------------------------------
+"sec/threat-model":     v1
+"sec/policy-check":     v1
+"sec/compliance-check": v1
+"sec/secret-scan":      v1
+"sec/sast-wrapper":     v1
+"sec/sca-wrapper":      v1
+
+# dev/ skills --------------------------------------------------------------
+"dev/refine-prp":             v2
+"dev/decompose-tasks":        v2
+"dev/coding-standard":        v2
+"dev/test-strategy":          v2
+"dev/code-review-policy":     v2
+"dev/dependency-policy":      v2
+"dev/error-handling-policy":  v2
+"dev/observability-design":   v2
+"dev/governance-check":       v2
+"dev/clarification-handler":  v2
+
+# qa/ skills ---------------------------------------------------------------
+"qa/test-plan":             v2
+"qa/acceptance-criteria":   v2
+"qa/test-cases":            v2
+"qa/coverage-analysis":     v2
+"qa/test-data-strategy":    v2
+"qa/regression-set":        v2
+"qa/governance-check":      v2
+"qa/clarification-handler": v2
+
+# ux/ skills ---------------------------------------------------------------
+"ux/research-plan":             v3
+"ux/personas":                  v3
+"ux/journey-map":               v3
+"ux/information-architecture":  v3
+"ux/interaction-design":        v3
+"ux/wireframe-spec":            v3
+"ux/clickdummy-spec":           v3
+"ux/accessibility-spec":        v3
+"ux/usability-test-plan":       v3
+"ux/governance-check":          v3
+"ux/clarification-handler":     v3
+
+# pm/ skills ---------------------------------------------------------------
+"pm/charter":                v3
+"pm/stakeholder-map":        v3
+"pm/risk-register":          v3
+"pm/schedule":               v3
+"pm/decision-log":           v3
+"pm/status-report":          v3
+"pm/governance-check":       v3
+"pm/clarification-handler":  v3
