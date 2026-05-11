@@ -1,0 +1,181 @@
+$id: "urn:specorigin:profiles:nist-ssdf:1"
+kind: industry-fragment
+name: nist-ssdf
+version: 1.0.0
+title: "NIST SSDF (SP 800-218) — Secure Software Development Framework"
+
+description: >
+  Industry-fragment encoding the NIST Secure Software Development Framework
+  (Special Publication 800-218). The SSDF defines 19 grouped practices across
+  4 categories (Prepare Organization / Protect Software / Produce Well-Secured
+  Software / Respond to Vulnerabilities). This fragment maps the practices to
+  framework skills via applies_to + binds_to so projects in regulated /
+  government / mature-program contexts can pin SSDF compliance.
+
+  Practice IDs in this fragment use NIST's notation (PO.1.1, PS.2.1, PW.4.4,
+  RV.1.3, etc.) so the audit trail is traceable back to the canonical
+  publication. Where a practice maps to multiple skills, the practice is
+  cited from each affected skill's `binds_to`.
+
+  Status: minimum-viable mapping. The SSDF's 40+ tasks are not all mapped
+  here — only the load-bearing ones for greenfield software-development
+  projects. Add-ons (specific procurement / SBOM-vendor-policy / etc.) can
+  compose on top via further industry-fragments.
+
+applies_to:
+  - sec
+  - sec.threat-model
+  - sec.policy-check
+  - sec.compliance-check
+  - sec.sast-wrapper
+  - sec.sca-wrapper
+  - sec.secret-scan
+  - dev
+  - dev.coding-standard
+  - dev.code-review-policy
+  - dev.dependency-policy
+  - dev.error-handling-policy
+  - re
+  - re.governance-check
+  - arch
+  - arch.governance-check
+  - qa
+  - qa.test-strategy
+  - qa.test-cases
+  - pm
+  - pm.governance-check
+
+principles:
+  # ---- Prepare Organization (PO) ---------------------------------------
+  - id: P-SSDF-001
+    statement: "Project defines, communicates, and enforces security requirements as part of its requirements baseline (PO.1.1)."
+    binds_to: [re.governance-check, sec.compliance-check]
+    severity: must
+    rationale: "NIST SSDF PO.1.1: security requirements must be defined as baseline artifacts; re/governance-check confirms presence; sec/compliance-check validates against named regulatory frameworks."
+
+  - id: P-SSDF-002
+    statement: "Roles, responsibilities, and accountabilities for secure software development are defined (PO.2.1) and assigned (PO.2.2)."
+    binds_to: [pm.governance-check]
+    severity: must
+    rationale: "NIST SSDF PO.2: pm/governance-check validates RACI / role-coverage for security responsibilities (auth approver, threat-model approver, SAST/SCA gate owner)."
+
+  - id: P-SSDF-003
+    statement: "Toolchain components (SAST, SCA, secret-scan, dependency-management, signing) are identified and implemented (PO.3.1, PO.3.2, PO.3.3)."
+    binds_to: [sec.sast-wrapper, sec.sca-wrapper, sec.secret-scan, dev.dependency-policy]
+    severity: must
+    rationale: "NIST SSDF PO.3: toolchain selection is documented in dev.dependency-policy + per-tool wrappers; the framework's tool-wrapper pattern (Trivy / Semgrep / gitleaks) is SSDF-aligned."
+
+  - id: P-SSDF-004
+    statement: "Software security checks run at every defined phase: build, integration, release (PO.5.1)."
+    binds_to: [pm.governance-check, dev.governance-check, qa.test-strategy]
+    severity: must
+    rationale: "NIST SSDF PO.5.1: governance gates (per-scope) must include security checks; qa.test-strategy enforces security-tests-included."
+
+  # ---- Protect Software (PS) -------------------------------------------
+  - id: P-SSDF-005
+    statement: "All forms of code (source, binaries, deployable units, third-party components) are protected from unauthorized access and tampering (PS.1.1)."
+    binds_to: [sec.policy-check, dev.dependency-policy]
+    severity: must
+    rationale: "NIST SSDF PS.1.1: dev.dependency-policy enforces signed package sources; sec.policy-check rejects implicit-trust assumptions on code provenance."
+
+  - id: P-SSDF-006
+    statement: "Code integrity is provided (PS.2.1) via mechanisms such as cryptographic signing and a verified-by-default install pipeline."
+    binds_to: [dev.dependency-policy, sec.policy-check]
+    severity: must
+    rationale: "NIST SSDF PS.2.1: dependency installs verify signatures or pinned digests; sec.policy-check flags un-pinned, un-verified deps."
+
+  - id: P-SSDF-007
+    statement: "Mechanisms archive and protect each software release (PS.3.1) — provenance metadata, signed artifacts, immutable references."
+    binds_to: [dev.dependency-policy]
+    severity: should
+    rationale: "NIST SSDF PS.3.1: release artifacts are immutably stored with attestation (SBOM, signing); dev.dependency-policy declares the release-archival pattern."
+
+  # ---- Produce Well-Secured Software (PW) ------------------------------
+  - id: P-SSDF-008
+    statement: "Software is designed to meet security requirements and mitigate security risks (PW.1.1) — threat modeling is performed."
+    binds_to: [sec.threat-model, arch.governance-check]
+    severity: must
+    rationale: "NIST SSDF PW.1.1: threat-model is required output; arch.governance-check verifies presence + STRIDE coverage."
+
+  - id: P-SSDF-009
+    statement: "Risk responses to design weaknesses are reviewed, approved, and documented (PW.1.2)."
+    binds_to: [sec.threat-model, sec.policy-check, arch.governance-check]
+    severity: must
+    rationale: "NIST SSDF PW.1.2: each threat in threat-model has a documented mitigation; sec.policy-check validates that block-severity threats have approved responses."
+
+  - id: P-SSDF-010
+    statement: "Established secure coding practices are followed (PW.4.4) and code is reviewed (PW.4.1) using both human + automated mechanisms."
+    binds_to: [dev.coding-standard, dev.code-review-policy, sec.sast-wrapper]
+    severity: must
+    rationale: "NIST SSDF PW.4: dev.coding-standard pins secure-coding rules; dev.code-review-policy mandates code review; sec.sast-wrapper provides automated review."
+
+  - id: P-SSDF-011
+    statement: "Software is configured to have secure settings by default (PW.5.1)."
+    binds_to: [dev.coding-standard, dev.error-handling-policy]
+    severity: must
+    rationale: "NIST SSDF PW.5.1: defaults must be secure (auth-required, encryption-on, error-messages-safe); dev.error-handling-policy prevents information-disclosure error messages."
+
+  - id: P-SSDF-012
+    statement: "Compiler, interpreter, and build tools are configured to improve executable security (PW.6.1) — stack canaries, ASLR-friendly builds, hardening flags."
+    binds_to: [dev.dependency-policy, dev.coding-standard]
+    severity: should
+    rationale: "NIST SSDF PW.6.1: build hardening flags declared in build config; dev.dependency-policy includes the build-toolchain selection."
+
+  - id: P-SSDF-013
+    statement: "Code is reviewed and/or analyzed before release (PW.7.1) using SAST + SCA + (optionally) DAST."
+    binds_to: [sec.sast-wrapper, sec.sca-wrapper, qa.test-strategy]
+    severity: must
+    rationale: "NIST SSDF PW.7.1: pre-release scan is mandatory; sec.sast-wrapper + sec.sca-wrapper run at the release gate; qa.test-strategy specifies the gate trigger."
+
+  - id: P-SSDF-014
+    statement: "Code is tested to identify vulnerabilities and verify compliance with security requirements (PW.8.1, PW.8.2)."
+    binds_to: [qa.test-strategy, qa.test-cases, sec.compliance-check]
+    severity: must
+    rationale: "NIST SSDF PW.8: qa/ produces security test cases (per OWASP ASVS verification level); sec.compliance-check validates regulatory coverage."
+
+  - id: P-SSDF-015
+    statement: "Default settings used to configure the software are documented and securely defined (PW.9.1)."
+    binds_to: [dev.coding-standard, dev.observability-design]
+    severity: should
+    rationale: "NIST SSDF PW.9.1: dev.coding-standard pins default-secure config patterns; dev.observability-design declares what's logged by default (no secrets, no PII)."
+
+  # ---- Respond to Vulnerabilities (RV) ---------------------------------
+  - id: P-SSDF-016
+    statement: "Software vulnerabilities found in newly released code or third-party code are identified, analyzed, and reported (RV.1.1, RV.1.2)."
+    binds_to: [sec.sca-wrapper, sec.policy-check]
+    severity: must
+    rationale: "NIST SSDF RV.1: sec.sca-wrapper produces CVE findings; sec.policy-check escalates block-severity findings to the response process."
+
+  - id: P-SSDF-017
+    statement: "Vulnerabilities are remediated through analysis, prioritization, and applied fixes; remediation patterns are documented (RV.2.1, RV.2.2)."
+    binds_to: [sec.policy-check, dev.dependency-policy]
+    severity: must
+    rationale: "NIST SSDF RV.2: dev.dependency-policy declares the remediation cadence (e.g. critical CVE within 7 days); sec.policy-check verifies adherence."
+
+  - id: P-SSDF-018
+    statement: "Vulnerability response is analyzed to identify root causes and inform future development practices (RV.3.1, RV.3.2)."
+    binds_to: [pm.governance-check]
+    severity: should
+    rationale: "NIST SSDF RV.3: post-incident retrospective; pm.governance-check requires a documented root-cause analysis for any block-severity vulnerability shipped."
+
+defaults:
+  sec.compliance-check:
+    frameworks_required: [nist-ssdf]
+    practice_set: [PO.1.1, PO.2.1, PO.2.2, PO.3.1, PO.3.2, PO.3.3, PO.5.1, PS.1.1, PS.2.1, PS.3.1, PW.1.1, PW.1.2, PW.4.1, PW.4.4, PW.5.1, PW.6.1, PW.7.1, PW.8.1, PW.8.2, PW.9.1, RV.1.1, RV.1.2, RV.2.1, RV.2.2, RV.3.1, RV.3.2]
+  sec.policy-check:
+    require_signed_dependencies: true
+    require_pinned_versions: true
+  sec.threat-model:
+    mitigation_required_per_threat: true
+  dev.coding-standard:
+    secure_defaults_required: true
+    error_message_information_disclosure: blocked
+  dev.code-review-policy:
+    sast_required_before_merge: true
+  dev.dependency-policy:
+    sbom_required: true
+    cve_remediation_sla_critical_days: 7
+    cve_remediation_sla_high_days: 30
+  qa.test-strategy:
+    security_tests_required: true
+    asvs_verification_level: L2  # configurable per project; L2 is the SSDF-aligned default
