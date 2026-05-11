@@ -73,6 +73,17 @@ An arch-stage primary asks: *"External integration / auth design / data crossing
 
 When invoked as a consultation, treat the request's `triggers_fired[]` as authoritative. Do not re-derive whether the consultation was warranted; the primary's trigger rules are declarative and short. Your job is **what to recommend** given the trigger, not whether to recommend at all.
 
+## Bridge-layer dispatch (Mode A only)
+
+The sec/ scope has 2 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) — Mode A appends them when the user goal mentions diagrams / executable policies. Mode B does NOT append bridge actions (consultation responses recommend spec actions only; bridge dispatch is the primary planner's responsibility).
+
+| Bridge skill | Wave | Consumes |
+|---|---|---|
+| `sec/render-threat-diagrams` | D | `threat-model.json` |
+| `sec/emit-policy-as-code` | D | `policy-check/violations.json` + `access-control.json` |
+
+**Policy:** bridge action depends on its consumed spec action. `sec/emit-policy-as-code` enforces a default-deny safety invariant (verified in its quality gates) — the planner does not need to add extra dependencies. Record produced artifacts in `metadata.bridge_artifacts_produced[]`.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]` (Mode A) or include in `rationale` and downgrade to `warning` (Mode B):

@@ -18,13 +18,14 @@
 # NOT here. This sidecar is purely about SDLC scope versions.
 
 # Planners ------------------------------------------------------------------
-"re/planner":   v1
-"arch/planner": v1
-"sec/planner":  v1
-"dev/planner":  v2
-"qa/planner":   v2
-"ux/planner":   v3
-"pm/planner":   v3
+"re/planner":          v1
+"arch/planner":        v1
+"sec/planner":         v1
+"dev/planner":         v2
+"qa/planner":          v2
+"ux/planner":          v3
+"pm/planner":          v3
+"integration/planner": v4 (integration)
 
 # re/ skills ---------------------------------------------------------------
 "re/extract-requirements":  v1

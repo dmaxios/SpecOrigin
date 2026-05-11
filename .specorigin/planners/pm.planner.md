@@ -67,6 +67,26 @@ When a user goal implies a cadence inconsistent with the pinned `delivery_style`
 - "Are we tracking the right stakeholders?" → `pm/stakeholder-map` standalone.
 - "Is our charter still accurate?" → `pm/charter` review pass.
 
+### Bridge-layer dispatch
+
+The pm/ scope has 5 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that produce the human-readable forms of every pm/ artifact. Per the [bridge-skill audit OQ#2 resolution (2026-05-11)](../../docs/design/bridge-skill-audit.md), pm/ spec skills emit only JSON + `summary.md`; the rendered markdown / Mermaid forms live in dedicated bridge skills. Append bridge actions whenever a pm/ spec action is in the plan (the rendered form is the human-readable deliverable).
+
+| Bridge skill | Wave | Consumes | Replaces |
+|---|---|---|---|
+| `pm/render-charter` | refactor | `charter.json` + stakeholder-map (optional) | spec's old `charter.md` |
+| `pm/render-stakeholder-map` | refactor | `stakeholder-map.json` + `raci.json` | spec's old `power-interest.md`; also emits `raci-matrix.md` (new) |
+| `pm/render-risk-heatmap` | refactor | `register.json` | spec's old `heatmap.md` |
+| `pm/render-gantt` | D | `schedule.json` + risk-register (optional) | spec's old `gantt.md` |
+| `pm/render-status-report` | refactor | `template.json` + `report.json` + schedule + risk-register | spec's old `template.md` / `report.md` |
+
+**Dispatch policy:**
+- Each bridge action depends on its consumed spec action via `dependencies[]`.
+- In the greenfield bootstrap pattern above (charter → stakeholder-map → risk-register → schedule → decision-log → status-report template → governance-check), append the corresponding render actions immediately after each spec action so the deliverables are produced in one pass. The full action list becomes spec₁ → render₁ → spec₂ → render₂ → … → governance-check.
+- For diagnostic / read-only goals ("show me the heatmap"), the bridge skill runs standalone if its consumed spec artifact exists.
+- `pm/render-status-report` handles both template and report modes from the same skill — pass `parameters.mode: template | report` through.
+
+Record produced artifacts in `metadata.bridge_artifacts_produced[]`. PM artifacts are the **primary inputs** to the integration layer (charter → Confluence; schedule milestones → GitHub releases / Jira fixVersions; tasks → Jira stories) — the meta-orchestrator dispatches `integration/planner` separately when a push is requested. Do not consult `integration/planner` directly.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

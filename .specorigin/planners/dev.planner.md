@@ -85,6 +85,50 @@ When prior `dev/` artifacts exist and the goal is "address review feedback" / "u
 - "Is this dependency allowed?" → `dev/dependency-policy` standalone (against the project allowlist).
 - "Score the development plan completeness" → `dev/governance-check` standalone.
 
+### Bridge-layer dispatch
+
+The dev/ scope has the framework's largest bridge layer — 15 skills across three waves (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)). Append bridge actions when the user goal mentions code / scaffolding / runnable config, asks for "the full implementation", or `dev/decompose-tasks` has populated `tasks[].target_type` and the project is ready for emission.
+
+**Wave B — code + test emission** (subagent-delegated per ADR-006 Option B; brief-as-canonical):
+
+| Skill | Consumes | `target_type` routed |
+|---|---|---|
+| `dev/scaffold-project` | `prp.json` + tech profile | (project skeleton; runs first) |
+| `dev/emit-lib` | `data-model.json` + `error-catalog.json` + `state-models.json` + `interfaces.json` | `lib` (inline) |
+| `dev/emit-api` | `tasks.json` per task | `api` |
+| `dev/emit-view` | `tasks.json` per task | `view` |
+| `dev/emit-ui` | `tasks.json` per task | `ui` |
+| `dev/emit-business-logic` | `tasks.json` per task | `business-logic` |
+| `dev/emit-data-access` | `tasks.json` per task | `data-access` |
+| `dev/emit-worker` | `tasks.json` per task | `worker` |
+| `dev/emit-state` | `tasks.json` per task | `state` |
+
+**Wave C — config emitters** (all inline):
+
+| Skill | Consumes |
+|---|---|
+| `dev/emit-lint-config` | `dev/coding-standard.json` |
+| `dev/emit-dependency-config` | `dev/dependency-policy.json` |
+| `dev/emit-observability-config` | `dev/observability-design.json` |
+
+**Wave D — extras** (all inline):
+
+| Skill | Consumes |
+|---|---|
+| `dev/emit-test-config` | `dev/test-strategy.json` |
+| `dev/emit-review-config` | `dev/code-review-policy.json` + `pm/raci.json` |
+| `dev/emit-error-templates` | `dev/error-handling-policy.json` + `arch/error-catalog.json` |
+
+**Dispatch policy:**
+- `dev/scaffold-project` runs first (target tree must exist before emit-*).
+- `dev/emit-lib` runs early in Wave B (shared types/errors/role constants needed by sibling emit-* skills).
+- The 7 task-routed emit-* skills dispatch *per task* keyed by `tasks.json[i].target_type`. Emit one action per (skill, task) pair.
+- Wave C + Wave D config emitters are siblings; order among them is irrelevant — emit in parallel-friendly order.
+- Bridge action depends on its consumed spec action(s) via `dependencies[]`; cross-Wave-B dependencies (emit-* → scaffold-project, emit-* → emit-lib) declared.
+- Inject `parameters.tech_profile_path` + `parameters.industry_profile_path` on every bridge action (all dev/ bridges are profile-sensitive).
+
+Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not consult `integration/planner` directly.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

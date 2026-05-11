@@ -1,0 +1,125 @@
+# SkillFrontmatter — validates the YAML frontmatter block at the top of every
+# .specorigin/skills/<scope>/<skill>/SKILL.md file.
+#
+# Authoritative references:
+#   ADR-006 §Bridge-layer contract — `layer: bridge` shape + `consumes:` field.
+#   ADR-007 §Skill frontmatter contract — `layer: integration` mandatory fields
+#     (target_system, emits_external, idempotency, audit_trail).
+#
+# Spec-layer skills (the original 62-skill catalog) require only `name` +
+# `description` — the `layer:` field is optional and defaults to "spec".
+# Bridge and integration skills MUST declare their `layer:` and the
+# layer-specific required fields enforced by the conditional schemas below.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:SkillFrontmatter:1"
+title: SkillFrontmatter
+description: >
+  YAML frontmatter for SpecOrigin skill SKILL.md files. Spec-layer skills
+  may omit `layer:` (defaults to spec). Bridge-layer (per ADR-006) and
+  integration-layer (per ADR-007) skills MUST declare their layer + the
+  layer-specific required fields.
+type: object
+required: [name, description]
+additionalProperties: false
+
+properties:
+  name:
+    type: string
+    pattern: "^(re|arch|sec|dev|qa|ux|pm|integration)/[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)?$"
+    description: >
+      Canonical skill name. Format: <scope>/<skill> (spec/bridge) or
+      integration/<target>/<skill> (integration). Lowercase + kebab-case.
+
+  description:
+    type: string
+    minLength: 10
+    maxLength: 300
+    description: >
+      One-line description used in the cross-scope manifest. The planner reads
+      these to plan against; keep terse and information-dense.
+
+  layer:
+    type: string
+    enum: [spec, bridge, integration]
+    description: >
+      Architecture layer per docs/concept.md §Layer model. Spec-layer is the
+      default when this field is omitted (matches the original 62-skill
+      catalog). Bridge layer adds `consumes:` requirement; integration layer
+      adds target_system + emits_external + idempotency + audit_trail.
+
+  # Bridge + integration layers: declared upstream artifacts.
+  consumes:
+    type: array
+    items:
+      type: string
+      description: >
+        Path-or-pattern of an upstream artifact this skill reads. Patterns are
+        relative-to-run; e.g. "dev/decompose-tasks/tasks.json" means
+        "spor/runs/<run-id>/dev/decompose-tasks/tasks.json".
+    minItems: 0
+    uniqueItems: true
+
+  # Bridge + integration layers: optional sibling-helper dependency.
+  consumes_helper:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+    description: >
+      Sibling helper directory imported by this skill (e.g. "github/client").
+      Helpers live at .specorigin/skills/integration/<target>/client/ and are
+      NOT skills (no SKILL.md). Per ADR-007 §Skill location.
+
+  # Integration-layer mandatory fields (enforced via conditional below).
+  target_system:
+    type: string
+    enum: [github, gitlab, bitbucket, jira, confluence, linear, figma, slack, notion]
+    description: >
+      External system this integration skill writes to. Catalog mirrors
+      ADR-007 §Initial target-system catalog plus Phase B/C planned targets.
+
+  emits_external:
+    type: boolean
+    description: >
+      MUST be true for integration-layer skills. Signals to build / governance
+      tooling that this skill has side effects in an external system and that
+      its outputs require secret-hygiene validation.
+
+  idempotency:
+    type: string
+    enum: [keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key]
+    description: >
+      Idempotency strategy per ADR-007 §Idempotency. Mixed strategies within
+      one skill are forbidden — pick one per skill.
+
+  audit_trail:
+    type: string
+    enum: [required]
+    description: >
+      Constant "required" for integration-layer skills. Signals that the
+      skill MUST emit manifest.json per ADR-007 §Outputs.
+
+# Conditional requirements per layer.
+# Spec layer (default): only name + description required.
+# Bridge layer: consumes is required.
+# Integration layer: consumes + target_system + emits_external + idempotency + audit_trail.
+allOf:
+  - if:
+      properties:
+        layer:
+          const: bridge
+      required: [layer]
+    then:
+      required: [consumes]
+
+  - if:
+      properties:
+        layer:
+          const: integration
+      required: [layer]
+    then:
+      required: [consumes, target_system, emits_external, idempotency, audit_trail]
+      properties:
+        emits_external:
+          const: true
+        audit_trail:
+          const: required

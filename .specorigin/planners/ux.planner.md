@@ -55,6 +55,27 @@ When prior `ux/` artifacts exist and a CR or architecture change has landed:
 - "Are we WCAG-compliant?" → `ux/accessibility-spec` standalone (against current artifacts).
 - "What's our IA depth?" → `ux/information-architecture` standalone.
 
+### Bridge-layer dispatch
+
+The ux/ scope has 7 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that turn spec-layer JSON into viewable HTML wireframes / clickable prototypes / accessibility-test config. Append bridge actions when the user goal mentions wireframes / mockups / personas / a11y testing, asks for "the full UX bridge", or downstream consultation requests them.
+
+| Bridge skill | Wave | Consumes |
+|---|---|---|
+| `ux/render-wireframes` | A | `wireframes.json` |
+| `ux/render-clickdummy` | A | `clickdummies.json` |
+| `ux/render-journey-maps` | A | `journey-maps.json` |
+| `ux/render-ia-tree` | A | `ia.json` |
+| `ux/render-persona-cards` | D | `persona-set.json` |
+| `ux/render-state-diagrams` | D | `interactions.json` |
+| `ux/emit-a11y-test-config` | D | `accessibility-spec/spec.json` + `wireframes.json` + `dev/test-strategy.json` |
+
+**Dispatch policy:**
+- Bridge action depends on its consumed spec action via `dependencies[]`.
+- `ux/render-persona-cards` enforces no-AI-headshot safety invariant — placeholder-only (verified by its quality gates).
+- `ux/emit-a11y-test-config`'s emitted tests run as part of the qa/ test suite; declare a soft dependency on `qa/emit-tests` if both are in scope (so a11y tests slot into the broader runner).
+
+Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not consult `integration/planner` directly.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

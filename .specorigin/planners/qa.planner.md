@@ -65,6 +65,25 @@ Do not re-derive the entire test suite when only a slice changed; the analysis i
 - "What's our coverage today?" → `qa/coverage-analysis` standalone.
 - "Score this test plan" → `qa/governance-check` (which scores test-artifact quality as part of the gate).
 
+### Bridge-layer dispatch
+
+The qa/ scope has 4 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that turn spec-layer JSON into BDD specs + runnable tests + fixtures + CI config. Append bridge actions when the user goal mentions executable tests / fixtures / BDD features, asks for "the full QA bridge", or runs after the dev/ emit-* family (tests need code to test).
+
+| Bridge skill | Wave | Consumes | Notes |
+|---|---|---|---|
+| `qa/emit-bdd-features` | B | `criteria.json` + `system-use-cases.json` + `buc-set.json` | inline |
+| `qa/emit-tests` | B | `test-cases.json` + criteria + SUCs + emitted code + `dev/test-strategy.json` | **subagent-delegated** (brief-as-canonical per ADR-006 Option B) |
+| `qa/emit-fixtures` | B | `qa/test-data-strategy/strategy.json` + per-entity + `data-model.json` + access-control roles | inline |
+| `qa/emit-regression-config` | D | `regression-set.json` + `test-cases.json` + `dev/test-strategy.json` | inline |
+
+**Dispatch policy:**
+- `qa/emit-bdd-features` + `qa/emit-fixtures` run before `qa/emit-tests` (the tests use the features as step-definition source + the fixtures for test arrangement).
+- `qa/emit-tests` requires emitted code from dev/'s emit-* family to be present — declare a cross-scope dependency on `dev/emit-*` outputs via `dependencies[]` when chaining within a multi-scope run.
+- `qa/emit-regression-config` runs late (after the tests it filters on exist).
+- Bridge action depends on its consumed spec action(s); `qa/emit-tests`'s subagent has fail-acceptable mode (test failures may indicate real code defects, not test bugs — the planner doesn't intervene; the skill records the diagnostic).
+
+Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not consult `integration/planner` directly.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

@@ -169,6 +169,96 @@ properties:
           When true, run output lives at <data_root>/<runs>/<run-id>/<scope>/...; when
           false, at <data_root>/<runs>/<run-id>/<skill-id>/... (no scope intermediate).
 
+  integrations:
+    type: object
+    additionalProperties: false
+    description: >
+      External-system integration configuration consumed by integration.planner
+      (per ADR-007 §Schema additions). Each enabled target's connection metadata
+      lives here; auth secrets stay in env vars (never in this file). Targets
+      absent from this block are excluded from integration.planner dispatch.
+    properties:
+      github:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          auth_method:
+            type: string
+            enum: [pat, github-app]
+          repository:
+            type: string
+            pattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            description: GitHub repository as "owner/repo".
+      jira:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          auth_method:
+            type: string
+            enum: [api-token, bearer]
+            description: Cloud uses api-token (Basic); Server uses bearer (PAT).
+          base_url:
+            type: string
+            format: uri
+          project_key:
+            type: string
+            pattern: "^[A-Z][A-Z0-9_]+$"
+          source_id_field:
+            type: string
+            pattern: "^customfield_[0-9]+$"
+            description: >
+              Jira custom-field id holding the SpecOrigin source id used for
+              keyed-by-source-id idempotency. One-time project setup per
+              integration/jira/client/README.md.
+      confluence:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          auth_method:
+            type: string
+            enum: [api-token, bearer]
+          base_url:
+            type: string
+            format: uri
+          default_space:
+            type: string
+            pattern: "^[A-Z0-9]+$"
+            description: Default Confluence space key for the publish skill.
+          mermaid_macro:
+            type: boolean
+            description: >
+              True when the operator has the Mermaid plugin installed on this
+              Confluence instance. Controls how the publish skill renders
+              Mermaid blocks (plugin / kroki / .mmd attachment fallback).
+      linear:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          auth_method:
+            type: string
+            enum: [api-key]
+          team_key:
+            type: string
+      figma:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          auth_method:
+            type: string
+            enum: [pat, oauth]
+          file_key:
+            type: string
+
 # Mutual exclusion: tech axis — profiles.tech XOR project_description (not both).
 # Delivery axis: pin profiles.delivery (always — no string shortcut).
 allOf:
