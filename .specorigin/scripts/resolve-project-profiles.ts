@@ -27,6 +27,7 @@
  *   1 — fatal error (config invalid, missing profile, cycle, etc.)
  *   2 — usage error
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,6 +57,29 @@ interface Clarification {
   proposal?: string;
 }
 
+interface CacheBoundary {
+  /** Files whose concatenated content forms this tier's cache prefix.
+   *  Listed in the order they're hashed (sorted absolute paths). */
+  files: string[];
+  /** SHA-256 over the concatenated file contents in sorted order.
+   *  Mismatches with a prior run's hash indicate the tier's cache invalidated. */
+  hash: string;
+}
+
+interface CacheBoundaries {
+  /** Run-stable: meta + cross-scope MANIFEST + project.yaml + specorigin.yaml +
+   *  any pinned effective profiles. Reused by every model call in the run.
+   *  Per ADR-005 §Decision Tier 1. */
+  tier_1: CacheBoundary;
+  /** Planner-stable: one entry per scope-planner (planner body + per-scope
+   *  MANIFEST slice). Reused per planner across consultations + emitted actions.
+   *  Per ADR-005 §Decision Tier 2. */
+  tier_2: Record<string, CacheBoundary>;
+  /** Tier 3 (SKILL.md body + shared templates) is computed at dispatch time,
+   *  not at resolution time. Recorded here as a placeholder marker. */
+  tier_3_note: string;
+}
+
 interface ResolutionSummary {
   config_path: string;
   industry_profile_pinned: string | null;
@@ -68,8 +92,67 @@ interface ResolutionSummary {
   delivery_pinning_mode: "profile" | "default";
   delivery_profile_pinned: string | null;
   delivery_profile_effective_path: string | null;
+  cache_boundaries: CacheBoundaries;
   clarifications_needed: Clarification[];
   generated_at: string;
+}
+
+const SCOPES = ["re", "arch", "sec", "dev", "qa", "ux", "pm"] as const;
+
+function hashFiles(paths: string[]): CacheBoundary {
+  const sorted = [...paths].sort();
+  const h = createHash("sha256");
+  for (const p of sorted) {
+    if (existsSync(p)) {
+      h.update(readFileSync(p));
+    }
+  }
+  return { files: sorted, hash: h.digest("hex") };
+}
+
+function computeCacheBoundaries(
+  summary: Pick<
+    ResolutionSummary,
+    | "industry_profile_effective_path"
+    | "tech_profile_effective_path"
+    | "delivery_profile_effective_path"
+  >,
+): CacheBoundaries {
+  // Tier 1: run-stable files.
+  const tier1Files = [
+    join(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md"),
+    join(REPO_ROOT, ".specorigin", "skills", "MANIFEST.md"),
+    join(REPO_ROOT, ".specorigin", "configs", "project.yaml"),
+    join(REPO_ROOT, ".specorigin", "configs", "specorigin.yaml"),
+  ];
+  if (summary.industry_profile_effective_path) {
+    tier1Files.push(summary.industry_profile_effective_path);
+  }
+  if (summary.tech_profile_effective_path) {
+    tier1Files.push(summary.tech_profile_effective_path);
+  }
+  if (summary.delivery_profile_effective_path) {
+    tier1Files.push(summary.delivery_profile_effective_path);
+  }
+
+  // Tier 2: planner-stable, one boundary per scope-planner.
+  const tier2: Record<string, CacheBoundary> = {};
+  for (const scope of SCOPES) {
+    const plannerPath = join(REPO_ROOT, ".specorigin", "planners", `${scope}.planner.md`);
+    const slicePath = join(REPO_ROOT, ".specorigin", "skills", scope, "MANIFEST.md");
+    if (!existsSync(plannerPath)) continue;
+    const files = [plannerPath];
+    if (existsSync(slicePath)) files.push(slicePath);
+    tier2[`${scope}/planner`] = hashFiles(files);
+  }
+
+  return {
+    tier_1: hashFiles(tier1Files),
+    tier_2: tier2,
+    tier_3_note:
+      "Tier 3 (per-skill SKILL.md body + shared templates) is computed at dispatch time, " +
+      "not at run-start. See ADR-005 §Implementation notes.",
+  };
 }
 
 function loadConfig(): RawConfig | null {
@@ -108,6 +191,8 @@ async function main(args: string[]): Promise<number> {
     delivery_pinning_mode: "default",
     delivery_profile_pinned: null,
     delivery_profile_effective_path: null,
+    // Populated at the end of resolution, after effective profile paths are known.
+    cache_boundaries: { tier_1: { files: [], hash: "" }, tier_2: {}, tier_3_note: "" },
     clarifications_needed: [],
     generated_at: new Date().toISOString(),
   };
@@ -243,6 +328,10 @@ async function main(args: string[]): Promise<number> {
         "will be used otherwise.",
     });
   }
+
+  // --- Compute cache boundaries (per ADR-005) -----------------------------
+  // Done last so the effective-profile paths above are already resolved.
+  summary.cache_boundaries = computeCacheBoundaries(summary);
 
   // --- Emit summary -------------------------------------------------------
   writeFileSync(

@@ -29,6 +29,9 @@ token_gates:
 consultation:
   recursion_hops: 1                     # 1-hop limit per ADR-001 §Cross-Planner-Consultation
   default_verdict_on_timeout: warning   # if a consulted planner doesn't respond, primary proceeds with warning
+  max_consultations_per_round: 2        # hard cap per planner per PLAN round; triggers beyond this must batch
+                                        # per assessment §3.4.3 + §6.6: bounds worst-case planning envelope
+                                        # so a poorly-shaped charter doesn't pay 5 consultation envelopes.
 
 # Uniform retry / error policy (applied to all skill dispatches).
 retry:

@@ -29,6 +29,14 @@ billable = input_tokens + output_tokens
 
 Cache reads are not free but are materially cheaper; report them separately.
 
+**Cache-strategy contract.** The SpecOrigin path's caching follows the three-tier nested strategy defined in [ADR-005](../decisions/ADR-005-prompt-cache-strategy.md):
+
+- **Tier 1** (run-stable: meta + cross-scope manifest + project.yaml + effective profiles)
+- **Tier 2** (planner-stable: per-scope planner body + per-scope manifest slice)
+- **Tier 3** (skill-stable: SKILL.md body + shared templates)
+
+The resolver writes `cache_boundaries` into `resolution-summary.json` at run start: per-tier file lists + SHA-256 content hashes. The measurement runner uses these as the canonical cache-key boundaries when instrumenting `cache_control` breakpoints. Phase 1 numbers are only meaningful when cache hits are attributed to the correct tier; without that, savings are an upper bound, not a verdict (per ADR-005 §Implementation notes).
+
 ### "Net of planner envelope cost"
 
 The SpecOrigin path pays a planner envelope: the input tokens the planner spends being invoked (its prompt + manifest + user goal). The execution plan requires ≥ 30% savings *net* of that cost — i.e. the comparison is the **full** SpecOrigin path including planner versus the **full** baseline. This is a stricter test than measuring savings only on skill dispatch; it makes the planner earn its keep across the whole pipeline.
