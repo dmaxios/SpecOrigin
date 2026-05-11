@@ -131,6 +131,17 @@ Defaults baked into every action this planner emits:
 - **Manifest is canonical** — every action declares `audit_trail: required` (also enforced by the skill's frontmatter).
 - **No secret-bearing parameters** — the planner never includes tokens / passwords / API keys in `parameters{}`. Secrets are env-var-only.
 
+## Chain budget
+
+Hard caps on PlannerOutput shape (declared in `.specorigin/configs/specorigin.yaml`):
+
+- `integration.max_targets_per_round` — at most N distinct target systems per PlannerOutput (default `3`).
+- `integration.max_actions_per_round` — at most N total actions per PlannerOutput across all targets (default `12`).
+
+When the input scope exceeds either cap, do NOT silently truncate. Emit the highest-priority subset that fits within the budget and surface a `clarifications_needed[]` entry naming the deferred targets / actions plus a proposed split into multiple PLAN rounds. Priority order: write actions referenced by the user goal first; then read actions backing those writes; then nice-to-have publishes / syncs.
+
+Rationale: each emitted action is independently safety-gated (dry-run + manifest review + secret check). Without the cap a single plan could fan out to 20+ actions across 5 targets and overwhelm the operator's approval loop — defeating the purpose of the per-action safety review.
+
 ## Confidence calibration
 
 - **≥ 0.85** — `integrations_config` clear, consumed artifacts present, user goal concrete, no cross-target schema gaps.

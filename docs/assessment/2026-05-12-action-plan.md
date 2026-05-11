@@ -12,9 +12,9 @@
 | Lane | Open | In-progress | Done |
 |---|---:|---:|---:|
 | P0 (block CI / shipping) | 0 | 0 | 1 |
-| P1 (correctness + validation) | 3 | 0 | 2 |
+| P1 (correctness + validation) | 2 | 0 | 3 |
 | P2 (usability + onboarding) | 0 | 0 | 4 |
-| P3 (editorial + consolidation) | 3 | 0 | 1 |
+| P3 (editorial + consolidation) | 2 | 0 | 2 |
 
 `P0.1` (CI red on `integration.planner.md`) was fixed in `cfda393` before this plan was authored. No remaining P0s.
 
@@ -56,7 +56,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Output:** a test suite that exercises each default against a stub integration skill.
 - **Acceptance:** removing any default from `meta-orchestrator.md` causes the corresponding test to fail.
 - **Effort:** S (½–1 day).
-- **Status:** open.
+- **Status:** DONE — `tests/integration-safety-defaults.test.ts` (flat-name convention) pins all 5 defaults by headline regex + body-token check. Synthetic regression test verified: deleting any default fails the test with the missing pin named; gutting a bullet body fails the test with the missing tokens named. Wired into `npm run ci` as `test:integration-safety-defaults`. Companion pin added for the chain-budget enforcement paragraph (introduced in P3.4) cross-validated against `specorigin.yaml` keys.
 
 #### P1.5 Tier-1 prefix size budget assertion
 - **Why:** audience axis added a 4th JSON to the merged-profile prefix. Without a budget, the prefix drifts up silently.
@@ -120,7 +120,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Why:** `pm/planner` consults [re, arch, sec, dev, qa]; `integration/planner` can dispatch across multiple targets in one run. Both have unbounded fan-out today.
 - **Output:** explicit budget field in each planner's body (max consultations per plan / max targets per chain). Meta-orchestrator enforces.
 - **Effort:** S (½ day per planner).
-- **Status:** open.
+- **Status:** DONE — `pm/planner` already had `consultation.max_consultations_per_round: 2` from prior work (no change needed). `integration/planner` gained a new §Chain budget section honoring `integration.max_targets_per_round: 3` + `integration.max_actions_per_round: 12` (declared in `specorigin.yaml`). Meta-orchestrator §Integration-layer dispatch adds **Chain-budget enforcement** paragraph rejecting over-broad PlannerOutputs. Pinning test extended to cross-verify the doctrine in meta + the keys in `specorigin.yaml`.
 
 ---
 
@@ -143,3 +143,4 @@ Carried from v2 §8 + prior session decisions; tracked but not picked up here:
 - 2026-05-12 — P1.3 prep done: ADR-005 §Adoption-plan items 2–4 are all ✓. Harness now emits `cache_strategy`, `per_skill_cache_reuse`, and `sanity_anomalies` in `tokens.json`; new `--resolution-summary <path>` flag cross-references the resolver's tier-1/tier-2 cache boundaries so the comparison's tier accounting is auditable. ADR-005 items 5–6 (the run + promotion) remain operator-gated on LLM-API budget.
 - 2026-05-12 — Phase 1 measurement run scaffolded under `measurement/runs/20260511-202843-phase1-maxpro/` (gitignored). MAXPRO-RUNBOOK path-drift fixed (orchestrators/meta.md → meta/meta-orchestrator.md). Operator deferred the run itself to 2026-05-13.
 - 2026-05-12 — P2.2 + P3.1 + P2.4 landed (ADR editorial bundle). ADR-006 now opens with the brief-as-canonical-artifact contract as a first-screen heading + has §Naming-consideration excised. `docs/decisions/PROMOTION.md` authored — five gate types tabulated; current ADR statuses audited and recorded.
+- 2026-05-12 — P1.4 + P3.4 landed. New CI gate `test:integration-safety-defaults` pins the 5 meta-enforced safety defaults + the chain-budget doctrine. `integration/planner` gained §Chain budget; meta-orchestrator §Integration-layer dispatch gained **Chain-budget enforcement** paragraph; specorigin.yaml gained `integration.max_targets_per_round: 3` + `integration.max_actions_per_round: 12`.

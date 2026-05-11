@@ -33,6 +33,16 @@ consultation:
                                         # per assessment §3.4.3 + §6.6: bounds worst-case planning envelope
                                         # so a poorly-shaped charter doesn't pay 5 consultation envelopes.
 
+# Integration-layer chain budget.
+# Bounds the operator approval surface for cross-target integration plans.
+# Each emitted action is independently safety-gated (dry-run, manifest review,
+# secret check) — without a chain cap a single plan could fan out to 20+ actions
+# across 5 targets and overwhelm the approval loop. See meta-orchestrator.md
+# §Integration-layer dispatch for the enforcement layer.
+integration:
+  max_targets_per_round: 3              # at most N distinct target systems per PlannerOutput
+  max_actions_per_round: 12             # at most N total actions per PlannerOutput across all targets
+
 # Uniform retry / error policy (applied to all skill dispatches).
 retry:
   max_attempts: 2

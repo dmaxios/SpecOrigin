@@ -17,10 +17,11 @@
     "smoke": "tsx tests/build-smoke.ts",
     "test:load-profile": "tsx tests/load-profile.test.ts",
     "test:resolve-project-profiles": "tsx tests/resolve-project-profiles.test.ts",
+    "test:integration-safety-defaults": "tsx tests/integration-safety-defaults.test.ts",
     "measure:baseline": "tsx measurement/baseline/run.ts",
     "measure:tally": "tsx measurement/tally-transcript.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run validate:schemas && npm run validate:dag && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles"
+    "ci": "npm run typecheck && npm run validate:schemas && npm run validate:dag && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles && npm run test:integration-safety-defaults"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

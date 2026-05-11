@@ -84,6 +84,8 @@ The integration layer pushes framework artifacts to external systems (GitHub, Ji
 - **No secret leakage.** The integration manifest must never contain auth tokens / PATs / API keys; spot-check the first manifest and reject the action if a secret leaks. (This is in addition to the skill's own `secret_hygiene_check` quality gate.)
 - **Partial-success is not a backward signal.** A manifest with `failed > 0` does NOT trigger replanning; the operator re-runs with the same parameters and idempotency keys skip the successes. Only authentication failures, network outages, and unrecoverable target-API errors warrant replanning.
 
+**Chain-budget enforcement.** `integration/planner` is capped at `integration.max_targets_per_round` distinct target systems + `integration.max_actions_per_round` total actions per PlannerOutput (declared in `.specorigin/configs/specorigin.yaml`; defaults `3` and `12`). A planner that emits beyond either cap is a planner bug — reject the output and surface for re-planning rather than approving an over-broad batch.
+
 **The scope-planners do NOT consult `integration/planner` directly.** Each scope-planner records its `metadata.bridge_artifacts_produced[]`; the meta — not the scope-planners — picks those up and hands them to `integration/planner`. This preserves the 1-hop planner-planner consultation cap.
 
 ## Dispatch rules
