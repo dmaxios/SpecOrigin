@@ -106,6 +106,7 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `ux/interaction-design`       | Specify interaction patterns and component states for user-facing components.                                                                              | v3          |
 | `ux/journey-map`              | Map end-to-end user journeys derived from BUCs + personas, including pain points, opportunities, and emotional arc.                                        | v3          |
 | `ux/personas`                 | Synthesize personas from research findings + requirements; ground each persona in evidence, not stereotypes.                                               | v3          |
+| `ux/render-clickdummy`        | Render a clickable static-site clickdummy from clickdummy-spec scenarios, with hash-route navigation through the rendered wireframes.                      | v4 (bridge) |
 | `ux/render-wireframes`        | Render low-fidelity HTML+CSS wireframe pages from the wireframe specifications, one viewable page per wireframe spec, with responsive breakpoints honored. | v4 (bridge) |
 | `ux/research-plan`            | Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors and research questions.                                              | v3          |
 | `ux/usability-test-plan`      | Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.                         | v3          |
