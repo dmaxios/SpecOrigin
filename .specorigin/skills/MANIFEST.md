@@ -51,6 +51,7 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `arch/interface-contract`       | Define interface contracts (sync/async, schemas) for every cross-component edge in the dependency graph.                                            | v1          |
 | `arch/quality-attributes`       | Score the proposed architecture against the SpecOrigin architecture quality rubric.                                                                 | v1          |
 | `arch/render-component-diagram` | Render a component diagram (Mermaid flowchart, with optional C4 view) from the architecture component set + dependency graph + interface contracts. | v4 (bridge) |
+| `arch/render-dependency-graph`  | Render the component dependency graph as a Mermaid flowchart with cycle + orphan highlighting.                                                      | v4 (bridge) |
 | `arch/render-er-diagram`        | Render an entity-relationship diagram (Mermaid erDiagram syntax) from the architecture data model.                                                  | v4 (bridge) |
 
 ### `sec/` — security
