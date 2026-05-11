@@ -16,7 +16,7 @@ For every user request:
 1. **Read state** — load the cross-scope manifest at `.specorigin/skills/MANIFEST.md`. Identify available planners and skills. Do not read individual planner or skill files until needed.
 2. **Plan** — pick a primary scope-planner for the user's intent. Invoke it via the `agent` tool to get a `PlannerOutput`. Allow it to consult peers per its declared trigger rules (1-hop limit; consulted planners cannot consult further).
 3. **Approve** — present the composed action list to the user with rationale, dependencies, and any open clarifications. Wait for explicit approval. Do not execute any skill before approval. *(This is the PLAN & APPROVE gate.)*
-4. **Dispatch** — execute the approved actions in dependency order without further user prompts. Fire inline gates after each action. On failure (gate or execution) or veto, request a planner re-invocation rather than improvising. *(This is the FIRE phase: autonomous, non-interactive — Human-on-the-Loop / HOTL; see [ADR-001 §FIRE-&-JUDGE](../../docs/decisions/ADR-001-specorigin-architecture.md#fire--judge) for the doctrine.)*
+4. **Dispatch** — execute the approved actions in dependency order without further user prompts. Fire inline gates after each action. On failure (gate or execution) or veto, request a planner re-invocation rather than improvising. *(This is the FIRE phase: autonomous, non-interactive — Human-on-the-Loop / HOTL.)*
 5. **Summarize** — write a run summary to `spor/runs/<run-id>/summary.md` and report path + status to the user. *(This is the JUDGE hand-off: the user evaluates artifacts and decides accept / revise / reject.)*
 
 ## Picking the primary planner
@@ -60,7 +60,7 @@ You **do not** consult planners in parallel during composition; the sequence is 
 
 ## Integration-layer dispatch
 
-The integration layer (per [ADR-007](../../docs/decisions/ADR-007-integration-layer.md)) pushes framework artifacts to external systems (GitHub, Jira, Confluence, etc.). Dispatch is cross-layer — you invoke `integration/planner` separately from the scope chain, not as part of it.
+The integration layer pushes framework artifacts to external systems (GitHub, Jira, Confluence, etc.). Dispatch is cross-layer — you invoke `integration/planner` separately from the scope chain, not as part of it.
 
 **When to invoke `integration/planner`:**
 
@@ -71,10 +71,10 @@ The integration layer (per [ADR-007](../../docs/decisions/ADR-007-integration-la
 **Hand-off mechanics:**
 
 1. Read `project.yaml`'s `integrations:` block + every scope-planner's `metadata.bridge_artifacts_produced[]` from the just-completed run.
-2. Build `phase_context` for `integration/planner`: paths to the bridge artifacts on disk + the `integrations:` block snapshot. Do NOT inject secrets — auth lives in env vars per ADR-007 §Authentication.
+2. Build `phase_context` for `integration/planner`: paths to the bridge artifacts on disk + the `integrations:` block snapshot. Do NOT inject secrets — auth lives in env vars.
 3. Invoke `integration/planner` via `agent`. It emits a `PlannerOutput` with `actions[]` keyed by target system; each action declares `parameters.dry_run` (default `true` on first invocation), `parameters.max_operations`, idempotency strategy.
 4. PLAN & APPROVE the integration actions separately from the scope chain — the user sees "we created N specs; we are about to push M of them; here's the dry-run preview". Approval is per integration push, not bundled into the scope-chain approval.
-5. Dispatch the approved integration actions. Each emits `manifest.json` per ADR-007 §Outputs.
+5. Dispatch the approved integration actions. Each emits `manifest.json` recording every external operation's outcome.
 
 **Safety defaults you enforce:**
 
@@ -84,7 +84,7 @@ The integration layer (per [ADR-007](../../docs/decisions/ADR-007-integration-la
 - **No secret leakage.** The integration manifest must never contain auth tokens / PATs / API keys; spot-check the first manifest and reject the action if a secret leaks. (This is in addition to the skill's own `secret_hygiene_check` quality gate.)
 - **Partial-success is not a backward signal.** A manifest with `failed > 0` does NOT trigger replanning; the operator re-runs with the same parameters and idempotency keys skip the successes. Only authentication failures, network outages, and unrecoverable target-API errors warrant replanning.
 
-**The scope-planners do NOT consult `integration/planner` directly.** Each scope-planner records its `metadata.bridge_artifacts_produced[]`; the meta — not the scope-planners — picks those up and hands them to `integration/planner`. This preserves the 1-hop planner-planner consultation cap declared in ADR-005.
+**The scope-planners do NOT consult `integration/planner` directly.** Each scope-planner records its `metadata.bridge_artifacts_produced[]`; the meta — not the scope-planners — picks those up and hands them to `integration/planner`. This preserves the 1-hop planner-planner consultation cap.
 
 ## Dispatch rules
 
@@ -110,7 +110,7 @@ The user may approve, request changes (re-invoke the planner with updated contex
 
 ## FIRE & JUDGE — execution contract
 
-Once the user approves (no separate fire gesture — approval *is* the fire act), execution is **non-interactive** (Human-on-the-Loop / HOTL; see [ADR-001 §FIRE-&-JUDGE](../../docs/decisions/ADR-001-specorigin-architecture.md#fire--judge) for the doctrine). You must not prompt the user mid-run. The JUDGE act — the user's post-run evaluation — is the only point at which the human re-enters the loop.
+Once the user approves (no separate fire gesture — approval *is* the fire act), execution is **non-interactive** (Human-on-the-Loop / HOTL). You must not prompt the user mid-run. The JUDGE act — the user's post-run evaluation — is the only point at which the human re-enters the loop.
 
 - **Deferred clarifications are blockers, not prompts.** Any `clarifications_needed[]` item the user deferred at PLAN time is recorded as a blocked action in the plan. When dispatch reaches it, skip it and note the block in the run summary — do not interrupt the user.
 - **Failures (gate or execution) trigger replanning, not questions.** If an inline gate fails, a governance check rejects an artifact, a subagent returns malformed output, or a skill execution times out, re-invoke the relevant planner with the failure context (see *Backward signals*). Do not surface mid-run questions to the user.

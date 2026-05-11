@@ -84,8 +84,3 @@ Manifest follows the inline Wave B contract (`delegation: "inline"`, `brief_cano
 8. Re-runs idempotent per `source_hash`
 9. Quality gates ran
 
-## Why this is inline
-
-Same as `dev/emit-lib`: pure transformation from policy + allowlist to manifest entries. The package-manager schemas are deterministic, version-range ecosystems are well-defined, license posture is a lookup table. No iteration value-add from subagent dispatch.
-
-The only judgment moment is "is this dep transitively required" — but that's a scaffold-time question for the package manager itself, not a brief authoring decision.

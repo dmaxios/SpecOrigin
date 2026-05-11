@@ -13,7 +13,7 @@ consumes:
 
 Use this skill to render the **stakeholder-map visualizations** — a 2×2 Mendelow power-interest grid + a RACI matrix table — from the structured `stakeholder-map.json` + `raci.json`. Inline (no subagent).
 
-This skill replaces the `power-interest.md` previously emitted by `pm/stakeholder-map` itself (per bridge-skill audit §Open question #2). The spec skill now emits only `stakeholder-map.json` + `raci.json` + `summary.md`; this bridge skill owns the rendered forms.
+This skill replaces the `power-interest.md` previously emitted by `pm/stakeholder-map` itself. The spec skill now emits only `stakeholder-map.json` + `raci.json` + `summary.md`; this bridge skill owns the rendered forms.
 
 Position: after `pm/stakeholder-map`.
 

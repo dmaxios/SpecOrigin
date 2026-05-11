@@ -1,6 +1,6 @@
 ---
 name: integration/confluence/publish
-description: Generic Confluence page publisher — takes a batched publish_set parameter and creates / updates pages by title with content-hash idempotency. Phase A keystone per ADR-007.
+description: Generic Confluence page publisher — takes a batched publish_set parameter and creates / updates pages by title with content-hash idempotency. Phase A keystone.
 layer: integration
 target_system: confluence
 consumes: []
@@ -16,7 +16,7 @@ audit_trail: required
 
 Use this skill to **publish framework artifacts as Confluence pages**. It is intentionally **generic**: any markdown / HTML / json artifact under `spor/runs/<run-id>/` can be the source. The operator (or, in Phase B, the integration.planner) supplies a batched `publish_set` parameter — one entry per page to create or update.
 
-This is the third Phase A keystone (per ADR-007). It exercises the `keyed-by-content-hash` idempotency strategy (vs `keyed-by-source-id` used by the GitHub + Jira keystones).
+This is the third Phase A keystone. It exercises the `keyed-by-content-hash` idempotency strategy (vs `keyed-by-source-id` used by the GitHub + Jira keystones).
 
 Position: anytime after the artifacts to publish exist. Composable by other skills in Phase B (`publish-adrs`, `publish-architecture`, `publish-risks` will be thin wrappers that build the `publish_set` then delegate here).
 
@@ -69,7 +69,7 @@ All handled by `../client/`. The markdown → storage converter covers headings,
 
 ## Partial-success
 
-Per ADR-007. Per-entry failures are recorded; processing continues. Non-zero exit on any failure. Re-runs use content-hash to skip successes and retry failures.
+Per the integration contract. Per-entry failures are recorded; processing continues. Non-zero exit on any failure. Re-runs use content-hash to skip successes and retry failures.
 
 ## Outputs
 
@@ -78,7 +78,7 @@ Per ADR-007. Per-entry failures are recorded; processing continues. Non-zero exi
 | Audit manifest     | `spor/runs/<run-id>/integration/confluence/publish/manifest.json`          |
 | Human summary      | `spor/runs/<run-id>/integration/confluence/publish/summary.md`             |
 
-**Manifest shape** per ADR-007 §Outputs. Per-operation `result.status` values: `created` | `exists` | `updated` | `created_warning` (parent missing) | `failed` | `skipped`. Each operation entry records the `source_path`, the `content_hash`, and the resolved page id + URL.
+**Manifest shape**. Per-operation `result.status` values: `created` | `exists` | `updated` | `created_warning` (parent missing) | `failed` | `skipped`. Each operation entry records the `source_path`, the `content_hash`, and the resolved page id + URL.
 
 ## Quality gates
 
@@ -110,7 +110,7 @@ integration/confluence/publish-risks     → builds publish_set with one entry (
 integration/confluence/publish-architecture → builds publish_set with multi-section page from arch renders
 ```
 
-In Phase B, these thin wrappers ship in `integration/confluence/<name>/` directories alongside this generic publisher. The wrappers know *which* artifacts and *how* to title pages; this generic skill knows *how to publish*. Separation of concerns matches ADR-007 §Alternatives §C (no mega-skills, but composition is encouraged).
+In Phase B, these thin wrappers ship in `integration/confluence/<name>/` directories alongside this generic publisher. The wrappers know *which* artifacts and *how* to title pages; this generic skill knows *how to publish*. Separation of concerns favors composition over mega-skills.
 
 ## Limitations + future work
 

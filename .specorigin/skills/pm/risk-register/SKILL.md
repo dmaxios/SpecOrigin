@@ -67,7 +67,7 @@ Procedure:
 
 `register.json` shape: `{ run_id, generated_at, risk_appetite, risks: [Risk...] }`.
 
-The JSON is canonical. The 5×5 heatmap visualization is produced by the bridge skill [`pm/render-risk-heatmap`](../render-risk-heatmap/SKILL.md) downstream (per [bridge-skill audit §Open question #2](../../../../docs/design/bridge-skill-audit.md)) — this spec skill emits only the structured artifact.
+The JSON is canonical. The 5×5 heatmap visualization is produced by the bridge skill [`pm/render-risk-heatmap`](../render-risk-heatmap/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
 ## Error Handling
 

@@ -1,6 +1,6 @@
 # `arch/` scope manifest (slice)
 
-This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin/scripts/build-manifest.ts` for prompt-cache Tier 2 reuse (per [ADR-005](../../../docs/decisions/ADR-005-prompt-cache-strategy.md)). The `arch/planner` reads this slice rather than the full cross-scope MANIFEST so its Tier 2 cache prefix stays compact and stable across consultations.
+This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin/scripts/build-manifest.ts`. The `arch/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
 ## Planner
 
@@ -18,6 +18,7 @@ This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin
 | `arch/decision-record`          | Author or update an Architecture Decision Record (ADR) for a non-trivial architectural choice.                                                                                                                                       | v1          |
 | `arch/dependency-graph`         | Assemble and validate the component dependency graph; detect cycles and orphan components.                                                                                                                                           | v1          |
 | `arch/emit-api-specs`           | Emit machine-readable API contract files (OpenAPI / AsyncAPI / Protobuf) from arch/interface-contract + system-use-cases + error-catalog + access-control-model.                                                                     | v4 (bridge) |
+| `arch/emit-fitness-tests`       | Emit executable architecture-fitness-function tests (ArchUnit / NetArchTest / dependency-cruiser / custom) from arch/fitness-spec. Inline (templated emission).                                                                      | v4 (bridge) |
 | `arch/error-catalog`            | Produce the project's system-wide error catalog — a unified taxonomy of error codes, semantic categories, HTTP status mappings, user messages, and recovery hints derived from interfaces + SUCs + threat-model.                     | v1.3        |
 | `arch/fitness-spec`             | Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements.                                                                                                        | v1          |
 | `arch/governance-check`         | Final gate for the arch/ scope. Coverage, ADR completeness, dependency-graph health, fitness coverage, and policy gates from configs/arch/.                                                                                          | v1          |

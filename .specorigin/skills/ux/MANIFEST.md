@@ -1,6 +1,6 @@
 # `ux/` scope manifest (slice)
 
-This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin/scripts/build-manifest.ts` for prompt-cache Tier 2 reuse (per [ADR-005](../../../docs/decisions/ADR-005-prompt-cache-strategy.md)). The `ux/planner` reads this slice rather than the full cross-scope MANIFEST so its Tier 2 cache prefix stays compact and stable across consultations.
+This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin/scripts/build-manifest.ts`. The `ux/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
 ## Planner
 
@@ -16,6 +16,7 @@ This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin
 | `ux/clarification-handler`    | Resolve outstanding UX-scope clarifications; update affected ux/ artifacts with traceability.                                                                                              | v3          |
 | `ux/clickdummy-spec`          | Specify clickable prototype scenarios (click paths, transitions, state changes) per journey for usability testing.                                                                         | v3          |
 | `ux/content-strategy`         | Specify the project's content strategy — voice, tone, terminology, microcopy patterns, error-message style, empty-state language — derived from personas + IA + accessibility constraints. | v3.1        |
+| `ux/emit-a11y-test-config`    | Emit accessibility-test config (axe-core / pa11y / lighthouse-a11y / Playwright-a11y) per WCAG level from ux/accessibility-spec. Inline.                                                   | v4 (bridge) |
 | `ux/governance-check`         | Final gate for the ux/ scope. Persona evidence, journey coverage, IA traceability, accessibility coverage, configured policy gates from configs/ux/.                                       | v3          |
 | `ux/information-architecture` | Define the information architecture (taxonomy, navigation, content model) anchored on BUCs and personas.                                                                                   | v3          |
 | `ux/interaction-design`       | Specify interaction patterns and component states for user-facing components.                                                                                                              | v3          |
@@ -24,6 +25,8 @@ This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin
 | `ux/render-clickdummy`        | Render a clickable static-site clickdummy from clickdummy-spec scenarios, with hash-route navigation through the rendered wireframes.                                                      | v4 (bridge) |
 | `ux/render-ia-tree`           | Render the information architecture as a Mermaid tree diagram + HTML sitemap with content-type annotations.                                                                                | v4 (bridge) |
 | `ux/render-journey-maps`      | Render journey maps as visual swim-lane diagrams (Mermaid journey + HTML emotion timeline) showing phases, steps, pain points, opportunities, and emotional arc per persona.               | v4 (bridge) |
+| `ux/render-persona-cards`     | Render HTML persona cards (portrait placeholder, traits, scenarios) from ux/personas. Inline.                                                                                              | v4 (bridge) |
+| `ux/render-state-diagrams`    | Render Mermaid stateDiagram from ux/interaction-design (UI states + transitions + guards). Inline.                                                                                         | v4 (bridge) |
 | `ux/render-wireframes`        | Render low-fidelity HTML+CSS wireframe pages from the wireframe specifications, one viewable page per wireframe spec, with responsive breakpoints honored.                                 | v4 (bridge) |
 | `ux/research-plan`            | Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors and research questions.                                                                              | v3          |
 | `ux/usability-test-plan`      | Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.                                                         | v3          |

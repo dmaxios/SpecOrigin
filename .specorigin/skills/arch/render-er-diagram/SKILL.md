@@ -12,7 +12,7 @@ consumes:
 
 Use this skill to produce a **viewable entity-relationship diagram** — a Mermaid `.mmd` file showing entities, their attributes, and their relationships (cardinality + naming). Opens directly in VS Code's Mermaid preview, GitHub markdown, or any standard Mermaid renderer.
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes the data-model spec and renders it; it does not change the underlying spec.
+This is a *bridge-layer* skill: it consumes the data-model spec and renders it; it does not change the underlying spec.
 
 Position: after `arch/data-architecture` has produced `data-model.json`. The diagram is derived, not authored.
 
@@ -129,6 +129,3 @@ Procedure:
 7. `manifest.json` lists `entities.mmd` as canonical; `summary.md` ≤ 100 words.
 8. Quality gate (`arch/governance-check`) can verify: entity count in `.mmd` equals entity count in `data-model.json`; no orphan nodes or relationships.
 
-## Notes on this being a Wave A bridge skill
-
-This is the **second** bridge-layer skill authored under [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md) Wave A (after `arch/render-component-diagram`). Both follow the same pattern: spec input → Mermaid output → manifest + summary. The bridge-skill conventions established here (layer frontmatter, consumes list, dispatch-mode hint, manifest shape, summary length cap) apply to all subsequent Wave A skills.

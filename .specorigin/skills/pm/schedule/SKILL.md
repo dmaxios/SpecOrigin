@@ -74,7 +74,7 @@ The methodology body underwriting this skill is **IPMA ICB 4.0 §4.13 (Time) reg
 
 `schedule.json` shape: `{ run_id, generated_at, delivery_style, milestones: [...], critical_path: [milestone_ids], buffer: { size, rationale } }`. Agile-style schedules add `release_plan: [...]` and `sprint_plan_seed: [...]` siblings; classical-style schedules add `wbs: [...]` and `baseline: { ... }`. Hybrid carries the union of phase + sprint fields.
 
-The JSON is canonical. The Mermaid Gantt / sprint-roadmap visualization is produced by the bridge skill [`pm/render-gantt`](../render-gantt/SKILL.md) downstream (per [bridge-skill audit §Open question #2](../../../../docs/design/bridge-skill-audit.md)) — this spec skill emits only the structured artifact.
+The JSON is canonical. The Mermaid Gantt / sprint-roadmap visualization is produced by the bridge skill [`pm/render-gantt`](../render-gantt/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
 ## Error Handling
 

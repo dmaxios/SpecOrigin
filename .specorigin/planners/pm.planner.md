@@ -15,7 +15,7 @@ PM is the most cross-cutting scope: a charter touches every other scope's stakeh
 
 - **`user_goal`** — free-form (e.g. "draft the project charter", "build the risk register", "produce the schedule").
 - **`phase_context`** — paths + summaries of any/all upstream artifacts (requirements, components, fitness specs, threat model, PRP, test plan); the run id.
-- **`available_skills`** — entries from `.specorigin/skills/pm/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
+- **`available_skills`** — entries from `.specorigin/skills/pm/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `.specorigin/configs/pm/*.yaml` if any.
 - **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `.specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
@@ -69,7 +69,7 @@ When a user goal implies a cadence inconsistent with the pinned `delivery_style`
 
 ### Bridge-layer dispatch
 
-The pm/ scope has 5 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that produce the human-readable forms of every pm/ artifact. Per the [bridge-skill audit OQ#2 resolution (2026-05-11)](../../docs/design/bridge-skill-audit.md), pm/ spec skills emit only JSON + `summary.md`; the rendered markdown / Mermaid forms live in dedicated bridge skills. Append bridge actions whenever a pm/ spec action is in the plan (the rendered form is the human-readable deliverable).
+The pm/ scope has 5 bridge skills that produce the human-readable forms of every pm/ artifact. pm/ spec skills emit only JSON + `summary.md`; the rendered markdown / Mermaid forms live in dedicated bridge skills. Append bridge actions whenever a pm/ spec action is in the plan (the rendered form is the human-readable deliverable).
 
 | Bridge skill | Wave | Consumes | Replaces |
 |---|---|---|---|

@@ -75,7 +75,7 @@ When invoked as a consultation, treat the request's `triggers_fired[]` as author
 
 ## Bridge-layer dispatch (Mode A only)
 
-The sec/ scope has 2 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) — Mode A appends them when the user goal mentions diagrams / executable policies. Mode B does NOT append bridge actions (consultation responses recommend spec actions only; bridge dispatch is the primary planner's responsibility).
+The sec/ scope has 2 bridge skills — Mode A appends them when the user goal mentions diagrams / executable policies. Mode B does NOT append bridge actions (consultation responses recommend spec actions only; bridge dispatch is the primary planner's responsibility).
 
 | Bridge skill | Wave | Consumes |
 |---|---|---|

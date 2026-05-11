@@ -93,15 +93,3 @@ Manifest follows the inline Wave B contract (`delegation: "inline"`, `brief_cano
 8. Re-runs idempotent per `source_hash`
 9. Quality gates ran
 
-## Why this is inline
-
-Same shape as the other Wave C skills: pure transformation, deterministic mapping from design → SDK config, no iteration loop. OpenTelemetry semantic conventions are stable; logger libraries have stable config schemas; Grafana dashboard JSON is well-defined. Subagent dispatch adds no judgment value.
-
-## Wave C complete after this skill
-
-Wave C config emitters (3 skills total):
-- `dev/emit-lint-config` — lint + formatter configs
-- `dev/emit-dependency-config` — dep manifests + auto-update + license-check + CVE config
-- `dev/emit-observability-config` — OTel SDK + logger + metrics + dashboards + alerts
-
-All three are inline. A project running through Waves A+B+C now produces, in addition to runnable code: lint-enforced source, dependency-policy-compliant manifests, and observability-ready instrumentation — moving from "code that runs" toward "code that ships."

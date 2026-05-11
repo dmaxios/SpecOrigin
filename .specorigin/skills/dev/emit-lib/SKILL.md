@@ -86,21 +86,3 @@ Note: unlike subagent-delegated skills, here `brief_canonical: false` (the emitt
 4. Re-runs idempotent (per source_hash)
 5. Quality gates ran
 6. `manifest.json` matches inline Wave B contract
-
-## Why this one is inline (vs the other emit-*)
-
-Shared-lib emission has these properties:
-- **Pure transformation** — no iteration needed. Output is fully determined by inputs.
-- **No compile/test loop** — types either compile or don't; no failure paths to iterate over.
-- **High frequency** — re-emitted on every spec change; subagent dispatch overhead would compound.
-- **Templatable** — each ecosystem's type system has a stable emission pattern.
-
-Subagent dispatch adds value when there's *judgment* needed (how to structure a controller, how to compose state handlers). Here there's no judgment — the type system is a deterministic mapping from spec. Inline is right.
-
-## Wave B status after this skill
-
-Wave B emit-* family now complete in spec form:
-- **Inline (3)**: `arch/emit-api-specs`, `dev/scaffold-project`, `dev/emit-lib`
-- **Subagent-delegated (6)**: `dev/emit-api`, `dev/emit-view`, `dev/emit-ui`, `dev/emit-business-logic`, `dev/emit-data-access`, `dev/emit-worker`, `dev/emit-state` (7 actually — emit-api already counted)
-
-Remaining Wave B: 3 qa/ skills (`emit-bdd-features`, `emit-tests`, `emit-fixtures`).

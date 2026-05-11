@@ -1,6 +1,6 @@
 ---
 name: dev/emit-state
-description: Emit FE state-management code (Redux / Zustand / Pinia / Signals / Compose state holders / SwiftUI ObservableObjects) from state-models + interactions + IA. Subagent-delegated per ADR-006 Option B.
+description: Emit FE state-management code (Redux / Zustand / Pinia / Signals / Compose state holders / SwiftUI ObservableObjects) from state-models + interactions + IA. Subagent-delegated.
 layer: bridge
 consumes:
   - dev/decompose-tasks/tasks.json
@@ -19,7 +19,7 @@ Use this skill to emit **FE state-management code** — stores, reducers, slices
 
 FE state mirrors BE state machines where shared (e.g. an order's `state` field on the FE matches the BE order's state machine). FE-only state (UI ephemera: modal-open, dropdown-expanded, form-dirty) lives here too but is not derived from BE state-models — it's derived from interactions + view requirements.
 
-Subagent-delegated per ADR-006 Option B. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
 ## Brief sections (state-specific)
 

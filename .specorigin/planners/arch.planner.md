@@ -13,7 +13,7 @@ You are SpecOrigin's scope-planner for architecture. You are **stateless**: give
 
 - **`user_goal`** — free-form (e.g. "design components for the SimpleStock requirements set", "record the queue-vs-direct-call decision", "produce fitness functions for the proposed architecture").
 - **`phase_context`** — current run state: paths + summaries of `re/` artifacts (when chained from a re→arch flow), prior `arch/` artifacts, the run id.
-- **`available_skills`** — entries from `.specorigin/skills/arch/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
+- **`available_skills`** — entries from `.specorigin/skills/arch/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `.specorigin/configs/arch/*.yaml` if any (gates, thresholds, fitness-function templates). Phase 2 default: empty; the skills carry sensible defaults.
 
 ## Output you emit
@@ -59,7 +59,7 @@ When `spor/artifacts/arch/component-set.json` exists and the goal is "refine" / 
 
 ### Bridge-layer dispatch
 
-The arch/ scope has 7 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that turn spec-layer JSON into diagrams + machine-readable contracts. Append bridge actions when the user goal mentions diagrams / API specs / fitness tests, asks for "the full set", or a downstream consultation requests them.
+The arch/ scope has 7 bridge skills that turn spec-layer JSON into diagrams + machine-readable contracts. Append bridge actions when the user goal mentions diagrams / API specs / fitness tests, asks for "the full set", or a downstream consultation requests them.
 
 | Bridge skill | Wave | Consumes |
 |---|---|---|

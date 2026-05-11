@@ -12,7 +12,7 @@ consumes:
 
 Use this skill to render the **risk heatmap** — a 5×5 likelihood × impact grid with risks plotted per cell, plus a per-cell narrative listing — from the structured `register.json`. Inline (no subagent).
 
-This skill replaces the `heatmap.md` previously emitted by `pm/risk-register` itself (per bridge-skill audit §Open question #2). The spec skill now emits only `register.json` + `summary.md`; this bridge skill owns the visual heatmap.
+This skill replaces the `heatmap.md` previously emitted by `pm/risk-register` itself. The spec skill now emits only `register.json` + `summary.md`; this bridge skill owns the visual heatmap.
 
 Position: after `pm/risk-register`. Composable with `pm/render-status-report` (status reports embed an excerpt of the heatmap).
 

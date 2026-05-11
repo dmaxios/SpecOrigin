@@ -22,7 +22,7 @@ Use this skill to emit **machine-readable API contract files** from the project'
 
 Each contract file is a *machine-consumable artifact* downstream tools can use directly: API documentation generators (Redoc, Swagger UI), code generators (openapi-generator, asyncapi-codegen, protoc), API gateways, contract-testing tools (Pact, Schemathesis), and Wave B's `dev/emit-api` for endpoint implementation.
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)). It is **inline** (no subagent dispatch — pure transformation from structured spec to structured-format file). First Wave B skill to ship; establishes the Wave B contract conventions (manifest shape, audit trail, idempotency-key conventions for re-emission, brief-as-canonical-artifact framing for the subagent-delegated skills that follow).
+This is a *bridge-layer* skill. It is **inline** (no subagent dispatch — pure transformation from structured spec to structured-format file). Establishes the Wave B contract conventions (manifest shape, audit trail, idempotency-key conventions for re-emission, brief-as-canonical-artifact framing for the subagent-delegated skills that follow).
 
 Position: after all upstream specs (interfaces, SUCs, error-catalog, access-control-model) are complete. Most teams will run this once per release cycle (or on every spec change in CI).
 
@@ -164,7 +164,7 @@ This is **the first Wave B skill**. Conventions it establishes (that subsequent 
 | --- | --- | --- |
 | **Manifest field `wave`** | `"B"` | Distinguishes Wave-B bridge skills from Wave-A renderers |
 | **Manifest field `delegation`** | `"inline"` (here) vs `"subagent"` (most Wave B) | Pure-transformation skills are inline; iterative-emission skills delegate |
-| **Manifest field `brief_canonical`** | `false` here; `true` for subagent-delegated | When `true`, `brief.md` is the canonical artifact (per ADR-006 Option B); when `false`, the emitted files are canonical |
+| **Manifest field `brief_canonical`** | `false` here; `true` for subagent-delegated | When `true`, `brief.md` is the canonical artifact (downstream subagent emits the implementation); when `false`, the emitted files are canonical |
 | **Per-output `source_hash`** | sha256 of input interface IDs | Enables CI to detect when emitted specs are stale relative to source |
 | **Validation gate** | Mandatory; fail on validator failure | Wave B output is *machine-consumable*; passing the validator is non-negotiable |
 | **Audit trail** | Footer in each emitted file with generated-on + source-hash | Downstream tools (gateways, code generators) can verify they're consuming current specs |

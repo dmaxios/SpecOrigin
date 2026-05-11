@@ -1,6 +1,6 @@
 ---
 name: integration/jira/create-tickets
-description: Create Jira epics (from pm/charter sections) + stories (from dev/decompose-tasks), with epic→story linkage. Phase A keystone per ADR-007.
+description: Create Jira epics (from pm/charter sections) + stories (from dev/decompose-tasks), with epic→story linkage. Phase A keystone.
 layer: integration
 target_system: jira
 consumes:
@@ -17,7 +17,7 @@ audit_trail: required
 
 ## When to Use
 
-Use this skill to **create Jira epics + stories** from the project's charter and task decomposition. Epics map to charter sections / workstreams; stories map to tasks; each story is linked to its parent epic. This is the canonical motivating use case from ADR-007 §Context.
+Use this skill to **create Jira epics + stories** from the project's charter and task decomposition. Epics map to charter sections / workstreams; stories map to tasks; each story is linked to its parent epic. 
 
 Position: after `pm/charter` + `dev/decompose-tasks` (mandatory) and optionally `pm/schedule` (for sprint / fix-version assignment). Operator-invoked manually until integration.planner ships.
 
@@ -85,7 +85,7 @@ All handled by `../client/`. See `integration/jira/client/README.md` for setup, 
 
 ## Partial-success
 
-Per ADR-007. The two-pass design means a Pass-1 failure (epic create) can leave Pass-2 unable to set `parentKey` for stories in that section. Behavior: log the missing-parent warning, create the story without a parent, mark the operation `status: created_partial` (a partial-success variant). Re-running picks up the failed epic in Pass 1 and the planner sees the orphaned stories on Pass 2 idempotency lookup → updates their parent via `client.issue.update`.
+Per the integration contract. The two-pass design means a Pass-1 failure (epic create) can leave Pass-2 unable to set `parentKey` for stories in that section. Behavior: log the missing-parent warning, create the story without a parent, mark the operation `status: created_partial` (a partial-success variant). Re-running picks up the failed epic in Pass 1 and the planner sees the orphaned stories on Pass 2 idempotency lookup → updates their parent via `client.issue.update`.
 
 ## Outputs
 
@@ -94,7 +94,7 @@ Per ADR-007. The two-pass design means a Pass-1 failure (epic create) can leave 
 | Audit manifest     | `spor/runs/<run-id>/integration/jira/create-tickets/manifest.json`         |
 | Human summary      | `spor/runs/<run-id>/integration/jira/create-tickets/summary.md`            |
 
-**Manifest shape** matches ADR-007 §Outputs; per-operation `result.status` values: `created` | `exists` | `updated` | `created_partial` (story without parent) | `failed` | `skipped`.
+**Manifest shape**: per-operation `result.status` values: `created` | `exists` | `updated` | `created_partial` (story without parent) | `failed` | `skipped`.
 
 ## Quality gates
 

@@ -1,6 +1,6 @@
 ---
 name: dev/emit-ui
-description: Emit reusable UI component code (buttons, modals, cards, form fields) — the building blocks shared across views — from interactions + accessibility-spec + content-strategy. Subagent-delegated per ADR-006 Option B.
+description: Emit reusable UI component code (buttons, modals, cards, form fields) — the building blocks shared across views — from interactions + accessibility-spec + content-strategy. Subagent-delegated.
 layer: bridge
 consumes:
   - dev/decompose-tasks/tasks.json
@@ -19,7 +19,7 @@ Use this skill to emit **reusable UI building blocks** — components that are n
 
 Distinct from `dev/emit-view` (which emits navigable top-level destinations). UI components live in a `components/` library; views compose them.
 
-Subagent-delegated per ADR-006 Option B. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
 ## Brief sections (UI-component-specific)
 

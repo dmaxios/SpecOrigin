@@ -15,7 +15,7 @@ consumes:
 
 Use this skill to render the **human-readable status-report artifacts** — the template (audience-facing structure) and/or the filled-in report (period-specific content) — from `template.json` and/or `report.json`. Inline (no subagent).
 
-This skill replaces the `template.md` + `report.md` previously emitted by `pm/status-report` itself (per bridge-skill audit §Open question #2). The spec skill now emits only the JSON forms + `summary.md`; this bridge skill owns the distributable markdown.
+This skill replaces the `template.md` + `report.md` previously emitted by `pm/status-report` itself. The spec skill now emits only the JSON forms + `summary.md`; this bridge skill owns the distributable markdown.
 
 Position: after `pm/status-report` (one or both modes). When only `template.json` exists, render template only. When `report.json` exists, render both (the report references the template by id).
 

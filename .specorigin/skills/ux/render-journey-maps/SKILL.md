@@ -16,7 +16,7 @@ Use this skill to produce **viewable journey maps** — visual swim-lane diagram
 
 Mermaid's built-in `journey` syntax handles the simple emotion-per-step rendering; the HTML view adds annotation boxes for pain points, opportunities (color-coded by severity), and links into the upstream `opportunities.json` artifact.
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes the journey-map spec and renders it; it does not change the underlying spec.
+This is a *bridge-layer* skill: it consumes the journey-map spec and renders it; it does not change the underlying spec.
 
 Position: after `ux/journey-map` has produced `journey-maps.json` + `opportunities.json`.
 

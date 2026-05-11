@@ -13,7 +13,7 @@ consumes:
 
 Use this skill to render the **human-readable project charter** — a markdown document distilling `charter.json` into the 10 standard sections (purpose, scope, objectives, stakeholders, deliverables, success criteria, constraints, communication plan, decision authority, delivery style). Inline (no subagent) because the rendering is a templated transformation from the structured JSON.
 
-This skill replaces the `charter.md` previously emitted by `pm/charter` itself (per [bridge-skill audit §Open question #2](../../../../docs/design/bridge-skill-audit.md)). The spec skill now emits only `charter.json` + `summary.md`; this bridge skill owns the human-readable form.
+This skill replaces the `charter.md` previously emitted by `pm/charter` itself. The spec skill now emits only `charter.json` + `summary.md`; this bridge skill owns the human-readable form.
 
 Position: after `pm/charter`. Optionally after `pm/stakeholder-map` (for richer stakeholder block); falls back to charter's `stakeholders_initial` roster when the map is absent.
 

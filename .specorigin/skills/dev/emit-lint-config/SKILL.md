@@ -66,11 +66,3 @@ Manifest follows the inline Wave B contract (`delegation: "inline"`, `brief_cano
 7. Re-runs idempotent per `source_hash`
 8. Quality gates ran
 
-## Why this is inline
-
-Lint config emission has the same properties as `dev/emit-lib`:
-- **Pure transformation** — output is fully determined by `standard.json` + tech profile.
-- **No iteration loop** — config either parses or doesn't; the linter validates on first run.
-- **High re-emission frequency** — every standard revision triggers re-emit; subagent overhead would compound.
-
-No judgment is required beyond mapping `standard.json` → tool-specific config — this is mechanical translation.

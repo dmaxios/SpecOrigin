@@ -1,6 +1,6 @@
 ---
 name: integration/github/create-issues
-description: Create GitHub issues from dev/decompose-tasks (one issue per task; labels + milestone linkage). First integration-layer keystone per ADR-007 Phase A.
+description: Create GitHub issues from dev/decompose-tasks (one issue per task; labels + milestone linkage). First integration-layer keystone.
 layer: integration
 target_system: github
 consumes:
@@ -17,7 +17,7 @@ audit_trail: required
 
 ## When to Use
 
-Use this skill to **create GitHub issues** from the project's task decomposition — one issue per task in `dev/decompose-tasks/tasks.json`, with labels derived from `target_type` + policy tags + milestone linkage from `pm/schedule`. This is the **first integration-layer keystone** (per ADR-007 Phase A); it establishes the contract that the other targets follow.
+Use this skill to **create GitHub issues** from the project's task decomposition — one issue per task in `dev/decompose-tasks/tasks.json`, with labels derived from `target_type` + policy tags + milestone linkage from `pm/schedule`. This is the **first integration-layer keystone**; it establishes the contract that the other targets follow.
 
 Position: after `dev/decompose-tasks` (the spec output) and optionally after `pm/schedule` (for milestone linkage). Operator-invoked manually until the integration.planner ships in Phase B.
 
@@ -52,7 +52,7 @@ For every task in `tasks.json`:
    - **Assignees** (optional): when `tasks.json` carries `owner_github_handle`, assign; otherwise leave unassigned.
    - **Milestone**: when `pm/schedule.json` links the task to a milestone with a `github_milestone_id`, set it.
 3. **Update issue** (when existing but body content has drifted) — call `client.issues.update`. The skill compares the existing body's `<!-- spor-source-hash: ... -->` comment against the new content's hash; on mismatch, update and record `status: updated`; on match, record `status: exists`.
-4. **Record outcome** in `manifest.json` per ADR-007 §Outputs.
+4. **Record outcome** in `manifest.json`.
 
 ## Idempotency strategy
 
@@ -64,7 +64,7 @@ Handled by `../client/`. See `integration/github/client/README.md` for env-var s
 
 ## Partial-success
 
-Per ADR-007 §Partial-success semantics: continue on per-task failure; record `status: failed` with `error.reason` (`{ status_code, message }`); emit non-zero exit when any failure occurred. Re-runs with the same `tasks.json` retry only the failed ones (idempotency keys skip the successes).
+The skill continue on per-task failure; record `status: failed` with `error.reason` (`{ status_code, message }`); emit non-zero exit when any failure occurred. Re-runs with the same `tasks.json` retry only the failed ones (idempotency keys skip the successes).
 
 ## Outputs
 
@@ -73,7 +73,7 @@ Per ADR-007 §Partial-success semantics: continue on per-task failure; record `s
 | Audit manifest     | `spor/runs/<run-id>/integration/github/create-issues/manifest.json`        |
 | Human summary      | `spor/runs/<run-id>/integration/github/create-issues/summary.md`           |
 
-**Manifest shape** (per ADR-007):
+**Manifest shape**:
 
 ```json
 {

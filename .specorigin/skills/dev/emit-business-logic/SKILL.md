@@ -1,6 +1,6 @@
 ---
 name: dev/emit-business-logic
-description: Emit domain logic / services / use-case orchestration code from system-use-cases + state-models + components. The "what the system does" implementation — orchestrations across data, integrations, and events. Subagent-delegated per ADR-006 Option B.
+description: Emit domain logic / services / use-case orchestration code from system-use-cases + state-models + components. The "what the system does" implementation — orchestrations across data, integrations, and events. Subagent-delegated.
 layer: bridge
 consumes:
   - dev/decompose-tasks/tasks.json
@@ -21,7 +21,7 @@ Use this skill to emit **domain logic** — service classes / use-case modules /
 
 Distinct from `dev/emit-api` (which emits the *wire-level* endpoint glue calling business logic) and `dev/emit-data-access` (which emits the *persistence-level* repositories). emit-business-logic is the *middle* tier — pure orchestration; no HTTP concerns, no SQL.
 
-Subagent-delegated per ADR-006 Option B. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
 ## Brief sections (business-logic-specific)
 

@@ -1,7 +1,7 @@
 # Integration-layer manifest
 
 > **Status:** Phase A — first three integration skills authored 2026-05-11.
-> **Note:** This file is currently hand-maintained; once `build-integration-manifest.ts` exists (per ADR-007 Phase B), this will become build-generated like `.specorigin/skills/MANIFEST.md`.
+> **Note:** This file is currently hand-maintained; once `build-integration-manifest.ts` exists, this will become build-generated like `.specorigin/skills/MANIFEST.md`.
 
 ## By target system
 
@@ -29,7 +29,7 @@ Shared helper: `integration/jira/client/` (auth: Atlassian PAT / Basic auth; JQL
 
 Shared helper: `integration/confluence/client/` (shares Atlassian auth with Jira; storage-format conversion; attachment helper).
 
-## Phase B/C roadmap (per ADR-007 §Adoption plan)
+## Phase B/C roadmap
 
 Phase B integration skills (after integration.planner ships):
 - `integration/github/open-prs` — open PRs from Wave B emit-* output

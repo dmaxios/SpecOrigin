@@ -17,7 +17,7 @@ Use this skill to produce a **browser-openable clickable prototype** — a tiny 
 
 A team member opens `index.html`, picks a scenario from the menu, and walks through the journey by clicking the elements the spec declares. State variations (default / hover / focus / loading / error) are demonstrable via toggle buttons in the header.
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes clickdummy-spec + wireframe-spec + render-wireframes output and assembles them into a navigable artifact; it does not modify the underlying specs.
+This is a *bridge-layer* skill: it consumes clickdummy-spec + wireframe-spec + render-wireframes output and assembles them into a navigable artifact; it does not modify the underlying specs.
 
 Position: after `ux/render-wireframes` has produced the wireframe pages (this skill stitches navigation between them).
 

@@ -42,7 +42,7 @@ Inline (no subagent). Position: after `pm/schedule`. Companion to `pm/render-ris
 | Gantt diagram      | `spor/runs/<run-id>/pm/render-gantt/schedule.mmd`                 |
 | Narrative          | `spor/runs/<run-id>/pm/render-gantt/schedule.md`                  |
 
-Manifest follows inline Wave A contract. Supersedes the markdown render currently emitted by `pm/schedule` (see open-question #2 in the bridge-skill audit — spec skill's markdown render should be retired on a later refactor pass).
+Manifest follows inline Wave A contract. Supersedes the markdown render currently emitted by `pm/schedule`.
 
 ## Quality gates
 

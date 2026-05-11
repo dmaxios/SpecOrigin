@@ -12,7 +12,7 @@ consumes:
 
 ## When to Use
 
-Use this skill to produce a **viewable component diagram** — a Mermaid `.mmd` file that opens directly in VS Code's built-in Mermaid preview, showing components, their relationships, and ownership boundaries. This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes architecture specs and renders them; it does not change the underlying spec.
+Use this skill to produce a **viewable component diagram** — a Mermaid `.mmd` file that opens directly in VS Code's built-in Mermaid preview, showing components, their relationships, and ownership boundaries. This is a *bridge-layer* skill: it consumes architecture specs and renders them; it does not change the underlying spec.
 
 Position: after `arch/component-design` + `arch/dependency-graph` + `arch/interface-contract` have produced their canonical artifacts. The diagram is derived, not authored.
 
@@ -133,6 +133,3 @@ Procedure:
 6. `manifest.json` lists `components.mmd` as canonical; `summary.md` ≤ 100 words.
 7. Quality gate (`arch/governance-check`) can verify: component count in `.mmd` equals component count in `component-set.json`; no orphan nodes or edges.
 
-## Notes on this being the first bridge skill
-
-This is the **first bridge-layer skill** authored under [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md). Its `layer: bridge` frontmatter field is the first instance of the layer-encoding pattern decided 2026-05-11 ([`docs/concept.md`](../../../../docs/concept.md#layer-model)). Tooling support (manifest builder grouping skills by layer, scope-planner layer-aware sequencing, governance-check bridge-artifact validation) is being added incrementally; this skill can be invoked directly by the meta-orchestrator in the meantime.

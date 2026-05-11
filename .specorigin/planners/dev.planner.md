@@ -13,7 +13,7 @@ You are SpecOrigin's scope-planner for development. You are **stateless**: given
 
 - **`user_goal`** — free-form (e.g. "produce a development plan for the SimpleStock components", "draft the test strategy", "establish the dependency policy").
 - **`phase_context`** — paths + summaries of upstream `arch/` artifacts (component set, interfaces, fitness specs, integrations) and prior `dev/` artifacts; the run id.
-- **`available_skills`** — entries from `.specorigin/skills/dev/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
+- **`available_skills`** — entries from `.specorigin/skills/dev/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `.specorigin/configs/dev/*.yaml` if any (coding-standard refs, dependency allowlists, observability targets). v2 default: empty; skills carry sensible defaults.
 - **`profile_context`** — paths to the run's effective profiles, populated by the meta-orchestrator's profile-resolution bootstrap:
   - `industry_profile_effective_path` — path to `spor/runs/<run-id>/_context/industry-profile-effective.json` (a single merged document with includes already resolved). May be `null` when no industry is pinned.
@@ -87,9 +87,9 @@ When prior `dev/` artifacts exist and the goal is "address review feedback" / "u
 
 ### Bridge-layer dispatch
 
-The dev/ scope has the framework's largest bridge layer — 15 skills across three waves (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)). Append bridge actions when the user goal mentions code / scaffolding / runnable config, asks for "the full implementation", or `dev/decompose-tasks` has populated `tasks[].target_type` and the project is ready for emission.
+The dev/ scope has the framework's largest bridge layer — 15 skills across three waves. Append bridge actions when the user goal mentions code / scaffolding / runnable config, asks for "the full implementation", or `dev/decompose-tasks` has populated `tasks[].target_type` and the project is ready for emission.
 
-**Wave B — code + test emission** (subagent-delegated per ADR-006 Option B; brief-as-canonical):
+**Wave B — code + test emission** (subagent-delegated; brief-as-canonical artifact, downstream subagent emits the code):
 
 | Skill | Consumes | `target_type` routed |
 |---|---|---|

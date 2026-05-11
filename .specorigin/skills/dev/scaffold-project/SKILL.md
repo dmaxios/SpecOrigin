@@ -16,7 +16,7 @@ consumes:
 
 Use this skill to emit the **project skeleton** — a runnable starting point with directory structure, build configuration, package manifests, lint/format/type-check tooling, and placeholder modules per component. The output is a tree of real files (not specs) that a developer can `cd` into and run `<package-manager> install` followed by `<test-command>` immediately.
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)). It is **inline** (no subagent dispatch — pure templated emission from the resolved tech profile). Second Wave B skill to ship; reinforces the Wave B contract conventions before the subagent-delegated emit-* skills start.
+This is a *bridge-layer* skill. It is **inline** (no subagent dispatch — pure templated emission from the resolved tech profile).
 
 Position: one-time per project, after `dev/refine-prp` + `dev/coding-standard` + `dev/dependency-policy` are complete. Re-runs are idempotent — re-running overwrites only files whose source SHA-256 has changed (per the Wave B convention established by `arch/emit-api-specs`).
 
@@ -136,12 +136,3 @@ Procedure:
 7. Re-running with unchanged inputs produces identical output.
 8. Quality gate (`dev/governance-check`) can verify: every component has a corresponding source-dir + test-dir; every coding-standard rule has a corresponding tooling config entry.
 
-## Wave B contract — reinforcing
-
-Second Wave B skill (after `arch/emit-api-specs`). Both are inline. Together they establish the inline-Wave-B pattern: pure templated/transformational emission with `delegation: "inline"` + `brief_canonical: false` in the manifest. The remaining 11 Wave B work items are subagent-delegated (`delegation: "subagent"` + `brief_canonical: true`) — that's where the brief-as-canonical-artifact model from ADR-006 Option B kicks in.
-
-Next Wave B work items (in dependency order):
-1. **`dev/decompose-tasks` spec update** — adds `target_type` field to `tasks.json` so the planner can route each task to the right `dev/emit-*` subagent skill
-2. **`dev/emit-lib`** — likely inline (shared types/DTOs are templated)
-3. **`dev/emit-api`** — first subagent-delegated skill; consumes `arch/emit-api-specs` output as the canonical contract to implement against
-4. ... remaining `dev/emit-*` siblings + `qa/emit-tests` + `qa/emit-fixtures` + `qa/emit-bdd-features`

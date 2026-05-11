@@ -18,7 +18,7 @@ The diagram surfaces three signals that `graph.json` carries as data but humans 
 - **Hubs** — nodes with disproportionate fan-in or fan-out (over-connected)
 - **Orphans** — components with no edges (probably misclassified or vestigial)
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes the dependency-graph spec and renders it; it does not modify the underlying spec.
+This is a *bridge-layer* skill: it consumes the dependency-graph spec and renders it; it does not modify the underlying spec.
 
 Do **not** use this skill to make architecture decisions. If the rendered graph reveals architectural problems (a critical cycle, an over-connected hub), re-run `arch/clarification-handler` against the upstream `component-design` + `interface-contract` specs and then re-derive `dependency-graph`.
 

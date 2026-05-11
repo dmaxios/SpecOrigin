@@ -72,7 +72,7 @@ When `delivery_style` is unset (legacy or pre-config runs), default to `hybrid` 
 
 `charter.json` shape: `{ run_id, generated_at, delivery_style, purpose, scope: {in, out, future}, objectives, stakeholders_initial, deliverables, success_criteria, constraints, assumptions, communication_plan, decision_authority }`.
 
-The JSON is canonical. The human-readable markdown form is produced by the bridge skill [`pm/render-charter`](../render-charter/SKILL.md) downstream (per [bridge-skill audit §Open question #2](../../../../docs/design/bridge-skill-audit.md)) — this spec skill emits only the structured artifact.
+The JSON is canonical. The human-readable markdown form is produced by the bridge skill [`pm/render-charter`](../render-charter/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
 ## Error Handling
 

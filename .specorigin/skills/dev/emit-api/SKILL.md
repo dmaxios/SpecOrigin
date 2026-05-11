@@ -1,6 +1,6 @@
 ---
 name: dev/emit-api
-description: Emit API endpoint code (REST / gRPC / GraphQL) from arch/interface-contract + system-use-cases + error-catalog + access-control-model. Subagent-delegated per ADR-006 Option B; brief.md is the canonical artifact.
+description: Emit API endpoint code (REST / gRPC / GraphQL) from arch/interface-contract + system-use-cases + error-catalog + access-control-model. Subagent-delegated; brief.md is the canonical artifact.
 layer: bridge
 consumes:
   - dev/decompose-tasks/tasks.json
@@ -19,7 +19,7 @@ consumes:
 
 Use this skill to emit **API endpoint code** — controller / route-handler / gRPC service implementations — from the project's structured specs. The skill is dispatched once per task in `tasks.json` whose `target_type` is `api`.
 
-This is the **first subagent-delegated Wave B skill** — per ADR-006 Option B (brief-as-canonical-artifact), the skill emits a `brief.md` plus dispatches a downstream code-gen agent (Claude Agent SDK subagent, or analogous) to generate the actual source files. The brief is the framework's canonical deliverable; the emitted source code is captured but flagged as downstream-derived. Quality gates split into two checks: brief completeness (framework's responsibility) and code consistency with brief (subagent's responsibility).
+This is the **first subagent-delegated Wave B skill** — (brief-as-canonical-artifact), the skill emits a `brief.md` plus dispatches a downstream code-gen agent (Claude Agent SDK subagent, or analogous) to generate the actual source files. The brief is the framework's canonical deliverable; the emitted source code is captured but flagged as downstream-derived. Quality gates split into two checks: brief completeness (framework's responsibility) and code consistency with brief (subagent's responsibility).
 
 Position: after all upstream specs are complete + `arch/emit-api-specs` has emitted the OpenAPI/AsyncAPI/Protobuf documents. Dispatched per task by `dev/planner` once `dev/decompose-tasks` has assigned `target_type: api` to a task.
 
@@ -175,7 +175,7 @@ Note: `delegation: "subagent"`, `brief_canonical: true` — the Wave B subagent 
 5. `manifest.json` matches Wave B subagent contract shape.
 6. `subagent-transcript.jsonl` captured for audit trail.
 
-## Quality gate splitting (per ADR-006 Option B)
+## Quality gate splitting (brief vs code)
 
 The two quality gates are independent:
 

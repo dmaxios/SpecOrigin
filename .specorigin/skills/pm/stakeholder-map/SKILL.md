@@ -65,7 +65,7 @@ Procedure:
 `stakeholder-map.json` shape: `{ run_id, generated_at, stakeholders: [Stakeholder...] }`.
 `raci.json` shape: `{ matrix: [{ deliverable, stakeholder_id, role: "R|A|C|I|-" }] }`.
 
-The JSON forms are canonical. The power-interest grid + RACI matrix visual renders are produced by the bridge skill [`pm/render-stakeholder-map`](../render-stakeholder-map/SKILL.md) downstream (per [bridge-skill audit §Open question #2](../../../../docs/design/bridge-skill-audit.md)) — this spec skill emits only the structured artifacts.
+The JSON forms are canonical. The power-interest grid + RACI matrix visual renders are produced by the bridge skill [`pm/render-stakeholder-map`](../render-stakeholder-map/SKILL.md) downstream — this spec skill emits only the structured artifacts.
 
 ## Error Handling
 

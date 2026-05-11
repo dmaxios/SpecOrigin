@@ -13,7 +13,7 @@ You are SpecOrigin's scope-planner for user experience. You are **stateless**: g
 
 - **`user_goal`** — free-form (e.g. "plan UX research for SimpleStock", "draft personas from existing requirements", "produce the accessibility spec").
 - **`phase_context`** — paths + summaries of upstream `re/` (requirements, BUCs), `arch/` (component set, interfaces), `qa/` (acceptance criteria) artifacts; the run id.
-- **`available_skills`** — entries from `.specorigin/skills/ux/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
+- **`available_skills`** — entries from `.specorigin/skills/ux/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `.specorigin/configs/ux/*.yaml` if any.
 
 ## Output you emit
@@ -57,7 +57,7 @@ When prior `ux/` artifacts exist and a CR or architecture change has landed:
 
 ### Bridge-layer dispatch
 
-The ux/ scope has 7 bridge skills (per [ADR-006](../../docs/decisions/ADR-006-implementation-bridge.md)) that turn spec-layer JSON into viewable HTML wireframes / clickable prototypes / accessibility-test config. Append bridge actions when the user goal mentions wireframes / mockups / personas / a11y testing, asks for "the full UX bridge", or downstream consultation requests them.
+The ux/ scope has 7 bridge skills that turn spec-layer JSON into viewable HTML wireframes / clickable prototypes / accessibility-test config. Append bridge actions when the user goal mentions wireframes / mockups / personas / a11y testing, asks for "the full UX bridge", or downstream consultation requests them.
 
 | Bridge skill | Wave | Consumes |
 |---|---|---|
