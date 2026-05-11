@@ -33,6 +33,8 @@ To keep sessions independent, **restart Claude Code between iterations** (or use
 
 ## Procedure — one iteration
 
+> **Critical: both arms must run inline in the parent session.** Do **not** invoke `Agent` / `subagent_type` / `Task` for either arm. The parent transcript only records per-turn `usage` for assistant turns it generates directly; a subagent invocation collapses into a single tool-result with an opaque aggregate (e.g. `<usage>total_tokens: 130964</usage>`) that has undocumented semantics and cannot be compared against per-turn detail from the other arm. See [Lessons from iteration 1](#lessons-from-iteration-1) below.
+
 ### A. Baseline arm
 
 Run this in a **fresh Claude Code session** (new chat, not a continuation):
@@ -40,22 +42,35 @@ Run this in a **fresh Claude Code session** (new chat, not a continuation):
 > **Seed instruction (paste verbatim as the first message):**
 >
 > ```
-> This is a measurement baseline run. Do NOT use any SpecOrigin meta-orchestrator,
-> planners, or PLAN & APPROVE workflow. Walk the 49 skills under .specorigin/skills/
-> in this exact order, one at a time, applying each skill to the appropriate inputs
-> from spor/sources/re/demo-fixture/ and from the artifacts produced by upstream
-> steps. For each skill: load <scope>/<skill>/SKILL.md, follow its Skill Execution
-> section verbatim, emit the JSON output to spor/runs/baseline-iter-<N>/<scope>/<skill>/
-> using the filename(s) from the skill's Outputs section. Do not use any planner.
+> This is a measurement baseline run. You — the main agent in this session — will
+> execute the work directly. Do NOT delegate to any subagent (do not call Agent,
+> do not call any tool with subagent_type or Task). Do NOT use any SpecOrigin
+> meta-orchestrator, planners, or PLAN & APPROVE workflow.
 >
-> The 49-step order is the one in measurement/baseline/run.ts (the PIPELINE constant).
-> Walk re/ first (5 steps), then arch/ (8), sec/ (3), dev/ (9), qa/ (7), ux/ (10),
-> pm/ (7). Skip every <scope>/clarification-handler skill (those require user input;
-> demo-fixture's ground-truth path has no error-severity defects so the pipeline
-> completes without them).
+> Walk the 49 skills under .specorigin/skills/ in this exact order, one at a time,
+> applying each skill to the appropriate inputs from spor/sources/re/demo-fixture/
+> and from the artifacts produced by upstream steps.
 >
-> When all 49 steps are done, report only: "baseline iteration N complete." Do not
-> add prose. I will measure the session's token usage from the transcript afterward.
+> For each skill:
+>   1. Read .specorigin/skills/<scope>/<skill>/SKILL.md
+>   2. Follow its "Skill Execution" section verbatim
+>   3. Emit ONLY the files listed in the skill's "Outputs" section — no extras.
+>      Specifically: do NOT generate summary.md, do NOT add provenance.json or
+>      coverage.json unless the SKILL.md's Outputs section explicitly lists them
+>      as files-to-emit (some skills list them, most don't).
+>   4. Use the EXACT filenames the SKILL.md "Outputs" section specifies (do not
+>      pluralize, do not abbreviate, do not rename).
+>   5. Write under: spor/runs/baseline-iter-<N>/<scope>/<skill>/<filename>
+>
+> The 49-step order is the one in measurement/baseline/run.ts (the PIPELINE
+> constant). Walk re/ first (5 steps), then arch/ (8), sec/ (3), dev/ (9), qa/
+> (7), ux/ (10), pm/ (7). Skip every <scope>/clarification-handler skill (those
+> require user input; demo-fixture's ground-truth path has no error-severity
+> defects so the pipeline completes without them).
+>
+> When all 49 steps are done, report only: "baseline iteration N complete."
+> Do not add prose. I will measure the session's token usage from the transcript
+> afterward.
 > ```
 
 Replace `<N>` with `1`, `2`, or `3`.
@@ -70,16 +85,58 @@ ls -t ~/.claude/projects/<project-slug>/*.jsonl | head -1
 
 In a **separate fresh Claude Code session**, paste the seed instruction:
 
+> **Seed instruction (paste verbatim as the first message):**
+>
 > ```
-> Run the SpecOrigin pipeline on spor/sources/re/demo-fixture/ for all 7 scopes
-> (re, arch, sec, dev, qa, ux, pm). Use the meta-orchestrator. Use PLAN & APPROVE
-> as designed. The output goes to spor/runs/specorigin-iter-<N>/. When done,
-> report only: "specorigin iteration N complete."
+> This is a measurement SpecOrigin run. You — the main agent in this session — will
+> execute the meta-orchestrator role directly. Do NOT delegate to any subagent (do
+> not call the Agent tool, do not pass subagent_type, do not call Task). The work
+> must happen as your own assistant turns so per-turn token usage is recorded in
+> this session's transcript.
+>
+> Operate AS the meta-orchestrator defined at .specorigin/orchestrators/meta.md:
+> read that file first, then follow its protocol. Specifically:
+>   1. Resolve project profiles (.specorigin/scripts/resolve-project-profiles.ts
+>      output for this fixture; load spor/runs/specorigin-iter-<N>/_context/ if it
+>      already exists, otherwise resolve).
+>   2. For each scope in [re, arch, sec, dev, qa, ux, pm]:
+>      - Read the scope planner at .specorigin/planners/<scope>.planner.md and
+>        invoke it inline (as your own turn, not via Agent): produce a
+>        PlannerOutput per the schema.
+>      - Execute the planner's actions in order, dispatching each skill inline
+>        (read the SKILL.md, apply it, emit only the SKILL.md Outputs section's
+>        listed files using the EXACT filenames specified).
+>      - Honor PLAN & APPROVE structure: produce a plan summary per scope, then
+>        execute without asking me for approval (single-shot run for measurement).
+>
+> The fixture is spor/sources/re/demo-fixture/. Outputs go to
+> spor/runs/specorigin-iter-<N>/<scope>/<skill>/<filename>.
+>
+> Emit ONLY the files listed in each skill's "Outputs" section using the EXACT
+> filenames specified — no summary.md, no extra side-files, no renaming.
+>
+> Skip every <scope>/clarification-handler skill (no user input available).
+>
+> When all 7 scopes are done, report only: "specorigin iteration N complete."
 > ```
 
 When done, capture the session JSONL the same way.
 
 Repeat A + B for iterations 2 and 3.
+
+### Verifying the arms ran symmetrically
+
+Before tallying, sanity-check the artifact counts:
+
+```bash
+for scope in re arch sec dev qa ux pm; do
+  bl=$(find spor/runs/baseline-iter-<N>/$scope -type f 2>/dev/null | wc -l | tr -d ' ')
+  so=$(find spor/runs/specorigin-iter-<N>/$scope -type f 2>/dev/null | wc -l | tr -d ' ')
+  printf "  %-6s baseline=%3s  specorigin=%3s\n" "$scope" "$bl" "$so"
+done
+```
+
+If the totals diverge by more than ~10%, one arm did extra work (typically: emitted summary.md files or extra side-artifacts the seed instruction was supposed to forbid). The token comparison is meaningless until artifact counts are within the same band — re-run the divergent arm before proceeding to the tally.
 
 ### C. Tally each session
 
@@ -137,9 +194,22 @@ measurement/runs/<run-id>/
 
 When the gate fires (≥ 30% savings), the Phase 1 measurement gate is satisfied; ADR-005 promotes from Draft to Accepted.
 
+## Lessons from iteration 1
+
+These three confounds invalidated iter-1's headline figure. The seed instructions and verification steps above are designed to prevent them.
+
+1. **Subagent dispatch hides per-turn detail.** Iter-1's SpecOrigin run was launched via the `Agent` tool dispatching to the meta-orchestrator subagent. The parent transcript captured only the tool result with a single coarse `<usage>total_tokens: 130964, tool_uses: 87, duration_ms: 890198</usage>` line, while the baseline arm — run inline — produced 210 fully-recorded assistant turns. The two are not comparable. *Mitigation*: both arms now explicitly forbid `Agent` / `subagent_type` / `Task` dispatch in their seed instructions.
+
+2. **Artifact-set divergence.** Iter-1's baseline produced 126 output files (52 markdown summaries + 74 JSON); iter-1's SpecOrigin produced 60 (canonical JSON only). The baseline arm interpreted "follow Skill Execution verbatim" as "produce every artifact the skill ever discusses including summary prose", while the meta-orchestrator stuck to the SKILL.md `Outputs` section. The baseline therefore did ~2× the work, biasing its token count upward. *Mitigation*: the seed instructions now say "emit ONLY the files listed in the skill's Outputs section — no summary.md, no extras". The post-run artifact-count check rejects runs that diverge.
+
+3. **Filename drift.** Iter-1's baseline used `component-set.json`, `governance-report.json`, `test-cases.json`, `stakeholder-map.json`; SpecOrigin used `components.json`, `governance.json`, `cases.json`, `map.json`. Same content, different names — but the comparison harness key-matches by filename, so diffs would falsely flag every artifact as different. *Mitigation*: the seed instructions now say "use the EXACT filenames the SKILL.md Outputs section specifies".
+
+If you encounter a new confound while running iter-2, add it here before re-running iter-3 — measurement methodology drift is the worst kind of measurement bug.
+
 ## Limitations
 
 - The "baseline" arm here is *Claude Code without a planner*, not *Claude Code with no framework at all*. The agent harness's own system prompt, tool budgets, and internal cache management are present in both arms. The comparison reflects SpecOrigin's marginal contribution, not an absolute-cost ceiling.
 - LLM stochasticity: 3 iterations is a noise floor. If the gate margin is tight (≤ 0.40 savings), consider running 5+ iterations for confidence.
-- Cache regime asymmetry is the biggest source of comparison bias. Document the regime explicitly.
+- Cache regime asymmetry is a significant source of comparison bias. Document the regime explicitly.
 - The seed instructions assume you trust the agent to follow them literally. In practice the baseline arm may shortcut occasionally (e.g. invoking a planner-like reasoning step in its head). The cost of that shortcut shows up in the measurement; treat the baseline figure as "Claude Code's best-effort walk without SpecOrigin's explicit structure," not a strict no-thinking control.
+- The seed instructions also assume the agent honors the no-subagent-dispatch directive. If a run still ends up using `Agent` (visible in the transcript's `tool_use` records), discard it and re-run — the data is not salvageable.
