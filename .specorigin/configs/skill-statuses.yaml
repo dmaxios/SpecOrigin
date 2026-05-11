@@ -57,6 +57,7 @@
 "arch/render-sequence-diagrams":   v4 (bridge)
 "arch/render-system-use-cases":    v4 (bridge)
 "arch/emit-api-specs":             v4 (bridge)
+"arch/emit-fitness-tests":         v4 (bridge)
 
 # sec/ skills --------------------------------------------------------------
 "sec/threat-model":     v1
@@ -66,6 +67,8 @@
 "sec/sast-wrapper":     v1
 "sec/sca-wrapper":      v1
 "sec/access-control-model": v1.3
+"sec/render-threat-diagrams": v4 (bridge)
+"sec/emit-policy-as-code":    v4 (bridge)
 
 # dev/ skills --------------------------------------------------------------
 "dev/refine-prp":             v2
@@ -90,6 +93,9 @@
 "dev/emit-lint-config":         v4 (bridge)
 "dev/emit-dependency-config":   v4 (bridge)
 "dev/emit-observability-config": v4 (bridge)
+"dev/emit-test-config":         v4 (bridge)
+"dev/emit-review-config":       v4 (bridge)
+"dev/emit-error-templates":     v4 (bridge)
 
 # qa/ skills ---------------------------------------------------------------
 "qa/test-plan":             v2
@@ -103,6 +109,7 @@
 "qa/emit-bdd-features":     v4 (bridge)
 "qa/emit-tests":            v4 (bridge)
 "qa/emit-fixtures":         v4 (bridge)
+"qa/emit-regression-config": v4 (bridge)
 
 # ux/ skills ---------------------------------------------------------------
 "ux/research-plan":             v3
@@ -121,6 +128,9 @@
 "ux/render-clickdummy":         v4 (bridge)
 "ux/render-journey-maps":       v4 (bridge)
 "ux/render-ia-tree":            v4 (bridge)
+"ux/render-persona-cards":      v4 (bridge)
+"ux/render-state-diagrams":     v4 (bridge)
+"ux/emit-a11y-test-config":     v4 (bridge)
 
 # pm/ skills ---------------------------------------------------------------
 "pm/charter":                v3
@@ -131,3 +141,4 @@
 "pm/status-report":          v3
 "pm/governance-check":       v3
 "pm/clarification-handler":  v3
+"pm/render-gantt":           v4 (bridge)
