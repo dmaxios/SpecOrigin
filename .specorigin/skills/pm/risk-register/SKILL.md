@@ -63,10 +63,11 @@ Procedure:
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
 | Risk register    | `spor/runs/<run-id>/pm/risk-register/register.json`               |
-| Risk heatmap     | `spor/runs/<run-id>/pm/risk-register/heatmap.md`                  |
 | Summary          | `spor/runs/<run-id>/pm/risk-register/summary.md`                  |
 
 `register.json` shape: `{ run_id, generated_at, risk_appetite, risks: [Risk...] }`.
+
+The JSON is canonical. The 5×5 heatmap visualization is produced by the bridge skill [`pm/render-risk-heatmap`](../render-risk-heatmap/SKILL.md) downstream (per [bridge-skill audit §Open question #2](../../../../docs/design/bridge-skill-audit.md)) — this spec skill emits only the structured artifact.
 
 ## Error Handling
 
@@ -80,5 +81,4 @@ Procedure:
 1. Every category has at least one risk identified (or an explicit "no risks identified" rationale).
 2. Every risk has likelihood + impact + priority + strategy + actions + owner.
 3. Risk-appetite consistency check has run.
-4. Heatmap visualizes the priority distribution.
-5. `summary.md` is ≤ 200 words; top 5 risks + appetite + category counts.
+4. `summary.md` is ≤ 200 words; top 5 risks + appetite + category counts.

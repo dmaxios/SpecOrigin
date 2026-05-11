@@ -147,3 +147,7 @@
 "pm/governance-check":       v3
 "pm/clarification-handler":  v3
 "pm/render-gantt":           v4 (bridge)
+"pm/render-charter":         v4 (bridge)
+"pm/render-stakeholder-map": v4 (bridge)
+"pm/render-risk-heatmap":    v4 (bridge)
+"pm/render-status-report":   v4 (bridge)
