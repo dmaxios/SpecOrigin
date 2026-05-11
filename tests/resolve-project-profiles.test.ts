@@ -14,6 +14,9 @@
  *   7. Delivery profile pinned     → loads + derives delivery_style from profile.
  *   8. Delivery unpinned (default) → delivery_style defaults to hybrid, no profile loaded.
  *   9. Unknown delivery profile    → fails with profile-resolution error.
+ *  10. Audience profile pinned     → loads + derives team_size from profile.
+ *  11. Audience unpinned (default) → team_size defaults to small-team, no profile loaded.
+ *  12. Unknown audience profile    → fails with profile-resolution error.
  *
  * Each case spawns the script as a subprocess against an isolated config + context dir
  * so the live `.specorigin/configs/project.yaml` is not touched.
@@ -328,6 +331,102 @@ fixture: demo-fixture
       r.stderr,
       "delivery profile resolution failed",
       "case 9: error mentions delivery resolution",
+    );
+  },
+);
+
+// --------------------------------------------------------------------------
+// Case 10: audience profile pinned
+// --------------------------------------------------------------------------
+process.stderr.write("\ntest 10: audience profile pinned\n");
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+  audience: solo
+fixture: demo-fixture
+`,
+  () => {
+    const ctx = join(tmpRoot, "case-10-audience-profile");
+    const r = runScript(ctx);
+    assertEq(r.code, 0, "case 10: exit 0");
+    const summary = JSON.parse(readFileSync(join(ctx, "resolution-summary.json"), "utf-8"));
+    assertEq(summary.audience_pinning_mode, "profile", "case 10: audience mode = profile");
+    assertEq(summary.audience_profile_pinned, "solo", "case 10: audience profile name");
+    assertEq(summary.team_size, "solo", "case 10: team_size derived from profile");
+    assertEq(
+      existsSync(join(ctx, "audience-profile-effective.json")),
+      true,
+      "case 10: audience effective profile written",
+    );
+    const effective = JSON.parse(
+      readFileSync(join(ctx, "audience-profile-effective.json"), "utf-8"),
+    );
+    assertEq(effective.kind, "audience", "case 10: effective profile kind=audience");
+    assertEq(effective.team_size, "solo", "case 10: effective profile carries team_size");
+    // Tier-1 cache must include the audience effective profile path (ADR-005).
+    const tier1Files: string[] = summary.cache_boundaries.tier_1.files;
+    assertEq(
+      tier1Files.some(p => p.endsWith("audience-profile-effective.json")),
+      true,
+      "case 10: audience effective path included in tier_1 cache",
+    );
+  },
+);
+
+// --------------------------------------------------------------------------
+// Case 11: audience unpinned → defaults to small-team silently, no profile loaded
+// --------------------------------------------------------------------------
+process.stderr.write("\ntest 11: audience unpinned (default mode)\n");
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+fixture: demo-fixture
+`,
+  () => {
+    const ctx = join(tmpRoot, "case-11-audience-default");
+    const r = runScript(ctx);
+    assertEq(r.code, 0, "case 11: exit 0");
+    const summary = JSON.parse(readFileSync(join(ctx, "resolution-summary.json"), "utf-8"));
+    assertEq(summary.audience_pinning_mode, "default", "case 11: audience mode = default");
+    assertEq(summary.audience_profile_pinned, null, "case 11: no audience profile pinned");
+    assertEq(
+      summary.audience_profile_effective_path,
+      null,
+      "case 11: no audience effective profile written",
+    );
+    assertEq(summary.team_size, "small-team", "case 11: team_size defaults to small-team");
+    assertEq(
+      existsSync(join(ctx, "audience-profile-effective.json")),
+      false,
+      "case 11: no audience-profile-effective.json on disk",
+    );
+  },
+);
+
+// --------------------------------------------------------------------------
+// Case 12: unknown audience profile
+// --------------------------------------------------------------------------
+process.stderr.write("\ntest 12: unknown audience profile\n");
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+  audience: nonexistent-audience-xyz
+fixture: demo-fixture
+`,
+  () => {
+    const ctx = join(tmpRoot, "case-12-audience-unknown");
+    const r = runScript(ctx);
+    assertEq(r.code, 1, "case 12: exit 1 (fatal)");
+    assertContains(
+      r.stderr,
+      "audience profile resolution failed",
+      "case 12: error mentions audience resolution",
     );
   },
 );

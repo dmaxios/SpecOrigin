@@ -44,7 +44,7 @@ const CONFIG_PATH = join(REPO_ROOT, ".specorigin", "configs", "project.yaml");
 
 interface RawConfig {
   version?: string;
-  profiles?: { industry?: string; tech?: string; delivery?: string };
+  profiles?: { industry?: string; tech?: string; delivery?: string; audience?: string };
   project_description?: ProjectDescription;
   fixture?: string;
   // Other fields (project identity, data_root, data_subdirs, conventions) are
@@ -92,6 +92,10 @@ interface ResolutionSummary {
   delivery_pinning_mode: "profile" | "default";
   delivery_profile_pinned: string | null;
   delivery_profile_effective_path: string | null;
+  team_size: "solo" | "small-team" | "mid-team";
+  audience_pinning_mode: "profile" | "default";
+  audience_profile_pinned: string | null;
+  audience_profile_effective_path: string | null;
   cache_boundaries: CacheBoundaries;
   clarifications_needed: Clarification[];
   generated_at: string;
@@ -116,6 +120,7 @@ function computeCacheBoundaries(
     | "industry_profile_effective_path"
     | "tech_profile_effective_path"
     | "delivery_profile_effective_path"
+    | "audience_profile_effective_path"
   >,
 ): CacheBoundaries {
   // Tier 1: run-stable files.
@@ -133,6 +138,9 @@ function computeCacheBoundaries(
   }
   if (summary.delivery_profile_effective_path) {
     tier1Files.push(summary.delivery_profile_effective_path);
+  }
+  if (summary.audience_profile_effective_path) {
+    tier1Files.push(summary.audience_profile_effective_path);
   }
 
   // Tier 2: planner-stable, one boundary per scope-planner.
@@ -191,6 +199,10 @@ async function main(args: string[]): Promise<number> {
     delivery_pinning_mode: "default",
     delivery_profile_pinned: null,
     delivery_profile_effective_path: null,
+    team_size: "small-team",
+    audience_pinning_mode: "default",
+    audience_profile_pinned: null,
+    audience_profile_effective_path: null,
     // Populated at the end of resolution, after effective profile paths are known.
     cache_boundaries: { tier_1: { files: [], hash: "" }, tier_2: {}, tier_3_note: "" },
     clarifications_needed: [],
@@ -248,6 +260,40 @@ async function main(args: string[]): Promise<number> {
     }
   }
   // else: default mode — summary.delivery_style stays "hybrid", path stays null.
+
+  // --- Audience resolution ------------------------------------------------
+  // One pinning mode: profiles.audience: <name> → load + merge the audience
+  // profile, derive team_size from the profile's required field.
+  // Default when unset: team_size stays "small-team" (the documented default
+  // per ADR-004 §Four-orthogonal-axes), no profile loaded.
+  if (cfg.profiles?.audience) {
+    const name = cfg.profiles.audience;
+    summary.audience_pinning_mode = "profile";
+    summary.audience_profile_pinned = name;
+    try {
+      const merged = loadProfile(`audience/${name}`);
+      summary.audience_profile_effective_path = writeEffective(
+        contextDir,
+        "audience-profile-effective",
+        merged,
+      );
+      // Derive team_size from the merged profile's required field.
+      const mergedSize = (merged as { team_size?: "solo" | "small-team" | "mid-team" })
+        .team_size;
+      if (mergedSize !== "solo" && mergedSize !== "small-team" && mergedSize !== "mid-team") {
+        throw new Error(
+          `audience profile "${name}" missing required team_size field ` +
+            `(must be one of solo | small-team | mid-team)`,
+        );
+      }
+      summary.team_size = mergedSize;
+    } catch (err) {
+      throw new Error(
+        `audience profile resolution failed for "${name}": ${(err as Error).message}`,
+      );
+    }
+  }
+  // else: default mode — summary.team_size stays "small-team", path stays null.
 
   // --- Industry profile resolution ----------------------------------------
   if (cfg.profiles?.industry) {
