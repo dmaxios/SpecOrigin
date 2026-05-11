@@ -1,0 +1,93 @@
+# `integration/confluence/client/`
+
+Shared auth + API client + content-format helper for all `integration/confluence/*` skills. **Not a skill** (no SKILL.md); imported by sibling skills via `consumes_helper: confluence/client`.
+
+## Auth pattern
+
+Confluence Cloud (Atlassian Cloud) uses the same **email + API token** as Jira (single Atlassian account, single token works across products):
+
+```bash
+export CONFLUENCE_BASE_URL="https://your-org.atlassian.net/wiki"
+export CONFLUENCE_USER_EMAIL="you@example.com"
+export CONFLUENCE_API_TOKEN="..."
+export CONFLUENCE_DEFAULT_SPACE="ENG"      # default space-key for sibling skills
+```
+
+The same `JIRA_API_TOKEN` value can be reused (one Atlassian token covers both products) — operators may set `CONFLUENCE_API_TOKEN=$JIRA_API_TOKEN` to avoid duplication.
+
+For Confluence Server / Data Center:
+
+```bash
+export CONFLUENCE_BASE_URL="https://confluence.your-corp.com"
+export CONFLUENCE_PAT="..."                # Bearer
+export CONFLUENCE_DEFAULT_SPACE="ENG"
+```
+
+Mode auto-detection mirrors the Jira client.
+
+## Client contract
+
+```
+client.content.get({ id?, spaceKey?, title?, expand? })       // get-by-id or get-by-title
+client.content.create({ spaceKey, type, title, parentId?, body, representation })
+client.content.update({ id, version, title, body, representation })
+client.content.search({ cql, expand? })                       // CQL search
+client.attachment.add({ contentId, file, comment? })
+client.attachment.list({ contentId })
+client.space.get({ spaceKey })
+```
+
+`type` is `"page"` (most common) or `"blogpost"`. `representation` is `"storage"` (Confluence XHTML) or `"wiki"` (legacy markup) or `"editor"` (rich text JSON). Sibling skills should prefer `"storage"` for predictable round-trips.
+
+## Storage-format conversion
+
+Confluence Cloud's page body is **storage format** — a constrained XHTML variant with embedded macros. The client provides a markdown converter:
+
+```
+client.format.markdownToStorage(md: string) → storage XHTML
+client.format.storageToMarkdown(xhtml: string) → markdown    // round-trip support
+```
+
+Coverage: headings (`<h1>`–`<h6>`), paragraphs, lists, code blocks (with language hints → `<ac:structured-macro ac:name="code">`), links, images, tables, basic emphasis. Advanced markdown (footnotes, math, embedded HTML beyond the supported subset) is escaped to a `<ac:macro>` warning block — caller is alerted via the manifest.
+
+For **Mermaid diagrams** embedded in markdown, the client emits a `<ac:structured-macro ac:name="mermaid">` block when the operator has the Mermaid plugin enabled in Confluence (signaled via `CONFLUENCE_MERMAID_MACRO=true`). Without the plugin, Mermaid blocks are converted to attached images via a server-side `kroki` render (when `CONFLUENCE_KROKI_URL` is set) or attached as raw `.mmd` files (fallback).
+
+## Idempotency support (page lookup)
+
+Sibling skills using `keyed-by-content-hash` rely on a deterministic page-title pattern:
+
+```
+client.lookupByTitle(spaceKey, title) → existing page metadata | null
+```
+
+The skill compares the existing page's content (hashed) against the new content (hashed); on mismatch → `update`, on match → `exists` (skip), on absent → `create`.
+
+The client embeds a hidden `<!-- spor-content-hash: <sha256> -->` comment at the top of the storage body so re-runs can read the hash from the page directly without re-fetching the full body.
+
+## Page hierarchy
+
+Sibling skills can pass `parentId` (or `parent_page_title` which the client resolves to id) to nest pages. Useful for ADR catalogs (parent: "Architecture Decision Records" → children: one ADR page each).
+
+## Rate-limit handling
+
+Same pattern as Jira client (same Atlassian quotas):
+- Honor `Retry-After`.
+- Exponential backoff: 1s base, factor 2, max 60s, 5 retries.
+- Concurrency cap: 4 in-flight (configurable via `CONFLUENCE_MAX_CONCURRENT`).
+
+## Attachment handling
+
+Attachments (PNGs, .mmd files, PDFs) are uploaded after the page is created/updated. The client tracks attachment idempotency by filename — re-uploads are skipped when the file's content hash matches the existing attachment's hash.
+
+## Secret hygiene
+
+Token never logged. Authorization headers redacted from error messages.
+
+## Versioning
+
+Confluence Cloud REST API v2 (stable; `/wiki/api/v2/...`). Confluence Server REST API legacy (`/rest/api/...`); client auto-detects and adapts paths.
+
+## Sibling skills (Phase A + planned)
+
+- `publish/` — Phase A (live; generic page publisher, batched input)
+- `publish-adrs/`, `publish-architecture/`, `publish-risks/`, `publish-personas/` — Phase B/C (each composes `publish` for a specific artifact set)

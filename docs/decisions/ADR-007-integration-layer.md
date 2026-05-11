@@ -248,15 +248,19 @@ Reject. A `pm/charter` skill that also pushes to Jira couples two concerns (arti
 
 ## Adoption plan
 
-1. **✓ Author this ADR.** (Today; Proposed status.)
+1. **✓ Author this ADR.** (2026-05-11; Proposed status.)
 2. **○ Author the SkillFrontmatter.schema.yaml** to validate `layer:`, `consumes:`, `target_system:`, etc.
-3. **○ Phase A: First integration skill.** `integration/github/create-issues` (smallest viable test of the contract). Operator-invoked manually.
+3. **✓ Phase A: First integration skills.** Extended from one keystone to three (one per target) to exercise all three idempotency strategies in one phase:
+   - `integration/github/create-issues` (keyed-by-source-id; via label `spor-task:<id>`)
+   - `integration/jira/create-tickets` (keyed-by-source-id; via JQL custom-field lookup) — renamed from `push-tickets` for naming consistency with `create-issues`
+   - `integration/confluence/publish` (keyed-by-content-hash; generic page publisher, batched input)
+   Each ships with sibling `client/` helper. Operator-invoked manually; no integration.planner yet.
 4. **○ Author integration.planner** (Phase B start).
 5. **○ Update meta-orchestrator** to invoke integration.planner cross-layer.
 6. **○ Add `integrations:` block to ProjectConfig.schema.yaml.**
-7. **○ Phase B: 2 more integration skills.** Likely `integration/jira/push-tickets` + `integration/github/open-prs`.
-8. **○ Phase C: Expand catalog.** Linear, Confluence, Figma per demand.
-9. **○ Promote ADR-007 to Accepted** once Phase B's first three skills ship and demonstrate the contract works.
+7. **○ Phase B: per-target follow-ons.** Per `skills/integration/MANIFEST.md` §Phase B/C roadmap — `integration/github/open-prs`, `integration/jira/sync-burndown`, `integration/confluence/publish-adrs` (composes `publish`), plus the `publish-charter` thin wrapper.
+8. **○ Phase C: Expand catalog.** Linear (alt-Jira), Figma, Slack per demand.
+9. **○ Promote ADR-007 to Accepted** once Phase B ships and demonstrates the contract works end-to-end with the planner.
 
 ## References
 
@@ -270,3 +274,4 @@ Reject. A `pm/charter` skill that also pushes to Jira couples two concerns (arti
 ## Amendment history
 
 - *2026-05-11* — ADR-007 created in Proposed status. Defines integration-layer skill contract (inputs / outputs / idempotency / audit trail), per-target directory + shared-helper pattern, auth + rate-limit handling, partial-success semantics, governance integration, planner architecture (integration.planner), initial target catalog (GitHub / Jira / Linear / Confluence / Figma), and three-phase adoption plan. Schema additions (SkillFrontmatter.schema.yaml, ProjectConfig.integrations block, Profile.schema.yaml integration-fragment kind) deferred to Phase B start.
+- *2026-05-11 (later same day)* — Phase A authored. Three keystone skills shipped (`integration/github/create-issues`, `integration/jira/create-tickets`, `integration/confluence/publish`) plus their sibling `client/` helpers and an integration-layer `README.md` + `MANIFEST.md`. `integration/jira/push-tickets` renamed to `create-tickets` (consistency with GitHub's `create-issues`). Confluence skill kept intentionally generic (`publish` instead of `publish-charter`) — Phase B's per-artifact skills (`publish-adrs`, `publish-architecture`, etc.) will compose this generic publisher. Phase A's three keystones together exercise all three idempotency strategies declared in the contract (source-id via label, source-id via custom-field, content-hash). SkillFrontmatter.schema.yaml authoring (item 2 of adoption plan) still deferred to Phase B start — Phase A skills follow the contract by convention.
