@@ -2,7 +2,24 @@
 
 Shared auth + API client + rate-limit helper for all `integration/github/*` skills. **Not a skill** (no SKILL.md); imported by sibling skills via `consumes_helper: github/client` in frontmatter.
 
-## Auth pattern
+## Transport options
+
+Pick one based on your environment; skills don't care which is in use:
+
+| Transport | When | Setup | Secrets visible to framework |
+|---|---|---|---|
+| **`gh` CLI** (recommended for dev workstations) | Local dev or any CI where `gh` is installed | One-time `gh auth login` (browser OAuth). Client shells out to `gh api ...`. | None — `gh` owns the token via OS keychain |
+| **PAT** | Server / CI without `gh` | Create fine-grained PAT; export `GITHUB_TOKEN` | Yes (the PAT) |
+| **GitHub App** | Mid-team and above; org-scale access | Install App; export `GITHUB_APP_ID` + private key path + installation id | Yes (private key + installation id) |
+| **VS Code `authentication` API** | Code running inside the VS Code extension host | Operator signs into GitHub via VS Code Settings → Accounts | None — VS Code holds the OAuth token in OS keychain |
+| **OAuth Device Flow** | Framework-initiated portable flow | Framework prints URL + code; user authorizes in browser; token cached in OS keychain | None after first authorization |
+| **GitHub MCP server** | When the official server stabilizes | Operator authorizes the MCP server via OAuth once | None |
+
+Operator selects via env var `GITHUB_TRANSPORT=gh-cli | pat | app | vscode | device-flow | mcp` (default: auto-detect — prefer `gh` CLI when on PATH, fall back to PAT when `GITHUB_TOKEN` is set, else fail with actionable error).
+
+The transport is selected at client construction time; the skill-facing client contract (below) is identical across transports.
+
+## Auth pattern (PAT + GitHub App transports)
 
 Two supported auth modes; operator picks one and configures via environment.
 

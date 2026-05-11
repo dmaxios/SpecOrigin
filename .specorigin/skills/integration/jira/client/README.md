@@ -2,7 +2,21 @@
 
 Shared auth + API client + JQL helper for all `integration/jira/*` skills. **Not a skill** (no SKILL.md); imported by sibling skills via `consumes_helper: jira/client`.
 
-## Auth pattern
+## Transport options
+
+Pick one based on your environment; skills don't care which is in use:
+
+| Transport | When | Setup | Secrets visible to framework |
+|---|---|---|---|
+| **REST direct** (default) | Any environment with internet access | Create API token at `id.atlassian.com/manage-profile/security/api-tokens`; export env vars | Yes (API token or PAT) |
+| **Atlassian Remote MCP Server** (preview) | Jira Cloud only | Operator authorizes the MCP server via Atlassian OAuth once | None — MCP server holds the session |
+| **Community / self-hosted MCP server** | Jira Server / Data Center, or when Cloud MCP doesn't fit | Per the chosen server's setup docs (usually PAT-authenticated to Jira) | Depends on server |
+
+The Atlassian Remote MCP Server is a **single server covering both Jira + Confluence**. When the operator configures it, both `jira/client` and `confluence/client` route through the same MCP transport — one OAuth flow covers both products.
+
+Operator selects via env var `JIRA_TRANSPORT=rest | mcp` (default: `rest`). The skill-facing client contract (below) is identical across transports.
+
+## Auth pattern (REST transport)
 
 Atlassian Jira Cloud uses **email + API token** via HTTP Basic auth. Operator generates an API token at <https://id.atlassian.com/manage-profile/security/api-tokens> and exports:
 
