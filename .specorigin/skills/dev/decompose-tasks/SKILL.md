@@ -41,6 +41,7 @@ Procedure:
    - `depends_on[]` — task ids within the same scope.
    - `effort_hint` — `≤2h | ≤1d | ≤3d`. Anything > 1d should be re-decomposed; > 3d is a structural failure.
    - `tags[]` — `frontend | backend | data | infra | docs | test` (test tasks here are *test infrastructure*; concrete test cases are `qa/test-cases`).
+   - **`target_type`** — `api | view | ui | business-logic | data-access | worker | state | lib | infra | docs | test`. Drives which `dev/emit-*` bridge skill the planner dispatches for code emission (per ADR-006 + bridge-skill audit 2026-05-11). `infra` / `docs` / `test` are non-code targets handled inline by the operator or by `qa/emit-tests`; the rest map 1:1 to a sibling `dev/emit-<target_type>` bridge skill. The task may have additional code-emission hints under `target_metadata` (e.g. `{ "framework": "fastapi", "method": "POST", "endpoint": "/orders" }`) — the receiving emit-* skill consumes these.
 3. **Anti-decomposition guard.** When a single work unit produces > 12 tasks at fine granularity, surface a clarification — likely the work unit is too large at the PRP level and should be split there, not over-decomposed here.
 
 ### Delivery-style sensitivity
@@ -66,6 +67,8 @@ The methodology body underwriting this skill is **the dev/ aggregate (INVEST + s
 | Summary        | `spor/runs/<run-id>/dev/decompose-tasks/summary.md`           |
 
 `tasks.json` shape: `{ run_id, generated_at, delivery_style, tasks: [Task...], unbalanced_work_units: [WU-ids that exceeded fine-granularity threshold] }`. Agile-style outputs add `story_point_scale: [...]` (e.g. modified Fibonacci: 1, 2, 3, 5, 8, 13) when story-point estimation is used.
+
+Each `Task` includes a `target_type` driving bridge-skill routing (added 2026-05-11 per the dev/ bridge-catalog decision). When the planner reaches the bridge layer, each task with `target_type` ∈ `{api, view, ui, business-logic, data-access, worker, state, lib}` is dispatched to the corresponding `dev/emit-<target_type>` skill; `target_type: infra | docs | test` tasks are not dispatched to code-emission skills (they're handled inline or by other scopes).
 
 ## Error Handling
 

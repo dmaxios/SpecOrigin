@@ -79,6 +79,7 @@
 "dev/governance-check":       v2
 "dev/clarification-handler":  v2
 "dev/scaffold-project":       v4 (bridge)
+"dev/emit-api":               v4 (bridge)
 
 # qa/ skills ---------------------------------------------------------------
 "qa/test-plan":             v2
