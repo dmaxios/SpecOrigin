@@ -116,19 +116,34 @@ The alternative — a separate top-level `bridges/` directory — was rejected b
 
 ### Subagent delegation policy
 
-Some bridge skills delegate heavy lifting to a Claude Agent SDK subagent (or analogous mechanism in other runtimes):
+**Brief-as-canonical-artifact model (locked 2026-05-11; see [`docs/concept.md`](../concept.md#delegation-policy)).**
 
-| Bridge skill | Delegation | Why |
-| --- | --- | --- |
-| `arch/render-diagrams` | **Inline** (no subagent) | Mermaid is text; LLM emits directly. |
-| `ux/render-mockups` | **Inline** (no subagent) | HTML+CSS is text; LLM emits directly. |
-| `ux/render-clickdummy` | **Inline** for the static site shell; emits per-page HTML inline | Same as render-mockups. |
-| `dev/scaffold-project` | **Inline** for config files; may delegate `bun init` / `npm init` to tool call | Project-shape is templated. |
-| `dev/emit-code` | **Subagent** per task or per work-unit | Iterative compile-fix loops need full agent autonomy. |
-| `qa/emit-tests` | **Subagent** per test set | Same — must run tests, fix failures, re-emit. |
-| `qa/emit-fixtures` | **Inline** | Fixtures are static data; no iteration needed. |
+For bridge skills that emit code or tests, the framework owns the *brief* (a methodology-grounded, spec-derived structured prompt) and delegates execution to a downstream code-gen agent. The brief — not the emitted source files — is the canonical bridge artifact. Emitted source/test files are captured into the run directory for inspection and downstream use, but are flagged as downstream-derived.
+
+Rationale: the framework's differentiated value is *upstream methodology* (cross-scope consistency, methodology grounding, profile-driven conventions). Code emission itself is well-served by existing AI coding tools (Claude Agent SDK, Cursor, Copilot). Wrapping rather than duplicating those tools keeps the framework focused on its value and tool-agnostic by design.
+
+| Bridge skill | Delegation | Canonical artifact | Downstream-derived |
+| --- | --- | --- | --- |
+| `arch/render-diagrams` | **Inline** (no subagent) | `.mmd` files | — |
+| `ux/render-mockups` | **Inline** | `.html` + `.css` files | — |
+| `ux/render-clickdummy` | **Inline** for shell; inline per-page HTML | Static-site files | — |
+| `dev/scaffold-project` | **Inline** for config files; tool call for `bun init` / `npm init` | Config files + dir scaffold | (init-command output) |
+| `dev/emit-code` | **Subagent** per task or work-unit | `brief.md` + dispatch manifest | Source files emitted by subagent |
+| `qa/emit-tests` | **Subagent** per test set | `brief.md` + dispatch manifest | Test files emitted by subagent |
+| `qa/emit-fixtures` | **Inline** | Fixture data files | — |
+
+For skills with downstream-derived output: the bridge skill's manifest lists which files are canonical (the brief) and which are downstream-derived (the emitted code), enabling auditors to trace the methodology→brief→code chain without conflating the layers.
 
 Subagent invocations are governed by ADR-001's PLAN & APPROVE protocol: the user approves the parent skill's brief; the subagent executes within that brief's bounds. Subagent transcripts are captured into the run directory for auditability.
+
+### Quality gates under the brief-as-canonical-artifact model
+
+For skills that delegate to a subagent, governance-check validates **two** things instead of one:
+
+1. **Brief completeness** — does the `brief.md` include every input the downstream agent needs to satisfy the upstream specs? (No missing standard, no missing interface contracts, no missing acceptance criteria.)
+2. **Code consistency** — does the emitted source code conform to the brief? (Public function names match interface contracts; emitted tests cover the listed acceptance criteria; coding standard's rules are visible in the output.)
+
+A brief that's incomplete is a framework defect (we failed to specify what to build). Code that diverges from a complete brief is a downstream-agent defect (the brief was clear; the agent didn't follow it). Separating the two failure modes makes diagnosis tractable.
 
 ### Methodology grounding (per scope)
 
@@ -264,3 +279,5 @@ Ship the bridge layer as a distinct project (e.g. "OriginForge") that depends on
 
 - *2026-05-11* — ADR-006 created in Proposed status. Authored in response to author's clarification (2026-05-11 session) that the framework's intended scope includes triggering implementation, not only producing specs. The bridge-layer architecture, the wave plan, the subagent delegation policy, the methodology grounding, and the demo-fixture extension plan are part of this initial draft. Promotion to Accepted is gated on Wave A shipping (arch + ux renders visible in the demo-fixture run) and Wave B's first skill (`dev/emit-code` on at least one task) being operational.
 - *2026-05-11* — Naming consideration section extended. Two new candidates added (SpecDev, SpecForge) plus SpecDevOrigin. Strategic-positioning framing introduced: methodology alignment (SDD movement) vs independent brand. SpecDev recommended for methodology alignment (subject to naming-conflict check); SpecForge recommended for independent brand. SpecDevOrigin explicitly not recommended.
+- *2026-05-11* — Naming decision **deferred** by author. Project keeps "SpecOrigin" for now; naming question parked.
+- *2026-05-11* — Subagent delegation policy locked: **brief-as-canonical-artifact model** adopted (Option B from `docs/concept.md`). Bridge skills that delegate to a subagent produce a `brief.md` as their canonical artifact; downstream-emitted source/test files are captured but flagged as downstream-derived. Two-part quality gate added: brief completeness + code consistency.

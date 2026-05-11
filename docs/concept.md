@@ -94,7 +94,7 @@ The framework succeeds when:
 The author reviewed an earlier draft of this concept and confirmed the following positions. They are now load-bearing for next-step planning.
 
 1. **End-to-end deliverable scope.** The bridge deliverables table is *illustrative*, not exhaustive. A **full skill audit** is required: walk every existing skill and identify whether a bridge counterpart is missing (e.g. does `arch/data-architecture` need a render-ER-diagram bridge? does `dev/observability-design` need a config-emission bridge?). The audit's output drives the bridge-layer skill list. Status: tracked in next actions.
-2. **Delegation policy.** Needs explanation — see [Delegation policy](#delegation-policy) section below for the trade-off and recommendation.
+2. **Delegation policy.** Author selected **Option B** (2026-05-11): the framework owns the *brief* (methodology + structured prompt); delegates code/test emission to a downstream code-gen agent via Claude Agent SDK subagent or analogous mechanism. The brief is the canonical bridge artifact; emitted code is captured for inspection but is downstream-derived. See [Delegation policy](#delegation-policy) below for the trade-off analysis.
 3. **Methodology grounding.** Current five-methodology anchor is the baseline; additional methodologies (e.g. C4 model, OWASP, DDD, PCI-DSS, HIPAA) are added via profiles — not the core. Author is open to suggestions; concrete recommendations are tracked in next actions.
 4. **External-system integration.** Tools like Jira, Linear, GitHub, Figma, Confluence are **integration targets**, not replacement targets. Integration skills (e.g. `pm/jira-push`, `dev/github-pr`, `ux/figma-export`) form a future *integration layer* on top of the bridge layer. The current architecture's three layers are: Specification → Bridge → Integration.
 5. **Audience.** Primary user range: **solo developer → small/medium teams**, covering all SDLC roles (PM, architect, dev, QA, designer, security). Audience adaptation works the same way industry/tech/delivery adaptation works today: via profiles. This adds a **fourth profile axis** (audience), with values like `solo`, `small-team`, `mid-team`.
@@ -145,14 +145,21 @@ The downstream agent owns:
 
 The brief becomes the canonical bridge artifact; emitted code is downstream output, captured into the run directory for inspection but not the framework's primary deliverable.
 
-Author decision needed: **A or B?**
+### Decision
+
+**Option B, locked 2026-05-11.** The framework dispatches briefs to downstream code-gen agents. The brief — methodology-grounded, spec-derived, includes all context the downstream agent needs — is the durable, auditable artifact. Implications:
+
+- Bridge skills like `dev/emit-code` and `qa/emit-tests` produce `brief.md` as their canonical output, plus a manifest describing the dispatch.
+- A subagent (Claude Agent SDK on the Anthropic runtime; analogous mechanism on others) executes the brief. Its emitted source files land under the same run directory but are flagged as downstream-derived.
+- Quality gates check (a) the brief's completeness against the upstream specs and (b) the emitted code's consistency with the brief.
+- ADR-006's adoption plan and skill-level docs are updated to reflect this.
 
 ## Next actions
 
 These are the concrete actions that fall out of the confirmed positions above. Author to prioritize/approve before any execution.
 
 1. **Audit existing skills against bridge-deliverable candidates** (relates to confirmed position #1). Walk every existing skill across all 7 scopes, identify which ones should have a bridge counterpart, propose the bridge skill's name + output format. Output: an annotated skill inventory.
-2. **Decide delegation policy** (Option A or B above; relates to confirmed position #2). Lock the answer; update ADR-006 to reflect it.
+2. ~~**Decide delegation policy**~~ ✓ Done 2026-05-11 (Option B). ADR-006 updated.
 3. **Methodology recommendations** (relates to confirmed position #3). Propose specific additional methodologies for inclusion via profiles: C4 model for arch/, OWASP Top 10 + ASVS for sec/, DDD for dev/arch/, etc. Author confirms which to adopt.
 4. **Audience profile axis design** (relates to confirmed position #5). Specify the audience profile axis: values (`solo`, `small-team`, `mid-team`), what changes per value (artifact verbosity, role coverage, default integration expectations). Update ADR-004 (profiles ADR) with the new axis.
 5. **Integration layer ADR** (relates to confirmed position #4). Author a brief follow-up ADR (ADR-007) defining the integration-layer skill pattern: where they live, how they consume bridge artifacts, how they handle external-system auth, how they cope with API changes.
