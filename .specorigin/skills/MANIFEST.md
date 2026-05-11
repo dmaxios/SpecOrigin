@@ -10,9 +10,9 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 
 | Planner          | Description                                                                                   | Status        |
 | ---------------- | --------------------------------------------------------------------------------------------- | ------------- |
-| `re/planner`     | Stateless planner for the requirements-engineering scope. Consults `sec/planner` on triggers. | Phase 1       |
-| `arch/planner`   | Stateless planner for the architecture scope. Consults `sec/planner` on triggers.             | Phase 2       |
-| `sec/planner`    | Stateless planner for security. Primary for standalone reviews; consulted from `re/`+`arch/`. | Phase 2       |
+| `re/planner`     | Stateless planner for the requirements-engineering scope. Consults `sec/planner` on triggers. | v1       |
+| `arch/planner`   | Stateless planner for the architecture scope. Consults `sec/planner` on triggers.             | v1       |
+| `sec/planner`    | Stateless planner for security. Primary for standalone reviews; consulted from `re/`+`arch/`. | v1       |
 | `dev/planner`    | Stateless planner for the development scope. Consults `arch/planner` and `sec/planner` on triggers. | v2            |
 | `qa/planner`     | Stateless planner for the quality-assurance scope. Consults `dev/planner` and `sec/planner`.  | v2            |
 | `ux/planner`     | Stateless planner for the user-experience scope. Consults `re/`, `arch/`, `qa/` on triggers.  | v3            |
@@ -25,40 +25,40 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | Skill                          | Description                                                                                       | Status         |
 | ------------------------------ | ------------------------------------------------------------------------------------------------- | -------------- |
 | `re/intake-triage`             | Triage incoming source documents — classify by type, complexity, readiness; emit routing recommendations. | v1.2           |
-| `re/extract-requirements`      | Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).  | Phase 1        |
+| `re/extract-requirements`      | Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).  | v1        |
 | `re/reverse-engineering`       | Extract implicit requirements from an existing source-code base — observed behaviors, contracts, constraints. | v1.2           |
-| `re/validate-requirements`     | Apply the SpecOrigin requirements-validation rule set; emit a defect list.                        | Phase 1        |
-| `re/business-use-cases`        | Derive Business Use Cases from a validated requirements set.                                      | Phase 1        |
-| `re/quality-scorer`            | Score a requirements set against the SpecOrigin RE quality rubric.                                | Phase 1        |
-| `re/governance-check`          | Final gate: completeness, traceability, and policy gates declared in `configs/re/`.               | Phase 1        |
-| `re/clarification-handler`     | Resolve outstanding ambiguities flagged by validation; update the requirements set.               | Phase 1        |
+| `re/validate-requirements`     | Apply the SpecOrigin requirements-validation rule set; emit a defect list.                        | v1        |
+| `re/business-use-cases`        | Derive Business Use Cases from a validated requirements set.                                      | v1        |
+| `re/quality-scorer`            | Score a requirements set against the SpecOrigin RE quality rubric.                                | v1        |
+| `re/governance-check`          | Final gate: completeness, traceability, and policy gates declared in `configs/re/`.               | v1        |
+| `re/clarification-handler`     | Resolve outstanding ambiguities flagged by validation; update the requirements set.               | v1        |
 | `re/change-request`            | Process a change request against an existing RequirementsSet; emit a proposed delta with traceability and a previewed post-CR set. | v1.1           |
 
 ### `arch/` — architecture
 
 | Skill                       | Description                                                                                                       | Status  |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------- |
-| `arch/component-design`     | Derive the system component set from a validated requirements set and BUCs.                                       | Phase 2 |
-| `arch/decision-record`      | Author or update an Architecture Decision Record (Nygard format) for a non-trivial choice.                        | Phase 2 |
-| `arch/fitness-spec`         | Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements. | Phase 2 |
-| `arch/interface-contract`   | Define interface contracts (sync/async, schemas) for every cross-component edge.                                  | Phase 2 |
-| `arch/data-architecture`    | Define data model, ownership boundaries, persistence model, and consistency guarantees per component.             | Phase 2 |
-| `arch/dependency-graph`     | Assemble and validate the component dependency graph; detect cycles and orphan components.                        | Phase 2 |
-| `arch/quality-attributes`   | Score the proposed architecture against the SpecOrigin architecture quality rubric.                               | Phase 2 |
-| `arch/integration-design`   | Design external integration patterns (sync/async, retry, idempotency, error semantics) for boundary interfaces.   | Phase 2 |
-| `arch/governance-check`     | Final gate: coverage, ADR completeness, dependency-graph health, fitness coverage, policy gates.                  | Phase 2 |
-| `arch/clarification-handler`| Resolve outstanding architecture clarifications; update affected artifacts.                                       | Phase 2 |
+| `arch/component-design`     | Derive the system component set from a validated requirements set and BUCs.                                       | v1 |
+| `arch/decision-record`      | Author or update an Architecture Decision Record (Nygard format) for a non-trivial choice.                        | v1 |
+| `arch/fitness-spec`         | Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements. | v1 |
+| `arch/interface-contract`   | Define interface contracts (sync/async, schemas) for every cross-component edge.                                  | v1 |
+| `arch/data-architecture`    | Define data model, ownership boundaries, persistence model, and consistency guarantees per component.             | v1 |
+| `arch/dependency-graph`     | Assemble and validate the component dependency graph; detect cycles and orphan components.                        | v1 |
+| `arch/quality-attributes`   | Score the proposed architecture against the SpecOrigin architecture quality rubric.                               | v1 |
+| `arch/integration-design`   | Design external integration patterns (sync/async, retry, idempotency, error semantics) for boundary interfaces.   | v1 |
+| `arch/governance-check`     | Final gate: coverage, ADR completeness, dependency-graph health, fitness coverage, policy gates.                  | v1 |
+| `arch/clarification-handler`| Resolve outstanding architecture clarifications; update affected artifacts.                                       | v1 |
 
 ### `sec/` — security
 
 | Skill                  | Description                                                                                                       | Status  |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------- | ------- |
-| `sec/threat-model`     | STRIDE-based threat model over the component graph and data flows.                                                | Phase 2 |
-| `sec/policy-check`     | Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts.      | Phase 2 |
-| `sec/compliance-check` | Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by upstream artifacts.    | Phase 2 |
-| `sec/secret-scan`      | Wrap secret-detection tooling (gitleaks/trufflehog/detect-secrets) and normalize findings.                        | Phase 2 |
-| `sec/sast-wrapper`     | Wrap SAST tooling (Semgrep/CodeQL/Bandit) and normalize findings to the SpecOrigin shape.                         | Phase 2 |
-| `sec/sca-wrapper`      | Wrap software composition analysis (Trivy/Snyk/npm-audit/pip-audit) for CVE findings on dependency manifests.     | Phase 2 |
+| `sec/threat-model`     | STRIDE-based threat model over the component graph and data flows.                                                | v1 |
+| `sec/policy-check`     | Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts.      | v1 |
+| `sec/compliance-check` | Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by upstream artifacts.    | v1 |
+| `sec/secret-scan`      | Wrap secret-detection tooling (gitleaks/trufflehog/detect-secrets) and normalize findings.                        | v1 |
+| `sec/sast-wrapper`     | Wrap SAST tooling (Semgrep/CodeQL/Bandit) and normalize findings to the SpecOrigin shape.                         | v1 |
+| `sec/sca-wrapper`      | Wrap software composition analysis (Trivy/Snyk/npm-audit/pip-audit) for CVE findings on dependency manifests.     | v1 |
 
 ### `dev/` — development
 
@@ -121,4 +121,4 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 
 - The manifest is **hand-edited**, not generated. Adding a skill or planner under `.specorigin/{skills,planners}/` requires a corresponding manifest line in the same change.
 - CI lints the manifest against the actual `.specorigin/` tree. A skill or planner that exists on disk but not here, or vice versa, is a CI failure.
-- Status values: `Phase N` (active), `Phase N (stub)` (placeholder authored, real content in flight), `vN.M (planned)` (scope identified, authoring deferred), `vN (deferred)`, or `superseded by <ref>`.
+- Status values: SDLC scope version — `vN` (live), `vN.M` (incremental addition within version N), `vN (stub)` (placeholder authored, real content in flight), `vN (planned)` (scope identified, authoring deferred), `vN (deferred)`, or `superseded by <ref>`. The clean-room project-plan phases (0–6) are tracked separately in [README.md](../../README.md) and ADR-001 — they're not used in this manifest's status field.
