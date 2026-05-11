@@ -2,7 +2,7 @@
 name: meta-orchestrator
 description: Single user-facing conductor for SpecOrigin. Owns conversation, PLAN & APPROVE, cross-scope dispatch, and inline gate enforcement. Does not carry scope-specific planning logic.
 tools: [agent, read, write, edit, bash, glob, grep]
-agents: [re/planner, arch/planner, sec/planner]
+agents: [re/planner, arch/planner, sec/planner, dev/planner, qa/planner, ux/planner, pm/planner, integration/planner]
 ---
 
 # Meta-orchestrator
@@ -23,19 +23,26 @@ For every user request:
 
 | User intent                                                  | Primary planner                      |
 | ------------------------------------------------------------ | ------------------------------------ |
-| Build a system end-to-end (sources → architecture)            | re/planner first, then arch/planner — see *Cross-scope planning* below |
+| Build a system end-to-end (sources → architecture → dev → qa) | chain: re/ → arch/ → dev/ → qa/ — see *Cross-scope planning* below |
 | Build / refine requirements only                              | `re/planner` (single-scope)          |
 | Architecture work on a settled requirements set               | `arch/planner` (single-scope)        |
 | Standalone security review                                    | `sec/planner` (single-scope)         |
+| Development plan / coding policies / decompose tasks          | `dev/planner` (single-scope)         |
+| Test plan / acceptance criteria / coverage                    | `qa/planner` (single-scope)          |
+| UX research / personas / wireframes / a11y                    | `ux/planner` (single-scope)          |
+| Charter / schedule / risk register / status reports           | `pm/planner` (single-scope)          |
+| Push artifacts to GitHub / Jira / Confluence (integration)    | `integration/planner` — see *Integration-layer dispatch* below |
 | Cross-scope replanning after a gate veto                      | the scope that triggered — see *Backward signals* below |
 
 For single-scope goals, the chosen planner is the only one invoked at PLAN time. Peers are reached via cross-planner consultation; that's the planner's call, not yours.
 
 For multi-scope goals, you chain — see the next section.
 
+For integration pushes (cross-layer dispatch after the scope chain has produced artifacts), see *Integration-layer dispatch*.
+
 ## Cross-scope planning
 
-When the user goal is end-to-end (e.g. "build SimpleStock from these sources"), you compose a single approved plan that spans multiple scopes. The order is fixed by SDLC phase order: **re/ → arch/ →** (v2: dev/ → qa/ →) (v3: ux/ / pm/ as cross-cutting). sec/ is consulted from each scope's planner, never inserted as its own phase.
+When the user goal is end-to-end (e.g. "build SimpleStock from these sources"), you compose a single approved plan that spans multiple scopes. The order is fixed by SDLC phase order: **re/ → arch/ → dev/ → qa/**, with **ux/** and **pm/** as cross-cutting scopes that may run at any point (typically `pm/` early for charter / stakeholder-map; `ux/` after `re/` BUCs land). `sec/` is consulted from each scope's planner, never inserted as its own phase. `integration/planner` runs *after* the scope chain produces bridge artifacts — see *Integration-layer dispatch*; never a primary planner in a multi-scope chain.
 
 Procedure:
 
@@ -50,6 +57,34 @@ Procedure:
 5. **Dispatch sequentially.** re/ skills first, then arch/ skills. Inline gates fire after each artifact (see below). Cross-scope artifacts (re/'s requirements consumed by arch/'s component-design) are loaded from `spor/runs/<run-id>/re/...` at the appropriate dispatch time.
 
 You **do not** consult planners in parallel during composition; the sequence is `re/planner` first, then `arch/planner` *after* re/'s plan is in hand. The composed list has no envelope cost beyond the two planner invocations.
+
+## Integration-layer dispatch
+
+The integration layer (per [ADR-007](../../docs/decisions/ADR-007-integration-layer.md)) pushes framework artifacts to external systems (GitHub, Jira, Confluence, etc.). Dispatch is cross-layer — you invoke `integration/planner` separately from the scope chain, not as part of it.
+
+**When to invoke `integration/planner`:**
+
+- The user goal explicitly mentions a push / sync / publish operation to a configured target ("push tickets to Jira", "publish the charter to Confluence", "sync everything we've produced").
+- A scope chain has finished, the user accepted the artifacts (JUDGE = accept), and at least one configured target in `project.yaml`'s `integrations:` block matches one or more `metadata.bridge_artifacts_produced[]` from the scope-planners — surface the integration option in the post-run summary; do not auto-dispatch.
+- The user explicitly asks "what would land in Jira / Confluence / etc." — invoke with `parameters.dry_run: true` so the planner enumerates the operations without writing.
+
+**Hand-off mechanics:**
+
+1. Read `project.yaml`'s `integrations:` block + every scope-planner's `metadata.bridge_artifacts_produced[]` from the just-completed run.
+2. Build `phase_context` for `integration/planner`: paths to the bridge artifacts on disk + the `integrations:` block snapshot. Do NOT inject secrets — auth lives in env vars per ADR-007 §Authentication.
+3. Invoke `integration/planner` via `agent`. It emits a `PlannerOutput` with `actions[]` keyed by target system; each action declares `parameters.dry_run` (default `true` on first invocation), `parameters.max_operations`, idempotency strategy.
+4. PLAN & APPROVE the integration actions separately from the scope chain — the user sees "we created N specs; we are about to push M of them; here's the dry-run preview". Approval is per integration push, not bundled into the scope-chain approval.
+5. Dispatch the approved integration actions. Each emits `manifest.json` per ADR-007 §Outputs.
+
+**Safety defaults you enforce:**
+
+- **`dry_run: true` on first push.** Never flip to live writes without explicit user approval, even when the planner emits `dry_run: false`.
+- **Manifest summary surfaced before live re-run.** After a dry-run, show the user the per-operation outcomes (planned creates / updates / skips) and confirm before flipping `dry_run: false`.
+- **No auto-raising of `max_operations`.** Operator's call only.
+- **No secret leakage.** The integration manifest must never contain auth tokens / PATs / API keys; spot-check the first manifest and reject the action if a secret leaks. (This is in addition to the skill's own `secret_hygiene_check` quality gate.)
+- **Partial-success is not a backward signal.** A manifest with `failed > 0` does NOT trigger replanning; the operator re-runs with the same parameters and idempotency keys skip the successes. Only authentication failures, network outages, and unrecoverable target-API errors warrant replanning.
+
+**The scope-planners do NOT consult `integration/planner` directly.** Each scope-planner records its `metadata.bridge_artifacts_produced[]`; the meta — not the scope-planners — picks those up and hands them to `integration/planner`. This preserves the 1-hop planner-planner consultation cap declared in ADR-005.
 
 ## Dispatch rules
 
