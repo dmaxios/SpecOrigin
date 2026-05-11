@@ -1,62 +1,69 @@
 # Project concept
 
-> **For author review.** This document records the *objective* of the project so author and assistant share one mental model going forward. It deliberately captures intent, not architecture — for architecture, see [`decisions/ADR-001-specorigin-architecture.md`](decisions/ADR-001-specorigin-architecture.md) and [`decisions/ADR-006-implementation-bridge.md`](decisions/ADR-006-implementation-bridge.md). The implementation-bridge expansion (ADR-006) was decided after observing that the current artifacts felt "too abstracted" and stopped short of what a developer or designer can use directly.
+> **Shared mental model for author + assistant.** This document records the project's *objective* so future work proceeds against a single, confirmed understanding. It deliberately captures intent, not architecture — for architecture, see [`decisions/ADR-001-specorigin-architecture.md`](decisions/ADR-001-specorigin-architecture.md) and [`decisions/ADR-006-implementation-bridge.md`](decisions/ADR-006-implementation-bridge.md). Author confirmed positions on the open questions on 2026-05-11; one question (delegation policy) remains open and is captured in [Delegation policy](#delegation-policy) below.
 
 ## One-sentence objective
 
-**SpecOrigin is an AI-collaborator framework for the full software development lifecycle — it produces both the structured specifications that describe what to build *and* the implementation artifacts (diagrams, code, tests, mockups) that follow from them.**
+**SpecOrigin is an AI-collaborator framework for the full software development lifecycle — taking a project from a few basic input documents (requirements, vision) all the way to a working software product, with every SDLC phase's artifacts produced, rendered, and mutually consistent along the way.**
 
 ## The problem this solves
 
 Software teams routinely under-invest in the upstream SDLC artifacts that decide whether a project succeeds: requirements that are testable, architectures that are coherent, threat models that are honest, test strategies that match the code's reality, UX research that's grounded in users, project plans that are realistic. When these artifacts exist at all, they're often inconsistent with each other and disconnected from what gets built.
 
-AI coding assistants (Claude Code, Cursor, Copilot) are excellent at the *downstream* half — generating code from a clear brief. They are weaker at the *upstream* half — producing the brief itself with methodology rigor and cross-scope consistency.
+AI coding assistants (Claude Code, Cursor, Copilot) are excellent at the *downstream* half — generating code from a clear brief. They are weaker at the *upstream* half — producing the brief itself with methodology rigor and cross-scope consistency. And neither side handles the *whole* journey from initial vision to running app.
 
-SpecOrigin's role is to systematize the upstream layer *and* trigger the downstream layer, so the path from source documents (PRD, stakeholder notes, regulatory constraints) to working software is one coherent, methodology-grounded flow.
+SpecOrigin operates the **end-to-end source-to-app path** as one coherent, methodology-grounded flow:
+
+```
+  Vision + requirements   ►   Methodology-grounded   ►   Implementation         ►   Running software
+  documents                   specifications             artifacts                   product
+  (user input)                (re/, arch/, sec/,         (rendered diagrams,        (App, service,
+                               dev/, qa/, ux/, pm/)       source code, tests,        library, etc.)
+                                                          mockups, clickdummy)
+```
+
+Each transition is auditable; each downstream artifact is consistent with the upstream specs that generated it; profile-driven configuration steers the same flow across different industries, tech stacks, delivery styles, and team sizes.
 
 ## End-to-end deliverables, per scope
 
-What the framework produces from one run on a project's source documents:
+What the framework produces from one run on a project's source documents (**this table is illustrative — a full audit of existing skills against bridge-deliverable candidates is part of next actions**):
 
-| Scope | Spec deliverable (current) | Implementation deliverable (planned per ADR-006) |
+| Scope | Spec deliverable (current) | Implementation deliverable (per ADR-006) |
 | --- | --- | --- |
-| **re/** (Requirements) | Requirements, BUCs, quality scores, defects | — (specs are the deliverable) |
-| **arch/** (Architecture) | Component set, data model, interfaces, dep graph, fitness specs | **Rendered diagrams** (entity, component, dependency views — viewable in VS Code via Mermaid) |
-| **sec/** (Security) | Threat model (STRIDE), compliance check (GDPR/…), policy violations | — (specs are the deliverable) |
-| **dev/** (Development) | Coding standard, tasks, dependency policy, observability design | **Source code** (per task, in the tech profile's language/framework) + project scaffolding |
-| **qa/** (Quality) | Test plan, acceptance criteria, test cases, regression set | **Test code** (executable tests in the target framework) + test fixtures |
-| **ux/** (User Experience) | Personas, journey maps, IA, interaction design, wireframe specs, clickdummy specs, accessibility spec | **Rendered wireframes** (HTML+CSS pages) + **clickdummy** (static site, browser-openable) |
-| **pm/** (Project Management) | Charter, stakeholder map, risk register, schedule, decision log, status template | Already renders to markdown (Gantt, RACI); richer formats optional |
+| **re/** (Requirements) | Requirements, BUCs, quality scores, defects | — (specs are the deliverable; possibly: requirements docs in user-friendly formats) |
+| **arch/** (Architecture) | Component set, data model, interfaces, dep graph, fitness specs | **Rendered diagrams** (entity, component, dependency views — Mermaid; possibly C4 views) |
+| **sec/** (Security) | Threat model (STRIDE), compliance check (GDPR/…), policy violations | Possibly: rendered threat-model diagrams; policy-as-code outputs (e.g. OPA Rego) |
+| **dev/** (Development) | Coding standard, tasks, dependency policy, observability design | **Source code** (per task, in the tech profile's language/framework) + project scaffolding + build config |
+| **qa/** (Quality) | Test plan, acceptance criteria, test cases, regression set | **Test code** (executable tests in the target framework) + test fixtures + test data |
+| **ux/** (User Experience) | Personas, journey maps, IA, interaction design, wireframe specs, clickdummy specs, accessibility spec | **Rendered wireframes** (HTML+CSS) + **clickdummy** (static site) + possibly: design tokens, style guide |
+| **pm/** (Project Management) | Charter, stakeholder map, risk register, schedule, decision log, status template | Already renders to markdown (Gantt, RACI); possibly: richer Gantt formats |
 
 When a developer or designer opens `spor/runs/<run-id>/` they should be able to **see, run, or compile** the artifacts — not just read JSON specs.
 
+### Layer model
+
+Three layers, each consuming the one above:
+
+| Layer | What it produces | Status |
+| --- | --- | --- |
+| **Specification layer** (`<scope>/*` skills today) | Methodology-grounded JSON specs + summaries | ✓ Built |
+| **Bridge layer** (`<scope>/render-*`, `<scope>/emit-*` skills per ADR-006) | Real artifacts derived from specs: diagrams, code, tests, mockups | ○ Planned (Wave A + B) |
+| **Integration layer** (future skills) | Pushes artifacts into external systems — e.g. `pm/jira-push` to file tickets, `dev/github-pr` to open PRs, `ux/figma-export` to publish mockups | ○ Future |
+
+External-system integration (Jira, Linear, GitHub, Confluence, Figma) is **in scope as integration skills** — wrappers that consume framework artifacts and push them into the team's existing tools. It is **out of scope as replacement** — the framework does not replace those tools' core functionality.
+
 ## What "spec-driven" means here
 
-The "Spec" in the project name refers to the framework's *starting point*, not its terminus:
+The "Spec" in the project name refers to the framework's *starting point*, not its terminus. The full flow is `source → spec → implementation → product`. Specs are durable — they're the *contract* between intent and execution — and the implementation is derived from them and stays consistent with them through the framework's governance checks.
 
-```
-  Source documents
-  (PRDs, notes, regs)
-         │
-         ▼
-  Methodology-grounded
-  specifications        ◄── this is what the framework currently produces
-         │
-         ▼
-  Implementation
-  artifacts             ◄── this is what the framework MUST also produce
-  (diagrams, code,         (added per ADR-006, currently being built)
-   tests, mockups)
-```
-
-Specs are durable; they're the *contract* between intent and execution. Implementation is derived from specs and stays consistent with them through the framework's governance checks.
+This is the same intent as the broader "Spec-Driven Development" practice (cf. github/spec-kit and the wider SDD discourse), with SpecOrigin's specific contribution being the methodology-grounded structure across all 7 SDLC scopes plus the bridge layer that closes the loop to working software.
 
 ## Key constraints
 
-1. **Methodology-grounded.** Each scope is anchored in a recognized methodology: IREB CPRE-FL (re/), iSAQB CPSA-F (arch/), ISTQB CTFL (qa/), UXQB CPUX-F (ux/), IPMA ICB 4.0 (pm/). dev/ and sec/ use aggregate methodologies. The methodology is the source of *what good looks like*; the framework is the *operationalization*.
+1. **Methodology-grounded.** Each scope is anchored in a recognized methodology: IREB CPRE-FL (re/), iSAQB CPSA-F (arch/), ISTQB CTFL (qa/), UXQB CPUX-F (ux/), IPMA ICB 4.0 (pm/). dev/ and sec/ use aggregate methodologies. The methodology is the source of *what good looks like*; the framework is the *operationalization*. Additional domain-specific methodologies (e.g. C4 model for diagrams, OWASP for security, DDD for architecture) are added via profiles — not the core.
 2. **Clean-room IP boundary.** No proprietary terminology, no artifact copying, fresh decision sequence (ADR-001+). The framework is independently authored.
 3. **Runtime-neutral.** The same skills, planners, and orchestrators work under Claude Code, Cursor, Copilot Agent Mode, or any agentic harness that respects the runtime contract (ADR-002). No single AI provider is load-bearing.
-4. **Configuration-driven.** Project conventions are pinned via profiles (industry × technology × delivery style). Switching a profile re-derives both the specs and the implementation artifacts consistently.
+4. **Configuration-driven.** Project conventions are pinned via profiles across four axes: **industry × technology × delivery style × audience**. Switching any axis re-derives both the specs and the implementation artifacts consistently. (Audience axis covers solo developer → small team → mid-size team, adjusting artifact verbosity, role coverage, and integration expectations.)
 5. **Human-in-the-loop.** The author approves plans before execution (PLAN & APPROVE); the framework does not auto-execute irreversible work.
 
 ## What this project IS NOT
@@ -65,29 +72,91 @@ Explicit non-goals — flagged here because they're the boundaries where misunde
 
 - **Not a replacement for AI coding assistants.** Bridge skills that emit code may *delegate* to a subagent (Claude Agent SDK, etc.) rather than reinvent code-generation tooling.
 - **Not an IDE.** No interactive editor, no real-time linting, no in-place refactoring. The framework produces durable artifacts; editing them is the user's job in their tool of choice.
-- **Not a CI/CD platform.** The framework emits code + tests, but does not run pipelines, deploy services, or manage environments.
-- **Not a project-management SaaS.** pm/ skills produce charter / risk / schedule artifacts; they do not replace Jira, Linear, or Asana.
-- **Not an exhaustive spec generator.** Not every artifact a thorough team would produce is in scope. The framework covers the *load-bearing* artifacts each methodology identifies; teams extend it as needed.
-- **Not a no-code platform.** The framework's outputs require a human (or downstream AI) to integrate, deploy, and operate. SpecOrigin shortens the upstream → downstream loop; it does not eliminate the loop.
+- **Not a CI/CD platform.** The framework emits code + tests, but does not run pipelines, deploy services, or manage environments. (CI/CD integration skills are possible in the integration layer — they would *push* artifacts to existing CI/CD systems, not become one.)
+- **Not a replacement for Jira / Linear / Asana / Confluence / Figma / GitHub.** pm/ skills produce charter / risk / schedule artifacts; ux/ skills produce wireframes + mockups; dev/ skills produce code. *Integration with* these tools — pushing artifacts into them via dedicated integration skills — is in scope (e.g. a `pm/jira-push` skill). *Replacing* them is not.
+- **Not an exhaustive spec generator.** Not every artifact a thorough team would produce is in scope. The framework covers the *load-bearing* artifacts each methodology identifies; teams extend it via additional skills as needed.
+- **Not a no-code platform.** The framework's outputs require a human (or downstream AI) to integrate, deploy, and operate. SpecOrigin shortens the source → product loop; it does not eliminate the loop.
 
 ## Success criteria
 
 The framework succeeds when:
 
-1. **A developer opens `spor/runs/<run-id>/` and finds artifacts they can use immediately** — diagrams render, mockups open in a browser, source code compiles, tests run.
-2. **The artifacts are mutually consistent** — emitted code matches the interface contracts in arch/; emitted tests match the acceptance criteria in qa/; rendered diagrams match the data model in arch/.
-3. **A team switches tech profile and re-runs; both specs and implementation re-derive coherently** — no orphaned spec layer, no orphaned implementation layer.
-4. **The methodology is visible in the output** — an audit by an IREB/iSAQB/ISTQB/UXQB/IPMA-trained reviewer can trace each artifact to its methodology source.
-5. **Token cost is competitive** — the structured approach is measurably cheaper than ad-hoc walks of the same work (Phase 1 measurement gate; revisited as Phase 2 for end-to-end cost).
+1. **The end-to-end path delivers a working software product.** A run that starts from vision + requirements docs produces — across all 7 scopes — artifacts that culminate in something a user can install, open, and use (e.g. an App). Not every run needs to ship to production, but the *path* from source to product must be operable.
+2. **A developer opens `spor/runs/<run-id>/` and finds artifacts they can use immediately** — diagrams render, mockups open in a browser, source code compiles, tests run.
+3. **The artifacts are mutually consistent** — emitted code matches the interface contracts in arch/; emitted tests match the acceptance criteria in qa/; rendered diagrams match the data model in arch/.
+4. **A team switches any profile axis (industry/tech/delivery/audience) and re-runs; both specs and implementation re-derive coherently** — no orphaned spec layer, no orphaned implementation layer.
+5. **The framework works across the audience spectrum** — solo developer through mid-size team — with audience profiles adjusting artifact verbosity, role coverage, and integration expectations.
+6. **The methodology is visible in the output** — an audit by an IREB/iSAQB/ISTQB/UXQB/IPMA-trained reviewer can trace each artifact to its methodology source.
+7. **Token cost is competitive** — the structured approach is measurably cheaper than ad-hoc walks of the same work (Phase 1 measurement gate; revisited as Phase 2 for end-to-end cost).
 
-## Open questions for author confirmation
+## Confirmed positions (author review, 2026-05-11)
 
-If any of the below misrepresents your intent, flag it and we adjust before continuing:
+The author reviewed an earlier draft of this concept and confirmed the following positions. They are now load-bearing for next-step planning.
 
-1. **End-to-end deliverable scope.** Is the per-scope table above (rendered diagrams in arch, source code in dev, executable tests in qa, rendered wireframes + clickdummy in ux) the right scope? Anything missing? Anything you'd remove?
-2. **Delegation policy.** When bridge skills emit code, is it acceptable that they delegate to a downstream code-gen agent (Claude Agent SDK or analogous) rather than emit every byte themselves? Or do you want the framework to own the code-emission loop end-to-end?
-3. **Methodology grounding.** Is the five-methodology anchor (IREB/iSAQB/ISTQB/UXQB/IPMA + aggregate for dev/sec) the right foundation, or do you want additional methodology pins (e.g. C4 model explicitly for arch, ITIL for ops, SAFe for delivery)?
-4. **Out-of-scope items.** Are the non-goals above all correctly out of scope? Or would you want any of them brought back in (e.g. should pm/ integrate with Jira/Linear, or stay purely artifact-emitting)?
-5. **Audience.** Who's the primary user? Solo developer / small team / enterprise architect / methodology auditor? Different audiences imply different polish levels on different artifacts.
+1. **End-to-end deliverable scope.** The bridge deliverables table is *illustrative*, not exhaustive. A **full skill audit** is required: walk every existing skill and identify whether a bridge counterpart is missing (e.g. does `arch/data-architecture` need a render-ER-diagram bridge? does `dev/observability-design` need a config-emission bridge?). The audit's output drives the bridge-layer skill list. Status: tracked in next actions.
+2. **Delegation policy.** Needs explanation — see [Delegation policy](#delegation-policy) section below for the trade-off and recommendation.
+3. **Methodology grounding.** Current five-methodology anchor is the baseline; additional methodologies (e.g. C4 model, OWASP, DDD, PCI-DSS, HIPAA) are added via profiles — not the core. Author is open to suggestions; concrete recommendations are tracked in next actions.
+4. **External-system integration.** Tools like Jira, Linear, GitHub, Figma, Confluence are **integration targets**, not replacement targets. Integration skills (e.g. `pm/jira-push`, `dev/github-pr`, `ux/figma-export`) form a future *integration layer* on top of the bridge layer. The current architecture's three layers are: Specification → Bridge → Integration.
+5. **Audience.** Primary user range: **solo developer → small/medium teams**, covering all SDLC roles (PM, architect, dev, QA, designer, security). Audience adaptation works the same way industry/tech/delivery adaptation works today: via profiles. This adds a **fourth profile axis** (audience), with values like `solo`, `small-team`, `mid-team`.
 
-Once these are confirmed, the next-step discussion has a stable foundation.
+## Delegation policy
+
+For bridge skills that emit code (like `dev/emit-code` or `qa/emit-tests`), there are two architectural approaches. This section explains both so the author can decide.
+
+### The question
+
+When a bridge skill needs to generate actual source code that compiles, follows the coding standard, fits the component design, and passes the tests — should the framework own that whole emission loop, or should it produce a *brief* and delegate execution to a specialized code-gen agent (Claude Agent SDK, or a downstream tool like Cursor)?
+
+### Option A — Framework owns code emission end-to-end
+
+The bridge skill itself contains all the logic to:
+- Read the source spec (task, standard, component design, interfaces)
+- Decide on file targeting (where do new files go in the project)
+- Emit source code in the target language
+- Iterate on compile errors (parse error output, fix the code, re-emit)
+- Iterate on test failures (run tests, identify failures, fix the code)
+- Handle language-specific idioms per tech profile
+
+**Implications**: The framework grows to include language-specific code-gen modules, compiler/test-runner integration, iterative refinement loops. Effort: weeks per language. Maintenance: ongoing as language ecosystems evolve. Result: framework competes with Cursor/Claude Code/Copilot on terrain those tools are already excellent at.
+
+### Option B — Framework owns the brief; delegates execution
+
+The bridge skill produces a structured *brief* (a complete, methodology-grounded prompt that includes the spec + standard + component design + interface contracts + acceptance criteria + file targets). It then dispatches that brief to a code-gen agent (via Claude Agent SDK subagent, or a downstream invocation of Cursor/Claude Code), and captures the agent's output.
+
+The framework owns:
+- The methodology (what good code looks like for this scope)
+- The brief shape (what context the code-gen agent needs)
+- The consistency check (does the emitted code match the upstream specs?)
+
+The downstream agent owns:
+- Language-specific code emission
+- Compile-fix loops
+- Test-fix loops
+- IDE-flavored conventions
+
+**Implications**: The framework stays focused on its differentiator (methodology + cross-scope consistency). Language support is acquired *for free* from whatever code-gen tool is downstream. Failure mode: if the downstream agent doesn't follow the brief well, the framework's quality suffers — but the brief itself remains a durable, auditable artifact.
+
+### Recommendation
+
+**Option B**, for these reasons:
+- The framework's unique value is *upstream methodology*, not code generation. Owning code generation duplicates existing tools without differentiated value.
+- A brief is a *better deliverable* than emitted code in many cases — it captures intent durably; the code can be regenerated from it.
+- Different teams use different code-gen tools; a brief-shaped output is tool-agnostic.
+
+The brief becomes the canonical bridge artifact; emitted code is downstream output, captured into the run directory for inspection but not the framework's primary deliverable.
+
+Author decision needed: **A or B?**
+
+## Next actions
+
+These are the concrete actions that fall out of the confirmed positions above. Author to prioritize/approve before any execution.
+
+1. **Audit existing skills against bridge-deliverable candidates** (relates to confirmed position #1). Walk every existing skill across all 7 scopes, identify which ones should have a bridge counterpart, propose the bridge skill's name + output format. Output: an annotated skill inventory.
+2. **Decide delegation policy** (Option A or B above; relates to confirmed position #2). Lock the answer; update ADR-006 to reflect it.
+3. **Methodology recommendations** (relates to confirmed position #3). Propose specific additional methodologies for inclusion via profiles: C4 model for arch/, OWASP Top 10 + ASVS for sec/, DDD for dev/arch/, etc. Author confirms which to adopt.
+4. **Audience profile axis design** (relates to confirmed position #5). Specify the audience profile axis: values (`solo`, `small-team`, `mid-team`), what changes per value (artifact verbosity, role coverage, default integration expectations). Update ADR-004 (profiles ADR) with the new axis.
+5. **Integration layer ADR** (relates to confirmed position #4). Author a brief follow-up ADR (ADR-007) defining the integration-layer skill pattern: where they live, how they consume bridge artifacts, how they handle external-system auth, how they cope with API changes.
+6. **First bridge skill** — start Wave A per ADR-006 (`arch/render-diagrams` recommended as the first proof).
+
+Author can sequence these or approve them in parallel. The current `M` measurement work remains paused per ADR-006's scope decision.
+
