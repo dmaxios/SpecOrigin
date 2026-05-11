@@ -1,0 +1,108 @@
+$id: "urn:specorigin:profiles:effective-typescript:1"
+kind: tech-fragment
+name: effective-typescript
+version: 1.0.0
+title: "Effective TypeScript — strict typing, modern syntax, type-safety-first conventions"
+
+description: >
+  Tech-fragment encoding language-specific conventions for TypeScript projects.
+  Targets strict-mode TypeScript (≥5.0); pulls from the Effective TypeScript
+  (Dan Vanderkam) practitioner heritage plus the TypeScript handbook's
+  prescriptive guidance. Pairs naturally with the framework's own tooling
+  (which is TypeScript-built).
+
+  Compose this fragment when the project's tech profile targets TypeScript.
+  This is the first per-language fragment authored per the methodology-
+  recommendations sequencing decision (2026-05-11); effective-go and
+  effective-python follow as separate fragments.
+
+applies_to:
+  - dev
+  - dev.coding-standard
+  - dev.test-strategy
+  - dev.dependency-policy
+  - dev.error-handling-policy
+
+principles:
+  - id: P-TS-001
+    statement: "TypeScript strict mode is required: tsconfig sets strict: true, plus noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Effective TypeScript Item 2. Strict mode catches whole classes of nullability + indexing bugs at compile time; the two additional flags close common gaps strict alone misses."
+
+  - id: P-TS-002
+    statement: "Prefer type unions and discriminated unions over class hierarchies. Discriminate via a literal-string field (kind / type / variant)."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Effective TypeScript Item 28. Discriminated unions are TypeScript's strongest type-system feature; class hierarchies for sum types lose exhaustiveness and require runtime instanceof checks."
+
+  - id: P-TS-003
+    statement: "Use ESM (import / export) syntax; CommonJS only when integrating with legacy code or runtime constraints. tsconfig: module: ESNext or NodeNext."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "ESM is the standard module system. CommonJS is legacy. Modern tooling (vite, esbuild, tsx, bun) is ESM-native."
+
+  - id: P-TS-004
+    statement: "Public functions, exported types, and module-level constants have explicit type annotations. Inferred types are allowed for locals, callback params with contextual typing, and arrow-function returns when the body is trivially typed."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Effective TypeScript Item 19. Explicit boundary types make API contracts machine-checkable; explicit local types add noise without value."
+
+  - id: P-TS-005
+    statement: "Errors are typed and discriminated. Never throw raw strings or plain Error; use error classes or discriminated-union result types (e.g. { ok: true, value } | { ok: false, error })."
+    binds_to: [dev.error-handling-policy, dev.coding-standard]
+    severity: must
+    rationale: "Effective TypeScript Item 39. catch (e: unknown) requires the catch site to narrow; typed errors make the narrowing trivial and prevent the 'what kind of error is this' guessing game."
+
+  - id: P-TS-006
+    statement: "Lint configuration: ESLint with @typescript-eslint/recommended-type-checked + the framework's strict-mode tweaks. Run lint in CI; lint errors are blocking."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Type-checked ESLint rules (the type-checked preset) catch logic errors that the type checker alone misses (e.g. floating promises, unnecessary type assertions)."
+
+  - id: P-TS-007
+    statement: "Formatter: Prettier (default config) or biome. Run on every commit (lefthook / husky); CI verifies. No format-vs-content commits."
+    binds_to: [dev.coding-standard]
+    severity: must
+    rationale: "Formatter discipline removes formatting from review surface; reviewers focus on logic."
+
+  - id: P-TS-008
+    statement: "Test framework: vitest (default) or bun:test or jest (legacy). Test files live next to the unit under test as <unit>.test.ts; vitest's defaults handle this without configuration."
+    binds_to: [dev.test-strategy, qa.test-cases]
+    severity: should
+    rationale: "Co-located tests are the modern TypeScript convention (matches Rust, Go). Vitest is the modal choice for new TypeScript projects; bun:test for bun-runtime projects; jest only for legacy."
+
+  - id: P-TS-009
+    statement: "Package manager: pnpm or bun. npm only when ecosystem constraints force it; never yarn classic (deprecated). Lockfile is committed."
+    binds_to: [dev.dependency-policy]
+    severity: should
+    rationale: "pnpm + bun are faster and disk-efficient. Lockfile-committed is non-negotiable for reproducible installs."
+
+  - id: P-TS-010
+    statement: "Dependency policy: production dependencies pinned to exact versions or caret-major; devDependencies caret-minor allowed. Renovate or Dependabot runs weekly."
+    binds_to: [dev.dependency-policy]
+    severity: should
+    rationale: "Exact production pins reduce supply-chain surprise; caret-minor on dev deps catches tooling improvements with bounded breakage risk."
+
+defaults:
+  dev.coding-standard:
+    language: typescript
+    language_version: ">=5.0"
+    tsconfig_strict_flags:
+      - strict: true
+      - noUncheckedIndexedAccess: true
+      - exactOptionalPropertyTypes: true
+      - module: ESNext
+    lint_preset: "@typescript-eslint/recommended-type-checked"
+    formatter: prettier
+  dev.test-strategy:
+    test_framework: vitest
+    test_file_pattern: "*.test.ts"
+    test_co_location: required
+  dev.dependency-policy:
+    package_manager: pnpm
+    lockfile_committed: required
+    update_cadence: weekly
+  dev.error-handling-policy:
+    error_typing: required
+    result_pattern_preferred_for_recoverable: true

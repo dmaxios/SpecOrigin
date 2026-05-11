@@ -24,7 +24,7 @@ The check is **policy compliance**, not regulatory compliance — that's `sec/co
 
 ## Skill Execution
 
-**Methodology** — primary references: OWASP ASVS (Application Security Verification Standard); NIST SP 800-53 (Security and Privacy Controls). Full catalog: `docs/methodology/sec-scope.md` (sec/ uses an OWASP-centered aggregate-citation approach). Execution is **script-first** for the deterministic checks; LLM judgment is reserved only for natural-language policies (e.g. *"sensitive data must not be logged in plaintext"* — requires reading log-related contracts and assessing). The skill processes one artifact at a time but emits a single consolidated violation list.
+**Methodology** — primary baselines: **OWASP ASVS** (Application Security Verification Standard; baseline anchor — verification levels L1/L2/L3 drive default severity filters) + NIST SP 800-53 (Security and Privacy Controls). Policies cite ASVS verification IDs (e.g. `V2.1.1 — Verify that user set passwords are at least 12 characters`) and/or OWASP Top 10 item IDs where applicable, making the audit trail machine-checkable. Full catalog: `docs/methodology/sec-scope.md` (sec/ uses an OWASP-centered aggregate-citation approach). Execution is **script-first** for the deterministic checks; LLM judgment is reserved only for natural-language policies (e.g. *"sensitive data must not be logged in plaintext"* — requires reading log-related contracts and assessing). The skill processes one artifact at a time but emits a single consolidated violation list.
 
 ### Phase 2 default policy set
 

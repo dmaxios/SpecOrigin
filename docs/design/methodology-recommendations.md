@@ -117,13 +117,13 @@ Three other fragments worth queuing for later:
 - `audience-fragment` `okrs-mid-team` — goal-setting for mid-team audience
 - `tech-fragment` `material-design` — platform-specific UX defaults
 
-## Open questions for author confirmation
+## Confirmed positions (author review, 2026-05-11)
 
-1. **C4 model in baseline?** Recommend YES — it's already woven into the bridge skills, and the iSAQB community widely uses it. Author confirm before I update `docs/methodology/arch-scope.md`.
-2. **OWASP Top 10 + ASVS in baseline?** Recommend YES — the sec/ scope already implicitly uses OWASP; making it explicit costs little and improves audit-trail clarity.
-3. **Per-language `dev/` fragments — which language first?** Recommendation: `effective-typescript` first (matches the framework's own tooling, lowest friction for testing); `effective-go` and `effective-python` next.
-4. **DDD as `tech-fragment` (not `industry-fragment`)?** Recommendation: tech-fragment, since DDD's value is in implementation patterns (aggregates, repositories) rather than industry context. Author confirm.
-5. **Sequencing.** Recommend the three top recommendations as the first batch; later fragments deferred until the bridge layer (Wave A/B) is more complete (priorities may shift).
+1. ✓ **C4 model in arch/ baseline.** Update `docs/methodology/arch-scope.md`; bridge skills already designed for it.
+2. ✓ **OWASP Top 10 + ASVS in sec/ baseline.** Update `docs/methodology/sec-scope.md`; sec/threat-model + sec/policy-check SKILL.md cite OWASP item IDs.
+3. ✓ **First per-language fragment: `effective-typescript`.** Matches framework's own tooling, lowest friction for testing. `effective-go` + `effective-python` follow.
+4. ✓ **DDD as `tech-fragment`** (`ddd-bounded-contexts`). Implementation patterns, not industry context.
+5. ✓ **Sequencing: top-3 first.** C4 baseline + DDD fragment + NIST SSDF fragment. NIST SSDF is the heaviest (~40 prescriptions to map) and deferred to its own commit.
 
 ## Out of scope of this document
 

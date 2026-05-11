@@ -1,15 +1,18 @@
 # `sec/` scope methodology
 
-## No single primary body — OWASP-centered aggregate
+## OWASP-centered aggregate — Top 10 + ASVS as baseline anchors
 
-The `sec/` scope uses an **OWASP-centered aggregate** of canonical security references. Application security as a discipline does not have a single Foundation-Level body in the IREB / iSAQB / ISTQB sense — its public-domain foundations are distributed across:
+The `sec/` scope uses an **OWASP-centered aggregate** of canonical security references. Two OWASP bodies are promoted as **baseline anchors** (2026-05-11):
 
-- **OWASP** — the most coherent open public-domain reference family (ASVS, SAMM, SCVS, Top 10, Code Review Guide, Cheat Sheets).
+- **OWASP Top 10** — the de facto industry baseline for web-application vulnerability classes. Skill citations use OWASP Top 10 item IDs (e.g. `A03:2021 — Injection`) where applicable to keep the audit trail machine-checkable.
+- **OWASP ASVS** (Application Security Verification Standard) — verification levels (L1/L2/L3) that map to risk tiers. ASVS levels are the default `severity` filter in `sec/governance-check`.
+
+Application security as a discipline does not have a single Foundation-Level body in the IREB / iSAQB / ISTQB sense — its public-domain foundations are distributed across:
+
+- **OWASP** — the most coherent open public-domain reference family (ASVS, SAMM, SCVS, Top 10, Code Review Guide, Cheat Sheets). The two baselines above sit within it.
 - **NIST SP 800-series** — US-government-issued but freely distributed standards on security and privacy controls.
-- **Threat-modeling methods** — STRIDE (primary), with PASTA, LINDDUN, DREAD as alternates.
+- **Threat-modeling methods** — STRIDE (primary for threat-model), with PASTA, LINDDUN, DREAD as alternates.
 - **Compliance frameworks** — GDPR, HIPAA, PCI-DSS, SOC2, ISO/IEC 27001/27002, each with their own published controls.
-
-OWASP is treated as the closest thing to a primary in this catalog, since it is the most-frequently-cited public-domain body across sec/ skills.
 
 ### Why aggregate, not single
 
@@ -38,8 +41,8 @@ The per-skill mapping table below records each sec/ skill's primary references. 
 
 | Skill | Primary references | Supplementary references |
 | ----- | ------------------ | ------------------------- |
-| `sec/threat-model` | STRIDE methodology (Microsoft) | PASTA (Process for Attack Simulation and Threat Analysis); LINDDUN (privacy-focused); DREAD (deprecated by Microsoft but still referenced); MITRE ATT&CK (tactics/techniques catalog) |
-| `sec/policy-check` | OWASP ASVS (Application Security Verification Standard); NIST SP 800-53 (Security and Privacy Controls) | OWASP SAMM (Software Assurance Maturity Model) for maturity framing |
+| `sec/threat-model` | STRIDE methodology (Microsoft) + **OWASP Top 10** (current edition; vulnerability-class anchor) | PASTA (Process for Attack Simulation and Threat Analysis); LINDDUN (privacy-focused); DREAD (deprecated by Microsoft but still referenced); MITRE ATT&CK (tactics/techniques catalog) |
+| `sec/policy-check` | **OWASP ASVS** (Application Security Verification Standard; baseline anchor) + NIST SP 800-53 (Security and Privacy Controls) | OWASP SAMM (Software Assurance Maturity Model) for maturity framing |
 | `sec/compliance-check` | GDPR articles; HIPAA Security Rule (45 CFR §164.302–§164.318); PCI-DSS v4.0; SOC2 Trust Services Criteria; ISO/IEC 27001:2022 Annex A | ISO/IEC 27002 controls catalog; NIST SP 800-53 cross-mapping; ENISA guidelines for EU-specific compliance interpretation |
 | `sec/secret-scan` | Tool wrapper (gitleaks default; trufflehog, detect-secrets alternates) | OWASP Cheat Sheet on credentials; CWE-798 (Use of Hard-coded Credentials); CWE-259 (Hard-coded Password) |
 | `sec/sast-wrapper` | Tool wrapper (Semgrep default; CodeQL, Bandit, Brakeman, ESLint-security alternates) | OWASP Top 10; CWE Top 25; SARIF (Static Analysis Results Interchange Format) for cross-tool normalization |

@@ -26,7 +26,7 @@ Do **not** use this skill on a requirements set without an architecture — ther
 
 ## Skill Execution
 
-**Methodology** — primary: STRIDE methodology (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege). Full catalog + supplementary references (PASTA, LINDDUN for privacy threats, DREAD scoring, MITRE ATT&CK, NIST SP 800-30): `docs/methodology/sec-scope.md`. The skill enumerates threats per element of the architecture and per cross-trust-boundary data flow, applying STRIDE category checks systematically.
+**Methodology** — primary baselines: STRIDE methodology (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege) + **OWASP Top 10** (current edition; vulnerability-class anchor). STRIDE drives systematic per-element threat enumeration; OWASP Top 10 cross-checks coverage against the canonical web-application vulnerability classes. Threat entries cite OWASP Top 10 item IDs (e.g. `A03:2021 — Injection`) where applicable to make the audit trail machine-checkable against the canonical catalog. Full catalog + supplementary references (PASTA, LINDDUN for privacy threats, DREAD scoring, MITRE ATT&CK, NIST SP 800-30): `docs/methodology/sec-scope.md`.
 
 Procedure:
 

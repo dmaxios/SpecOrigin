@@ -1,0 +1,95 @@
+$id: "urn:specorigin:profiles:ddd-bounded-contexts:1"
+kind: tech-fragment
+name: ddd-bounded-contexts
+version: 1.0.0
+title: "Domain-Driven Design — bounded contexts, aggregates, ubiquitous language"
+
+description: >
+  Tech-fragment encoding Domain-Driven Design (Evans, Vernon) strategic and
+  tactical patterns for projects with rich domain models. Strategic patterns
+  (bounded contexts, ubiquitous language, context mapping) drive architecture
+  decomposition; tactical patterns (aggregates, entities, value objects,
+  repositories, domain events, anti-corruption layers) drive implementation
+  conventions. Compose this fragment when the project's domain has enough
+  complexity that getting the model right is the primary architecture risk.
+
+  arch/component-design already uses "bounded context" as a decomposition
+  heuristic; this fragment makes the full DDD vocabulary explicit and adds
+  tactical-pattern conventions to dev/coding-standard and dev/test-strategy.
+
+applies_to:
+  - arch
+  - arch.component-design
+  - arch.data-architecture
+  - arch.interface-contract
+  - arch.integration-design
+  - dev
+  - dev.coding-standard
+  - dev.test-strategy
+
+principles:
+  - id: P-DDD-001
+    statement: "Components are bounded contexts. Each component owns one model with one consistent ubiquitous language; the same term may mean different things in different components, and that's expected (not a bug)."
+    binds_to: [arch.component-design]
+    severity: must
+    rationale: "Strategic DDD foundation (Evans Part IV, Vernon Ch.2). Forces honest decomposition along language/model boundaries rather than along technical layers."
+
+  - id: P-DDD-002
+    statement: "Context maps are explicit between bounded contexts. Each cross-context relationship has a kind: Customer-Supplier, Conformist, Anti-Corruption Layer, Shared Kernel, Open-Host Service, or Published Language."
+    binds_to: [arch.component-design, arch.integration-design]
+    severity: must
+    rationale: "Vernon Ch.3. Cross-context relationships are the highest-leverage architecture decisions in a domain-heavy system; making them explicit avoids implicit Conformist relationships becoming legacy."
+
+  - id: P-DDD-003
+    statement: "Persistence boundaries align with aggregate boundaries. One aggregate root per transaction; cross-aggregate consistency is eventual via domain events."
+    binds_to: [arch.data-architecture]
+    severity: must
+    rationale: "Vernon Ch.10 'Aggregates'. The most common DDD implementation mistake is loose aggregates that load too much data per transaction. Hard rule prevents the slide."
+
+  - id: P-DDD-004
+    statement: "Repository interfaces sit in the domain layer; implementations sit in the infrastructure layer. The domain never imports from infrastructure directly."
+    binds_to: [arch.component-design, arch.interface-contract, dev.coding-standard]
+    severity: must
+    rationale: "Hexagonal / ports-and-adapters discipline (Cockburn, also Vernon Ch.4). Keeps the domain testable in isolation and prevents infrastructure leaking into business logic."
+
+  - id: P-DDD-005
+    statement: "Value objects are immutable. Mutation requires constructing a new value object; equality is by content, not by reference."
+    binds_to: [dev.coding-standard, dev.test-strategy]
+    severity: must
+    rationale: "Evans Ch.5. Value-object mutation is the most common source of subtle aggregate-consistency bugs."
+
+  - id: P-DDD-006
+    statement: "Domain events are first-class. Bounded contexts publish domain events for state changes that other contexts must react to; events are versioned and use a Published Language."
+    binds_to: [arch.integration-design, arch.interface-contract]
+    severity: must
+    rationale: "Vernon Ch.8. Domain events are how DDD systems handle cross-context coordination without coupling models. Required when async integration exists between contexts."
+
+  - id: P-DDD-007
+    statement: "Anti-corruption layers wrap any integration with a context that uses a different model or terminology. The ACL translates between models; the consuming context never sees the foreign model directly."
+    binds_to: [arch.integration-design]
+    severity: should
+    rationale: "Evans Ch.14. Required when integrating with legacy or third-party systems whose model can't be changed; protects the new context from foreign-model contamination."
+
+  - id: P-DDD-008
+    statement: "Tests follow Given-When-Then on aggregates and domain events. Domain logic is tested in isolation from infrastructure; infrastructure adapters are tested with integration tests against the real backing service."
+    binds_to: [dev.test-strategy]
+    severity: should
+    rationale: "Aligns DDD's domain/infrastructure split with the test pyramid. Domain tests are fast and many; infrastructure tests are slow and few; together they cover both correctness and integration."
+
+defaults:
+  arch.component-design:
+    decomposition_strategy: bounded-context
+    require_ubiquitous_language_table: true
+  arch.integration-design:
+    require_context_map: true
+    context_map_kinds: [customer-supplier, conformist, anti-corruption-layer, shared-kernel, open-host-service, published-language]
+  arch.data-architecture:
+    aggregate_boundary_check: required
+    cross-aggregate-consistency: eventual
+  dev.coding-standard:
+    domain_layer_imports: [domain-types-only]
+    value_object_immutability: required
+    repository_interface_location: domain-layer
+  dev.test-strategy:
+    test_style: given-when-then
+    domain_isolation_required: true

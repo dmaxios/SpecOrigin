@@ -1,8 +1,13 @@
 # `arch/` scope methodology
 
-## Primary methodology body — iSAQB CPSA-F
+## Primary methodology bodies — iSAQB CPSA-F + C4 model
 
-The **iSAQB Certified Professional for Software Architecture — Foundation Level** (CPSA-F) curriculum is the primary unifying methodology reference for the `arch/` scope.
+Two complementary baselines underwrite the `arch/` scope:
+
+1. **iSAQB Certified Professional for Software Architecture — Foundation Level (CPSA-F)** — the primary unifying *curriculum* reference: vocabulary, decomposition strategies, view types, quality attributes, ADR discipline.
+2. **C4 model** (Simon Brown) — the primary unifying *diagramming* reference: System / Container / Component / Code abstraction levels. Adopted as baseline 2026-05-11 because it pairs naturally with CPSA-F's view-type vocabulary and is the diagramming convention most teams already use. The bridge-layer skills (`arch/render-component-diagram` and siblings) emit C4-aware output via `parameters.style: c4`.
+
+The two baselines work together: CPSA-F defines *what* the views are; C4 defines *how* to draw them at each abstraction level. When this doc cites a specific section, "CPSA-F §<n>" refers to the curriculum; "C4 §<level>" refers to the abstraction-level convention (e.g. "C4 §Component" = the component-level view).
 
 ### Why iSAQB CPSA-F
 
@@ -40,14 +45,15 @@ The per-skill mapping table below records each arch/ skill's primary methodology
 
 | Skill | Primary citation | Supplementary references |
 | ----- | ---------------- | ------------------------- |
-| `arch/component-design` | iSAQB CPSA-F §2 (Designing SWA) | DDD bounded contexts; IEEE/ISO/IEC 42010 (architecture description); arc42 component view; 4+1 logical view |
+| `arch/component-design` | iSAQB CPSA-F §2 (Designing SWA) + C4 §Component (component-level decomposition) | DDD bounded contexts; IEEE/ISO/IEC 42010 (architecture description); arc42 component view; 4+1 logical view |
 | `arch/decision-record` | iSAQB CPSA-F §3 (Specifying and communicating SWA) | Michael Nygard ADR format (de-facto industry standard) |
 | `arch/fitness-spec` | iSAQB CPSA-F §4 (SWA and quality) | *Building Evolutionary Architectures* (Ford, Parsons, Kua); ISO/IEC 25010 quality characteristics |
 | `arch/quality-attributes` | iSAQB CPSA-F §4 (SWA and quality) + §1 (drivers) | ISO/IEC 25010 (eight quality characteristics); ATAM/SAAM (SEI architecture evaluation methods) |
 | `arch/data-architecture` | iSAQB CPSA-F §2 (Designing SWA) | DDD tactical patterns (entities, value objects, aggregates); CAP/PACELC reasoning |
 | `arch/integration-design` | iSAQB CPSA-F §2 (Designing SWA — integration patterns) | *Release It* (Nygard); Enterprise Integration Patterns (Hohpe, Woolf); CloudEvents spec |
 | `arch/interface-contract` | iSAQB CPSA-F §3 (Specifying and communicating SWA) | OpenAPI 3.x; AsyncAPI; Protocol Buffers; CloudEvents envelope |
-| `arch/dependency-graph` | iSAQB CPSA-F §3 (Specifying and communicating SWA — view techniques) | graph theory (Tarjan's strongly-connected-components); public-domain coupling/cohesion patterns |
+| `arch/dependency-graph` | iSAQB CPSA-F §3 (Specifying and communicating SWA — view techniques) + C4 §System (system-level dependency view) | graph theory (Tarjan's strongly-connected-components); public-domain coupling/cohesion patterns |
+| `arch/render-component-diagram` *(bridge)* | C4 §Component + iSAQB CPSA-F §3 (view techniques) | Mermaid flowchart + C4Component syntax |
 | `arch/governance-check` | iSAQB CPSA-F §4 (Quality) — gate concept | configurable policy gates per `configs/arch/governance.yaml` |
 | `arch/clarification-handler` | (process-level; no specific citation) | (no methodology body needed) |
 
