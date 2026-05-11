@@ -10,18 +10,19 @@ This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin
 
 ## `dev/` skills
 
-| Skill                       | Description                                                                                                                                    | Status |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `dev/clarification-handler` | Resolve outstanding development-scope clarifications; update affected dev/ artifacts with traceability.                                        | v2     |
-| `dev/code-review-policy`    | Establish review standards (mandatory checks, reviewer requirements, change-size policy) consistent with project quality attributes.           | v2     |
-| `dev/coding-standard`       | Establish the project's coding standards (language conventions, formatting, lint rules) consistent with the architecture's quality attributes. | v2     |
-| `dev/decompose-tasks`       | Decompose work units from the PRP into implementable tasks (≤ 1-day granularity).                                                              | v2     |
-| `dev/dependency-policy`     | Codify dependency management — allowlist, version pinning, update cadence, license guard.                                                      | v2     |
-| `dev/error-handling-policy` | Codify structured error patterns aligned to interface contracts and observability design.                                                      | v2     |
-| `dev/governance-check`      | Final gate for the dev/ scope. PRP coverage, task traceability, policy completeness, and configured policy gates from configs/dev/.            | v2     |
-| `dev/observability-design`  | Define logging, metrics, and tracing requirements derived from fitness functions and component responsibilities.                               | v2     |
-| `dev/refine-prp`            | Derive a Project Resource Plan (work units, dependencies, effort estimates) from architecture artifacts.                                       | v2     |
-| `dev/test-strategy`         | Outline the project's test approach (levels, ratios, tooling) consistent with the architecture's quality attributes.                           | v2     |
+| Skill                       | Description                                                                                                                                                                                                     | Status      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `dev/clarification-handler` | Resolve outstanding development-scope clarifications; update affected dev/ artifacts with traceability.                                                                                                         | v2          |
+| `dev/code-review-policy`    | Establish review standards (mandatory checks, reviewer requirements, change-size policy) consistent with project quality attributes.                                                                            | v2          |
+| `dev/coding-standard`       | Establish the project's coding standards (language conventions, formatting, lint rules) consistent with the architecture's quality attributes.                                                                  | v2          |
+| `dev/decompose-tasks`       | Decompose work units from the PRP into implementable tasks (≤ 1-day granularity).                                                                                                                               | v2          |
+| `dev/dependency-policy`     | Codify dependency management — allowlist, version pinning, update cadence, license guard.                                                                                                                       | v2          |
+| `dev/error-handling-policy` | Codify structured error patterns aligned to interface contracts and observability design.                                                                                                                       | v2          |
+| `dev/governance-check`      | Final gate for the dev/ scope. PRP coverage, task traceability, policy completeness, and configured policy gates from configs/dev/.                                                                             | v2          |
+| `dev/observability-design`  | Define logging, metrics, and tracing requirements derived from fitness functions and component responsibilities.                                                                                                | v2          |
+| `dev/refine-prp`            | Derive a Project Resource Plan (work units, dependencies, effort estimates) from architecture artifacts.                                                                                                        | v2          |
+| `dev/scaffold-project`      | Emit the project's skeleton — build config, source/test directory structure, lint + formatter + type-check config, package manifests — per the resolved tech profile + dev coding-standard + dependency-policy. | v4 (bridge) |
+| `dev/test-strategy`         | Outline the project's test approach (levels, ratios, tooling) consistent with the architecture's quality attributes.                                                                                            | v2          |
 
 ## Update protocol
 
