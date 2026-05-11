@@ -12,9 +12,9 @@
 | Lane | Open | In-progress | Done |
 |---|---:|---:|---:|
 | P0 (block CI / shipping) | 0 | 0 | 1 |
-| P1 (correctness + validation) | 2 | 0 | 3 |
+| P1 (correctness + validation) | 1 (deferred) | 0 | 4 |
 | P2 (usability + onboarding) | 0 | 0 | 4 |
-| P3 (editorial + consolidation) | 1 | 0 | 3 |
+| P3 (editorial + consolidation) | 0 (1 deferred-with-rationale) | 0 | 3 |
 
 `P0.1` (CI red on `integration.planner.md`) was fixed in `cfda393` before this plan was authored. No remaining P0s.
 
@@ -63,8 +63,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Output:** assertion in `build-manifest.ts` (or new `validate-tier1-budget.ts`) that the resolved merged-profile JSON for `demo-fixture` is ≤ 8 K tokens. Threshold revisable based on measurement.
 - **Acceptance:** running CI on a profile that crosses the budget fails with the size delta named.
 - **Effort:** XS (½ day).
-- **Status:** open.
-- **depends:** loosely on P1.3 (the 8 K number is tentative; measurement may move it).
+- **Status:** DONE — new `.specorigin/scripts/validate-tier1-budget.ts` runs the resolver, sums the resulting tier_1 file sizes, and fails if the prefix exceeds the budget. Budget set at 128 KB (~32 K tokens) — current state is ~85 KB (~21 K tokens, 64.7% of budget), leaving ~50 % headroom for organic growth. The 8 K original target was unrealistic (`MANIFEST.md` alone is ~37 KB / ~9.3 K tokens). Synthetic regression verified: a 100 KB manifest insertion fails the gate with the 67 KB over-budget delta named. Wired into `npm run ci` as `validate:tier1-budget`.
 
 ### Lane P2 — usability & onboarding
 
@@ -113,8 +112,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Why:** 14 near-duplicate SKILL.md files; each pair structurally identical to its siblings.
 - **Output:** parameterized `_shared/governance-check` + `_shared/clarification-handler` (take `scope:` + `policy_path:`). Per-scope wrappers either retire or become two-line includes.
 - **Effort:** M (1 day).
-- **Status:** open.
-- **depends:** lands cleaner after P3.2 (shared-block infra in place).
+- **Status:** DEFERRED — audit shows the v2 assessment's "near-duplicate" framing was generous. Actual file inventory: 6 + 6 = 12 files (not 14 — `sec/` scope has no governance-check or clarification-handler). Pairwise diffs across governance-check files run 89–97 changed lines in ~75–80 line bodies; clarification-handlers diverge by ~129 lines per pair. The files share **structure** (Prerequisites / Skill Execution / Verdict / Outputs / Error Handling / Definition of Done) but the **content** is scope-specific: each has its own parameter list, methodology citation, policy IDs, output paths, and even the Verdict wording diverges in 3+ variants. Factoring would either (a) lose meaningful scope-specific guidance or (b) require a richer templating system (parameter substitution, not just dumb include-expansion). The XS portion — truly-identical multi-line blocks shared across all 6 — was checked and yields only ~5–10 lines per pair; not worth the include indirection. **Recommended re-scope:** treat the per-scope files as legitimately distinct skills rather than duplicates. Revisit only if a future change adds a new policy that all 6 governance-checks must enforce identically (the BRIEF-CAP policy added in P1.2 to dev + qa is one example — but it's only 2 of 6, so still scope-targeted).
 
 #### P3.4 `pm/planner` consultation budget + `integration/planner` cross-target chain budget
 - **Why:** `pm/planner` consults [re, arch, sec, dev, qa]; `integration/planner` can dispatch across multiple targets in one run. Both have unbounded fan-out today.
@@ -145,3 +143,5 @@ Carried from v2 §8 + prior session decisions; tracked but not picked up here:
 - 2026-05-12 — P2.2 + P3.1 + P2.4 landed (ADR editorial bundle). ADR-006 now opens with the brief-as-canonical-artifact contract as a first-screen heading + has §Naming-consideration excised. `docs/decisions/PROMOTION.md` authored — five gate types tabulated; current ADR statuses audited and recorded.
 - 2026-05-12 — P1.4 + P3.4 landed. New CI gate `test:integration-safety-defaults` pins the 5 meta-enforced safety defaults + the chain-budget doctrine. `integration/planner` gained §Chain budget; meta-orchestrator §Integration-layer dispatch gained **Chain-budget enforcement** paragraph; specorigin.yaml gained `integration.max_targets_per_round: 3` + `integration.max_actions_per_round: 12`.
 - 2026-05-12 — P3.2 landed. `templates/_shared/path-discipline.md` is now the single source for the path-discipline block; `build.ts` expands `<!-- include: _shared/<name>.md -->` directives during the canonical → runtime transform. 72 SKILL.md files swept (3 inline-variant texts unified onto the canonical version in the process). Drift surface for path-discipline collapsed from 72 to 1; pattern extensible to any future shared block.
+- 2026-05-12 — P3.3 audited + deferred with rationale. The 12 governance-check + clarification-handler files are structurally similar but content-divergent (pairwise diffs of 89–129 lines in 75–100 line bodies). The v2 assessment's "near-duplicate" framing was generous; factoring at the proposed scope would either lose meaningful scope-specific guidance or require a richer templating system. Re-scope recorded in the action plan; revisit only if a future change adds a policy that all 6 governance-checks must enforce identically.
+- 2026-05-12 — P1.5 landed. `validate-tier1-budget.ts` runs the resolver and asserts tier-1 prefix size ≤ 128 KB / 32 K tokens. Current state: 85 KB / 21 K tokens (64.7 % of budget). The original 8 K target from the action plan was unrealistic — MANIFEST.md alone is ~9.3 K tokens. Wired into `npm run ci` as `validate:tier1-budget`. Synthetic over-budget injection verified.
