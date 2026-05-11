@@ -94,7 +94,7 @@ In a **separate fresh Claude Code session**, paste the seed instruction:
 > must happen as your own assistant turns so per-turn token usage is recorded in
 > this session's transcript.
 >
-> Operate AS the meta-orchestrator defined at .specorigin/orchestrators/meta.md:
+> Operate AS the meta-orchestrator defined at .specorigin/meta/meta-orchestrator.md:
 > read that file first, then follow its protocol. Specifically:
 >   1. Resolve project profiles (.specorigin/scripts/resolve-project-profiles.ts
 >      output for this fixture; load spor/runs/specorigin-iter-<N>/_context/ if it
