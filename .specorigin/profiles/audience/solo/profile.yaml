@@ -1,0 +1,93 @@
+$id: "urn:specorigin:profiles:solo:1"
+kind: audience
+name: solo
+version: 1.0.0
+title: "Solo developer — ultra-lean artifacts, single-decision-maker, minimal role coverage"
+team_size: solo
+
+description: >
+  Audience-axis profile for projects with exactly one person doing everything.
+  Strips artifacts that assume multiple humans: RACI matrices collapse (one
+  person is trivially R for everything), formal stakeholder maps reduce to
+  self + customer at most, multi-reviewer code review is impossible, status
+  reports become brain-dumps rather than ceremonies. Risk register exists but
+  is minimal. Decision discipline stays — solo work benefits from ADRs even
+  when there's no one to consult — but the discipline targets future-self,
+  not a team.
+
+applies_to:
+  - pm
+  - pm.charter
+  - pm.stakeholder-map
+  - pm.risk-register
+  - pm.status-report
+  - pm.governance-check
+  - dev.code-review-policy
+  - dev.governance-check
+  - re.governance-check
+  - arch.governance-check
+  - qa.governance-check
+  - sec.governance-check
+  - ux.governance-check
+
+principles:
+  - id: P-SOLO-001
+    statement: "RACI matrices are omitted entirely. With one person, every role is the same person; the matrix carries no information."
+    binds_to: [pm.stakeholder-map]
+    severity: must
+    rationale: "RACI is a coordination tool for distributing accountability across roles. One-person projects have no coordination need to address."
+
+  - id: P-SOLO-002
+    statement: "Stakeholder map records the customer / user / external dependencies only. Self is implicit and omitted."
+    binds_to: [pm.stakeholder-map]
+    severity: must
+    rationale: "Stakeholder mapping's value is identifying parties who need information / can affect outcomes. Self trivially satisfies both; explicit entry adds noise."
+
+  - id: P-SOLO-003
+    statement: "Code review policy allows self-review with a documented checklist; multi-reviewer requirements are softened to checklist-completion."
+    binds_to: [dev.code-review-policy]
+    severity: must
+    rationale: "Two-pairs-of-eyes is impossible solo. A checklist captures the value of code review (catch known classes of defects) without the absent second reviewer."
+
+  - id: P-SOLO-004
+    statement: "Status reports are continuous (commit messages + decision log) rather than periodic. No separate status-report cadence."
+    binds_to: [pm.status-report]
+    severity: should
+    rationale: "Periodic reporting overhead is unjustified when the reporter and the audience are the same person. The commit log is the status log."
+
+  - id: P-SOLO-005
+    statement: "Decision-log discipline remains. ADRs are authored for non-trivial choices; future-self is the audience."
+    binds_to: [arch.decision-record, pm.decision-log]
+    severity: must
+    rationale: "Solo work spans months; future-self has no memory of why-this-not-that. ADRs are a memory aid, not a team-coordination artifact."
+
+  - id: P-SOLO-006
+    statement: "Governance gates collapse to a single self-check. Multi-approver gates are removed; the gate's pass/fail is the operator's call."
+    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, sec.governance-check, ux.governance-check]
+    severity: must
+    rationale: "Governance separation of duties is not enforceable solo. The discipline of running the checks remains; the multi-party sign-off does not."
+
+  - id: P-SOLO-007
+    statement: "Integration defaults: git/GitHub only. No Jira / Linear / Confluence / Slack wiring."
+    binds_to: []  # affects future integration-layer skills, not current spec skills
+    severity: should
+    rationale: "Solo developers rarely run team-coordination tooling. The integration-layer skills can still be invoked manually if desired, but are not in the default pipeline."
+
+defaults:
+  pm.stakeholder-map:
+    max_stakeholders: 5
+    omit_self: true
+    raci_matrix: omitted
+  pm.charter:
+    verbosity: terse
+    sections_required: [purpose, scope, success_criteria]
+  pm.risk-register:
+    target_size: 3-8
+    categories: [technical, schedule]
+  pm.status-report:
+    cadence: continuous
+    template: brief
+  dev.code-review-policy:
+    reviewer_count: 0  # self-review with checklist
+    require_checklist: true
+    mandatory_checks: [tests-pass, lint-pass, security-scan-clean]

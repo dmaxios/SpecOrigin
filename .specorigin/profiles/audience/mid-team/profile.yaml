@@ -1,0 +1,105 @@
+$id: "urn:specorigin:profiles:mid-team:1"
+kind: audience
+name: mid-team
+version: 1.0.0
+title: "Mid-size team (10–50 people) — full SDLC artifacts, distinct roles, multi-approver governance"
+team_size: mid-team
+
+description: >
+  Audience profile for teams of 10–50 people: enterprise feature teams, mature
+  product groups, scaled startups, regulated-domain teams. Distinct roles (PM,
+  lead architect, lead dev, QA lead, security, UX lead, designer). RACI is
+  fully populated with explicit role coverage. Code review = 2+ reviewers per
+  change. Governance gates require multi-approver sign-off with audit trail.
+  Decision-log discipline is mandatory across all scopes, not just arch/.
+  Integration defaults assume the full toolchain: Jira + Confluence + Slack +
+  a dedicated code review platform.
+
+  Above 50 people the framework's current model breaks down — additional
+  structure (program management, portfolio management) is needed that we
+  don't yet model. An `enterprise` audience profile may be added if demand
+  emerges.
+
+applies_to:
+  - pm
+  - pm.charter
+  - pm.stakeholder-map
+  - pm.risk-register
+  - pm.status-report
+  - pm.governance-check
+  - dev.code-review-policy
+  - dev.governance-check
+  - re.governance-check
+  - arch.governance-check
+  - qa.governance-check
+  - sec.governance-check
+  - ux.governance-check
+
+principles:
+  - id: P-MID-001
+    statement: "RACI matrices are fully populated. Every accountability is owned by exactly one named role; consulted + informed roles are explicit."
+    binds_to: [pm.stakeholder-map]
+    severity: must
+    rationale: "Mid-size teams have enough role separation that ambiguity in ownership becomes a real coordination tax. Explicit RACI is the antidote."
+
+  - id: P-MID-002
+    statement: "Stakeholder map records 10–25 stakeholders across internal (engineering / product / design / leadership / sec / legal) and external (customer / vendor / regulator) parties."
+    binds_to: [pm.stakeholder-map]
+    severity: must
+    rationale: "Below 10 understates the actual organizational surface area. Above 25 typically indicates aggregation is missing (e.g. departments treated as single entries)."
+
+  - id: P-MID-003
+    statement: "Code review requires 2+ approvers per change. Branch protection enforces; CODEOWNERS routes to qualified reviewers per scope of change."
+    binds_to: [dev.code-review-policy]
+    severity: must
+    rationale: "Reduces the bus factor and catches a wider class of defects. At this scale review pool exhaustion is rarely a constraint."
+
+  - id: P-MID-004
+    statement: "Status reports run on a fixed cadence (weekly or per-sprint), follow a structured template, target specific stakeholder groups (team / leadership / customer)."
+    binds_to: [pm.status-report]
+    severity: must
+    rationale: "Communication discipline scales nonlinearly; without structure status becomes a bottleneck or evaporates."
+
+  - id: P-MID-005
+    statement: "Governance gates require multi-approver sign-off with explicit reviewer assignment. Audit trail captures who reviewed what, when, and any caveats."
+    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, sec.governance-check, ux.governance-check]
+    severity: must
+    rationale: "Compliance / regulatory audits at this scale expect evidence-of-review trails. Self-sign-off is not defensible."
+
+  - id: P-MID-006
+    statement: "Decision-log discipline is mandatory across all scopes. Non-trivial choices in any scope get a decision log entry, not just architecture ADRs."
+    binds_to: [arch.decision-record, pm.decision-log]
+    severity: must
+    rationale: "Mid-size teams turn over members faster than solo or small teams. Decision context is institutional knowledge that needs externalizing."
+
+  - id: P-MID-007
+    statement: "Risk register tracks 12–30 risks across categories: technical, schedule, security, compliance, organizational, market, vendor."
+    binds_to: [pm.risk-register]
+    severity: must
+    rationale: "Mid-size projects have enough surface area that all seven risk categories typically have meaningful entries; missing a category usually means missing risks."
+
+  - id: P-MID-008
+    statement: "Integration defaults: Jira + Confluence + Slack + dedicated code review platform (GitHub Enterprise, GitLab, Bitbucket Server, etc.)."
+    binds_to: []
+    severity: should
+    rationale: "Captures the modal mid-size enterprise stack. Integration-layer skills target these by default; teams using alternatives override per-skill."
+
+defaults:
+  pm.stakeholder-map:
+    max_stakeholders: 25
+    raci_matrix: full   # all four R/A/C/I columns required; one A per row
+    raci_min_roles: 6
+  pm.charter:
+    verbosity: thorough
+    sections_required: [purpose, scope, success_criteria, stakeholders, communication_plan, governance, risk_summary, milestones]
+  pm.risk-register:
+    target_size: 12-30
+    categories: [technical, schedule, security, compliance, organizational, market, vendor]
+  pm.status-report:
+    cadence: weekly
+    template: structured
+    audiences: [team, leadership, customer]
+  dev.code-review-policy:
+    reviewer_count: 2
+    require_codeowners: true
+    mandatory_checks: [tests-pass, lint-pass, security-scan-clean, type-check-pass, codeowners-approval, ci-green]

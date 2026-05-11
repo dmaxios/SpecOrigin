@@ -39,10 +39,10 @@ properties:
 
   kind:
     type: string
-    enum: [industry, tech, delivery, industry-fragment, tech-fragment, delivery-fragment]
+    enum: [industry, tech, delivery, audience, industry-fragment, tech-fragment, delivery-fragment, audience-fragment]
     description: >
-      Profile axis + role. industry/tech/delivery = directly pinnable in
-      .specorigin/configs/project.yaml. industry-fragment/tech-fragment/delivery-fragment
+      Profile axis + role. industry/tech/delivery/audience = directly pinnable in
+      .specorigin/configs/project.yaml. industry-fragment/tech-fragment/delivery-fragment/audience-fragment
       = reusable building blocks composed via the `includes` field of regular profiles;
       not directly pinnable.
 
@@ -57,7 +57,7 @@ properties:
     default: []
     items:
       type: string
-      pattern: "^(industry|tech|delivery)/(_fragments/)?[a-z][a-z0-9-]*$"
+      pattern: "^(industry|tech|delivery|audience)/(_fragments/)?[a-z][a-z0-9-]*$"
 
   name:
     type: string
@@ -93,6 +93,18 @@ properties:
       Custom delivery profiles inheriting via `includes` should redeclare this
       field (outer wins per ADR-004 §Merge-semantics) — typically matching the
       base profile's value.
+
+  team_size:
+    type: string
+    enum: [solo, small-team, mid-team]
+    description: >
+      Required when kind=audience. Declares which team-size bracket this
+      profile customizes. The resolver surfaces this value as `team_size`
+      in the resolution summary so audience-aware planners and skills can
+      adapt artifact verbosity, role coverage, governance formality, and
+      integration defaults. Custom audience profiles inheriting via
+      `includes` should redeclare this field (outer wins) — typically
+      matching the base profile's value.
 
   applies_to:
     type: array
@@ -234,7 +246,15 @@ allOf:
   - if:
       properties:
         kind:
-          enum: [industry-fragment, tech-fragment, delivery-fragment]
+          enum: [audience]
+    then:
+      required: [$id, kind, name, version, title, applies_to, team_size]
+      # audience profiles additionally require team_size so the resolver
+      # can surface it without name-pattern parsing.
+  - if:
+      properties:
+        kind:
+          enum: [industry-fragment, tech-fragment, delivery-fragment, audience-fragment]
     then:
       required: [$id, kind, name, version]
       # Fragments may declare title/applies_to but need not. They typically populate

@@ -1,0 +1,92 @@
+$id: "urn:specorigin:profiles:small-team:1"
+kind: audience
+name: small-team
+version: 1.0.0
+title: "Small team (2–10 people) — pragmatic SDLC artifacts, compact roles, single-approver governance"
+team_size: small-team
+
+description: >
+  Default audience profile. Targets teams of 2–10 people, typical of early-stage
+  startups and small product groups inside larger orgs. Roles may double up
+  (one person doing PM + architect, another doing dev + QA); artifacts are
+  produced but kept pragmatic in length and ceremony. Stakeholder map is
+  compact; RACI exists but is short. Code review = one reviewer. Governance
+  gates need one approver per gate. Integration defaults assume GitHub/GitLab
+  + lightweight PM tool (Linear, Notion, or GitHub Projects); Slack hooks are
+  optional.
+
+applies_to:
+  - pm
+  - pm.charter
+  - pm.stakeholder-map
+  - pm.risk-register
+  - pm.status-report
+  - pm.governance-check
+  - dev.code-review-policy
+  - dev.governance-check
+  - re.governance-check
+  - arch.governance-check
+  - qa.governance-check
+  - sec.governance-check
+  - ux.governance-check
+
+principles:
+  - id: P-SMALL-001
+    statement: "RACI matrices are present but compact (≤ 5 roles); cross-role overlap is allowed and expected (e.g. lead-dev is both A and R for many tasks)."
+    binds_to: [pm.stakeholder-map]
+    severity: should
+    rationale: "Small teams routinely have people in multiple roles. A full distinct-role RACI overstates the team's organization."
+
+  - id: P-SMALL-002
+    statement: "Stakeholder map records 5–10 stakeholders; self + immediate team + customer + key external dependency."
+    binds_to: [pm.stakeholder-map]
+    severity: should
+    rationale: "Sub-10 stakeholder maps are tractable to maintain. Larger maps in small teams indicate over-engineering."
+
+  - id: P-SMALL-003
+    statement: "Code review = single reviewer by default. Branch protection requires one approval; CODEOWNERS suggests reviewer but doesn't force two."
+    binds_to: [dev.code-review-policy]
+    severity: should
+    rationale: "Two-reviewer policies in small teams create review-pool exhaustion. One reviewer + good test discipline catches typical regressions."
+
+  - id: P-SMALL-004
+    statement: "Status reports run on the project's chosen delivery cadence (sprint for agile, milestone for classical) — one report per cycle, ≤ 1 page."
+    binds_to: [pm.status-report]
+    severity: should
+    rationale: "Reports are signal-to-team and signal-to-stakeholder, not theatre. Concise reports get read; long ones don't."
+
+  - id: P-SMALL-005
+    statement: "Governance gates require one approver per gate. The approver may be the gate-author (self-sign-off) only when no qualified second exists; that fact is recorded."
+    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, sec.governance-check, ux.governance-check]
+    severity: should
+    rationale: "Single-approver governance is the realistic norm at this scale; the audit trail still records who signed off so retrospectives can review."
+
+  - id: P-SMALL-006
+    statement: "Risk register tracks 5-12 risks across categories: technical, schedule, security, organizational."
+    binds_to: [pm.risk-register]
+    severity: should
+    rationale: "Below 5 typically misses real risks; above 12 indicates a register being used as a worry-list rather than a decision aid."
+
+  - id: P-SMALL-007
+    statement: "Integration defaults: GitHub or GitLab + Linear or Notion or GitHub Projects + optional Slack."
+    binds_to: []
+    severity: should
+    rationale: "Captures the modal small-team stack; integration-layer skills target these by default. Teams using other tools override per-skill."
+
+defaults:
+  pm.stakeholder-map:
+    max_stakeholders: 10
+    raci_matrix: compact   # allows role overlap; minimum 3 distinct names
+  pm.charter:
+    verbosity: pragmatic
+    sections_required: [purpose, scope, success_criteria, stakeholders, communication_plan]
+  pm.risk-register:
+    target_size: 5-12
+    categories: [technical, schedule, security, organizational]
+  pm.status-report:
+    cadence: per-cycle
+    template: standard
+  dev.code-review-policy:
+    reviewer_count: 1
+    allow_self_review_when_solo_qualified: true
+    mandatory_checks: [tests-pass, lint-pass, security-scan-clean, type-check-pass]

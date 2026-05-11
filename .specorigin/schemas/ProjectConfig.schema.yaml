@@ -81,6 +81,18 @@ properties:
           other. The resolver derives `delivery_style` from the pinned profile's
           required `delivery_style` field, so style-aware planners and skills
           consume the same value either way.
+      audience:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Audience profile name (e.g. solo, small-team, mid-team, or a custom
+          profile composing the baselines). Resolves to
+          .specorigin/profiles/audience/<name>/profile.yaml. Optional — defaults
+          to small-team when unpinned (the most common audience for projects this
+          framework targets). The resolver derives `team_size` from the pinned
+          profile's required `team_size` field, so audience-aware planners and
+          skills can adapt artifact verbosity, role coverage, governance formality,
+          and integration defaults. Per ADR-004 §Four-orthogonal-axes.
 
   project_description:
     type: object

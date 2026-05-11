@@ -36,15 +36,16 @@ This ADR introduces **profiles** as the framework's customization surface for cl
 
 **Profiles are first-class, schema-validated configuration artifacts that customize skill behavior for a specific industrial sector, implementation technology, or project-management delivery cadence.** Profiles do **not** introduce a new scope. They feed into existing skills as additional `parameters.*` inputs.
 
-### Three orthogonal axes
+### Four orthogonal axes
 
 | Axis      | Concern                                                          | Examples                                                                                              |
 | --------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Industry  | Domain regulation, compliance frameworks, terminology            | `small-business-saas`, `medical-software-de`, `fintech-eu`, `fintech-us`, `energy-software-de`, `medical-device-iec62304` |
 | Technology| Implementation stack, language, deployment model                 | `web-spa-node-ts`, `embedded-c-misra`; or aspect-driven via `project_description`                     |
 | Delivery  | Project-management methodology / artifact-template overlay       | `classical`, `agile`, `hybrid` *(plus custom profiles composing these)*                               |
+| **Audience** *(added 2026-05-11)* | Team size, role coverage, artifact verbosity, integration expectations | `solo`, `small-team`, `mid-team` |
 
-A run **may** apply zero or one of each. The axes are deliberately **separate files** — a finance app can be web *or* embedded; a medical device can be C++ firmware *or* cloud-hosted; an agile team can run on either stack.
+A run **may** apply zero or one of each. The axes are deliberately **separate files** — a finance app can be web *or* embedded; a medical device can be C++ firmware *or* cloud-hosted; an agile team can run on either stack; a solo developer can ship a fintech-EU compliant product just like a mid-size team.
 
 ### Pinning semantics
 
@@ -53,22 +54,35 @@ A run **may** apply zero or one of each. The axes are deliberately **separate fi
 | Industry  | **Project-pinned.** Industry context rarely changes within a project.                                    |
 | Technology| **Project-pinned (umbrella) or project-pinned (project-description aspects).** Per-run override allowed for tech evaluation rounds. |
 | Delivery  | **Project-pinned.** Defaults silently to `hybrid` when unpinned (the most honest default for projects that mix iterative and milestone-bound work). |
+| Audience  | **Project-pinned.** Defaults silently to `small-team` when unpinned (the most common default for software projects this framework targets). |
 
-When a needed industry or tech profile is **absent** for a run, the resolver emits a `clarifications_needed[]` entry surfacing the missing-profile question to the user. A run never proceeds silently when a profile is structurally expected (delivery is the one exception — hybrid is a safe default).
+When a needed industry or tech profile is **absent** for a run, the resolver emits a `clarifications_needed[]` entry surfacing the missing-profile question to the user. A run never proceeds silently when a profile is structurally expected (delivery + audience are the two exceptions — both have safe defaults).
+
+### Audience profile values
+
+The audience axis takes three canonical values; teams can add custom profiles composing these as needed (same pattern as delivery).
+
+| Value | Team size | What it adjusts |
+| --- | --- | --- |
+| `solo` | 1 person | Ultra-lean artifacts. Skips: RACI matrix (one person trivially R for everything), formal stakeholder map (self + customer at most), multi-reviewer code review, formal status reports. Inline informal decisions; minimal risk register. Integration defaults: git/GitHub only; no PM tool wiring. |
+| `small-team` *(default)* | 2–10 people | Pragmatic SDLC artifacts. Stakeholder map is small (5-10 stakeholders typical); RACI exists but compact; single-reviewer code review acceptable; lightweight governance (one approver per gate). Integration defaults: GitHub or GitLab + Linear/Notion; optional Slack hooks. |
+| `mid-team` | 10–50 people | Full SDLC artifacts. Distinct roles (PM, architect, lead dev, QA lead, sec, designer); RACI with explicit role coverage; 2+ reviewers on code; formal governance with sign-offs; explicit decision-log discipline. Integration defaults: Jira + Confluence + Slack + code review platform of choice. |
+
+Teams larger than 50 are out of scope — at that scale, additional structure (program management, portfolio management, etc.) is needed that the current framework does not model. A future `enterprise` audience profile may be authored if demand emerges.
 
 ### Scope applicability
 
 Not every scope consumes every axis:
 
-| Scope    | Industry profile                                              | Tech profile                                                | Delivery profile                                          |
-| -------- | ------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------- |
-| `re/`    | yes — regulatory framing, terminology, BUC actors             | no — implementation-agnostic                                | no — extraction is style-agnostic                          |
-| `arch/`  | yes — fitness severity, residency constraints, ADR templates  | yes — component patterns, integration topology defaults     | no — architecture is style-agnostic                        |
-| `sec/`   | yes — applicable compliance frameworks, threat-model emphasis | yes — SAST/SCA tool selection, secret-scan config           | no — security posture is style-agnostic                    |
-| `dev/`   | yes — coding-standard severity overrides, error-handling rigor | yes — language, formatter, linter, dependency ecosystem    | **yes — PRP shape, task granularity, test-strategy sequencing** |
-| `qa/`    | yes — regulatory test-coverage requirements                   | yes — test framework choice, environment topology           | **yes — test-plan shape, entry/exit framing**             |
-| `ux/`    | yes — accessibility/regulatory baseline (e.g. EAA, WCAG)      | yes — interaction patterns per device class                 | no — UX work is style-agnostic                             |
-| `pm/`    | yes — regulatory milestones, sign-off authorities             | partly — observable-conventions choice                      | **yes — charter, schedule, status-report, governance-check, planner cadence** |
+| Scope    | Industry profile                                              | Tech profile                                                | Delivery profile                                          | Audience profile |
+| -------- | ------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------- | ----------------------------- |
+| `re/`    | yes — regulatory framing, terminology, BUC actors             | no — implementation-agnostic                                | no — extraction is style-agnostic                          | partly — artifact verbosity   |
+| `arch/`  | yes — fitness severity, residency constraints, ADR templates  | yes — component patterns, integration topology defaults     | no — architecture is style-agnostic                        | partly — ADR rigor, diagram density |
+| `sec/`   | yes — applicable compliance frameworks, threat-model emphasis | yes — SAST/SCA tool selection, secret-scan config           | no — security posture is style-agnostic                    | partly — review formality     |
+| `dev/`   | yes — coding-standard severity overrides, error-handling rigor | yes — language, formatter, linter, dependency ecosystem    | **yes — PRP shape, task granularity, test-strategy sequencing** | **yes — code-review-policy, branch protection, CODEOWNERS density** |
+| `qa/`    | yes — regulatory test-coverage requirements                   | yes — test framework choice, environment topology           | **yes — test-plan shape, entry/exit framing**             | partly — formality of test plan |
+| `ux/`    | yes — accessibility/regulatory baseline (e.g. EAA, WCAG)      | yes — interaction patterns per device class                 | no — UX work is style-agnostic                             | partly — research-plan size    |
+| `pm/`    | yes — regulatory milestones, sign-off authorities             | partly — observable-conventions choice                      | **yes — charter, schedule, status-report, governance-check, planner cadence** | **yes — RACI presence + size, stakeholder-map size, governance approver count** |
 
 Per-skill applicability is declared in each profile (`applies_to: [<scope>.<skill>...]`).
 
@@ -448,3 +462,4 @@ The Phase 1+2 implementation used a `delivery_style: classical | agile | hybrid`
 - *2026-05-10* — **Delivery axis introduced** as a project-config string `delivery_style: classical | agile | hybrid`. pm/+dev/+qa/ skills + their planners became style-aware (per-style emit shape + per-style cadence overlay).
 - *2026-05-11* — **Delivery axis promoted to a third profile axis (Phase 3).** Added `kind: delivery | delivery-fragment` to `Profile.schema.yaml`, `profiles.delivery: <name>` to `ProjectConfig.schema.yaml`, and three baseline profiles (`delivery/classical`, `delivery/agile`, `delivery/hybrid`). The resolver derives `delivery_style` from the pinned delivery profile's required `delivery_style` field. Two pinning modes (profile-pin + simpler string shortcut) initially coexisted; the string shortcut was retired on the same day per the §7.2 assessment recommendation. Custom delivery profiles can now compose on top of baselines via `includes` (e.g. a future `safe-pi-quarterly` could include `delivery/agile`).
 - *2026-05-11* — **ADR-004 consolidated re-draft.** Same content reorganized into a single coherent narrative — §Composition unified (was three "amended" sections), 3 axes treated symmetrically, current state reflected throughout. No semantic changes; editorial cleanup per assessment recommendation §6.3. Amendment history preserved.
+- *2026-05-11* — **Audience axis added (4th orthogonal axis).** Driven by [`docs/concept.md`](../concept.md) author confirmation that the framework's audience range is solo developer → small/medium teams, and that audience-specific adaptation should follow the existing profile pattern. Three canonical values: `solo`, `small-team` (default), `mid-team`. Adjusts: artifact verbosity, role coverage, governance formality, integration defaults. Affects: pm/ + dev/ primarily, with partial impact across all other scopes. Resolver wiring (`audience-profile-effective.json` emission, `cache_boundaries.tier_1` addition, `profiles.audience: <name>` in project.yaml) is a separate adoption step tracked in [`docs/concept.md`](../concept.md#next-actions); profile content authored alongside this ADR amendment.
