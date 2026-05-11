@@ -49,6 +49,7 @@
 "arch/governance-check":     v1
 "arch/clarification-handler": v1
 "arch/render-component-diagram": v4 (bridge)
+"arch/render-er-diagram":          v4 (bridge)
 
 # sec/ skills --------------------------------------------------------------
 "sec/threat-model":     v1
