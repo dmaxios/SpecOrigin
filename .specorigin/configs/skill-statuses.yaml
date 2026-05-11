@@ -80,6 +80,13 @@
 "dev/clarification-handler":  v2
 "dev/scaffold-project":       v4 (bridge)
 "dev/emit-api":               v4 (bridge)
+"dev/emit-view":              v4 (bridge)
+"dev/emit-ui":                v4 (bridge)
+"dev/emit-business-logic":    v4 (bridge)
+"dev/emit-data-access":       v4 (bridge)
+"dev/emit-worker":            v4 (bridge)
+"dev/emit-state":             v4 (bridge)
+"dev/emit-lib":               v4 (bridge)
 
 # qa/ skills ---------------------------------------------------------------
 "qa/test-plan":             v2
