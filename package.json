@@ -17,6 +17,7 @@
     "test:load-profile": "tsx tests/load-profile.test.ts",
     "test:resolve-project-profiles": "tsx tests/resolve-project-profiles.test.ts",
     "measure:baseline": "tsx measurement/baseline/run.ts",
+    "measure:tally": "tsx measurement/tally-transcript.ts",
     "typecheck": "tsc --noEmit",
     "ci": "npm run typecheck && npm run validate:schemas && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles"
   },

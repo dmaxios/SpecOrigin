@@ -1,5 +1,7 @@
 # Baseline state-machine — `measurement/baseline/`
 
+> **This is the optional API-direct measurement path.** The default Phase 1 path runs both arms inside Claude Code at $0 cost — see [`../MAXPRO-RUNBOOK.md`](../MAXPRO-RUNBOOK.md). Use the API-direct path here only when you want absolute-cost rigor isolated from Claude Code's own framework overhead (cost: ~$8–15 in Anthropic API tokens for a full 3-iteration run).
+
 Hard-coded sequential implementation of the [demo-fixture](../../spor/sources/re/demo-fixture/) full-pipeline run (re/ → arch/+sec/ → dev/+qa/ → ux/+pm/). Authored as the **token-cost control** for the measurement gate (per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md)).
 
 ## What it does

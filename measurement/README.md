@@ -6,12 +6,25 @@ Code in this directory exists **solely for empirical validation of SpecOrigin's 
 - **Not part of SpecOrigin's runtime architecture** — the meta-orchestrator, planners, and skills under [`.specorigin/`](../.specorigin/) are the real product.
 - **Discarded after Phase 5** validates (or rejects) the architecture. After Phase 5, this directory is removed from the repository.
 
+## Two measurement paths
+
+Phase 1 measurement can be executed in two modes, depending on whether you want absolute-cost rigor or $0 cost:
+
+| Mode | Cost | What's measured | Read first |
+| --- | --- | --- | --- |
+| **Max-Pro path** *(default)* | $0 — subsumed by Max Pro / Claude Code | SpecOrigin's net contribution above Claude Code alone | [`MAXPRO-RUNBOOK.md`](MAXPRO-RUNBOOK.md) |
+| **API-direct path** *(optional)* | ~$8–15 in Anthropic API tokens | SpecOrigin's contribution above an unsubsidized no-framework floor | [`baseline/README.md`](baseline/README.md) |
+
+The Max-Pro path is the default because it measures the cost in the configuration you actually run in. The API-direct path is preserved for those who want a cleaner control isolated from Claude Code's own framework overhead.
+
 ## Directory structure
 
 ```text
 measurement/
 ├── README.md                           # this file
-├── baseline/                           # baseline state-machine (full 7-scope pipeline)
+├── MAXPRO-RUNBOOK.md                   # Max-Pro / Claude-Code-resident path (default)
+├── tally-transcript.ts                 # reads a Claude Code session JSONL, emits a tokens.json
+├── baseline/                           # API-direct baseline state-machine (optional)
 │   ├── README.md                       # how to run + interpret
 │   └── run.ts                          # the runner (49 steps; --scopes filter for partial runs)
 └── runs/                               # gitignored — measurement run outputs
@@ -24,7 +37,7 @@ The baseline runner output, the meta-orchestrator's `spor/runs/<run-id>/...` out
 
 ## What "measurement" means in this project
 
-Per [MEASUREMENT.md](../docs/design/MEASUREMENT.md), Phase 1's gate predicate requires SpecOrigin to consume **≥ 30% fewer tokens** than the baseline state-machine on the demo-fixture, net of planner envelope cost, with no quality regression. The code here implements the *baseline* side of that comparison; the SpecOrigin side runs through the `.specorigin/` agents inside Copilot Agent Mode or Claude Code.
+Per [MEASUREMENT.md](../docs/design/MEASUREMENT.md), Phase 1's gate predicate requires SpecOrigin to consume **≥ 30% fewer tokens** than a baseline walk of the same skills on the demo-fixture, net of planner envelope cost, with no quality regression. Under the Max-Pro path the baseline is a Claude Code session without a planner; under the API-direct path it's a hard-coded state machine. Both report `billableSteadyState` per ADR-005's cache-aware formula so the comparison is apples-to-apples within each path.
 
 ## Why this directory is separate
 
