@@ -24,6 +24,15 @@ You are **cross-scope** (unlike the 7 scope-planners) — you reason about which
 
 A `PlannerOutput`: `planner: "integration/planner"`, `actions[]`, `clarifications_needed[]`, `confidence`, `metadata`.
 
+## Skill direction: write vs read
+
+Two classes of integration skill — distinguished by frontmatter `emits_external`:
+
+- **Write skills** (`emits_external: true`) — create / update entities in the external system. Examples: `github/create-issues`, `jira/create-tickets`, `confluence/publish`. Mandatory idempotency strategy; `dry_run` default `true` on first push.
+- **Read skills** (`emits_external: false`, `idempotency: read-only`) — pull data from the external system into the run dir for downstream consumption. Examples: `github/read-issues`, `jira/read-tickets`, `confluence/read-pages`. No `dry_run` (nothing to dry-run); `max_results` / `max_files` caps replace the write-side `max_operations` safety.
+
+Direction governs planning logic — see Step 3 below.
+
 ## Planning logic
 
 The integration.planner reasons in three steps:
@@ -38,47 +47,62 @@ For every target in the available-skills manifest, check whether it is enabled i
 
 ### Step 2 — Input-readiness check
 
-For every candidate skill, verify its `consumes:[]` artifacts exist in the current run:
+For every candidate skill, verify its inputs are satisfiable:
 
-- All consumed artifacts present → action is dispatchable.
-- One or more missing → either (a) chain after the relevant scope planner (if user goal also implies that scope's work), or (b) add `clarifications_needed[]` ("Skill X needs Y; should we run the scope planner first?"). Default: clarify, don't chain — cross-layer chaining belongs to the meta-orchestrator.
+- **Write skills:** `consumes:[]` artifacts must exist in the current run. Missing → clarify, don't chain (cross-layer chaining belongs to the meta-orchestrator).
+- **Read skills:** typically `consumes: []` (no upstream framework artifact). Instead check that required parameters are provided in the user goal (e.g. `jira/read-tickets` requires a JQL; `confluence/read-attachments` requires `page_ids[]` or `space_key`). Missing required parameters → add to `clarifications_needed[]`.
 
 ### Step 3 — Order-of-operations
 
 Sequence the dispatchable actions per target-specific ordering rules:
 
-- **Jira `create-tickets`**: epics created before stories that reference them (single skill handles the two-pass internally; no cross-skill dependency).
-- **Confluence `publish`**: when `publish_set[]` includes pages with `parent_page_title` references, parents must publish before children. The skill handles this internally when given a single `publish_set`; the planner only sequences when the operator splits across multiple calls.
-- **Cross-target chains**: `integration/jira/link-adrs` (Phase B) depends on `integration/confluence/publish` having created the ADR pages first. Encode via `dependencies[]` between the two actions.
-- **GitHub label setup before issue create**: when a project has `integration/github/sync-labels` (Phase B) + `create-issues`, sync labels first so `create-issues`' label references resolve.
+**Within-skill ordering** (single skill handles internally):
+- **Jira `create-tickets`**: epics created before stories that reference them (two-pass internal).
+- **Confluence `publish`**: parent pages before children when `publish_set[]` includes `parent_page_title` references (handled internally per call).
+
+**Cross-skill dependencies** (encoded via `dependencies[]`):
+- **GitHub label setup before issue create**: `github/sync-labels` (Phase B) before `create-issues` so label references resolve.
+- **Read-then-write chains**: when a user goal implies "read what's in Jira, then create the missing ones from our tasks", sequence `jira/read-tickets` → `jira/create-tickets` so the write skill can be parameterized with knowledge of what already exists. The planner surfaces the read manifest as `phase_context` to the write action.
+- **Read-then-read chains**: `jira/read-comments` depends on `jira/read-tickets` having produced the ticket-key list (when `ticket_keys[]` is sourced from the prior read's data file rather than passed explicitly). `confluence/read-attachments` similarly depends on `confluence/read-pages` when `page_ids[]` is sourced from the prior read.
+- **Cross-target chains**: `integration/jira/link-adrs` (Phase B) depends on `integration/confluence/publish` having created the ADR pages first.
 
 ## Planning logic — typical patterns
 
-### Full sync (most common user request)
+### Full push (most common write request)
 
 "Push everything we've produced to the configured systems":
 
-For each enabled target in `integrations_config`, find every skill in that target whose `consumes:[]` is satisfied by the current run + emit an action with the target's standard `dependencies[]`. Order by target-specific rules above.
+For each enabled target in `integrations_config`, find every write skill in that target whose `consumes:[]` is satisfied by the current run + emit an action with the target's standard `dependencies[]`. Order by target-specific rules above.
 
 Use `parameters.dry_run: true` on the first run unless the user explicitly opts in to live writes. Operator confirms in the manifest before re-running with `dry_run: false`.
 
-### Single-target push
+### Full pull (read user request)
 
-"Push to Jira":
+"Pull everything from Jira / Confluence / GitHub for this project":
 
-Filter to one target; emit the dispatchable actions for that target only. `dry_run: true` default.
+For each enabled target, emit the read actions matching the user's filter scope (e.g. "all open tickets in PROJ", "all pages in space ENG"). Reads typically run in parallel within a target (no dependency between read-issues / read-prs); cross-target reads are also independent. No `dry_run` — reads have no external side effects.
 
-### Single-skill push
+### Brownfield bootstrap (read-heavy)
 
-"Create GitHub issues":
+"Set up SpecOrigin against this existing project":
 
-One action. No dependency chain. Standard idempotency + manifest.
+Typical sequence:
+1. `<target>/read-*` actions to pull existing tickets / pages / issues into the run dir.
+2. PLAN & APPROVE — operator reviews what was pulled.
+3. Hand-off to `re/intake-triage` or `re/extract-requirements` (scope-planner dispatched separately by meta) to consume the read data as input alongside any user-uploaded source documents.
+
+### Single-target / single-skill
+
+"Read Jira tickets matching JQL X": one read action. No chain.
+"Create GitHub issues": one write action. No chain.
 
 ### Re-sync after partial-success failure
 
-When a prior run's manifest shows `failed > 0`:
+When a prior write run's manifest shows `failed > 0`:
 
-Re-emit the same actions; idempotency keys skip the successes. The `parameters.max_operations` cap is unchanged. The planner does NOT alter idempotency strategy across re-runs — that would break the contract.
+Re-emit the same actions; idempotency keys skip the successes. The planner does NOT alter the idempotency strategy across re-runs.
+
+Reads don't have a partial-success-failure pattern — re-run produces a fresh snapshot at the new read time.
 
 ## When to ask for clarification
 
@@ -92,10 +116,17 @@ Add to `clarifications_needed[]`:
 
 ## Safety defaults
 
-These defaults are baked into every action this planner emits:
+Defaults baked into every action this planner emits:
 
+**Writes:**
 - **`dry_run: true` on first invocation** — operator must explicitly flip to false in a re-run.
 - **`max_operations` cap** — inherit from each skill's SKILL.md default (typically 100–200). Operator can raise but the planner never raises automatically.
+
+**Reads:**
+- **`max_results` / `max_files` cap** — inherit from each skill's SKILL.md default. Operator can raise but the planner never raises automatically.
+- No `dry_run` (reads have no external side effects).
+
+**Both:**
 - **Manifest is canonical** — every action declares `audit_trail: required` (also enforced by the skill's frontmatter).
 - **No secret-bearing parameters** — the planner never includes tokens / passwords / API keys in `parameters{}`. Secrets are env-var-only.
 

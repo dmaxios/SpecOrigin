@@ -39,17 +39,27 @@ Mode auto-detected by client: `GITHUB_APP_ID` present → App mode; else `GITHUB
 
 ## Client contract
 
-The client exposes a minimal Octokit-style interface. Methods sibling skills are expected to call (Phase A):
+The client exposes a minimal Octokit-style interface. Methods sibling skills are expected to call:
 
+**Writes (Phase A):**
 ```
 client.issues.create({ title, body, labels, assignees, milestone })
-client.issues.list({ labels, state, per_page, page })
 client.issues.update({ issue_number, ... })
-client.labels.list({ per_page })
 client.search.issuesAndPullRequests({ q })   // for idempotency-by-source-id lookups
 ```
 
-Phase B additions (TBD): `pulls.create`, `repos.createOrUpdateFileContents`, `repos.createRelease`.
+**Reads (Phase A+):**
+```
+client.issues.list({ labels, state, milestone, assignee, since, per_page, page })  // paginated
+client.issues.listComments({ issue_number, per_page, page })                       // paginated
+client.pulls.list({ state, base, head, sort, per_page, page })                     // paginated
+client.pulls.get({ pull_number })                                                  // diff stats + merge info
+client.pulls.listReviews({ pull_number, per_page, page })
+client.pulls.listReviewComments({ pull_number, per_page, page })
+client.labels.list({ per_page })
+```
+
+Phase B additions (TBD): `pulls.create`, `repos.createOrUpdateFileContents`, `repos.createRelease`, `repos.listReleases`.
 
 ## Rate-limit handling
 
@@ -73,7 +83,8 @@ The client **never** logs the token, App private key, or installation ID. Author
 
 Pinned to GitHub REST API `2022-11-28` (the current stable version as of 2026-05-11). API version is sent in every request via `X-GitHub-Api-Version` header. When GitHub deprecates the version, the client emits a one-time warning per run.
 
-## Sibling skills (Phase A + planned)
+## Sibling skills
 
-- `create-issues/` — Phase A (live)
-- `open-prs/`, `publish-releases/`, `push-workflows/`, `sync-labels/` — Phase B/C (planned per `integration/MANIFEST.md`)
+- `create-issues/` — Phase A write (live)
+- `read-issues/`, `read-prs/` — Phase A+ reads (live)
+- `open-prs/`, `publish-releases/`, `push-workflows/`, `sync-labels/`, `read-releases/` — Phase B/C (planned per `integration/MANIFEST.md`)

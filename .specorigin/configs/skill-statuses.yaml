@@ -137,10 +137,18 @@
 "ux/render-state-diagrams":     v4 (bridge)
 "ux/emit-a11y-test-config":     v4 (bridge)
 
-# integration/ skills (Phase A keystones; per ADR-007) ---------------------
-"integration/github/create-issues":   v4 (integration)
-"integration/jira/create-tickets":    v4 (integration)
-"integration/confluence/publish":     v4 (integration)
+# integration/ skills ------------------------------------------------------
+# Phase A — write keystones (exercise 3 idempotency strategies)
+"integration/github/create-issues":      v4 (integration)
+"integration/jira/create-tickets":       v4 (integration)
+"integration/confluence/publish":        v4 (integration)
+# Phase A+ — read skills (no external writes; pull data for re/ reverse-engineering + brownfield)
+"integration/github/read-issues":        v4 (integration)
+"integration/github/read-prs":           v4 (integration)
+"integration/jira/read-tickets":         v4 (integration)
+"integration/jira/read-comments":        v4 (integration)
+"integration/confluence/read-pages":     v4 (integration)
+"integration/confluence/read-attachments": v4 (integration)
 
 # pm/ skills ---------------------------------------------------------------
 "pm/charter":                v3

@@ -26,6 +26,11 @@ profiles:
   # the baselines). SpecOrigin itself runs in a hybrid mode (milestone-driven
   # phases with rolling-wave detail inside each).
   delivery: hybrid
+  # Audience profile (solo | small-team | mid-team, or a custom profile composing
+  # the baselines). SpecOrigin's own development is currently solo-authored;
+  # flip to small-team once additional contributors join. Resolver defaults to
+  # small-team when this field is omitted.
+  audience: solo
 
 # Default fixture used by measurement/baseline/run.ts to locate ground truth.
 fixture: demo-fixture

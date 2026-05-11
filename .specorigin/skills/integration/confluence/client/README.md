@@ -27,13 +27,22 @@ Mode auto-detection mirrors the Jira client.
 
 ## Client contract
 
+**Writes:**
 ```
-client.content.get({ id?, spaceKey?, title?, expand? })       // get-by-id or get-by-title
 client.content.create({ spaceKey, type, title, parentId?, body, representation })
 client.content.update({ id, version, title, body, representation })
-client.content.search({ cql, expand? })                       // CQL search
+client.content.addLabels({ id, labels })
 client.attachment.add({ contentId, file, comment? })
-client.attachment.list({ contentId })
+```
+
+**Reads:**
+```
+client.content.get({ id?, spaceKey?, title?, expand? })         // get-by-id or get-by-title
+client.content.search({ cql, expand?, limit?, start? })         // CQL search; paginated
+client.content.getLabels({ id })
+client.content.history({ id })                                  // version history (Phase B)
+client.attachment.list({ contentId, limit?, start? })           // paginated
+client.attachment.download({ id })                              // → file stream
 client.space.get({ spaceKey })
 ```
 
@@ -41,11 +50,11 @@ client.space.get({ spaceKey })
 
 ## Storage-format conversion
 
-Confluence Cloud's page body is **storage format** — a constrained XHTML variant with embedded macros. The client provides a markdown converter:
+Confluence Cloud's page body is **storage format** — a constrained XHTML variant with embedded macros. The client provides bidirectional converters:
 
 ```
-client.format.markdownToStorage(md: string) → storage XHTML
-client.format.storageToMarkdown(xhtml: string) → markdown    // round-trip support
+client.format.markdownToStorage(md: string) → storage XHTML  // writes use this
+client.format.storageToMarkdown(xhtml: string) → markdown    // reads use this
 ```
 
 Coverage: headings (`<h1>`–`<h6>`), paragraphs, lists, code blocks (with language hints → `<ac:structured-macro ac:name="code">`), links, images, tables, basic emphasis. Advanced markdown (footnotes, math, embedded HTML beyond the supported subset) is escaped to a `<ac:macro>` warning block — caller is alerted via the manifest.
@@ -87,7 +96,8 @@ Token never logged. Authorization headers redacted from error messages.
 
 Confluence Cloud REST API v2 (stable; `/wiki/api/v2/...`). Confluence Server REST API legacy (`/rest/api/...`); client auto-detects and adapts paths.
 
-## Sibling skills (Phase A + planned)
+## Sibling skills
 
-- `publish/` — Phase A (live; generic page publisher, batched input)
-- `publish-adrs/`, `publish-architecture/`, `publish-risks/`, `publish-personas/` — Phase B/C (each composes `publish` for a specific artifact set)
+- `publish/` — Phase A write (live; generic page publisher, batched input)
+- `read-pages/`, `read-attachments/` — Phase A+ reads (live)
+- `publish-adrs/`, `publish-architecture/`, `publish-risks/`, `publish-personas/`, `read-space/` — Phase B/C

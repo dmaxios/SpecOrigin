@@ -42,16 +42,22 @@ Without this field, sibling skills fall back to encoding the source ID in the su
 
 ## Client contract
 
+**Writes:**
 ```
 client.issue.create({ project, issueType, summary, description, parentKey?, labels?, customFields? })
 client.issue.update({ key, fields })
-client.issue.get({ key, fields? })
-client.search.jql({ jql, fields?, maxResults?, startAt? })
 client.issueLink.create({ inwardIssue, outwardIssue, type })
 client.attachment.add({ issueKey, file })
 ```
 
-Phase B additions: `sprint.create`, `sprint.move`, `version.create`, `remoteLink.create` (for ADR cross-links).
+**Reads:**
+```
+client.issue.get({ key, fields? })
+client.issue.getComments({ key, maxResults?, startAt? })                  // paginated
+client.search.jql({ jql, fields?, maxResults?, startAt? })                // paginated; also used for source-id idempotency lookups
+```
+
+Phase B additions: `sprint.create`, `sprint.move`, `sprint.list` (read), `version.create`, `remoteLink.create` (for ADR cross-links).
 
 ## JQL idempotency lookup
 
@@ -76,14 +82,15 @@ Atlassian also uses **per-account concurrent-request limits**; the client caps i
 
 ## ADF (Atlassian Document Format) helpers
 
-Jira `description` and `comment.body` fields use ADF (a JSON document tree), not markdown. The client provides:
+Jira `description` and `comment.body` fields use ADF (a JSON document tree), not markdown. The client provides bidirectional converters:
 
 ```
-client.adf.fromMarkdown(md: string) → ADF JSON
+client.adf.fromMarkdown(md: string) → ADF JSON           // writes use this
+client.adf.toMarkdown(adf: ADF JSON) → string            // reads use this
 client.adf.heading, client.adf.paragraph, client.adf.codeBlock, ...
 ```
 
-Sibling skills convert their markdown brief content via `client.adf.fromMarkdown(...)` before sending. The conversion is lossy for advanced markdown (footnotes, math) — sibling skills should keep description content to standard markdown.
+`fromMarkdown` is lossy for advanced markdown (footnotes, math). `toMarkdown` is lossy for advanced ADF (panels, expand macros, embedded plugins) — those degrade to `<!-- ADF: <type> -->` markers with body preserved as inline markdown where possible. Read skills surface conversion-warning counts in their manifests.
 
 ## Secret hygiene
 
@@ -93,7 +100,8 @@ The client never logs the API token / PAT / email. Authorization headers strippe
 
 Jira Cloud REST API v3 (stable). Jira Server API v2 (the only version available there; client auto-degrades when targeting Server).
 
-## Sibling skills (Phase A + planned)
+## Sibling skills
 
-- `create-tickets/` — Phase A (live)
-- `sync-burndown/`, `push-risks/`, `link-adrs/`, `comment-test-results/` — Phase B/C
+- `create-tickets/` — Phase A write (live)
+- `read-tickets/`, `read-comments/` — Phase A+ reads (live)
+- `sync-burndown/`, `push-risks/`, `link-adrs/`, `comment-test-results/`, `read-sprints/` — Phase B/C

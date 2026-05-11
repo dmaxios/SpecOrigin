@@ -80,28 +80,37 @@ properties:
   emits_external:
     type: boolean
     description: >
-      MUST be true for integration-layer skills. Signals to build / governance
-      tooling that this skill has side effects in an external system and that
-      its outputs require secret-hygiene validation.
+      For integration-layer write skills: true (the skill creates / updates
+      external entities, requiring secret-hygiene validation). For
+      integration-layer read skills: false (the skill pulls data from the
+      external system without writing anything back). When false, idempotency
+      must be "read-only".
 
   idempotency:
     type: string
-    enum: [keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key]
+    enum: [keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key, read-only]
     description: >
-      Idempotency strategy per ADR-007 §Idempotency. Mixed strategies within
-      one skill are forbidden — pick one per skill.
+      Idempotency strategy. Write skills (emits_external: true) pick one of
+      keyed-by-source-id / keyed-by-content-hash / upsert-by-natural-key
+      and may not mix. Read skills (emits_external: false) declare
+      "read-only" — reads have no side effects so the strategy is trivial,
+      but the field is required for uniform contract.
 
   audit_trail:
     type: string
     enum: [required]
     description: >
-      Constant "required" for integration-layer skills. Signals that the
-      skill MUST emit manifest.json per ADR-007 §Outputs.
+      Constant "required" for integration-layer skills. Write skills emit
+      a manifest recording every external operation; read skills emit a
+      manifest recording every query + what came back (provenance record).
 
 # Conditional requirements per layer.
 # Spec layer (default): only name + description required.
 # Bridge layer: consumes is required.
 # Integration layer: consumes + target_system + emits_external + idempotency + audit_trail.
+# Plus: emits_external + idempotency are mutually constrained:
+#   emits_external: true   ↔  idempotency ∈ {keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key}
+#   emits_external: false  ↔  idempotency = read-only
 allOf:
   - if:
       properties:
@@ -119,7 +128,29 @@ allOf:
     then:
       required: [consumes, target_system, emits_external, idempotency, audit_trail]
       properties:
-        emits_external:
-          const: true
         audit_trail:
           const: required
+
+  - if:
+      properties:
+        layer:
+          const: integration
+        emits_external:
+          const: true
+      required: [layer, emits_external]
+    then:
+      properties:
+        idempotency:
+          enum: [keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key]
+
+  - if:
+      properties:
+        layer:
+          const: integration
+        emits_external:
+          const: false
+      required: [layer, emits_external]
+    then:
+      properties:
+        idempotency:
+          const: read-only
