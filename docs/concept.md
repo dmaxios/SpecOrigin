@@ -44,11 +44,17 @@ When a developer or designer opens `spor/runs/<run-id>/` they should be able to 
 
 Three layers, each consuming the one above:
 
-| Layer | What it produces | Status |
-| --- | --- | --- |
-| **Specification layer** (`<scope>/*` skills today) | Methodology-grounded JSON specs + summaries | ✓ Built |
-| **Bridge layer** (`<scope>/render-*`, `<scope>/emit-*` skills per ADR-006) | Real artifacts derived from specs: diagrams, code, tests, mockups | ○ Planned (Wave A + B) |
-| **Integration layer** (future skills) | Pushes artifacts into external systems — e.g. `pm/jira-push` to file tickets, `dev/github-pr` to open PRs, `ux/figma-export` to publish mockups | ○ Future |
+| Layer | What it produces | Where skills live | Planner | Status |
+| --- | --- | --- | --- | --- |
+| **Specification layer** | Methodology-grounded JSON specs + summaries | `skills/<scope>/<skill>/` (flat) with `layer: spec` in frontmatter | per-scope planner (`re.planner`, `arch.planner`, …) | ✓ Built |
+| **Bridge layer** | Real artifacts derived from specs: diagrams, code (briefs), test code (briefs), mockups | `skills/<scope>/<skill>/` (flat, same dir as spec) with `layer: bridge` in frontmatter | same per-scope planner (uses `layer:` metadata to sequence bridge after spec) | ○ Planned (ADR-006) |
+| **Integration layer** | Pushes framework artifacts into external systems — Jira, GitHub, Figma, Confluence, etc. | `skills/integration/<target-system>/<skill>/` with per-target shared helpers as siblings | new `integration.planner` (cross-scope; reads its own MANIFEST) | ○ Future (ADR-007 to be authored) |
+
+Architectural commitments locked 2026-05-11:
+
+- **Directory placement.** Spec + bridge skills share each scope's directory (flat); integration skills get a separate top-level directory organized by target system (rationale: integrations are cross-cutting, not scope-bound).
+- **Layer encoding via metadata, not directories.** A `layer:` field in each skill's frontmatter declares which layer it belongs to; tooling, planners, and humans filter by metadata, not by directory structure.
+- **Planner model.** 7 scope-planners (spec + bridge within scope) + 1 integration.planner (cross-scope) = 8 planners total. Meta-orchestrator sequences them as it does today. Scope-planners gain layer-aware sequencing (bridge after spec); integration.planner gains cross-scope artifact reasoning (which scope's artifacts to push to which target system).
 
 External-system integration (Jira, Linear, GitHub, Confluence, Figma) is **in scope as integration skills** — wrappers that consume framework artifacts and push them into the team's existing tools. It is **out of scope as replacement** — the framework does not replace those tools' core functionality.
 

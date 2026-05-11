@@ -110,9 +110,81 @@ Every bridge skill conforms to a shared shape:
 
 ### Where bridge skills live
 
-Bridge skills live **under each scope's directory**, alongside spec-layer skills. They share the scope's planner, MANIFEST slice, and governance check. Naming convention: `<verb>-<artifact>` (e.g. `render-diagrams`, `emit-code`, `scaffold-project`).
+Bridge skills live **under each scope's directory**, alongside spec-layer skills, in a **flat layout**. They share the scope's planner, MANIFEST slice, and governance check. Naming convention: `<verb>-<artifact>` (e.g. `render-diagrams`, `emit-code`, `scaffold-project`).
 
 The alternative — a separate top-level `bridges/` directory — was rejected because it would fragment the per-scope governance + planner ownership, and force the meta-orchestrator to reason about cross-tree dependencies.
+
+A second alternative — nesting bridge skills under `skills/<scope>/bridge/<skill>/` — was also rejected (decision 2026-05-11) in favor of metadata-based layer encoding (see below).
+
+### Layer encoding via metadata
+
+Each skill's frontmatter declares which layer it belongs to:
+
+```yaml
+---
+name: arch/render-diagrams
+description: Render component-set.json + data-model.json + graph.json as Mermaid diagrams.
+layer: bridge                       # spec | bridge | integration
+methodology_ref: iSAQB CPSA-F view-types; C4 model where applicable
+---
+```
+
+Valid values: `spec` (default for existing skills), `bridge`, `integration`. The build step (`build-manifest.ts`) validates that `layer:` is one of those values and that bridge skills declare which spec skills they consume. MANIFEST.md per scope groups skills by layer for human readability; planners filter by `layer:` to make sequencing decisions.
+
+Rationale for metadata over directory structure:
+- The layer is a *property* of a skill, not its location. Encoding it in frontmatter lets tooling reason about it without parsing paths.
+- File tree stays simple. New skills don't pick a directory based on a structural decision the author has to make at creation time.
+- Cross-cutting integration skills can still get a top-level home (`skills/integration/`) without splitting the per-scope structure.
+
+### Integration layer placement (forward reference)
+
+The integration layer's directory structure is **not** under any scope — it's a top-level `skills/integration/<target-system>/<skill>/` tree, with per-target shared helpers (auth, API client, rate limiting) as siblings:
+
+```
+skills/integration/
+├── jira/
+│   ├── push-tickets/
+│   ├── sync-burndown/
+│   └── client/                    ← shared auth + rate-limit helpers
+├── github/
+│   ├── open-prs/
+│   ├── emit-actions/
+│   └── client/
+├── figma/
+│   └── publish-mockups/
+└── confluence/
+    └── publish-docs/
+```
+
+Rationale: integration skills are **cross-cutting** (most consume artifacts from multiple scopes — e.g. `jira-push-tickets` consumes `pm/charter` and `dev/tasks`). A scope-prefixed location would mislead the reader. Target-system grouping captures the natural authentication + API-client sharing within each integration target.
+
+Integration skills declare which scope artifacts they consume via frontmatter:
+
+```yaml
+---
+name: integration/jira/push-tickets
+description: Push tickets to Jira derived from pm/charter + dev/tasks artifacts.
+layer: integration
+consumes: [pm/charter/charter.json, dev/decompose-tasks/tasks.json]
+target_system: jira
+---
+```
+
+Detailed integration-layer architecture (auth handling, rate limiting, target-system catalog, error recovery) is deferred to a future ADR-007.
+
+### Planner architecture under the three-layer model
+
+Locked 2026-05-11:
+
+- **7 scope-planners** (`re.planner`, `arch.planner`, `sec.planner`, `dev.planner`, `qa.planner`, `ux.planner`, `pm.planner`) handle **spec + bridge** skills within their scope. Each reads its scope's MANIFEST slice (now includes both spec and bridge skills with `layer:` metadata) and uses the metadata to sequence bridge actions after their upstream spec actions.
+- **1 integration.planner** (new) handles **all integration** skills cross-scope. Reads `skills/integration/MANIFEST.md` (organized by target system). Reasons about which scope artifacts have been produced and which integrations to dispatch for the user's goal.
+- **Meta-orchestrator** sequences planners as it does today — no structural change. It now also resolves cross-layer dependencies (spec must complete before bridge in the same scope; bridge must complete before integration consuming its output).
+
+This means:
+- 8 planners total (was 7). Modest increase.
+- Scope-planner bodies grow by ~30-50 lines each to handle the bridge-aware sequencing section.
+- `integration.planner` is a new ~150-line planner authored as part of the integration layer rollout (gated on ADR-007).
+- ADR-005 cache strategy needs no structural change: `integration.planner` gets its own Tier 2 cache entry; bridge skills participate in Tier 3 caching like every other SKILL.md.
 
 ### Subagent delegation policy
 
@@ -281,3 +353,4 @@ Ship the bridge layer as a distinct project (e.g. "OriginForge") that depends on
 - *2026-05-11* — Naming consideration section extended. Two new candidates added (SpecDev, SpecForge) plus SpecDevOrigin. Strategic-positioning framing introduced: methodology alignment (SDD movement) vs independent brand. SpecDev recommended for methodology alignment (subject to naming-conflict check); SpecForge recommended for independent brand. SpecDevOrigin explicitly not recommended.
 - *2026-05-11* — Naming decision **deferred** by author. Project keeps "SpecOrigin" for now; naming question parked.
 - *2026-05-11* — Subagent delegation policy locked: **brief-as-canonical-artifact model** adopted (Option B from `docs/concept.md`). Bridge skills that delegate to a subagent produce a `brief.md` as their canonical artifact; downstream-emitted source/test files are captured but flagged as downstream-derived. Two-part quality gate added: brief completeness + code consistency.
+- *2026-05-11* — Three-layer model directory + planner architecture locked. Spec + bridge skills share `skills/<scope>/<skill>/` flat layout with `layer:` frontmatter metadata. Integration skills get top-level `skills/integration/<target>/<skill>/` (cross-cutting; organized by target system). Planner model: 7 scope-planners cover spec + bridge per scope; 1 new `integration.planner` covers integration cross-scope (8 planners total). Detailed integration-layer architecture deferred to ADR-007.
