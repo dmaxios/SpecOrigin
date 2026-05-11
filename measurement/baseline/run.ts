@@ -24,12 +24,22 @@
  *     [--output measurement/runs/<run-id>] \
  *     [--model claude-opus-4-7] \
  *     [--repetitions 3] \
- *     [--compare-ground-truth]
+ *     [--compare-ground-truth] \
+ *     [--scopes re,arch] [--seed-from <prior-iter-dir>] \
+ *     [--dry-run]
+ *
+ * The SKILL.md system block is marked cache_control: ephemeral per ADR-005 §Cache
+ * tiers — Tier 3 (per-skill stable prefix). The runner reports both raw (cold-cache)
+ * and steady-state (warm-cache discount) billable figures so the architecture
+ * comparison gate sees production cost, not first-call cost.
+ *
+ * Use --dry-run to verify prompt assembly + seed wiring + cache_control surface
+ * without spending API tokens.
  *
  * Outputs
  *   - measurement/runs/<run-id>/baseline/iteration-N/<artifact>.json
- *   - measurement/runs/<run-id>/baseline/tokens.json — billable + per-step breakdown
- *   - On --compare-ground-truth: measurement/runs/<run-id>/baseline/comparison.json
+ *   - measurement/runs/<run-id>/baseline/tokens.json — per-iteration cache stats + raw + steady-state median
+ *   - On --compare-ground-truth: comparison results inline in tokens.json (per-iteration)
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -1218,46 +1228,119 @@ interface CallResult {
   artifacts: Array<{ filename: string; cacheKey: string; content: unknown }>;
   inputTokens: number;
   outputTokens: number;
+  cacheCreationTokens: number;
+  cacheReadTokens: number;
   durationMs: number;
 }
 
+interface CallTokens {
+  text: string;
+  inputTokens: number;
+  outputTokens: number;
+  cacheCreationTokens: number;
+  cacheReadTokens: number;
+  durationMs: number;
+}
+
+/**
+ * Roughly estimate token count for a string. Anthropic's actual tokenizer is
+ * proprietary; this is a coarse byte-based approximation used only by
+ * --dry-run mode to give the operator a ballpark before they spend tokens.
+ * Real measurement uses the API-reported usage counters.
+ */
+function estimateTokens(text: string): number {
+  // ~4 chars/token is the common rule of thumb for English + code prose.
+  return Math.ceil(text.length / 4);
+}
+
 async function callClaude(
-  client: Anthropic,
+  client: Anthropic | null,
   model: string,
   systemPrompt: string,
   userMessage: string,
-): Promise<{ text: string; inputTokens: number; outputTokens: number; durationMs: number }> {
+  dryRun: boolean,
+): Promise<CallTokens> {
+  // System block is structured as a single text content block with cache_control
+  // on it — per ADR-005, this provides Tier-3-equivalent caching for the baseline
+  // path (the SKILL.md body + SYSTEM_WRAPPER is stable across repetitions of the
+  // same skill within a 5-minute window).
+  const systemBlocks = [
+    {
+      type: "text" as const,
+      text: systemPrompt,
+      cache_control: { type: "ephemeral" as const },
+    },
+  ];
+
+  if (dryRun) {
+    return {
+      text: "",
+      inputTokens: estimateTokens(systemPrompt) + estimateTokens(userMessage),
+      outputTokens: 0,
+      cacheCreationTokens: 0,
+      cacheReadTokens: 0,
+      durationMs: 0,
+    };
+  }
+
+  if (!client) {
+    throw new Error("callClaude: client is null but dryRun is false");
+  }
   const t0 = Date.now();
   const resp = await client.messages.create({
     model,
     max_tokens: 8192,
-    system: systemPrompt,
+    system: systemBlocks,
     messages: [{ role: "user", content: userMessage }],
   });
   const durationMs = Date.now() - t0;
   const block = resp.content.find(b => b.type === "text");
   const text = block && block.type === "text" ? block.text : "";
+  const usage = resp.usage as {
+    input_tokens: number;
+    output_tokens: number;
+    cache_creation_input_tokens?: number;
+    cache_read_input_tokens?: number;
+  };
   return {
     text,
-    inputTokens: resp.usage.input_tokens,
-    outputTokens: resp.usage.output_tokens,
+    inputTokens: usage.input_tokens,
+    outputTokens: usage.output_tokens,
+    cacheCreationTokens: usage.cache_creation_input_tokens ?? 0,
+    cacheReadTokens: usage.cache_read_input_tokens ?? 0,
     durationMs,
   };
 }
 
 async function runStep(
-  client: Anthropic,
+  client: Anthropic | null,
   model: string,
   step: PipelineStep,
   ctx: PipelineContext,
+  dryRun: boolean,
 ): Promise<CallResult> {
   const skillContent = loadSkill(step.skill);
   const systemPrompt = SYSTEM_WRAPPER + skillContent;
   const userMessage = step.buildUserMessage(ctx);
 
+  if (dryRun) {
+    // Skip the LLM round; return placeholder artifacts that downstream steps
+    // won't actually consume (the run aborts after the dry-run report).
+    const result = await callClaude(client, model, systemPrompt, userMessage, true);
+    const resolved = step.outputs.map(o => resolveOutput(step.scope, o));
+    return {
+      artifacts: resolved.map(o => ({ ...o, content: { _dry_run: true } })),
+      inputTokens: result.inputTokens,
+      outputTokens: result.outputTokens,
+      cacheCreationTokens: 0,
+      cacheReadTokens: 0,
+      durationMs: 0,
+    };
+  }
+
   let lastError: Error | undefined;
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const result = await callClaude(client, model, systemPrompt, userMessage);
+    const result = await callClaude(client, model, systemPrompt, userMessage, false);
     try {
       const parsed = extractJSON(result.text);
       const resolved = step.outputs.map(o => resolveOutput(step.scope, o));
@@ -1283,6 +1366,8 @@ async function runStep(
         artifacts,
         inputTokens: result.inputTokens,
         outputTokens: result.outputTokens,
+        cacheCreationTokens: result.cacheCreationTokens,
+        cacheReadTokens: result.cacheReadTokens,
         durationMs: result.durationMs,
       };
     } catch (err) {
@@ -1675,6 +1760,10 @@ interface Args {
   scopes: Scope[] | null;
   /** Path to a previous iteration directory (nested layout) used to seed upstream artifacts. */
   seedFrom: string | null;
+  /** When true: skip the LLM round-trip and emit a wiring-only report (no API spend).
+   * Use to verify cache_control breakpoints, prompt assembly, and seed wiring before
+   * authorizing a billable run. */
+  dryRun: boolean;
 }
 
 const ALL_SCOPES: readonly Scope[] = ["re", "arch", "sec", "dev", "qa", "ux", "pm"];
@@ -1690,6 +1779,7 @@ function parseArguments(): Args {
       "compare-ground-truth": { type: "boolean", default: false },
       scopes: { type: "string" },
       "seed-from": { type: "string" },
+      "dry-run": { type: "boolean", default: false },
     },
   });
   const stamp = new Date()
@@ -1715,14 +1805,15 @@ function parseArguments(): Args {
     compareGroundTruth: Boolean(values["compare-ground-truth"]),
     scopes,
     seedFrom: values["seed-from"] ? resolve(values["seed-from"]) : null,
+    dryRun: Boolean(values["dry-run"]),
   };
 }
 
 async function main(): Promise<number> {
   const args = parseArguments();
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    process.stderr.write("ERROR: ANTHROPIC_API_KEY not set.\n");
+  if (!args.dryRun && !process.env.ANTHROPIC_API_KEY) {
+    process.stderr.write("ERROR: ANTHROPIC_API_KEY not set. (Tip: --dry-run skips the API and reports estimated tokens.)\n");
     return 2;
   }
   if (!existsSync(args.fixture)) {
@@ -1730,7 +1821,7 @@ async function main(): Promise<number> {
     return 2;
   }
 
-  const client = new Anthropic();
+  const client: Anthropic | null = args.dryRun ? null : new Anthropic();
   const baselineDir = join(args.output, "baseline");
   mkdirSync(baselineDir, { recursive: true });
 
@@ -1760,14 +1851,40 @@ async function main(): Promise<number> {
         ? `  scopes: ${requestedScopes.join(",")} (${stepsToRun.length}/${PIPELINE.length} steps)\n` +
           `  seed: ${args.seedFrom ?? "ground truth"}\n`
         : `  scopes: all (${PIPELINE.length} steps)\n`) +
+      (args.dryRun ? `  MODE: --dry-run (no API calls; token counts are coarse estimates)\n` : ``) +
       `\n`,
   );
 
+  // Per-step + per-iteration cache token stats. Per ADR-005 §Measurement: a steady-state
+  // billable figure must be reported alongside the raw (cold-cache) figure so the
+  // architecture comparison reflects real production cost, not first-call cost.
+  interface StepStats {
+    name: string;
+    inputTokens: number;
+    outputTokens: number;
+    cacheCreationTokens: number;
+    cacheReadTokens: number;
+    durationMs: number;
+  }
+  interface IterationTotals {
+    inputTokens: number;
+    outputTokens: number;
+    cacheCreationTokens: number;
+    cacheReadTokens: number;
+    /** Raw billable: inputTokens + outputTokens (no cache discount). */
+    billable: number;
+    /** Steady-state billable: inputTokens + outputTokens, where cache_read counts at 10% (Anthropic's quoted
+     *  cached-read rate vs. uncached input). cache_creation counts at 125% (one-shot write surcharge),
+     *  but in steady state (iteration ≥ 2) the same skill body is read, not re-created. We track both
+     *  raw and steady-state and let the analysis step pick. */
+    billableSteadyState: number;
+    durationMs: number;
+  }
   const iterations: {
     iteration: number;
     runId: string;
-    steps: { name: string; inputTokens: number; outputTokens: number; durationMs: number }[];
-    totals: { inputTokens: number; outputTokens: number; billable: number; durationMs: number };
+    steps: StepStats[];
+    totals: IterationTotals;
     comparison?: ReturnType<typeof compareGroundTruth>;
   }[] = [];
 
@@ -1777,9 +1894,11 @@ async function main(): Promise<number> {
     mkdirSync(iterationDir, { recursive: true });
 
     const ctx: PipelineContext = { runId, fixtureDir: args.fixture, iterationDir, artifacts: {} };
-    const steps: { name: string; inputTokens: number; outputTokens: number; durationMs: number }[] = [];
+    const steps: StepStats[] = [];
     let totalIn = 0;
     let totalOut = 0;
+    let totalCacheCreation = 0;
+    let totalCacheRead = 0;
     let totalDuration = 0;
 
     process.stderr.write(`iteration ${i}/${args.repetitions} (run-id: ${runId})\n`);
@@ -1801,7 +1920,7 @@ async function main(): Promise<number> {
       // output layout (e.g. spor/runs/<run-id>/qa/acceptance-criteria/coverage.json).
       const skillDir = join(iterationDir, step.scope, skillBasename(step.skill));
       mkdirSync(skillDir, { recursive: true });
-      const result = await runStep(client, args.model, step, ctx);
+      const result = await runStep(client, args.model, step, ctx, args.dryRun);
       for (const { filename, cacheKey, content } of result.artifacts) {
         writeFileSync(join(skillDir, filename), JSON.stringify(content, null, 2) + "\n");
         ctx.artifacts[cacheKey] = content;
@@ -1810,20 +1929,34 @@ async function main(): Promise<number> {
         name: step.name,
         inputTokens: result.inputTokens,
         outputTokens: result.outputTokens,
+        cacheCreationTokens: result.cacheCreationTokens,
+        cacheReadTokens: result.cacheReadTokens,
         durationMs: result.durationMs,
       });
       totalIn += result.inputTokens;
       totalOut += result.outputTokens;
+      totalCacheCreation += result.cacheCreationTokens;
+      totalCacheRead += result.cacheReadTokens;
       totalDuration += result.durationMs;
       process.stderr.write(
-        `     in=${result.inputTokens} out=${result.outputTokens} ${(result.durationMs / 1000).toFixed(1)}s\n`,
+        `     in=${result.inputTokens} out=${result.outputTokens}` +
+          ` cache_create=${result.cacheCreationTokens} cache_read=${result.cacheReadTokens}` +
+          ` ${(result.durationMs / 1000).toFixed(1)}s\n`,
       );
     }
 
-    const totals = {
+    // Steady-state billable: cache reads cost 10% of normal input tokens (Anthropic published rate).
+    // cache_creation is a one-time per-window write surcharge (125% of input cost); in steady state
+    // (warm cache across iterations within the 5-min TTL) it goes to ~0.
+    const steadyStateBillable =
+      totalIn + totalOut + Math.round(totalCacheRead * 0.1) + Math.round(totalCacheCreation * 1.25);
+    const totals: IterationTotals = {
       inputTokens: totalIn,
       outputTokens: totalOut,
-      billable: totalIn + totalOut,
+      cacheCreationTokens: totalCacheCreation,
+      cacheReadTokens: totalCacheRead,
+      billable: totalIn + totalOut + totalCacheCreation + totalCacheRead,
+      billableSteadyState: steadyStateBillable,
       durationMs: totalDuration,
     };
     let comparison: ReturnType<typeof compareGroundTruth> | undefined;
@@ -1840,27 +1973,68 @@ async function main(): Promise<number> {
 
     iterations.push({ iteration: i, runId, steps, totals, comparison });
     process.stderr.write(
-      `  total: in=${totals.inputTokens} out=${totals.outputTokens} billable=${totals.billable} ${(totals.durationMs / 1000).toFixed(1)}s\n\n`,
+      `  total: in=${totals.inputTokens} out=${totals.outputTokens}` +
+        ` cache_create=${totals.cacheCreationTokens} cache_read=${totals.cacheReadTokens}` +
+        ` billable_raw=${totals.billable} billable_steady=${totals.billableSteadyState}` +
+        ` ${(totals.durationMs / 1000).toFixed(1)}s\n\n`,
     );
   }
 
-  // Summary
-  const billables = iterations.map(it => it.totals.billable).sort((a, b) => a - b);
-  const median = billables[Math.floor(billables.length / 2)];
+  // Summary — report both raw and steady-state medians. Steady-state is the figure
+  // the architecture-comparison gate should use (per ADR-005), since both the baseline
+  // and the SpecOrigin path operate under the same cache_control wiring once cache is warm.
+  const billablesRaw = iterations.map(it => it.totals.billable).sort((a, b) => a - b);
+  const billablesSteady = iterations.map(it => it.totals.billableSteadyState).sort((a, b) => a - b);
+  const median = billablesRaw[Math.floor(billablesRaw.length / 2)];
+  const medianSteady = billablesSteady[Math.floor(billablesSteady.length / 2)];
+
+  // Aggregate cache stats across all iterations + steps for the headline cache report.
+  let allIn = 0;
+  let allOut = 0;
+  let allCreate = 0;
+  let allRead = 0;
+  for (const it of iterations) {
+    allIn += it.totals.inputTokens;
+    allOut += it.totals.outputTokens;
+    allCreate += it.totals.cacheCreationTokens;
+    allRead += it.totals.cacheReadTokens;
+  }
+  const cacheableSurface = allCreate + allRead;
+  const cacheHitRate = cacheableSurface > 0 ? allRead / cacheableSurface : 0;
+
   const summary = {
     model: args.model,
     fixture: args.fixture,
     repetitions: args.repetitions,
+    dry_run: args.dryRun,
     iterations,
     median_billable: median,
+    median_billable_steady_state: medianSteady,
+    cache_stats: {
+      total_input_tokens: allIn,
+      total_output_tokens: allOut,
+      total_cache_creation_tokens: allCreate,
+      total_cache_read_tokens: allRead,
+      cache_hit_rate: Number(cacheHitRate.toFixed(4)),
+      note: "cache_hit_rate = cache_read / (cache_read + cache_creation); 1.0 = perfectly warm, 0 = always cold.",
+    },
     notes: [
-      "Median across iterations is the headline figure per Phase 1 measurement methodology.",
+      "median_billable is the cold-cache (raw) figure — input + output + cache_creation + cache_read tokens summed.",
+      "median_billable_steady_state discounts cache reads to 10% and surcharges cache creation to 125% per Anthropic's published rates; use this for the architecture comparison gate (ADR-005 §Measurement).",
       "Compare against the SpecOrigin path's median to compute % savings (per docs/design/MEASUREMENT.md).",
-      "This baseline does not use prompt caching; the SpecOrigin path running through Claude Code may receive cache benefits — the comparison is conservative against SpecOrigin (i.e. SpecOrigin should win by an even larger margin in practice).",
+      "Per ADR-005: this baseline uses Tier-3-equivalent cache_control on the SKILL.md system block, so warm-cache iterations within the 5-min TTL benefit from cache reads on repeated skills.",
+      args.dryRun
+        ? "DRY-RUN MODE: token counts are coarse char/4 estimates, not real API usage. Do not use these figures for gate comparison."
+        : "Tokens are API-reported usage counters (input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens).",
     ],
   };
   writeFileSync(join(baselineDir, "tokens.json"), JSON.stringify(summary, null, 2) + "\n");
-  process.stderr.write(`tokens.json written.\nmedian billable = ${median}\n`);
+  process.stderr.write(
+    `tokens.json written.\n` +
+      `median billable (raw)          = ${median}\n` +
+      `median billable (steady state) = ${medianSteady}\n` +
+      `cache hit rate                 = ${(cacheHitRate * 100).toFixed(1)}% (${allRead} read / ${allCreate} created)\n`,
+  );
 
   return 0;
 }

@@ -45,6 +45,7 @@ Flags:
 | `--compare-ground-truth`  | off                                    | After each iteration, run light comparison against ground truth and emit `comparison.json`. |
 | `--scopes <list>`         | all                                    | Comma-separated subset (e.g. `qa,ux`). Steps from the listed scopes run; everything else is upstream. |
 | `--seed-from <iter-dir>`  | ground truth                           | When `--scopes` is set: load upstream artifacts from a prior iteration directory (nested SKILL.md layout). Defaults to ground truth at `tests/fixtures/expected/`. |
+| `--dry-run`               | off                                    | Build all prompts + emit token *estimates* (char/4 heuristic) without calling the API. Use to verify cache wiring + seed paths + prompt assembly before authorizing a billable run. Skips `ANTHROPIC_API_KEY` check; emits placeholder artifacts. |
 
 ### Per-scope semantics
 
@@ -127,13 +128,23 @@ The same path scheme is used by the meta runtime (`spor/runs/<run-id>/...`) and 
 
 ## Token accounting
 
-Per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md):
+Per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md) and [`docs/decisions/ADR-005-prompt-cache-strategy.md`](../../docs/decisions/ADR-005-prompt-cache-strategy.md):
 
-- **Billable** = `input_tokens + output_tokens` summed across all steps in one iteration.
-- **Headline figure** = median billable across the 3 iterations.
+- **Raw billable** = `input_tokens + output_tokens + cache_creation_input_tokens + cache_read_input_tokens` summed across all steps in one iteration. This is the cold-cache figure.
+- **Steady-state billable** = `input_tokens + output_tokens + 0.10 × cache_read_input_tokens + 1.25 × cache_creation_input_tokens`, applying Anthropic's published rates. This reflects production cost after the first call to each skill warms the cache.
+- **Headline figure** = median *steady-state* billable across the 3 iterations.
 - **Comparison metric** = `(baseline_median - specorigin_median) / baseline_median`. Phase 1 gate: `≥ 0.30`.
 
-This baseline does **not** use prompt caching. The SpecOrigin path running through Claude Code may benefit from cache hits across the meta + planner + skill prompts; the comparison is therefore *conservative against SpecOrigin* — the architecture should win by an even larger margin in practice than the unchecked numbers show.
+### Cache instrumentation
+
+Each step calls the API with the SKILL.md system prompt marked `cache_control: { type: "ephemeral" }`. This provides **Tier-3-equivalent caching** per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md) — the SKILL.md body is the longest stable prefix in the baseline path. With three iterations within the 5-minute TTL, the second and third iteration should report `cache_read_input_tokens > 0` and `cache_creation_input_tokens` close to 0 for each skill.
+
+`tokens.json` includes:
+- `iterations[].steps[].cacheCreationTokens` + `cacheReadTokens` — per-step API-reported counters.
+- `iterations[].totals.cacheCreationTokens` + `cacheReadTokens` — per-iteration aggregate.
+- `cache_stats.cache_hit_rate` = `cache_read / (cache_read + cache_creation)`. Expect ~0.66 with 3 iterations (1 cold + 2 warm) on a well-cached run.
+
+Use `--dry-run` first to verify the prompt assembly and seed wiring without spending tokens. The dry-run does not exercise cache_control (no API call), but confirms that all SKILL.md system prompts load and all upstream seeds resolve before a billable run is authorized.
 
 ## Quality regression check
 
@@ -178,7 +189,8 @@ When `--scopes` filters the run, the comparator silently skips checks for artifa
 ## Limitations
 
 - Runs are non-deterministic (LLM stochasticity). Three repetitions, median figure.
-- No prompt caching; baseline is conservatively expensive. See note above.
+- Prompt caching is wired at Tier-3 (per-skill SKILL.md). The cache hit rate is reported in `tokens.json` so the steady-state vs. raw figures can be inspected. A cold-cache run (first iteration) is necessarily higher than the steady-state estimate.
 - `<scope>/clarification-handler` skipped (interactive). Both paths skip it on this fixture.
 - The comparison harness is *light* — full tolerance per [`MEASUREMENT.md`](../../docs/design/MEASUREMENT.md) is broader; the in-runner check is the structural floor only.
 - A full 49-step run is roughly 5× the original re/-only run in token cost. Use `--scopes` for iterative work on a single scope.
+- `--dry-run` token figures are coarse `length / 4` estimates and intentionally do not match the API's tokenizer. Use them only for wiring verification, never for gate comparison.
