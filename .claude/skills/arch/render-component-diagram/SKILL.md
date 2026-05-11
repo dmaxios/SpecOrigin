@@ -25,7 +25,7 @@ Do **not** use this skill to make architectural decisions. If the diagram sugges
 - `parameters.run_id` — active run id.
 - `parameters.style` (optional) — `flowchart | c4` (default: `flowchart`). The `c4` style uses Mermaid's C4Component syntax; the `flowchart` style is broadly compatible and is the default since not every Mermaid renderer supports C4 yet.
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Skill Execution
 

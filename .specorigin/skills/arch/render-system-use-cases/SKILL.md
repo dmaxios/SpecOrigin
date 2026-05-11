@@ -29,7 +29,7 @@ Position: after `arch/system-use-cases` has produced `system-use-cases.json`. Of
 - `parameters.suc_id` (optional) — render only this SUC. Default: render all.
 - `parameters.format` (optional) — `mermaid-only | html-only | both`. Default `both`.
 
-**Path discipline.** Read only the paths explicitly listed above.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

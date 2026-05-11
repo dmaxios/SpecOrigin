@@ -14,7 +14,7 @@
 | P0 (block CI / shipping) | 0 | 0 | 1 |
 | P1 (correctness + validation) | 2 | 0 | 3 |
 | P2 (usability + onboarding) | 0 | 0 | 4 |
-| P3 (editorial + consolidation) | 2 | 0 | 2 |
+| P3 (editorial + consolidation) | 1 | 0 | 3 |
 
 `P0.1` (CI red on `integration.planner.md`) was fixed in `cfda393` before this plan was authored. No remaining P0s.
 
@@ -107,7 +107,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Output:** `templates/_shared/` directory with the canonical blocks; `build.ts` (or a new build step) include-expands them on `npm run build`. SKILL.md sources keep only an include directive.
 - **Acceptance:** editing a `_shared/` block once propagates to every skill that includes it on next build.
 - **Effort:** M (1–2 days). Affects 120 files mechanically.
-- **Status:** open.
+- **Status:** DONE — `templates/_shared/path-discipline.md` authored. `build.ts` extended with `expandIncludes()` honoring `<!-- include: _shared/<name>.md -->` directives; runtime artifacts (`.claude/skills/`, `.github/skills/`) carry the full expanded text. 72 SKILL.md files swept (61 exact-match + 10 short variants + 1 intermediate-length); all now reference the canonical block via include directive. Source-of-truth count for path-discipline collapsed from 72 to 1. Audit on the other candidates: profile-sensitivity is only 2 instances (not worth factoring); methodology-pointer is per-skill content (not a shared block). Missing-template failure is loud (build throws). Propagation acceptance verified: edit + build → 72 runtime files updated; revert + build → 72 runtime files restored.
 
 #### P3.3 Consolidate 7× `governance-check` + 7× `clarification-handler`
 - **Why:** 14 near-duplicate SKILL.md files; each pair structurally identical to its siblings.
@@ -144,3 +144,4 @@ Carried from v2 §8 + prior session decisions; tracked but not picked up here:
 - 2026-05-12 — Phase 1 measurement run scaffolded under `measurement/runs/20260511-202843-phase1-maxpro/` (gitignored). MAXPRO-RUNBOOK path-drift fixed (orchestrators/meta.md → meta/meta-orchestrator.md). Operator deferred the run itself to 2026-05-13.
 - 2026-05-12 — P2.2 + P3.1 + P2.4 landed (ADR editorial bundle). ADR-006 now opens with the brief-as-canonical-artifact contract as a first-screen heading + has §Naming-consideration excised. `docs/decisions/PROMOTION.md` authored — five gate types tabulated; current ADR statuses audited and recorded.
 - 2026-05-12 — P1.4 + P3.4 landed. New CI gate `test:integration-safety-defaults` pins the 5 meta-enforced safety defaults + the chain-budget doctrine. `integration/planner` gained §Chain budget; meta-orchestrator §Integration-layer dispatch gained **Chain-budget enforcement** paragraph; specorigin.yaml gained `integration.max_targets_per_round: 3` + `integration.max_actions_per_round: 12`.
+- 2026-05-12 — P3.2 landed. `templates/_shared/path-discipline.md` is now the single source for the path-discipline block; `build.ts` expands `<!-- include: _shared/<name>.md -->` directives during the canonical → runtime transform. 72 SKILL.md files swept (3 inline-variant texts unified onto the canonical version in the process). Drift surface for path-discipline collapsed from 72 to 1; pattern extensible to any future shared block.

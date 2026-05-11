@@ -30,7 +30,7 @@ Do **not** use this skill to make journey-design decisions. If a rendered journe
 - `parameters.run_id` — active run id.
 - `parameters.format` (optional) — `mermaid-only | html-only | both`. Default `both`. Mermaid is sufficient for quick review; HTML adds richer annotation.
 
-**Path discipline.** Read only the paths explicitly listed above.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

@@ -28,7 +28,7 @@ Do **not** use this skill to make IA decisions. If the rendered tree reveals org
 - `parameters.run_id` — active run id.
 - `parameters.depth_limit` (optional) — maximum depth to render. Default `5`. Trees deeper than this are truncated with a "..." node and a flag in the manifest.
 
-**Path discipline.** Read only the paths explicitly listed above.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

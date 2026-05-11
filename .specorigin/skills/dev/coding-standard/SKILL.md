@@ -20,7 +20,7 @@ Do **not** use this skill to author build/CI configs (separate concern) or to en
 - `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the meta-orchestrator's profile-resolution bootstrap). Profile defaults populate language(s), formatter, linter, severity overrides, and cross-language fields when not explicitly provided.
 - `parameters.industry_profile_path` (optional) — path to an industry profile. Influences severity overrides only when an industry profile asserts coding-standard-relevant principles (e.g. medical-device coding-rule strictness).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

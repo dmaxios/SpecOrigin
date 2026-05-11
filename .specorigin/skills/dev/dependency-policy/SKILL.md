@@ -20,7 +20,7 @@ Do **not** use this skill to scan for vulnerabilities — that's `sec/sca-wrappe
 - `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the meta-orchestrator's profile-resolution bootstrap). Profile defaults populate package manager, pinning rules, license posture, and CVE thresholds when not explicitly provided.
 - `parameters.industry_profile_path` (optional) — path to an industry profile. Influences license posture (e.g. medical / defense profiles tighten denied-list) and CVE-handling SLAs.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

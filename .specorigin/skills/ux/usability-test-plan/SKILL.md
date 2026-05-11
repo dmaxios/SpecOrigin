@@ -20,7 +20,7 @@ Do **not** use this skill to actually conduct tests (operational), to write mode
 - `parameters.acceptance_criteria_path` (optional) — `qa/acceptance-criteria` to coordinate with `qa/test-plan`.
 - `parameters.test_artifact` — what's being tested: `wireframe | clickdummy | staging | production`. Determines participant tooling + task realism.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

@@ -19,7 +19,7 @@ Do **not** use this skill to author specific screen layouts — IA is *structura
 - `parameters.journey_maps_path` (optional) — `JourneyMaps` informs which content types are accessed in which sequence.
 - `parameters.requirements_path` (optional) — `RequirementsSet` for entity-driven content modeling.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

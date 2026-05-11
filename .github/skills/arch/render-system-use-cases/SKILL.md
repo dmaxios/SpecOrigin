@@ -28,7 +28,7 @@ Position: after `arch/system-use-cases` has produced `system-use-cases.json`. Of
 - `parameters.suc_id` (optional) — render only this SUC. Default: render all.
 - `parameters.format` (optional) — `mermaid-only | html-only | both`. Default `both`.
 
-**Path discipline.** Read only the paths explicitly listed above.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Skill Execution
 

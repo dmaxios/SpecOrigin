@@ -26,7 +26,7 @@ Do **not** use this skill to make data-model decisions. If the diagram reveals m
   - `attributes-key-only` *(default)* — only PK/FK attributes on each entity. Most diagrams for 10–30 entities should use this.
   - `entities-only` — entity boxes + relationships only, no attributes shown. Best for executive-overview diagrams or models > 30 entities.
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Skill Execution
 

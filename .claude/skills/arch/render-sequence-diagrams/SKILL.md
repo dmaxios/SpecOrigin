@@ -33,7 +33,7 @@ Do **not** use this skill to design integration semantics. If the diagram reveal
   - `with-failures` *(default)* — adds timeout / retry / circuit-breaker / failure paths
   - `full` — adds compensation, replay-protection, full vendor-specific notes
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Skill Execution
 

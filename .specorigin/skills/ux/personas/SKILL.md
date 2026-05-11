@@ -18,7 +18,7 @@ Do **not** use this skill to invent demographic profiles ("Sarah, age 34, mother
 - `parameters.bucs_path` — `BUCSet`. BUC primary actors are the persona scaffolding.
 - `parameters.requirements_path` (optional) — `RequirementsSet`. Cross-referenced for actor-specific constraints.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

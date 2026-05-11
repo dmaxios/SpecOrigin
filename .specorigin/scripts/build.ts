@@ -129,7 +129,7 @@ function mapTools(
   return tools.map(t => vocab[t]?.[runtime] ?? t);
 }
 
-function transformCommand(art: Artifact, cfg: BuildConfig): OutputFile[] {
+function transformCommand(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
   const fm = { ...art.frontmatter };
   const name = (fm.name as string | undefined) ?? art.relPath.split(sep).pop()!.replace(/\.md$/, "");
   const description = (fm.description as string | undefined) ?? "";
@@ -230,20 +230,46 @@ function transformAgent(
   return outputs;
 }
 
-function transformMeta(art: Artifact, cfg: BuildConfig): OutputFile[] {
+function transformMeta(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
   return transformAgent(art, cfg, "meta");
 }
 
-function transformPlanner(art: Artifact, cfg: BuildConfig): OutputFile[] {
+function transformPlanner(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
   return transformAgent(art, cfg, "planner");
 }
 
-function transformSkill(art: Artifact, cfg: BuildConfig): OutputFile[] {
+/**
+ * Expand `<!-- include: _shared/<name>.md -->` directives by inlining the
+ * referenced template's content. Templates live at repo-root/templates/.
+ * Missing template → throw (loud failure beats silent passthrough).
+ */
+const INCLUDE_DIRECTIVE = /<!-- include: (_shared\/[a-z0-9_-]+\.md) -->/g;
+const includeCache = new Map<string, string>();
+
+function expandIncludes(body: string, repoRoot: string): string {
+  return body.replace(INCLUDE_DIRECTIVE, (_match, relPath: string) => {
+    let cached = includeCache.get(relPath);
+    if (cached === undefined) {
+      const abs = join(repoRoot, "templates", relPath);
+      if (!existsSync(abs)) {
+        throw new Error(`include directive references missing template: templates/${relPath}`);
+      }
+      cached = readFileSync(abs, "utf-8").trimEnd();
+      includeCache.set(relPath, cached);
+    }
+    return cached;
+  });
+}
+
+function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
   // Skills are runtime-neutral per ADR-001 §Roles-and-contracts. Mirror the
   // canonical SKILL.md to both runtime trees with no frontmatter rewrite.
   // Path: .specorigin/skills/<scope>/<name>/SKILL.md →
   //       <runtime-root>/skills/<scope>/<name>/SKILL.md
-  const original = renderFrontmatter(art.frontmatter, art.body);
+  // Include directives are expanded against templates/_shared/ — runtime
+  // artifacts contain the full expanded text, no include syntax.
+  const expandedBody = expandIncludes(art.body, repoRoot);
+  const original = renderFrontmatter(art.frontmatter, expandedBody);
   // art.relPath looks like "skills/re/extract-requirements/SKILL.md".
   // Drop the leading "skills/" since the runtime path config provides the dest dir.
   const skillSubpath = art.relPath.split(sep).slice(1).join(sep); // "re/extract-requirements/SKILL.md"
@@ -261,7 +287,8 @@ function transformSkill(art: Artifact, cfg: BuildConfig): OutputFile[] {
   ];
 }
 
-const TRANSFORMS: Record<ArtifactKind, (art: Artifact, cfg: BuildConfig) => OutputFile[]> = {
+type TransformFn = (art: Artifact, cfg: BuildConfig, repoRoot: string) => OutputFile[];
+const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
   command: transformCommand,
   meta: transformMeta,
   planner: transformPlanner,
@@ -337,7 +364,7 @@ async function main(argv: string[]): Promise<number> {
       if (values.verbose) process.stderr.write(`  skip (unknown kind): ${art.relPath}\n`);
       continue;
     }
-    for (const out of transform(art, cfg)) {
+    for (const out of transform(art, cfg, repoRoot)) {
       if (emit(out, repoRoot, values.check, values.verbose)) changedAny = true;
       emitted += 1;
     }

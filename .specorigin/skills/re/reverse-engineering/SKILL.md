@@ -27,7 +27,7 @@ This skill performs **reverse engineering** (BABOK v3 §10.31), not testing or s
 - `parameters.scope_filter` (optional) — list of glob patterns (`**/*.java`, `src/api/**`) to narrow the analysis. Default: scan everything under `source_code_path`.
 - `parameters.depth` (optional, default `standard`) — `light | standard | deep`. Controls per-file LLM analysis time vs. coverage; see §Methodology.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

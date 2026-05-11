@@ -18,7 +18,7 @@ Do **not** use this skill to author CODEOWNERS or PR templates directly — thos
 - `parameters.quality_attributes_path` (optional) — `arch/quality.json`. High `security_envelope` weight ⇒ stricter review.
 - `parameters.team_size` (optional) — `solo | small (2-5) | mid (6-15) | large (16+)`. Default `small`. Influences mandatory-reviewer counts.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

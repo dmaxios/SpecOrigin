@@ -24,7 +24,7 @@ Do **not** use this skill to:
 - `parameters.bucs_path` — `BUCSet`. Wireframes anchor on BUC primary flows.
 - `parameters.scope[]` (optional) — list of IA entry points to wireframe. Default: all primary-nav entries + any IA entry points referenced by `must`-priority BUC primary flows.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

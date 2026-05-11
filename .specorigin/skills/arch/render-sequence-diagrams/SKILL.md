@@ -34,7 +34,7 @@ Do **not** use this skill to design integration semantics. If the diagram reveal
   - `with-failures` *(default)* — adds timeout / retry / circuit-breaker / failure paths
   - `full` — adds compensation, replay-protection, full vendor-specific notes
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

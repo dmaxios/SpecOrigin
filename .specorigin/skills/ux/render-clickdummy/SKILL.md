@@ -35,7 +35,7 @@ Do **not** use this skill to design click paths. If the rendered clickdummy reve
   - `css` — CSS transitions (fade / slide) per the spec's declared transition type
   - `full` — CSS transitions + progress spinners for `progress-spinner-then-page` transitions
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

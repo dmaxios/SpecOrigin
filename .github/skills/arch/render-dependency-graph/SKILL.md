@@ -28,7 +28,7 @@ Do **not** use this skill to make architecture decisions. If the rendered graph 
 - `parameters.run_id` — active run id.
 - `parameters.layout` (optional) — `TB | LR | TD | BT`. Default `TB` (top-to-bottom). Use `LR` (left-to-right) for wide, shallow graphs; `TB` for deep, hierarchical graphs.
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Skill Execution
 

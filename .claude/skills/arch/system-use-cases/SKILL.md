@@ -27,7 +27,7 @@ Do **not** use this skill to:
 - `parameters.data_model_path` — `DataModel` (from `arch/data-architecture`).
 - `parameters.scope[]` (optional) — BUC ids or names to derive SUCs for. Default: all primary BUC flows + critical alternative flows.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Skill Execution
 

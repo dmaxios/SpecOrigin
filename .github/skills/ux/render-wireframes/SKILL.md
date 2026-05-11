@@ -32,7 +32,7 @@ Do **not** use this skill to make wireframe-design decisions. If the rendered pa
   - `sketch` — slightly more illustrative; rounded corners, dashed borders, sketch-style typography
   - `typed-skeleton` — uses real HTML5 form fields / buttons / lists for action regions (closest to a real page)
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Skill Execution
 

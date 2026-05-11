@@ -23,7 +23,7 @@ This skill is the **triage** step; it does **not** extract requirements. Routing
 - `parameters.sources[]` — list of source paths (under `spor/sources/re/` or another mounted source root). At least one required.
 - `parameters.readiness_thresholds` (optional) — override the default readiness bands. Phase 1 default: defined in §Methodology below.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

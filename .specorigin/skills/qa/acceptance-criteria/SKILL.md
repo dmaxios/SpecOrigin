@@ -18,7 +18,7 @@ Do **not** use this skill on requirements that lack BUCs — the BUC's primary +
 - `parameters.requirements_path` — `RequirementsSet`. Used to cross-reference acceptance criteria back to underlying requirements.
 - `parameters.fitness_specs_path` (optional) — non-functional acceptance is anchored on fitness functions.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

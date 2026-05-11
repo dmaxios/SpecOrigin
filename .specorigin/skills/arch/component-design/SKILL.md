@@ -18,7 +18,7 @@ Do **not** use this skill to refine an existing component set — that path is `
 - `parameters.run_id` — active run id.
 - `parameters.target_granularity` (optional) — `coarse | medium | fine`. Default `medium`. Coarse = ≤ 5 components for a 15–30-requirement set; fine = up to ~12. Anchors the skill against over-decomposition.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

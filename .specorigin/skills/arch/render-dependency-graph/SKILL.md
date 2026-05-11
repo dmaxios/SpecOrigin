@@ -29,7 +29,7 @@ Do **not** use this skill to make architecture decisions. If the rendered graph 
 - `parameters.run_id` — active run id.
 - `parameters.layout` (optional) — `TB | LR | TD | BT`. Default `TB` (top-to-bottom). Use `LR` (left-to-right) for wide, shallow graphs; `TB` for deep, hierarchical graphs.
 
-**Path discipline.** Read only the paths explicitly listed above. Do not browse the filesystem.
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 
