@@ -87,6 +87,9 @@
 "dev/emit-worker":            v4 (bridge)
 "dev/emit-state":             v4 (bridge)
 "dev/emit-lib":               v4 (bridge)
+"dev/emit-lint-config":         v4 (bridge)
+"dev/emit-dependency-config":   v4 (bridge)
+"dev/emit-observability-config": v4 (bridge)
 
 # qa/ skills ---------------------------------------------------------------
 "qa/test-plan":             v2
