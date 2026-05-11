@@ -7,6 +7,17 @@
 - **Superseded by:** —
 - **Related:** [ADR-001](ADR-001-specorigin-architecture.md) §Roles-and-contracts (this ADR amends the scope boundary); [ADR-002](ADR-002-mcp-migration-scope.md) (runtime contract — bridge skills inherit it); [ADR-003](ADR-003-scripting-language.md) (TypeScript scripting — bridge tooling target); [ADR-004](ADR-004-profiles.md) (profiles drive bridge output conventions); [ADR-005](ADR-005-prompt-cache-strategy.md) (bridge skills participate in Tier 3 caching); [`docs/design/MEASUREMENT.md`](../design/MEASUREMENT.md) (Phase 2 measurement gate to be added)
 
+## Brief-as-canonical-artifact (the user-visible contract)
+
+Bridge skills that emit code or tests do **not** write the source files directly. They assemble a structured `brief.md` and dispatch a downstream code-gen subagent (Claude Agent SDK, Cursor, or equivalent) to generate the source.
+
+- **What's guaranteed (canonical):** the `brief.md` — its methodology grounding, cross-scope consistency, profile sensitivity, and the per-skill `max_iterations` cap on the subagent loop. An incomplete brief is a framework defect.
+- **What's captured but downstream-derived:** the emitted source code — flagged `downstream_derived: true` in the run manifest. Bad code from a complete brief is a subagent defect, not a framework defect.
+
+The two failure modes are diagnosable independently. Inline bridge skills (renders, config emitters, the templated `dev/emit-lib`) bypass subagent dispatch and emit their output as canonical directly.
+
+Mechanics for who-dispatches-what: see §Subagent-delegation-policy below.
+
 ## Context
 
 The framework currently produces structured **specifications** across 7 scopes (`re/`, `arch/`, `sec/`, `dev/`, `qa/`, `ux/`, `pm/`). Every output is JSON conforming to a schema; some scopes also emit a `summary.md`. As of 2026-05-11, the demo-fixture run produces 60–126 such artifacts depending on the run path.
@@ -31,34 +42,6 @@ So roughly **two distinct gaps**:
 The current framework's value is real — systematized upstream artifacts grounded in IREB / iSAQB / ISTQB / UXQB / IPMA methodologies — but the author's framing was always *specs as precursor to implementation*, not *specs as the terminal deliverable*. The framework has been built as the latter.
 
 This ADR closes the gap by adding a **bridge layer**: skills that consume scope specs and produce real, viewable or runnable artifacts. The bridge is additive; the spec layer remains the canonical source of truth.
-
-### Naming consideration
-
-The project name "SpecOrigin" implies the deliverable boundary stops at specifications. Both the author and the assistant working on the codebase have, at points, interpreted the framework's purpose through that lens — which the author has now identified as a misreading of intent.
-
-The naming choice is more than aesthetic — it's a **positioning decision** with two distinct strategies:
-
-| Strategy | What it signals | Brand independence |
-| --- | --- | --- |
-| **Methodology alignment** | Explicitly within the "Spec-Driven Development" (SDD) movement (cf. github/spec-kit, the broader SDD discourse). Free positioning + an existing audience. | Lower: shares the methodology name with peer tools; differentiation is on implementation, not naming. |
-| **Independent brand** | An ownable name that evokes the *behavior* (forge / build / deliver) without methodology tie-in. | Higher: distinct identity, but no free movement-tailwind. |
-
-Renaming options (author to decide; this ADR adopts the new name once chosen):
-
-| Candidate | Strategy | Rationale | Drawbacks |
-| --- | --- | --- | --- |
-| **SpecDev** | Methodology alignment | Aligns with "Spec-Driven Development" — a recognized AI-era practice. Short, brand-friendly. Expansion "Spec-Driven Development" is the elevator pitch for free. "Dev" signals implementation in scope. | Naming overlap risk (likely existing tools/blogs/projects); requires GitHub + npm + general web check before commit. "SpecDev" alone (without the expansion) may be misread as a developer role or DevOps cousin. |
-| **SpecForge** | Independent brand (SDD-adjacent) | Keeps the "Spec" prefix for continuity; "Forge" adds craft / implementation signal. Two syllables, easy to type. Stays adjacent to SDD without explicitly claiming it. | Doesn't ride the SDD movement's tailwind; doesn't auto-explain the methodology. |
-| **OriginForge** | Independent brand | "Forge" carries craft / end-to-end-making; well-used in software (SourceForge, Codeforge). Concise. | No "spec" anchor; loses continuity with the existing name. Slightly informal. |
-| **BuildOrigin** | Independent brand | "Build" implies running artifacts, not just designs. Direct. | "Build" is overloaded (build tools, build systems). |
-| **BlueprintForge** | Independent brand | Blueprints + forge = specs *and* implementation, balanced. | Loses brand simplicity; two-word compound. |
-| **DeliveryOrigin** | Independent brand | Explicit about end-to-end delivery. | Slightly corporate-feeling. |
-| **SpecDevOrigin** | Methodology alignment | Combines current name + "Dev" + "Origin". Explicit about all three concerns. | Three concatenated words; reads heavy; awkward to say aloud. Tries to do too many things in one name. |
-| **(Keep SpecOrigin)** | n/a | Re-anchor "Spec" to mean "specification of what to build" rather than "deliverable end-point". Cheapest option — no rename PR. | Doesn't fix the readability problem; future contributors may still misread the scope ("SpecOrigin = origin of specs, not implementation"). |
-
-**Author guidance:** Pick the **positioning strategy** first; the name follows. If methodology alignment is the goal, **SpecDev** is the strongest pick (verify naming conflicts first via GitHub / npm / general web search). If independent brand is the goal, **SpecForge** is the strongest pick (continuity with current name + implementation signal). **SpecDevOrigin** is not recommended.
-
-The naming decision is **independent of this ADR's technical content** — bridge layer applies regardless. The author's choice triggers a rename PR touching `.specorigin/` directory + config + branding references; that work is tracked separately, not in this ADR's adoption plan.
 
 ## Decision
 
@@ -308,7 +291,7 @@ Bridge skills produce only *briefs* (markdown prompts) that the user pastes into
 
 ### D. Bridge as a separate framework
 
-Ship the bridge layer as a distinct project (e.g. "OriginForge") that depends on the spec framework. Keep the spec framework's name and scope as-is.
+Ship the bridge layer as a distinct project that depends on the spec framework. Keep the spec framework's name and scope as-is.
 
 **Rejected.** Splits the user experience without architectural justification. The bridge layer's value is *integrated execution from source documents to implementation artifacts* — separating it weakens that. Adding bridge skills under the existing scope directories is the natural shape.
 
@@ -334,19 +317,18 @@ Ship the bridge layer as a distinct project (e.g. "OriginForge") that depends on
 ## Adoption plan
 
 1. **✓ Author this ADR.** (Today; Proposed status.)
-2. **○ Resolve the naming question.** Author chooses among OriginForge / BuildOrigin / BlueprintForge / DeliveryOrigin / keep SpecOrigin. Decision recorded as an amendment to this ADR. If a rename is chosen, a separate PR handles the directory/config/branding sweep.
-3. **○ Amend ADR-001 §Roles-and-contracts** to mention the bridge layer as a downstream sibling of the spec layer; no other change required.
-4. **○ Wave A — `arch/render-diagrams`** (first proof). Author the SKILL.md, ship Mermaid emission for component view + entity view + dependency view. Update arch/MANIFEST.md slice. Validate against the demo-fixture's `component-set.json`.
-5. **○ Wave A — `ux/render-mockups` + `ux/render-clickdummy`.** Author SKILL.md units, ship HTML+CSS emission, static-site assembly for clickdummies. Update ux/MANIFEST.md slice.
-6. **○ Wave A — demo-fixture extension for arch + ux.** Add reference `.mmd` and `.html` ground truth under `tests/fixtures/expected/`. Extend the existing comparison harness with file-presence + content-pattern checks.
-7. **○ Wave A — governance-check extensions** for arch + ux to validate bridge artifacts against their source specs.
-8. **○ Pause + assess.** With Wave A shipped, evaluate user feedback: are the visual artifacts useful? Are the bridge-skill prompts stable? Do the conventions need adjustment?
-9. **○ Wave B — pick first tech profile.** Likely `tech/typescript-node` (matches the framework's own tooling).
-10. **○ Wave B — `dev/scaffold-project` + `dev/emit-code`** for that profile.
-11. **○ Wave B — `qa/emit-tests`** for that profile.
-12. **○ Wave B — demo-fixture extension for dev + qa.**
-13. **○ Phase 2 measurement design.** Define a new gate covering end-to-end spec → implementation cost; methodology design parallels Phase 1's structure.
-14. **○ Promote ADR-006 to Accepted** once Wave A ships and Wave B's first skill is operational on the demo fixture.
+2. **○ Amend ADR-001 §Roles-and-contracts** to mention the bridge layer as a downstream sibling of the spec layer; no other change required.
+3. **○ Wave A — `arch/render-diagrams`** (first proof). Author the SKILL.md, ship Mermaid emission for component view + entity view + dependency view. Update arch/MANIFEST.md slice. Validate against the demo-fixture's `component-set.json`.
+4. **○ Wave A — `ux/render-mockups` + `ux/render-clickdummy`.** Author SKILL.md units, ship HTML+CSS emission, static-site assembly for clickdummies. Update ux/MANIFEST.md slice.
+5. **○ Wave A — demo-fixture extension for arch + ux.** Add reference `.mmd` and `.html` ground truth under `tests/fixtures/expected/`. Extend the existing comparison harness with file-presence + content-pattern checks.
+6. **○ Wave A — governance-check extensions** for arch + ux to validate bridge artifacts against their source specs.
+7. **○ Pause + assess.** With Wave A shipped, evaluate user feedback: are the visual artifacts useful? Are the bridge-skill prompts stable? Do the conventions need adjustment?
+8. **○ Wave B — pick first tech profile.** Likely `tech/typescript-node` (matches the framework's own tooling).
+9. **○ Wave B — `dev/scaffold-project` + `dev/emit-code`** for that profile.
+10. **○ Wave B — `qa/emit-tests`** for that profile.
+11. **○ Wave B — demo-fixture extension for dev + qa.**
+12. **○ Phase 2 measurement design.** Define a new gate covering end-to-end spec → implementation cost; methodology design parallels Phase 1's structure.
+13. **○ Promote ADR-006 to Accepted** once Wave A ships and Wave B's first skill is operational on the demo fixture.
 
 ## References
 
@@ -366,3 +348,4 @@ Ship the bridge layer as a distinct project (e.g. "OriginForge") that depends on
 - *2026-05-11* — Subagent delegation policy locked: **brief-as-canonical-artifact model** adopted (Option B from `docs/concept.md`). Bridge skills that delegate to a subagent produce a `brief.md` as their canonical artifact; downstream-emitted source/test files are captured but flagged as downstream-derived. Two-part quality gate added: brief completeness + code consistency.
 - *2026-05-11* — Three-layer model directory + planner architecture locked. Spec + bridge skills share `skills/<scope>/<skill>/` flat layout with `layer:` frontmatter metadata. Integration skills get top-level `skills/integration/<target>/<skill>/` (cross-cutting; organized by target system). Planner model: 7 scope-planners cover spec + bridge per scope; 1 new `integration.planner` covers integration cross-scope (8 planners total). Detailed integration-layer architecture deferred to ADR-007.
 - *2026-05-11* — `dev/emit-code` split into 7 target-typed bridge skills (`emit-api`, `emit-view`, `emit-ui`, `emit-business-logic`, `emit-data-access`, `emit-worker`, `emit-state`) + `emit-lib` for cross-side shared code. Split rationale: tighter per-target subagent brief (smaller Tier-3 cache footprint per call); aligns with how developers think about code organization; handles full-stack frameworks cleanly (one task may spawn multiple emit-* actions); language-ecosystem-universal vocabulary (Java/Spring, TypeScript/Node, Python/Django, .NET all map cleanly). `dev/decompose-tasks` gains `target_type` field per task driving planner routing. Optional dev/ extensions catalog added (emit-auth, emit-migration, emit-api-client, emit-middleware, emit-i18n-config, emit-styles, emit-config, emit-cli, emit-mobile-screen, emit-iac).
+- *2026-05-12* — Editorial cleanup. New top-level §Brief-as-canonical-artifact section added right after the frontmatter so the contract surfaces in the reader's first screen (v2 assessment §6.2 #5). §Naming-consideration dropped — the decision to keep "SpecOrigin" was already recorded in ADR-001 + earlier ADR-006 amendments; the SpecDev / SpecForge discussion is no longer load-bearing. Adoption-plan item 2 (naming question) removed; subsequent items renumbered.

@@ -13,8 +13,8 @@
 |---|---:|---:|---:|
 | P0 (block CI / shipping) | 0 | 0 | 1 |
 | P1 (correctness + validation) | 3 | 0 | 2 |
-| P2 (usability + onboarding) | 2 | 0 | 2 |
-| P3 (editorial + consolidation) | 4 | 0 | 0 |
+| P2 (usability + onboarding) | 0 | 0 | 4 |
+| P3 (editorial + consolidation) | 3 | 0 | 1 |
 
 `P0.1` (CI red on `integration.planner.md`) was fixed in `cfda393` before this plan was authored. No remaining P0s.
 
@@ -80,8 +80,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Output:** ADR-006 first heading is the contract itself; existing §Subagent-delegation-policy stays as the mechanics section under it.
 - **Acceptance:** opening ADR-006 surfaces the contract in the first screen.
 - **Effort:** XS (½ hour).
-- **Status:** open.
-- **depends:** combine with P3.1 in a single ADR-006 editorial PR.
+- **Status:** DONE — new top-level §Brief-as-canonical-artifact (the user-visible contract) section landed immediately after the frontmatter. The detailed §Subagent-delegation-policy stays as the mechanics layer below.
 
 #### P2.3 Promote `docs/concept.md` to README first link
 - **Why:** the readable framework map already exists; surfacing it costs nothing.
@@ -93,7 +92,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Output:** short `docs/decisions/PROMOTION.md` (≤ 1 page) stating which gates move ADRs through which statuses, applied retroactively where status is wrong.
 - **Acceptance:** every ADR's status is justified by a stated rule.
 - **Effort:** XS (½ hour) for the rule; XS more for any retroactive corrections.
-- **Status:** open.
+- **Status:** DONE — `docs/decisions/PROMOTION.md` landed. Five legitimate gate types declared (empirical measurement, adoption-confirmation, design-completeness, wave-completion, Phase 5 sign-off) with kind-matches-gate rule. Current ADR statuses audited + tabulated; ADR-007's design-completeness promotion is justified under the rule, ADR-001/002/003/004/005/006 are correctly Draft / Proposed pending their respective gates.
 
 ### Lane P3 — editorial & consolidation
 
@@ -101,8 +100,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Why:** decision made (`SpecOrigin` confirmed in ADR-001 + ADR-006 amendments). The SpecDev / SpecForge discussion is conversational debris in the live ADR body.
 - **Output:** §Naming-consideration removed from ADR-006 body, optionally relocated to `docs/decisions/drafts/adr-006-naming-history.md` for archival.
 - **Effort:** XS.
-- **Status:** open.
-- **depends:** bundle with P2.2.
+- **Status:** DONE — section dropped (~27 lines). Adjacent reference in §Alternatives D scrubbed of the "OriginForge" example name. Adoption-plan item 2 (naming question) removed; subsequent items renumbered. Amendment-history entry added recording the editorial pass. Naming history is preserved in the ADR-006 amendment-history entries dated 2026-05-11.
 
 #### P3.2 Factor shared SKILL.md blocks into `templates/_shared/`
 - **Why:** path-discipline (~5 lines × 120) + methodology-pointer (~2 × 120) + profile-sensitivity blocks are copy-pasted across 120 skills. 600 + 240 = ~840 lines of drift surface.
@@ -143,3 +141,5 @@ Carried from v2 §8 + prior session decisions; tracked but not picked up here:
 - 2026-05-12 — plan authored against v2 assessment. P0.1 (CI red) was already resolved in `cfda393` and is recorded as Done; this plan starts from a green CI.
 - 2026-05-12 — P1.1 + P1.2 + P2.1 + P2.3 landed (shortest path to a healthier baseline). CI green with the two new gates: `validate:dag` (DAG correctness) + extended `validate:schemas` (SKILL.md frontmatter against `SkillFrontmatter.schema.yaml`).
 - 2026-05-12 — P1.3 prep done: ADR-005 §Adoption-plan items 2–4 are all ✓. Harness now emits `cache_strategy`, `per_skill_cache_reuse`, and `sanity_anomalies` in `tokens.json`; new `--resolution-summary <path>` flag cross-references the resolver's tier-1/tier-2 cache boundaries so the comparison's tier accounting is auditable. ADR-005 items 5–6 (the run + promotion) remain operator-gated on LLM-API budget.
+- 2026-05-12 — Phase 1 measurement run scaffolded under `measurement/runs/20260511-202843-phase1-maxpro/` (gitignored). MAXPRO-RUNBOOK path-drift fixed (orchestrators/meta.md → meta/meta-orchestrator.md). Operator deferred the run itself to 2026-05-13.
+- 2026-05-12 — P2.2 + P3.1 + P2.4 landed (ADR editorial bundle). ADR-006 now opens with the brief-as-canonical-artifact contract as a first-screen heading + has §Naming-consideration excised. `docs/decisions/PROMOTION.md` authored — five gate types tabulated; current ADR statuses audited and recorded.
