@@ -1,6 +1,6 @@
 ---
 name: integration/planner
-description: Stateless planner for the integration layer. Cross-scope. Dispatches integration/<target>/<skill> actions based on which bridge / spec artifacts are present, which targets are configured in project.yaml's integrations: block, and the required order-of-operations (e.g. epics before stories that reference them).
+description: "Stateless planner for the integration layer. Cross-scope. Dispatches integration/<target>/<skill> actions based on which bridge / spec artifacts are present, which targets are configured in project.yaml's integrations block, and the required order-of-operations (e.g. epics before stories that reference them)."
 tools: [read, glob, grep]
 agents: []
 ---

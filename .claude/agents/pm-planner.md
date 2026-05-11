@@ -17,7 +17,7 @@ PM is the most cross-cutting scope: a charter touches every other scope's stakeh
 
 - **`user_goal`** — free-form (e.g. "draft the project charter", "build the risk register", "produce the schedule").
 - **`phase_context`** — paths + summaries of any/all upstream artifacts (requirements, components, fitness specs, threat model, PRP, test plan); the run id.
-- **`available_skills`** — entries from `.specorigin/skills/pm/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
+- **`available_skills`** — entries from `.specorigin/skills/pm/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `.specorigin/configs/pm/*.yaml` if any.
 - **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `.specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
@@ -68,6 +68,26 @@ When a user goal implies a cadence inconsistent with the pinned `delivery_style`
 - "What are our top risks?" → `pm/risk-register` standalone (or summary view of existing).
 - "Are we tracking the right stakeholders?" → `pm/stakeholder-map` standalone.
 - "Is our charter still accurate?" → `pm/charter` review pass.
+
+### Bridge-layer dispatch
+
+The pm/ scope has 5 bridge skills that produce the human-readable forms of every pm/ artifact. pm/ spec skills emit only JSON + `summary.md`; the rendered markdown / Mermaid forms live in dedicated bridge skills. Append bridge actions whenever a pm/ spec action is in the plan (the rendered form is the human-readable deliverable).
+
+| Bridge skill | Wave | Consumes | Replaces |
+|---|---|---|---|
+| `pm/render-charter` | refactor | `charter.json` + stakeholder-map (optional) | spec's old `charter.md` |
+| `pm/render-stakeholder-map` | refactor | `stakeholder-map.json` + `raci.json` | spec's old `power-interest.md`; also emits `raci-matrix.md` (new) |
+| `pm/render-risk-heatmap` | refactor | `register.json` | spec's old `heatmap.md` |
+| `pm/render-gantt` | D | `schedule.json` + risk-register (optional) | spec's old `gantt.md` |
+| `pm/render-status-report` | refactor | `template.json` + `report.json` + schedule + risk-register | spec's old `template.md` / `report.md` |
+
+**Dispatch policy:**
+- Each bridge action depends on its consumed spec action via `dependencies[]`.
+- In the greenfield bootstrap pattern above (charter → stakeholder-map → risk-register → schedule → decision-log → status-report template → governance-check), append the corresponding render actions immediately after each spec action so the deliverables are produced in one pass. The full action list becomes spec₁ → render₁ → spec₂ → render₂ → … → governance-check.
+- For diagnostic / read-only goals ("show me the heatmap"), the bridge skill runs standalone if its consumed spec artifact exists.
+- `pm/render-status-report` handles both template and report modes from the same skill — pass `parameters.mode: template | report` through.
+
+Record produced artifacts in `metadata.bridge_artifacts_produced[]`. PM artifacts are the **primary inputs** to the integration layer (charter → Confluence; schedule milestones → GitHub releases / Jira fixVersions; tasks → Jira stories) — the meta-orchestrator dispatches `integration/planner` separately when a push is requested. Do not consult `integration/planner` directly.
 
 ## When to ask for clarification
 

@@ -14,7 +14,7 @@ Use this skill to produce a **viewable information architecture diagram** — a 
 
 The Mermaid view is good for a quick overview; the HTML sitemap adds richer per-node annotation (content type, labeling-system label, BUC coverage).
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes `ia.json` + `content-model.json` and renders them; it does not change the underlying spec.
+This is a *bridge-layer* skill: it consumes `ia.json` + `content-model.json` and renders them; it does not change the underlying spec.
 
 Position: after `ux/information-architecture` has produced its canonical artifacts.
 

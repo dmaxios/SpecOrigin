@@ -15,7 +15,7 @@ Use this skill to produce **viewable HTML+CSS wireframe pages** from the structu
 
 These are **low-fidelity** renderings — boxes with placeholder text, semantic landmark structure, basic visual hierarchy. They are *not* visual designs (no brand colors, no typography choices beyond defaults, no imagery). The point is to see the *information architecture* and *layout structure* on a real browser viewport before committing pixels.
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes `ux/wireframe-spec` output and renders it; it does not change the underlying spec.
+This is a *bridge-layer* skill: it consumes `ux/wireframe-spec` output and renders it; it does not change the underlying spec.
 
 Position: after `ux/wireframe-spec` has produced `wireframes.json`. The pages are derived, not authored.
 

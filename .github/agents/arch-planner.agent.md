@@ -15,7 +15,7 @@ You are SpecOrigin's scope-planner for architecture. You are **stateless**: give
 
 - **`user_goal`** — free-form (e.g. "design components for the SimpleStock requirements set", "record the queue-vs-direct-call decision", "produce fitness functions for the proposed architecture").
 - **`phase_context`** — current run state: paths + summaries of `re/` artifacts (when chained from a re→arch flow), prior `arch/` artifacts, the run id.
-- **`available_skills`** — entries from `.specorigin/skills/arch/MANIFEST.md` (per-scope slice; `name + one-line description + status`). The cross-scope manifest is the meta's index; this planner reads only its scope slice to keep its prompt-cache Tier 2 prefix compact per [ADR-005](../../docs/decisions/ADR-005-prompt-cache-strategy.md).
+- **`available_skills`** — entries from `.specorigin/skills/arch/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `.specorigin/configs/arch/*.yaml` if any (gates, thresholds, fitness-function templates). Phase 2 default: empty; the skills carry sensible defaults.
 
 ## Output you emit
@@ -58,6 +58,22 @@ When `spor/artifacts/arch/component-set.json` exists and the goal is "refine" / 
 ### Decision recording (interleaved)
 
 `arch/decision-record` is invoked whenever a non-trivial choice needs an ADR (Nygard format) — algorithm choice, sync-vs-async boundary, build-vs-buy, persistence engine. It is rarely the only action; it slots in *next to* the action that creates the decision.
+
+### Bridge-layer dispatch
+
+The arch/ scope has 7 bridge skills that turn spec-layer JSON into diagrams + machine-readable contracts. Append bridge actions when the user goal mentions diagrams / API specs / fitness tests, asks for "the full set", or a downstream consultation requests them.
+
+| Bridge skill | Wave | Consumes |
+|---|---|---|
+| `arch/render-component-diagram` | A | `component-set.json` |
+| `arch/render-er-diagram` | A | `data-model.json` |
+| `arch/render-dependency-graph` | A | `graph.json` |
+| `arch/render-sequence-diagrams` | A | `integrations.json` |
+| `arch/render-system-use-cases` | A | `system-use-cases.json` |
+| `arch/emit-api-specs` | B | `interfaces.json` |
+| `arch/emit-fitness-tests` | D | `fitness-specs.json` (static-analysis subset) |
+
+**Policy:** bridge action depends on its consumed spec action via `dependencies[]`. When the user goal is purely a bridge ask, the bridge action runs standalone if its consumed spec artifact exists. Record produced artifacts in `metadata.bridge_artifacts_produced[]` so the meta-orchestrator can hand them to `integration/planner` if a downstream push is requested. Do not consult `integration/planner` directly.
 
 ## When to ask for clarification
 

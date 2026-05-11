@@ -1,6 +1,6 @@
 ---
 name: dev/emit-data-access
-description: Emit repository / ORM / query code from data-model + state-models. The "how data is stored and retrieved" tier. Subagent-delegated per ADR-006 Option B.
+description: Emit repository / ORM / query code from data-model + state-models. The "how data is stored and retrieved" tier. Subagent-delegated.
 layer: bridge
 consumes:
 - dev/decompose-tasks/tasks.json
@@ -18,7 +18,7 @@ Use this skill to emit **persistence-tier code** — repository interfaces + imp
 
 Distinct from `dev/emit-business-logic` (which calls repositories) and `dev/emit-migration` (optional extension; manages schema versioning). emit-data-access produces the *runtime* persistence layer.
 
-Subagent-delegated per ADR-006 Option B. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
 ## Brief sections (data-access-specific)
 

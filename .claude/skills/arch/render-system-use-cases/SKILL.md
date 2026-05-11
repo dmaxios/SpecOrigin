@@ -16,7 +16,7 @@ Use this skill to produce **viewable System Use Case renderings** — for each S
 
 The two formats serve different audiences: the sequence diagram makes the *temporal* structure visible at a glance (good for design reviews); the tabular HTML makes the *full SUC content* navigable (good for spec walkthroughs and for downstream code-gen subagents to consume as input context).
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes the SUC spec and renders it; it does not change the underlying spec.
+This is a *bridge-layer* skill: it consumes the SUC spec and renders it; it does not change the underlying spec.
 
 Position: after `arch/system-use-cases` has produced `system-use-cases.json`. Often Wave A's final arch/ skill in a given run.
 

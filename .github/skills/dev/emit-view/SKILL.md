@@ -1,6 +1,6 @@
 ---
 name: dev/emit-view
-description: Emit top-level view / screen / page code (web pages, mobile screens, desktop windows) from wireframes + IA + content-strategy + interactions. Subagent-delegated per ADR-006 Option B.
+description: Emit top-level view / screen / page code (web pages, mobile screens, desktop windows) from wireframes + IA + content-strategy + interactions. Subagent-delegated.
 layer: bridge
 consumes:
 - dev/decompose-tasks/tasks.json
@@ -21,7 +21,7 @@ Use this skill to emit **top-level view code** — a complete navigable destinat
 
 Distinct from `dev/emit-ui` (which emits reusable building-block components used *inside* views). emit-view produces routes/pages; emit-ui produces buttons/modals/cards.
 
-Subagent-delegated per ADR-006 Option B. The Wave B subagent contract established by [`dev/emit-api`](../emit-api/SKILL.md#wave-b-subagent-contract-established) applies — `brief.md` is canonical, emitted source is downstream-derived, split quality gates.
+Subagent-delegated. The Wave B subagent contract established by [`dev/emit-api`](../emit-api/SKILL.md#wave-b-subagent-contract-established) applies — `brief.md` is canonical, emitted source is downstream-derived, split quality gates.
 
 ## Brief sections (view-specific)
 

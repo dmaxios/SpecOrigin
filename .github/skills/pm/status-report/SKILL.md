@@ -66,9 +66,7 @@ Produce a concrete status report against the template:
    - `Red` — any `slipped` milestone OR any `critical` risk realized OR any block-severity governance check failed.
    - `Amber` — any `at-risk` milestone OR any `high` risk newly realized.
    - `Green` — otherwise.
-4. Render report in two formats:
-   - JSON (canonical, machine-readable).
-   - Markdown (human-readable, distributable).
+4. Emit `report.json` as the canonical machine-readable form. The human-readable markdown render is produced downstream by `pm/render-status-report`; this spec skill does not emit `report.md`.
 5. Include forward-looking sections (upcoming work, action items) — backward-looking-only reports lose value.
 
 ### Delivery-style sensitivity
@@ -96,10 +94,10 @@ For `template` mode, `delivery_style` records which section variants the project
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
 | Template (template mode) | `spor/runs/<run-id>/pm/status-report/template.json`         |
-| Template (markdown)      | `spor/runs/<run-id>/pm/status-report/template.md`           |
 | Report (report mode)     | `spor/runs/<run-id>/pm/status-report/report.json`           |
-| Report (markdown)        | `spor/runs/<run-id>/pm/status-report/report.md`             |
 | Summary                  | `spor/runs/<run-id>/pm/status-report/summary.md`            |
+
+The JSON forms are canonical. The human-readable markdown (`template.md` / `report.md`) is produced by the bridge skill [`pm/render-status-report`](../render-status-report/SKILL.md) downstream — this spec skill emits only the structured artifacts.
 
 ## Error Handling
 
@@ -113,5 +111,5 @@ For `template` mode, `delivery_style` records which section variants the project
 1. (Template mode) All ten sections defined with audience + detail-level + data-source.
 2. (Report mode) Overall status computed with traffic-light rationale; all milestones evaluated; top 5 risks surfaced.
 3. Forward-looking sections (upcoming work, action items) populated.
-4. Both JSON and Markdown forms emitted.
+4. Canonical JSON emitted (template.json / report.json); markdown render delegated to `pm/render-status-report`.
 5. `summary.md` is ≤ 200 words.

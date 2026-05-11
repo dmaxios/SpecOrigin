@@ -15,7 +15,7 @@ Use this skill to produce **viewable sequence diagrams** — one Mermaid `.mmd` 
 
 Sequence diagrams are the right view for understanding *time-ordered* component behavior — what's the request path, what happens on failure, what's the retry semantics. This is information that lives in `integrations.json` as JSON; the rendered diagram makes the temporal structure visible.
 
-This is a *bridge-layer* skill (per [ADR-006](../../../../docs/decisions/ADR-006-implementation-bridge.md)): it consumes the integration-design and interface-contract specs and renders them; it does not modify the underlying specs.
+This is a *bridge-layer* skill: it consumes the integration-design and interface-contract specs and renders them; it does not modify the underlying specs.
 
 Position: after `arch/integration-design` + `arch/interface-contract` have produced their canonical artifacts.
 

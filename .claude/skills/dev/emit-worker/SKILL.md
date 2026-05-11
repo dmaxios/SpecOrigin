@@ -1,6 +1,6 @@
 ---
 name: dev/emit-worker
-description: Emit background-job / async-consumer / scheduled-task code from integrations + system-use-cases + state-models + error-catalog. Subagent-delegated per ADR-006 Option B.
+description: Emit background-job / async-consumer / scheduled-task code from integrations + system-use-cases + state-models + error-catalog. Subagent-delegated.
 layer: bridge
 consumes:
 - dev/decompose-tasks/tasks.json
@@ -19,7 +19,7 @@ Use this skill to emit **background-job / async-consumer / scheduled-task code**
 
 Distinct from `dev/emit-api` (which handles inbound HTTP/RPC) and `dev/emit-business-logic` (synchronous orchestration). Workers consume domain events, publish events, or react to time triggers.
 
-Subagent-delegated per ADR-006 Option B. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
 ## Brief sections (worker-specific)
 

@@ -46,7 +46,7 @@ Procedure:
    - Buffer size = `f(critical-path-length, risk-priority-distribution)`. Default formula: 1.5x raw critical path duration when risk register has any `critical` risks; 1.3x when only `high`; 1.1x for medium-risk projects.
    - Document the buffer-sizing rationale in the schedule.
 5. **Roll-out cadence** — see Delivery-style sensitivity below.
-6. **Schedule visualization seed.** Produce a visualization fragment in summary so reviewers can read the schedule in a single glance. Format depends on `delivery_style` (Mermaid Gantt for `classical`/`hybrid`, sprint roadmap table for `agile`).
+6. **Schedule visualization seed (downstream).** The Mermaid Gantt / sprint-roadmap visualization is produced by the bridge skill `pm/render-gantt` (downstream); this spec skill records `delivery_style` so the bridge skill can pick the right rendering template.
 
 ### Delivery-style sensitivity
 
@@ -69,10 +69,11 @@ The methodology body underwriting this skill is **IPMA ICB 4.0 §4.13 (Time) reg
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
 | Schedule         | `spor/runs/<run-id>/pm/schedule/schedule.json`                    |
-| Visualization    | `spor/runs/<run-id>/pm/schedule/gantt.md` (Mermaid Gantt for classical/hybrid; sprint-roadmap table for agile) |
 | Summary          | `spor/runs/<run-id>/pm/schedule/summary.md`                       |
 
 `schedule.json` shape: `{ run_id, generated_at, delivery_style, milestones: [...], critical_path: [milestone_ids], buffer: { size, rationale } }`. Agile-style schedules add `release_plan: [...]` and `sprint_plan_seed: [...]` siblings; classical-style schedules add `wbs: [...]` and `baseline: { ... }`. Hybrid carries the union of phase + sprint fields.
+
+The JSON is canonical. The Mermaid Gantt / sprint-roadmap visualization is produced by the bridge skill [`pm/render-gantt`](../render-gantt/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
 ## Error Handling
 
@@ -86,5 +87,4 @@ The methodology body underwriting this skill is **IPMA ICB 4.0 §4.13 (Time) reg
 1. Every milestone has `target_date`, `dependencies`, `owner`, `acceptance_criteria` populated.
 2. Critical path is identified and consistent with PRP's critical path (when present).
 3. Buffer sizing has a documented rationale.
-4. Gantt diagram in summary covers all milestones.
-5. `summary.md` is ≤ 200 words.
+4. `summary.md` is ≤ 200 words.

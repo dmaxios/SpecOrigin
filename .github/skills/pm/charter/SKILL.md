@@ -67,12 +67,11 @@ When `delivery_style` is unset (legacy or pre-config runs), default to `hybrid` 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
 | Project charter  | `spor/runs/<run-id>/pm/charter/charter.json`                      |
-| Charter document | `spor/runs/<run-id>/pm/charter/charter.md` (human-readable)       |
 | Summary          | `spor/runs/<run-id>/pm/charter/summary.md`                        |
 
 `charter.json` shape: `{ run_id, generated_at, delivery_style, purpose, scope: {in, out, future}, objectives, stakeholders_initial, deliverables, success_criteria, constraints, assumptions, communication_plan, decision_authority }`.
 
-The `.md` form is the human-readable charter rendered from the JSON. Both are committed; the JSON is canonical.
+The JSON is canonical. The human-readable markdown form is produced by the bridge skill [`pm/render-charter`](../render-charter/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
 ## Error Handling
 

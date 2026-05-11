@@ -193,6 +193,6 @@ Many skills consume SUCs:
 - **`dev/emit-api`** *(Wave B)* — generates endpoint code that matches the SUC's primary flow + handles its exception flows
 - **`dev/emit-business-logic`** *(Wave B)* — generates domain-service code that orchestrates SUC steps
 - **`qa/emit-tests`** *(Wave B)* — generates behavioral tests covering all SUC flow paths
-- **`arch/render-system-use-cases`** *(Wave A addendum)* — renders SUCs as Mermaid sequence diagrams + tabular HTML view
+- **`arch/render-system-use-cases`** — renders SUCs as Mermaid sequence diagrams + tabular HTML view
 
-This skill is therefore a structural keystone for the bridge layer. Adding it as a v1.3 incremental addition (not bridge layer — pure spec) was a 2026-05-11 decision after the bridge-skill audit surfaced that dev/emit-* needed behavioral input the existing arch/ artifacts didn't provide.
+This skill is a structural keystone: it provides the behavioral middle between BUCs and interface contracts that downstream code-emission consumes.
