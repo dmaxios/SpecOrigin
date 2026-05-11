@@ -10,14 +10,15 @@ This is the **scope slice** of the cross-scope manifest, emitted by `.specorigin
 
 ## `sec/` skills
 
-| Skill                  | Description                                                                                                                          | Status |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| `sec/compliance-check` | Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by the upstream artifacts; emit gap report.  | v1     |
-| `sec/policy-check`     | Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations. | v1     |
-| `sec/sast-wrapper`     | Run static application security testing (SAST) tools over a source tree; normalize findings to the SpecOrigin shape.                 | v1     |
-| `sec/sca-wrapper`      | Run software composition analysis (SCA) over a project's dependency manifests; normalize CVE findings to the SpecOrigin shape.       | v1     |
-| `sec/secret-scan`      | Scan source trees for hardcoded credentials, tokens, and other secrets via wrapped tooling.                                          | v1     |
-| `sec/threat-model`     | STRIDE-based threat model over the component graph and data flows.                                                                   | v1     |
+| Skill                      | Description                                                                                                                                                                                                                | Status |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `sec/access-control-model` | Specify the project's explicit access-control model — actors, roles, permissions, role-to-permission matrix, and per-resource access rules — derived from BUC actors + interfaces + SUC actor-action pairs + threat-model. | v1.3   |
+| `sec/compliance-check`     | Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by the upstream artifacts; emit gap report.                                                                                        | v1     |
+| `sec/policy-check`         | Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations.                                                                                       | v1     |
+| `sec/sast-wrapper`         | Run static application security testing (SAST) tools over a source tree; normalize findings to the SpecOrigin shape.                                                                                                       | v1     |
+| `sec/sca-wrapper`          | Run software composition analysis (SCA) over a project's dependency manifests; normalize CVE findings to the SpecOrigin shape.                                                                                             | v1     |
+| `sec/secret-scan`          | Scan source trees for hardcoded credentials, tokens, and other secrets via wrapped tooling.                                                                                                                                | v1     |
+| `sec/threat-model`         | STRIDE-based threat model over the component graph and data flows.                                                                                                                                                         | v1     |
 
 ## Update protocol
 

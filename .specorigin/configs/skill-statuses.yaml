@@ -49,6 +49,8 @@
 "arch/governance-check":     v1
 "arch/clarification-handler": v1
 "arch/system-use-cases":     v1.3
+"arch/error-catalog":        v1.3
+"arch/state-model":          v1.3
 "arch/render-component-diagram": v4 (bridge)
 "arch/render-er-diagram":          v4 (bridge)
 "arch/render-dependency-graph":    v4 (bridge)
@@ -62,6 +64,7 @@
 "sec/secret-scan":      v1
 "sec/sast-wrapper":     v1
 "sec/sca-wrapper":      v1
+"sec/access-control-model": v1.3
 
 # dev/ skills --------------------------------------------------------------
 "dev/refine-prp":             v2
@@ -97,6 +100,7 @@
 "ux/usability-test-plan":       v3
 "ux/governance-check":          v3
 "ux/clarification-handler":     v3
+"ux/content-strategy":          v3.1
 "ux/render-wireframes":         v4 (bridge)
 "ux/render-clickdummy":         v4 (bridge)
 "ux/render-journey-maps":       v4 (bridge)

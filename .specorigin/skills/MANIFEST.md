@@ -45,6 +45,7 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `arch/data-architecture`        | Define the data model, ownership boundaries, persistence model, and consistency guarantees per component.                                                                                                                            | v1          |
 | `arch/decision-record`          | Author or update an Architecture Decision Record (ADR) for a non-trivial architectural choice.                                                                                                                                       | v1          |
 | `arch/dependency-graph`         | Assemble and validate the component dependency graph; detect cycles and orphan components.                                                                                                                                           | v1          |
+| `arch/error-catalog`            | Produce the project's system-wide error catalog — a unified taxonomy of error codes, semantic categories, HTTP status mappings, user messages, and recovery hints derived from interfaces + SUCs + threat-model.                     | v1.3        |
 | `arch/fitness-spec`             | Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements.                                                                                                        | v1          |
 | `arch/governance-check`         | Final gate for the arch/ scope. Coverage, ADR completeness, dependency-graph health, fitness coverage, and policy gates from configs/arch/.                                                                                          | v1          |
 | `arch/integration-design`       | Design external integration patterns — sync/async, retry, idempotency, error semantics — for boundary interfaces.                                                                                                                    | v1          |
@@ -55,18 +56,20 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `arch/render-er-diagram`        | Render an entity-relationship diagram (Mermaid erDiagram syntax) from the architecture data model.                                                                                                                                   | v4 (bridge) |
 | `arch/render-sequence-diagrams` | Render sequence diagrams (Mermaid sequenceDiagram) per integration flow from integration design + interface contracts.                                                                                                               | v4 (bridge) |
 | `arch/render-system-use-cases`  | Render System Use Cases as Mermaid sequence diagrams + HTML tabular views (Cockburn-style use-case templates), one per SUC.                                                                                                          | v4 (bridge) |
+| `arch/state-model`              | Specify state machines for entities with non-trivial lifecycle — states, transitions, guards, side-effects — derived from the data model + SUC flows.                                                                                | v1.3        |
 | `arch/system-use-cases`         | Derive OOSE-style System Use Cases (preconditions, primary flow, alternative + exception flows, postconditions) from BUCs + components + interfaces. The behavioral bridge between business intent (re/) and code generation (dev/). | v1.3        |
 
 ### `sec/` — security
 
-| Skill                  | Description                                                                                                                          | Status |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| `sec/compliance-check` | Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by the upstream artifacts; emit gap report.  | v1     |
-| `sec/policy-check`     | Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations. | v1     |
-| `sec/sast-wrapper`     | Run static application security testing (SAST) tools over a source tree; normalize findings to the SpecOrigin shape.                 | v1     |
-| `sec/sca-wrapper`      | Run software composition analysis (SCA) over a project's dependency manifests; normalize CVE findings to the SpecOrigin shape.       | v1     |
-| `sec/secret-scan`      | Scan source trees for hardcoded credentials, tokens, and other secrets via wrapped tooling.                                          | v1     |
-| `sec/threat-model`     | STRIDE-based threat model over the component graph and data flows.                                                                   | v1     |
+| Skill                      | Description                                                                                                                                                                                                                | Status |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `sec/access-control-model` | Specify the project's explicit access-control model — actors, roles, permissions, role-to-permission matrix, and per-resource access rules — derived from BUC actors + interfaces + SUC actor-action pairs + threat-model. | v1.3   |
+| `sec/compliance-check`     | Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by the upstream artifacts; emit gap report.                                                                                        | v1     |
+| `sec/policy-check`         | Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations.                                                                                       | v1     |
+| `sec/sast-wrapper`         | Run static application security testing (SAST) tools over a source tree; normalize findings to the SpecOrigin shape.                                                                                                       | v1     |
+| `sec/sca-wrapper`          | Run software composition analysis (SCA) over a project's dependency manifests; normalize CVE findings to the SpecOrigin shape.                                                                                             | v1     |
+| `sec/secret-scan`          | Scan source trees for hardcoded credentials, tokens, and other secrets via wrapped tooling.                                                                                                                                | v1     |
+| `sec/threat-model`         | STRIDE-based threat model over the component graph and data flows.                                                                                                                                                         | v1     |
 
 ### `dev/` — development
 
@@ -98,23 +101,24 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 
 ### `ux/` — user experience
 
-| Skill                         | Description                                                                                                                                                                  | Status      |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `ux/accessibility-spec`       | Specify WCAG-aligned accessibility requirements per component / interaction.                                                                                                 | v3          |
-| `ux/clarification-handler`    | Resolve outstanding UX-scope clarifications; update affected ux/ artifacts with traceability.                                                                                | v3          |
-| `ux/clickdummy-spec`          | Specify clickable prototype scenarios (click paths, transitions, state changes) per journey for usability testing.                                                           | v3          |
-| `ux/governance-check`         | Final gate for the ux/ scope. Persona evidence, journey coverage, IA traceability, accessibility coverage, configured policy gates from configs/ux/.                         | v3          |
-| `ux/information-architecture` | Define the information architecture (taxonomy, navigation, content model) anchored on BUCs and personas.                                                                     | v3          |
-| `ux/interaction-design`       | Specify interaction patterns and component states for user-facing components.                                                                                                | v3          |
-| `ux/journey-map`              | Map end-to-end user journeys derived from BUCs + personas, including pain points, opportunities, and emotional arc.                                                          | v3          |
-| `ux/personas`                 | Synthesize personas from research findings + requirements; ground each persona in evidence, not stereotypes.                                                                 | v3          |
-| `ux/render-clickdummy`        | Render a clickable static-site clickdummy from clickdummy-spec scenarios, with hash-route navigation through the rendered wireframes.                                        | v4 (bridge) |
-| `ux/render-ia-tree`           | Render the information architecture as a Mermaid tree diagram + HTML sitemap with content-type annotations.                                                                  | v4 (bridge) |
-| `ux/render-journey-maps`      | Render journey maps as visual swim-lane diagrams (Mermaid journey + HTML emotion timeline) showing phases, steps, pain points, opportunities, and emotional arc per persona. | v4 (bridge) |
-| `ux/render-wireframes`        | Render low-fidelity HTML+CSS wireframe pages from the wireframe specifications, one viewable page per wireframe spec, with responsive breakpoints honored.                   | v4 (bridge) |
-| `ux/research-plan`            | Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors and research questions.                                                                | v3          |
-| `ux/usability-test-plan`      | Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.                                           | v3          |
-| `ux/wireframe-spec`           | Specify low-fidelity wireframes (page-level layout, content blocking, navigation placement) per IA entry point and interaction.                                              | v3          |
+| Skill                         | Description                                                                                                                                                                                | Status      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `ux/accessibility-spec`       | Specify WCAG-aligned accessibility requirements per component / interaction.                                                                                                               | v3          |
+| `ux/clarification-handler`    | Resolve outstanding UX-scope clarifications; update affected ux/ artifacts with traceability.                                                                                              | v3          |
+| `ux/clickdummy-spec`          | Specify clickable prototype scenarios (click paths, transitions, state changes) per journey for usability testing.                                                                         | v3          |
+| `ux/content-strategy`         | Specify the project's content strategy — voice, tone, terminology, microcopy patterns, error-message style, empty-state language — derived from personas + IA + accessibility constraints. | v3.1        |
+| `ux/governance-check`         | Final gate for the ux/ scope. Persona evidence, journey coverage, IA traceability, accessibility coverage, configured policy gates from configs/ux/.                                       | v3          |
+| `ux/information-architecture` | Define the information architecture (taxonomy, navigation, content model) anchored on BUCs and personas.                                                                                   | v3          |
+| `ux/interaction-design`       | Specify interaction patterns and component states for user-facing components.                                                                                                              | v3          |
+| `ux/journey-map`              | Map end-to-end user journeys derived from BUCs + personas, including pain points, opportunities, and emotional arc.                                                                        | v3          |
+| `ux/personas`                 | Synthesize personas from research findings + requirements; ground each persona in evidence, not stereotypes.                                                                               | v3          |
+| `ux/render-clickdummy`        | Render a clickable static-site clickdummy from clickdummy-spec scenarios, with hash-route navigation through the rendered wireframes.                                                      | v4 (bridge) |
+| `ux/render-ia-tree`           | Render the information architecture as a Mermaid tree diagram + HTML sitemap with content-type annotations.                                                                                | v4 (bridge) |
+| `ux/render-journey-maps`      | Render journey maps as visual swim-lane diagrams (Mermaid journey + HTML emotion timeline) showing phases, steps, pain points, opportunities, and emotional arc per persona.               | v4 (bridge) |
+| `ux/render-wireframes`        | Render low-fidelity HTML+CSS wireframe pages from the wireframe specifications, one viewable page per wireframe spec, with responsive breakpoints honored.                                 | v4 (bridge) |
+| `ux/research-plan`            | Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors and research questions.                                                                              | v3          |
+| `ux/usability-test-plan`      | Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.                                                         | v3          |
+| `ux/wireframe-spec`           | Specify low-fidelity wireframes (page-level layout, content blocking, navigation placement) per IA entry point and interaction.                                                            | v3          |
 
 ### `pm/` — project management
 
