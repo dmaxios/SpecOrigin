@@ -36,15 +36,27 @@ This ADR closes the gap by adding a **bridge layer**: skills that consume scope 
 
 The project name "SpecOrigin" implies the deliverable boundary stops at specifications. Both the author and the assistant working on the codebase have, at points, interpreted the framework's purpose through that lens — which the author has now identified as a misreading of intent.
 
+The naming choice is more than aesthetic — it's a **positioning decision** with two distinct strategies:
+
+| Strategy | What it signals | Brand independence |
+| --- | --- | --- |
+| **Methodology alignment** | Explicitly within the "Spec-Driven Development" (SDD) movement (cf. github/spec-kit, the broader SDD discourse). Free positioning + an existing audience. | Lower: shares the methodology name with peer tools; differentiation is on implementation, not naming. |
+| **Independent brand** | An ownable name that evokes the *behavior* (forge / build / deliver) without methodology tie-in. | Higher: distinct identity, but no free movement-tailwind. |
+
 Renaming options (author to decide; this ADR adopts the new name once chosen):
 
-| Candidate | Rationale | Drawbacks |
-| --- | --- | --- |
-| **OriginForge** | "Forge" carries craft / end-to-end-making; well-used in software (SourceForge, Codeforge). Concise. | Slightly informal. |
-| **BuildOrigin** | "Build" implies running artifacts, not just designs. Direct. | "Build" is overloaded (build tools, build systems). |
-| **BlueprintForge** | Blueprints + forge = specs *and* implementation, balanced. | Loses brand simplicity; two-word compound. |
-| **DeliveryOrigin** | Explicit about end-to-end delivery. | Slightly corporate-feeling. |
-| **(Keep SpecOrigin)** | Re-anchor "Spec" to mean "specification of what to build" rather than "deliverable end-point". Cheaper than rename. | Doesn't fix the readability problem; future contributors may still misread the scope. |
+| Candidate | Strategy | Rationale | Drawbacks |
+| --- | --- | --- | --- |
+| **SpecDev** | Methodology alignment | Aligns with "Spec-Driven Development" — a recognized AI-era practice. Short, brand-friendly. Expansion "Spec-Driven Development" is the elevator pitch for free. "Dev" signals implementation in scope. | Naming overlap risk (likely existing tools/blogs/projects); requires GitHub + npm + general web check before commit. "SpecDev" alone (without the expansion) may be misread as a developer role or DevOps cousin. |
+| **SpecForge** | Independent brand (SDD-adjacent) | Keeps the "Spec" prefix for continuity; "Forge" adds craft / implementation signal. Two syllables, easy to type. Stays adjacent to SDD without explicitly claiming it. | Doesn't ride the SDD movement's tailwind; doesn't auto-explain the methodology. |
+| **OriginForge** | Independent brand | "Forge" carries craft / end-to-end-making; well-used in software (SourceForge, Codeforge). Concise. | No "spec" anchor; loses continuity with the existing name. Slightly informal. |
+| **BuildOrigin** | Independent brand | "Build" implies running artifacts, not just designs. Direct. | "Build" is overloaded (build tools, build systems). |
+| **BlueprintForge** | Independent brand | Blueprints + forge = specs *and* implementation, balanced. | Loses brand simplicity; two-word compound. |
+| **DeliveryOrigin** | Independent brand | Explicit about end-to-end delivery. | Slightly corporate-feeling. |
+| **SpecDevOrigin** | Methodology alignment | Combines current name + "Dev" + "Origin". Explicit about all three concerns. | Three concatenated words; reads heavy; awkward to say aloud. Tries to do too many things in one name. |
+| **(Keep SpecOrigin)** | n/a | Re-anchor "Spec" to mean "specification of what to build" rather than "deliverable end-point". Cheapest option — no rename PR. | Doesn't fix the readability problem; future contributors may still misread the scope ("SpecOrigin = origin of specs, not implementation"). |
+
+**Author guidance:** Pick the **positioning strategy** first; the name follows. If methodology alignment is the goal, **SpecDev** is the strongest pick (verify naming conflicts first via GitHub / npm / general web search). If independent brand is the goal, **SpecForge** is the strongest pick (continuity with current name + implementation signal). **SpecDevOrigin** is not recommended.
 
 The naming decision is **independent of this ADR's technical content** — bridge layer applies regardless. The author's choice triggers a rename PR touching `.specorigin/` directory + config + branding references; that work is tracked separately, not in this ADR's adoption plan.
 
@@ -251,3 +263,4 @@ Ship the bridge layer as a distinct project (e.g. "OriginForge") that depends on
 ## Amendment history
 
 - *2026-05-11* — ADR-006 created in Proposed status. Authored in response to author's clarification (2026-05-11 session) that the framework's intended scope includes triggering implementation, not only producing specs. The bridge-layer architecture, the wave plan, the subagent delegation policy, the methodology grounding, and the demo-fixture extension plan are part of this initial draft. Promotion to Accepted is gated on Wave A shipping (arch + ux renders visible in the demo-fixture run) and Wave B's first skill (`dev/emit-code` on at least one task) being operational.
+- *2026-05-11* — Naming consideration section extended. Two new candidates added (SpecDev, SpecForge) plus SpecDevOrigin. Strategic-positioning framing introduced: methodology alignment (SDD movement) vs independent brand. SpecDev recommended for methodology alignment (subject to naming-conflict check); SpecForge recommended for independent brand. SpecDevOrigin explicitly not recommended.
