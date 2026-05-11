@@ -48,14 +48,9 @@ This keeps the inline grounding visible to dispatchers (LLMs and humans alike) w
 
 In addition to per-scope methodology bodies, SpecOrigin supports a **delivery axis** parallel to the industry/tech profile axes (per ADR-004 §Profile-axes). The delivery axis carries a project's PM cadence (classical / agile / hybrid) and overlays artifact templates on top of the scope methodology bodies. It does NOT change the primary methodology body of any scope — IPMA ICB 4.0 stays primary for pm/, the dev/ aggregate stays primary for dev/, ISTQB CTFL stays primary for qa/, regardless of delivery profile.
 
-Two pinning modes (mutually exclusive) in `.specorigin/configs/project.yaml`:
+Pin via `profiles.delivery: <name>` in `.specorigin/configs/project.yaml` — three baselines ship (`classical`, `agile`, `hybrid`), or pin a custom profile that composes the baselines via the `includes` mechanism. When unset, `delivery_style` defaults to `hybrid` silently (no profile loaded, no `delivery-profile-effective.json` emitted) — recommended only for projects that genuinely don't need delivery-style customization.
 
-| Mode | Field | Use when |
-|---|---|---|
-| Profile pin | `profiles.delivery: <name>` (e.g. `classical`, `agile`, `hybrid`, or a custom profile composing the baselines) | Custom delivery profiles, fragment-based composition, per-skill delivery defaults |
-| String shortcut | `delivery_style: classical \| agile \| hybrid` | Simpler form when no customization needed |
-
-The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field, so style-aware planners and skills consume the same value either way. Baseline delivery profiles are catalogued in [`.specorigin/profiles/MANIFEST.md`](../../.specorigin/profiles/MANIFEST.md#delivery-profiles-v4-phase-3); per-style overlay references (PRINCE2, PMBOK, Scrum, SAFe, etc.) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay).
+The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field; style-aware planners and skills consume the same string value as `parameters.delivery_style`. Baseline delivery profiles are catalogued in [`.specorigin/profiles/MANIFEST.md`](../../.specorigin/profiles/MANIFEST.md#delivery-profiles-v4-phase-3); per-style overlay references (PRINCE2, PMBOK, Scrum, SAFe, etc.) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay).
 
 ## Clean-room compliance
 

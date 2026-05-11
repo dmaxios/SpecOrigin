@@ -125,27 +125,6 @@ properties:
       Fixture name used by measurement/baseline/run.ts to locate ground truth at
       tests/fixtures/expected/<scope>/<fixture>/...
 
-  delivery_style:
-    type: string
-    enum: [classical, agile, hybrid]
-    description: >
-      Simpler-form delivery methodology pin. Used when no delivery profile is
-      pinned via `profiles.delivery` above; ignored when one is. Mutually
-      exclusive with `profiles.delivery` (see `allOf` at the bottom). Default
-      "hybrid" when both are unset.
-        classical — PRINCE2/PMBOK-style: PID, WBS+Gantt+CPM, highlight
-                    reports + EVM, stage-gate governance.
-        agile     — Scrum/SAFe/Disciplined-Agile-style: lean charter,
-                    roadmap+sprint plan, sprint review+burndown, DoD/release
-                    readiness governance.
-        hybrid    — milestone gates with rolling-wave / sprint detail
-                    inside each phase.
-
-      For richer composition (custom delivery profiles, fragment-based
-      composition, per-skill delivery defaults), pin via `profiles.delivery`
-      instead. The resolver surfaces the same `delivery_style` value to
-      downstream consumers regardless of which pinning mode is used.
-
   data_root:
     type: string
     pattern: "^[a-z][a-z0-9-]*$"
@@ -178,10 +157,8 @@ properties:
           When true, run output lives at <data_root>/<runs>/<run-id>/<scope>/...; when
           false, at <data_root>/<runs>/<run-id>/<skill-id>/... (no scope intermediate).
 
-# Mutual exclusions:
-#   - tech axis: profiles.tech XOR project_description (not both)
-#   - delivery axis: profiles.delivery XOR delivery_style (not both — same content,
-#                    one form is just richer than the other)
+# Mutual exclusion: tech axis — profiles.tech XOR project_description (not both).
+# Delivery axis: pin profiles.delivery (always — no string shortcut).
 allOf:
   - if:
       required: [project_description]
@@ -191,11 +168,3 @@ allOf:
         properties:
           profiles:
             required: [tech]
-  - if:
-      required: [delivery_style]
-    then:
-      not:
-        required: [profiles]
-        properties:
-          profiles:
-            required: [delivery]

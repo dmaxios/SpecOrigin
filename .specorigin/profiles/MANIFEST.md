@@ -37,7 +37,7 @@ For arbitrary backend-language combinations, prefer the project-description bloc
 
 ## Delivery profiles (v4 Phase 3)
 
-Customization surface for project-management delivery cadence (classical / agile / hybrid). Pin via `profiles.delivery: <name>` in `.specorigin/configs/project.yaml` for richer composition; pin via `delivery_style: classical|agile|hybrid` for the simpler shortcut form (mutually exclusive). The resolver derives `delivery_style` from the pinned delivery profile's required `delivery_style` field, so style-aware planners and skills consume the same value either way.
+Customization surface for project-management delivery cadence (classical / agile / hybrid). Pin via `profiles.delivery: <name>` in `.specorigin/configs/project.yaml`. The resolver derives `delivery_style` from the pinned delivery profile's required `delivery_style` field; style-aware planners and skills consume the same value as `parameters.delivery_style`. When `profiles.delivery` is unset, the resolver silently defaults `delivery_style` to `hybrid` and emits no `delivery-profile-effective.json` — recommended only for projects that don't need delivery-style customization.
 
 | Profile                | Description                                                                                                | Status |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |

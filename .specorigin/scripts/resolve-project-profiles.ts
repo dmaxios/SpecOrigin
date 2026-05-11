@@ -46,7 +46,6 @@ interface RawConfig {
   profiles?: { industry?: string; tech?: string; delivery?: string };
   project_description?: ProjectDescription;
   fixture?: string;
-  delivery_style?: "classical" | "agile" | "hybrid";
   // Other fields (project identity, data_root, data_subdirs, conventions) are
   // present in project.yaml but not consumed by the resolver — ignored here.
 }
@@ -66,7 +65,7 @@ interface ResolutionSummary {
   tech_profile_effective_path: string | null;
   fixture: string | null;
   delivery_style: "classical" | "agile" | "hybrid";
-  delivery_pinning_mode: "profile" | "string" | "default";
+  delivery_pinning_mode: "profile" | "default";
   delivery_profile_pinned: string | null;
   delivery_profile_effective_path: string | null;
   clarifications_needed: Clarification[];
@@ -132,23 +131,12 @@ async function main(args: string[]): Promise<number> {
   summary.fixture = cfg.fixture ?? null;
 
   // --- Delivery resolution ------------------------------------------------
-  // Two pinning modes (mutually exclusive — schema enforces this):
-  //   (a) profiles.delivery: <name>  → load + merge the delivery profile, derive
-  //                                     delivery_style from the profile's required field.
-  //   (b) delivery_style: <value>    → simpler shortcut; no profile loaded.
-  //   default: hybrid                  when neither is set.
-  const hasDeliveryProfile = Boolean(cfg.profiles?.delivery);
-  const hasDeliveryString = Boolean(cfg.delivery_style);
-
-  if (hasDeliveryProfile && hasDeliveryString) {
-    throw new Error(
-      "project.yaml: profiles.delivery and delivery_style are mutually exclusive. " +
-        "Pin one or the other, not both.",
-    );
-  }
-
-  if (hasDeliveryProfile) {
-    const name = cfg.profiles!.delivery!;
+  // One pinning mode: profiles.delivery: <name> → load + merge the delivery
+  // profile, derive delivery_style from the profile's required field.
+  // Default when unset: delivery_style stays "hybrid" (the documented default),
+  // no profile loaded (delivery_profile_effective_path stays null).
+  if (cfg.profiles?.delivery) {
+    const name = cfg.profiles.delivery;
     summary.delivery_pinning_mode = "profile";
     summary.delivery_profile_pinned = name;
     try {
@@ -173,9 +161,6 @@ async function main(args: string[]): Promise<number> {
         `delivery profile resolution failed for "${name}": ${(err as Error).message}`,
       );
     }
-  } else if (hasDeliveryString) {
-    summary.delivery_pinning_mode = "string";
-    summary.delivery_style = cfg.delivery_style!;
   }
   // else: default mode — summary.delivery_style stays "hybrid", path stays null.
 

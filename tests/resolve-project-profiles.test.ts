@@ -8,11 +8,11 @@
  *   1. Umbrella tech profile case  → loads + writes single effective file.
  *   2. Project-description case    → composes via resolver, writes single effective file.
  *   3. Missing config              → emits clarification, writes summary, exits 0.
- *   4. Mutually-exclusive config   → fails with a clear error.
+ *   4. Mutually-exclusive config   → fails with a clear error (tech axis).
  *   5. Unknown industry profile    → fails with profile-resolution error.
  *   6. Unsupported aspect combo    → fails (resolver error).
  *   7. Delivery profile pinned     → loads + derives delivery_style from profile.
- *   8. Delivery mutually-exclusive → profiles.delivery + delivery_style fails.
+ *   8. Delivery unpinned (default) → delivery_style defaults to hybrid, no profile loaded.
  *   9. Unknown delivery profile    → fails with profile-resolution error.
  *
  * Each case spawns the script as a subprocess against an isolated config + context dir
@@ -108,6 +108,7 @@ withTempConfig(
   `version: "1"
 profiles:
   industry: medical-software-de
+  delivery: agile
 project_description:
   frontend: spa
   backend_language: java
@@ -116,7 +117,6 @@ project_description:
   database: postgres
   deployment: [cloud]
 fixture: demo-fixture
-delivery_style: agile
 `,
   () => {
     const ctx = join(tmpRoot, "case-2-project-desc");
@@ -125,7 +125,7 @@ delivery_style: agile
     const summary = JSON.parse(readFileSync(join(ctx, "resolution-summary.json"), "utf-8"));
     assertEq(summary.industry_profile_pinned, "medical-software-de", "case 2: industry pinned");
     assertEq(summary.tech_pinning_mode, "project-description", "case 2: tech mode = project-description");
-    assertEq(summary.delivery_style, "agile", "case 2: delivery_style passes through when set");
+    assertEq(summary.delivery_style, "agile", "case 2: delivery_style derived from pinned delivery profile");
     assertEq(summary.clarifications_needed.length, 0, "case 2: no clarifications");
     // Effective tech profile should be a synthesized merge of 5 fragments.
     const effective = JSON.parse(readFileSync(join(ctx, "tech-profile-effective.json"), "utf-8"));
@@ -281,26 +281,29 @@ fixture: demo-fixture
 );
 
 // --------------------------------------------------------------------------
-// Case 8: profiles.delivery + delivery_style mutually exclusive
+// Case 8: delivery unpinned → defaults to hybrid silently, no profile loaded
 // --------------------------------------------------------------------------
-process.stderr.write("\ntest 8: mutually-exclusive profiles.delivery + delivery_style\n");
+process.stderr.write("\ntest 8: delivery unpinned (default mode)\n");
 withTempConfig(
   `version: "1"
 profiles:
   industry: small-business-saas
   tech: web-spa-node-ts
-  delivery: agile
-delivery_style: classical
 fixture: demo-fixture
 `,
   () => {
-    const ctx = join(tmpRoot, "case-8-delivery-conflict");
+    const ctx = join(tmpRoot, "case-8-delivery-default");
     const r = runScript(ctx);
-    assertEq(r.code, 1, "case 8: exit 1 (fatal)");
-    assertContains(
-      r.stderr,
-      "mutually exclusive",
-      "case 8: error message says 'mutually exclusive'",
+    assertEq(r.code, 0, "case 8: exit 0");
+    const summary = JSON.parse(readFileSync(join(ctx, "resolution-summary.json"), "utf-8"));
+    assertEq(summary.delivery_pinning_mode, "default", "case 8: delivery mode = default");
+    assertEq(summary.delivery_profile_pinned, null, "case 8: no delivery profile pinned");
+    assertEq(summary.delivery_profile_effective_path, null, "case 8: no delivery effective profile written");
+    assertEq(summary.delivery_style, "hybrid", "case 8: delivery_style defaults to hybrid");
+    assertEq(
+      existsSync(join(ctx, "delivery-profile-effective.json")),
+      false,
+      "case 8: no delivery-profile-effective.json on disk",
     );
   },
 );

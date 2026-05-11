@@ -73,7 +73,7 @@ When a user goal implies a cadence inconsistent with the pinned `delivery_style`
 
 Add to `clarifications_needed[]`:
 
-- `delivery_style` is unset AND the user goal implies a specific style (e.g. "produce a Highlight Report" implies classical; "set up sprint cadence" implies agile). Surface so the user can pin the style or confirm `hybrid` default. (When `delivery_style` is pinned in `.specorigin/configs/project.yaml`, no clarification is needed.)
+- `profiles.delivery` is unset (resolver defaults to `hybrid`) AND the user goal implies a specific style (e.g. "produce a Highlight Report" implies classical; "set up sprint cadence" implies agile). Surface so the user can pin a delivery profile or confirm the `hybrid` default. (When `profiles.delivery` is pinned, no clarification is needed.)
 - User goal conflicts with the pinned `delivery_style` (e.g. "produce stage-gate report" while pinned `agile`). Ask the user to confirm or override the style for this run.
 - Stakeholder roles ambiguous in upstream artifacts (charter can't list owners without input).
 - Risk appetite not stated (risk register response selection — accept / mitigate / transfer / avoid — depends on risk appetite).
