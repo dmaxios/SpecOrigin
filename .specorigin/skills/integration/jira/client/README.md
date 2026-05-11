@@ -1,60 +1,48 @@
 # `integration/jira/client/`
 
-Shared auth + API client + JQL helper for all `integration/jira/*` skills. **Not a skill** (no SKILL.md); imported by sibling skills via `consumes_helper: jira/client`.
+Shared API client + JQL helper for all `integration/jira/*` skills. **Not a skill** (no SKILL.md); imported by sibling skills via `consumes_helper: jira/client`.
 
-## Transport options
+## Transport
 
-Pick one based on your environment; skills don't care which is in use:
+Standard transport: **Atlassian Remote MCP Server** (preview). A single MCP server covers both Jira Cloud + Confluence Cloud; `jira/client` and `confluence/client` route through the same server with one OAuth authorization. The MCP server holds the Atlassian OAuth session — the framework never sees auth tokens.
 
-| Transport | When | Setup | Secrets visible to framework |
-|---|---|---|---|
-| **Atlassian Remote MCP Server** *(default; preview)* | Jira Cloud (the modal case) | Operator authorizes the MCP server via Atlassian OAuth once | None — MCP server holds the session |
-| **REST direct** | Server / Data Center, or when MCP isn't available | Create API token at `id.atlassian.com/manage-profile/security/api-tokens`; export env vars | Yes (API token or PAT) |
-| **Community / self-hosted MCP server** | Server / Data Center where you've set up a third-party MCP server | Per the chosen server's setup docs (usually PAT-authenticated to Jira) | Depends on server |
+### Setup
 
-The Atlassian Remote MCP Server is a **single server covering both Jira + Confluence**. When the operator configures it, both `jira/client` and `confluence/client` route through the same MCP transport — one OAuth flow covers both products.
+One-time per Atlassian workspace:
 
-**Default: `mcp`.** Assumes Cloud + the Atlassian Remote MCP Server is configured for the workspace. When MCP isn't available, the client fails fast with an actionable error pointing at the MCP setup OR at setting `JIRA_TRANSPORT=rest` and providing API-token env vars.
+1. Configure the Atlassian Remote MCP Server in your MCP host (Claude Desktop, Claude Code, or compatible MCP runtime).
+2. Authorize the server when prompted (browser OAuth flow against your Atlassian Cloud account).
+3. Verify the server appears in your MCP host's tool list and responds to a probe call.
 
-Operator overrides via env var `JIRA_TRANSPORT=mcp | rest`. The skill-facing client contract (below) is identical across transports.
+After that, no per-skill setup is required for auth — the framework reads the MCP session from the host.
 
-## Auth pattern (REST transport)
+### Required configuration (operational, not auth)
 
-Atlassian Jira Cloud uses **email + API token** via HTTP Basic auth. Operator generates an API token at <https://id.atlassian.com/manage-profile/security/api-tokens> and exports:
+In `.specorigin/configs/project.yaml` under `integrations.jira`:
 
-```bash
-export JIRA_BASE_URL="https://your-org.atlassian.net"
-export JIRA_USER_EMAIL="you@example.com"
-export JIRA_API_TOKEN="..."
-export JIRA_PROJECT_KEY="PROJ"      # default project for sibling skills
+```yaml
+integrations:
+  jira:
+    enabled: true
+    base_url: "https://your-org.atlassian.net"   # for manifest URL construction
+    project_key: "PROJ"
+    source_id_field: "customfield_10042"          # see "One-time project setup" below
 ```
 
-For Jira Server / Data Center (self-hosted), the same client uses Personal Access Token via Bearer auth:
+### One-time project setup (required for keyed-by-source-id idempotency)
 
-```bash
-export JIRA_BASE_URL="https://jira.your-corp.com"
-export JIRA_PAT="..."                # Bearer token (Jira Server only)
-export JIRA_PROJECT_KEY="PROJ"
-```
+Sibling skills using `keyed-by-source-id` rely on a Jira **custom field** that stores the SpecOrigin source ID (the task / charter-section / risk id from the consumed artifact). The operator creates this field once per Jira project:
 
-Mode auto-detected: `JIRA_PAT` set → Server (Bearer); else `JIRA_API_TOKEN` + `JIRA_USER_EMAIL` → Cloud (Basic).
-
-## One-time project setup (required for idempotency)
-
-Sibling skills using `keyed-by-source-id` rely on a Jira **custom field** that stores the SpecOrigin source ID (the task / charter-section / risk id from the consumed artifact). The operator creates this custom field once per Jira project:
-
-- **Field name:** `SpecOrigin Source ID` (or any name; the client looks up by id)
+- **Field name:** `SpecOrigin Source ID` (any human-readable name; client looks up by id)
 - **Field type:** Short text
 - **Searchable:** yes (required for JQL lookup)
-- **Configured for issue types:** Epic, Story, Task, Bug, Risk (whichever sibling skills need)
+- **Configured for issue types:** Epic, Story, Task, Bug, Risk (whichever sibling skills create)
 
-The custom-field ID (e.g. `customfield_10042`) is exported:
+Record the custom-field id (e.g. `customfield_10042`) in `project.yaml` under `integrations.jira.source_id_field`.
 
-```bash
-export JIRA_SOURCE_ID_FIELD="customfield_10042"
-```
+### Out of scope for this version
 
-Without this field, sibling skills fall back to encoding the source ID in the summary prefix (`[spor:T0001]`) which is fragile and not recommended.
+Alternative transports — REST direct (PAT / Bearer), community / self-hosted MCP servers — are not implemented. Add later when an environment (Server / Data Center, MCP-unavailable runtime) requires one. Adding a new transport would extend the `client/` implementation without changing any skill code.
 
 ## Client contract
 
@@ -94,7 +82,7 @@ Atlassian rate limits vary by plan; the client treats `429` + `503` as backoff s
 2. Backs off exponentially when `Retry-After` absent: base 1s, factor 2, max 60s, max 5 retries.
 3. Surfaces persistent failures to the caller.
 
-Atlassian also uses **per-account concurrent-request limits**; the client caps in-flight requests at 4 by default (configurable via `JIRA_MAX_CONCURRENT`).
+Atlassian also enforces **per-account concurrent-request limits**; the MCP server handles concurrency internally.
 
 ## ADF (Atlassian Document Format) helpers
 
@@ -110,14 +98,14 @@ client.adf.heading, client.adf.paragraph, client.adf.codeBlock, ...
 
 ## Secret hygiene
 
-The client never logs the API token / PAT / email. Authorization headers stripped from error messages.
+The framework never sees an Atlassian token — the MCP server holds the OAuth session. Skill manifests + summaries record no credentials.
 
 ## Versioning
 
-Jira Cloud REST API v3 (stable). Jira Server API v2 (the only version available there; client auto-degrades when targeting Server).
+Jira Cloud REST API v3 (via the MCP server's abstraction).
 
 ## Sibling skills
 
-- `create-tickets/` — Phase A write (live)
-- `read-tickets/`, `read-comments/` — Phase A+ reads (live)
+- `create-tickets/` — write (live)
+- `read-tickets/`, `read-comments/` — reads (live)
 - `sync-burndown/`, `push-risks/`, `link-adrs/`, `comment-test-results/`, `read-sprints/` — Phase B/C

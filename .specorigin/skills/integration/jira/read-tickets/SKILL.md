@@ -28,14 +28,14 @@ Position: anytime; no upstream artifact dependency. Typically a first-pass read 
 - `parameters.max_results` (optional; default `500`) — safety cap.
 - `parameters.fields` (optional) — list of fields to fetch. Default: `["summary", "description", "status", "labels", "issuetype", "priority", "components", "fixVersions", "assignee", "reporter", "created", "updated", "parent", "issuelinks", "customfield_*"]`. Limiting fields reduces API payload.
 - `parameters.include_attachments_index` (optional; default `false`) — when `true`, include each ticket's attachment metadata (filename, size, mediaType, url) but NOT the attachment bodies. Use `confluence/read-attachments` analog (TBD) or direct download for bodies.
-- Env: per `../client/README.md` (Cloud: `JIRA_BASE_URL` + `JIRA_USER_EMAIL` + `JIRA_API_TOKEN`; Server: `JIRA_BASE_URL` + `JIRA_PAT`).
+- Config: `integrations.jira.{base_url, project_key, source_id_field?}` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
 ## Operations
 
 1. **Validate JQL** — pass to `client.search.jql({ jql, fields, maxResults: 100, startAt })` for the first page; client validates server-side.
 2. **Paginated fetch** — Jira returns `total` + `issues[]` per page; client paginates by `startAt` until `total` reached or `max_results` cap.
 3. **ADF → markdown conversion** — for each ticket's `description` field (returned as ADF JSON), convert to markdown via `client.adf.toMarkdown(adf)`. Preserves headings, lists, links, code blocks; advanced ADF nodes (panels, expand) downgrade with a `<!-- ADF: <type> -->` marker.
-4. **Resolve custom fields** — when `JIRA_SOURCE_ID_FIELD` is set, expand the field-id reference to a friendly name in the output (e.g. `customfield_10042` → `spor_source_id`). Other custom fields stay as `customfield_<id>` unless a project-specific mapping is provided.
+4. **Resolve custom fields** — when `<source_id_field>` is set, expand the field-id reference to a friendly name in the output (e.g. `customfield_10042` → `spor_source_id`). Other custom fields stay as `customfield_<id>` unless a project-specific mapping is provided.
 5. **Write data** — emit `data/tickets.json` as an array of full ticket objects.
 6. **Record outcome** in manifest with the JQL + counts + rate-limit observations.
 

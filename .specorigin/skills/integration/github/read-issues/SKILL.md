@@ -36,7 +36,7 @@ Position: anytime; no upstream artifact dependency. Operator-invoked manually, o
   Default: `{ "state": "open" }`.
 - `parameters.max_results` (optional; default `500`) — safety cap on issues pulled. Pagination handled transparently by the client.
 - `parameters.include_comments` (optional; default `false`) — when `true`, fetch each issue's comments inline. **Adds N+1 API calls** — use sparingly; prefer `read-issues` standalone + a separate run reading specific issues' comments via direct API.
-- Env: `GITHUB_TOKEN` + `GITHUB_REPOSITORY` (PAT mode) or `GITHUB_APP_*` (App mode). See `../client/README.md`.
+- Env: `GITHUB_REPOSITORY="owner/repo"` (auth via `gh` CLI; see `../client/README.md`).
 
 ## Operations
 

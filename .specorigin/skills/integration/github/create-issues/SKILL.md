@@ -26,7 +26,7 @@ Position: after `dev/decompose-tasks` (the spec output) and optionally after `pm
 - `parameters.run_id` — active run id.
 - `parameters.dry_run` (optional; default `false`) — when `true`, the skill enumerates the planned operations into the manifest but performs no external API calls. Recommended for first runs.
 - `parameters.max_operations` (optional; default `200`) — safety cap on external writes per run. If `tasks.json` has more tasks than this cap, the skill processes the first N (sorted by task id) and records the rest as `skipped: cap_exceeded`.
-- Env: `GITHUB_TOKEN` + `GITHUB_REPOSITORY` (PAT mode) or `GITHUB_APP_*` (App mode). See `../client/README.md` for setup.
+- Env: `GITHUB_REPOSITORY="owner/repo"` (auth is handled by the `gh` CLI after `gh auth login` — see `../client/README.md` for setup).
 
 ## Operations
 

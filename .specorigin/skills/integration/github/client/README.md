@@ -1,71 +1,45 @@
 # `integration/github/client/`
 
-Shared auth + API client + rate-limit helper for all `integration/github/*` skills. **Not a skill** (no SKILL.md); imported by sibling skills via `consumes_helper: github/client` in frontmatter.
+Shared API client + rate-limit helper for all `integration/github/*` skills. **Not a skill** (no SKILL.md); imported by sibling skills via `consumes_helper: github/client` in frontmatter.
 
-## Transport options
+## Transport
 
-Pick one based on your environment; skills don't care which is in use:
+Standard transport: **`gh` CLI**. The client shells out to `gh api ...` for every GitHub API call. `gh` handles authentication via the OS keychain (Keychain on macOS, Credential Manager on Windows, libsecret on Linux) after a one-time `gh auth login`. The framework reads no GitHub credentials from env vars — `gh` is the credential carrier.
 
-| Transport | When | Setup | Secrets visible to framework |
-|---|---|---|---|
-| **`gh` CLI** *(default; recommended for dev workstations)* | Local dev or any CI where `gh` is installed | One-time `gh auth login` (browser OAuth). Client shells out to `gh api ...`. | None — `gh` owns the token via OS keychain |
-| **PAT** | Server / CI without `gh` | Create fine-grained PAT; export `GITHUB_TOKEN` | Yes (the PAT) |
-| **GitHub App** | Mid-team and above; org-scale access | Install App; export `GITHUB_APP_ID` + private key path + installation id | Yes (private key + installation id) |
-| **VS Code `authentication` API** | Code running inside the VS Code extension host | Operator signs into GitHub via VS Code Settings → Accounts | None — VS Code holds the OAuth token in OS keychain |
-| **OAuth Device Flow** | Framework-initiated portable flow | Framework prints URL + code; user authorizes in browser; token cached in OS keychain | None after first authorization |
-| **GitHub MCP server** | When the official server stabilizes | Operator authorizes the MCP server via OAuth once | None |
+### Setup
 
-**Default: `gh-cli`.** Assumes `gh` is on PATH and the operator has run `gh auth login` previously. When `gh` is not available, the client fails fast with an actionable error pointing at `gh auth login` OR at setting `GITHUB_TRANSPORT` to one of the alternatives (`pat`, `app`, `vscode`, `device-flow`, `mcp`).
-
-Operator overrides via env var `GITHUB_TRANSPORT=gh-cli | pat | app | vscode | device-flow | mcp`. The transport is selected at client construction time; the skill-facing client contract (below) is identical across transports.
-
-## Auth pattern (PAT + GitHub App transports)
-
-Two supported auth modes; operator picks one and configures via environment.
-
-### Mode 1 — Personal Access Token (PAT) — recommended for solo / small-team
-
-Operator creates a fine-grained PAT with the scopes the sibling skills need:
-
-| Sibling skill | Required scopes |
-|---|---|
-| `create-issues` | `issues:write`, `metadata:read` |
-| `open-prs` (Phase B) | `contents:write`, `pull-requests:write`, `metadata:read` |
-| `push-workflows` (Phase B) | `contents:write`, `actions:write`, `workflows:write` |
-| `sync-labels` (Phase B) | `issues:write`, `metadata:read` |
-
-Operator exports:
+One-time per operator workstation:
 
 ```bash
-export GITHUB_TOKEN="github_pat_..."
-export GITHUB_REPOSITORY="owner/repo"
+gh auth login    # browser OAuth flow; gh stores the token in OS keychain
 ```
 
-### Mode 2 — GitHub App — recommended for mid-team and above
+That's it. Verify with `gh auth status`.
 
-Operator installs a GitHub App on the repo (or org); the client exchanges the App's private key + installation ID for short-lived installation tokens. Env:
+### Required env vars (operational, not auth)
 
 ```bash
-export GITHUB_APP_ID="..."
-export GITHUB_APP_PRIVATE_KEY_PATH="/path/to/private-key.pem"
-export GITHUB_APP_INSTALLATION_ID="..."
-export GITHUB_REPOSITORY="owner/repo"
+export GITHUB_REPOSITORY="owner/repo"   # which repository the skills target
 ```
 
-Mode auto-detected by client: `GITHUB_APP_ID` present → App mode; else `GITHUB_TOKEN` → PAT mode; neither → fail with actionable error.
+When `gh` is not on PATH or the operator hasn't run `gh auth login`, the client fails fast with an actionable error pointing at the setup steps above.
+
+### Out of scope for this version
+
+Alternative transports — PAT, GitHub App, VS Code authentication API, OAuth Device Flow, GitHub MCP server — are not implemented. Add later if a deployment environment requires one (e.g. a CI runner without `gh` installed). Adding a new transport would extend the `client/` implementation without changing any skill code.
 
 ## Client contract
 
-The client exposes a minimal Octokit-style interface. Methods sibling skills are expected to call:
+The client exposes an Octokit-style interface. Methods sibling skills call:
 
-**Writes (Phase A):**
+**Writes:**
 ```
 client.issues.create({ title, body, labels, assignees, milestone })
 client.issues.update({ issue_number, ... })
 client.search.issuesAndPullRequests({ q })   // for idempotency-by-source-id lookups
 ```
 
-**Reads (Phase A+):**
+**Reads:**
 ```
 client.issues.list({ labels, state, milestone, assignee, since, per_page, page })  // paginated
 client.issues.listComments({ issue_number, per_page, page })                       // paginated
@@ -82,26 +56,26 @@ Phase B additions (TBD): `pulls.create`, `repos.createOrUpdateFileContents`, `re
 
 The client transparently:
 
-1. **Reads** `X-RateLimit-Remaining` / `X-RateLimit-Reset` headers on every response.
-2. **Pauses** when remaining < 10 until reset, with a warning logged to the skill's summary.md.
-3. **Backs off exponentially** on 403 with `X-RateLimit-Remaining: 0`, on 429 (secondary rate limit), and on 5xx — base delay 1s, factor 2, max 60s, max 5 retries.
+1. **Reads** `X-RateLimit-Remaining` / `X-RateLimit-Reset` headers (surfaced by `gh api`) on every response.
+2. **Pauses** when remaining < 10 until reset, with a warning logged to the skill's `summary.md`.
+3. **Backs off exponentially** on `403` with `X-RateLimit-Remaining: 0`, on `429` (secondary rate limit), and on `5xx` — base delay 1s, factor 2, max 60s, max 5 retries.
 4. **Respects** `Retry-After` header when present.
 5. **Surfaces** unrecoverable errors to the caller; skill records them in manifest as `status: failed`.
 
-## Conditional requests (efficiency)
+## Conditional requests
 
-For idempotency lookups, the client uses ETag-based conditional requests (`If-None-Match`) when revisiting recently-fetched resources. A 304 response is treated as "exists, unchanged" and counted as `status: exists` without paying for a full payload.
+For idempotency lookups, the client uses ETag-based conditional requests (`If-None-Match`) when revisiting recently-fetched resources. A `304` response is treated as "exists, unchanged" and counted as `status: exists` without paying for a full payload.
 
 ## Secret hygiene
 
-The client **never** logs the token, App private key, or installation ID. Authorization headers are redacted from any error message that leaks to the caller. The operator's responsibility: don't commit `.env` files; don't paste tokens into Issues, Slack, or chat logs.
+The framework never sees a GitHub token — `gh` reads it from the OS keychain and uses it transparently. Skill manifests, summaries, and any framework-emitted output contain no credentials. The operator's responsibility: don't paste tokens into Issues, Slack, or chat logs.
 
 ## Versioning
 
-Pinned to GitHub REST API `2022-11-28` (the current stable version as of 2026-05-11). API version is sent in every request via `X-GitHub-Api-Version` header. When GitHub deprecates the version, the client emits a one-time warning per run.
+Pinned to GitHub REST API `2022-11-28`. API version is sent via `X-GitHub-Api-Version`. When GitHub deprecates the version, the client emits a one-time warning per run.
 
 ## Sibling skills
 
-- `create-issues/` — Phase A write (live)
-- `read-issues/`, `read-prs/` — Phase A+ reads (live)
+- `create-issues/` — write (live)
+- `read-issues/`, `read-prs/` — reads (live)
 - `open-prs/`, `publish-releases/`, `push-workflows/`, `sync-labels/`, `read-releases/` — Phase B/C (planned per `integration/MANIFEST.md`)

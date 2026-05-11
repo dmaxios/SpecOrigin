@@ -35,7 +35,7 @@ Position: anytime; no upstream artifact dependency. Typically followed by `re/re
 - `parameters.max_results` (optional; default `200`) — safety cap on PRs pulled.
 - `parameters.include_reviews` (optional; default `true`) — pull each PR's review comments. Adds N API calls — disable when only PR bodies are needed.
 - `parameters.include_diff_stats` (optional; default `false`) — pull the PR's diff stats (files-changed, additions, deletions). Useful for reverse-engineering scope analysis; off by default to save quota.
-- Env: `GITHUB_TOKEN` + `GITHUB_REPOSITORY` (PAT mode) or `GITHUB_APP_*` (App mode). See `../client/README.md`.
+- Env: `GITHUB_REPOSITORY="owner/repo"` (auth via `gh` CLI; see `../client/README.md`).
 
 ## Operations
 

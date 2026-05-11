@@ -36,8 +36,8 @@ Position: anytime after the artifacts to publish exist. Composable by other skil
     "labels": ["spor-managed", "charter"]
   }
   ```
-- `parameters.default_space_key` (optional; defaults to `CONFLUENCE_DEFAULT_SPACE` env) — fallback when an entry omits `space_key`.
-- Env: `CONFLUENCE_BASE_URL` + `CONFLUENCE_USER_EMAIL` + `CONFLUENCE_API_TOKEN` (Cloud) or `CONFLUENCE_PAT` (Server). See `../client/README.md`.
+- `parameters.default_space_key` (optional; defaults to `integrations.confluence.default_space` from `.specorigin/configs/project.yaml`) — fallback when an entry omits `space_key`.
+- Config: `integrations.confluence.{base_url, default_space, mermaid_macro?}` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
 ## Operations
 

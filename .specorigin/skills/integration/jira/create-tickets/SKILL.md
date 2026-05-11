@@ -26,8 +26,8 @@ Position: after `pm/charter` + `dev/decompose-tasks` (mandatory) and optionally 
 - `parameters.run_id` — active run id.
 - `parameters.dry_run` (optional; default `false`) — enumerate planned operations without API calls. Strongly recommended for first runs (Jira creates are harder to undo than GitHub issues).
 - `parameters.max_operations` (optional; default `200`) — safety cap.
-- `parameters.project_key` (optional; defaults to `JIRA_PROJECT_KEY` env) — target Jira project.
-- Env: `JIRA_BASE_URL` + `JIRA_USER_EMAIL` + `JIRA_API_TOKEN` (Cloud) or `JIRA_PAT` (Server); `JIRA_PROJECT_KEY`; `JIRA_SOURCE_ID_FIELD` (the custom-field id for SpecOrigin source id — one-time project setup; see `../client/README.md`).
+- `parameters.project_key` (optional; defaults to `integrations.jira.project_key` from `.specorigin/configs/project.yaml`) — target Jira project.
+- Config: `integrations.jira.{base_url, project_key, source_id_field}` in `.specorigin/configs/project.yaml`. Auth handled by the Atlassian Remote MCP Server (one-time OAuth; see `../client/README.md`).
 
 ## Operations
 
@@ -42,7 +42,7 @@ For every charter section in `charter.json.workstreams[]` (or equivalent groupin
    - `issueType: "Epic"`
    - `summary`: section title
    - `description`: ADF from markdown — section goal + scope + success criteria from charter
-   - `customFields[JIRA_SOURCE_ID_FIELD] = "charter-section:<section-id>"` (idempotency key)
+   - `customFields[<source_id_field>] = "charter-section:<section-id>"` (idempotency key)
    - `labels`: `spor-managed`, `spor-source-run:<run-id>`
 3. **Update epic** when existing but content drifted (compare `description` hash via embedded `<!-- spor-source-hash -->` comment in description; on mismatch, update and record `status: updated`).
 4. Record outcome.
@@ -58,7 +58,7 @@ For every task in `tasks.json`:
    - `summary`: task summary
    - `description`: ADF from markdown — acceptance criteria, source-artifact refs, DoD
    - `parentKey`: the epic key from Pass 1 (Jira Cloud uses `parent` field for new-style epic linkage; Server uses `Epic Link` custom field — client abstracts both)
-   - `customFields[JIRA_SOURCE_ID_FIELD] = "task:<task-id>"`
+   - `customFields[<source_id_field>] = "task:<task-id>"`
    - `labels`: `spor-managed`, `spor-target:<target_type>`, plus policy labels from `dev/code-review-policy`
    - `fixVersion` (optional): when `pm/schedule` links the task to a release version, set it
    - `assignee` (optional): when `tasks.json` carries `owner_jira_account_id`, set; otherwise unassigned
@@ -67,7 +67,7 @@ For every task in `tasks.json`:
 
 ## Idempotency strategy
 
-`keyed-by-source-id` via the `JIRA_SOURCE_ID_FIELD` custom field. The source-id pattern:
+`keyed-by-source-id` via the `<source_id_field>` custom field. The source-id pattern:
 
 - Epics: `charter-section:<section-id>`
 - Stories: `task:<task-id>`
@@ -100,7 +100,7 @@ Per the integration contract. The two-pass design means a Pass-1 failure (epic c
 
 - **operation_coverage_check** — every charter section has an epic operation; every task has a story operation.
 - **parent_linkage_check** — every story whose task references a `charter_section_id` is linked to its parent epic (or recorded as `created_partial` with rationale).
-- **idempotency_field_check** — every create / update operation set `customFields[JIRA_SOURCE_ID_FIELD]`.
+- **idempotency_field_check** — every create / update operation set `customFields[<source_id_field>]`.
 - **secret_hygiene_check** — no token / email / PAT leaked into manifest or summary.
 - **partial_success_check** — non-zero exit on any `failed`; `created_partial` does NOT trigger non-zero (it's a recoverable degradation; re-run fixes it).
 

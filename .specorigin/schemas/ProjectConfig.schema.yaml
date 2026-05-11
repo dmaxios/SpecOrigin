@@ -173,10 +173,12 @@ properties:
     type: object
     additionalProperties: false
     description: >
-      External-system integration configuration consumed by integration.planner
-      (per ADR-007 §Schema additions). Each enabled target's connection metadata
-      lives here; auth secrets stay in env vars (never in this file). Targets
-      absent from this block are excluded from integration.planner dispatch.
+      External-system integration configuration consumed by integration.planner.
+      Each enabled target's operational metadata (which repo, which Jira
+      project, which Confluence space) lives here. Auth is handled by the
+      target's standard transport (gh CLI for GitHub; Atlassian Remote MCP
+      Server for Jira + Confluence) — no secrets in this file. Targets absent
+      from this block are excluded from integration.planner dispatch.
     properties:
       github:
         type: object
@@ -184,9 +186,6 @@ properties:
         required: [enabled]
         properties:
           enabled: { type: boolean }
-          auth_method:
-            type: string
-            enum: [pat, github-app]
           repository:
             type: string
             pattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
@@ -197,13 +196,10 @@ properties:
         required: [enabled]
         properties:
           enabled: { type: boolean }
-          auth_method:
-            type: string
-            enum: [api-token, bearer]
-            description: Cloud uses api-token (Basic); Server uses bearer (PAT).
           base_url:
             type: string
             format: uri
+            description: For manifest URL construction (e.g. https://your-org.atlassian.net).
           project_key:
             type: string
             pattern: "^[A-Z][A-Z0-9_]+$"
@@ -220,12 +216,10 @@ properties:
         required: [enabled]
         properties:
           enabled: { type: boolean }
-          auth_method:
-            type: string
-            enum: [api-token, bearer]
           base_url:
             type: string
             format: uri
+            description: For manifest URL construction (e.g. https://your-org.atlassian.net/wiki).
           default_space:
             type: string
             pattern: "^[A-Z0-9]+$"
@@ -235,16 +229,13 @@ properties:
             description: >
               True when the operator has the Mermaid plugin installed on this
               Confluence instance. Controls how the publish skill renders
-              Mermaid blocks (plugin / kroki / .mmd attachment fallback).
+              Mermaid blocks (plugin macro / kroki / .mmd attachment fallback).
       linear:
         type: object
         additionalProperties: false
         required: [enabled]
         properties:
           enabled: { type: boolean }
-          auth_method:
-            type: string
-            enum: [api-key]
           team_key:
             type: string
       figma:
@@ -253,9 +244,6 @@ properties:
         required: [enabled]
         properties:
           enabled: { type: boolean }
-          auth_method:
-            type: string
-            enum: [pat, oauth]
           file_key:
             type: string
 
