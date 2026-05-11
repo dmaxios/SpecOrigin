@@ -95,6 +95,7 @@
 "ux/usability-test-plan":       v3
 "ux/governance-check":          v3
 "ux/clarification-handler":     v3
+"ux/render-wireframes":         v4 (bridge)
 
 # pm/ skills ---------------------------------------------------------------
 "pm/charter":                v3
