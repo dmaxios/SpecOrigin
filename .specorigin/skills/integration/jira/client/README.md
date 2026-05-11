@@ -8,13 +8,15 @@ Pick one based on your environment; skills don't care which is in use:
 
 | Transport | When | Setup | Secrets visible to framework |
 |---|---|---|---|
-| **REST direct** (default) | Any environment with internet access | Create API token at `id.atlassian.com/manage-profile/security/api-tokens`; export env vars | Yes (API token or PAT) |
-| **Atlassian Remote MCP Server** (preview) | Jira Cloud only | Operator authorizes the MCP server via Atlassian OAuth once | None — MCP server holds the session |
-| **Community / self-hosted MCP server** | Jira Server / Data Center, or when Cloud MCP doesn't fit | Per the chosen server's setup docs (usually PAT-authenticated to Jira) | Depends on server |
+| **Atlassian Remote MCP Server** *(default; preview)* | Jira Cloud (the modal case) | Operator authorizes the MCP server via Atlassian OAuth once | None — MCP server holds the session |
+| **REST direct** | Server / Data Center, or when MCP isn't available | Create API token at `id.atlassian.com/manage-profile/security/api-tokens`; export env vars | Yes (API token or PAT) |
+| **Community / self-hosted MCP server** | Server / Data Center where you've set up a third-party MCP server | Per the chosen server's setup docs (usually PAT-authenticated to Jira) | Depends on server |
 
 The Atlassian Remote MCP Server is a **single server covering both Jira + Confluence**. When the operator configures it, both `jira/client` and `confluence/client` route through the same MCP transport — one OAuth flow covers both products.
 
-Operator selects via env var `JIRA_TRANSPORT=rest | mcp` (default: `rest`). The skill-facing client contract (below) is identical across transports.
+**Default: `mcp`.** Assumes Cloud + the Atlassian Remote MCP Server is configured for the workspace. When MCP isn't available, the client fails fast with an actionable error pointing at the MCP setup OR at setting `JIRA_TRANSPORT=rest` and providing API-token env vars.
+
+Operator overrides via env var `JIRA_TRANSPORT=mcp | rest`. The skill-facing client contract (below) is identical across transports.
 
 ## Auth pattern (REST transport)
 
