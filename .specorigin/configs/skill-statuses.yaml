@@ -48,10 +48,12 @@
 "arch/integration-design":   v1
 "arch/governance-check":     v1
 "arch/clarification-handler": v1
+"arch/system-use-cases":     v1.3
 "arch/render-component-diagram": v4 (bridge)
 "arch/render-er-diagram":          v4 (bridge)
 "arch/render-dependency-graph":    v4 (bridge)
 "arch/render-sequence-diagrams":   v4 (bridge)
+"arch/render-system-use-cases":    v4 (bridge)
 
 # sec/ skills --------------------------------------------------------------
 "sec/threat-model":     v1

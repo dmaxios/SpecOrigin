@@ -30,10 +30,11 @@ When the goal is "design the architecture" and a validated `re/` set exists at `
 2. `arch/data-architecture` — define the data model, ownership, and persistence boundaries.
 3. `arch/interface-contract` — produce interface contracts (sync/async, schemas) for every cross-component edge.
 4. `arch/dependency-graph` — assemble the dependency graph; check for cycles and orphans.
-5. `arch/integration-design` — design external integrations (third-party APIs, partner systems) that surfaced from requirements.
-6. `arch/fitness-spec` — derive fitness functions per quality attribute (performance, scalability, security envelope).
-7. `arch/quality-attributes` — score the architecture against the defined quality attributes.
-8. `arch/governance-check` — final pass: ADR coverage, fitness coverage, no cycles, every interface has a contract.
+5. `arch/system-use-cases` — derive OOSE-style System Use Cases (preconditions, primary + alternative + exception flows, postconditions) from BUCs + components + interfaces. The behavioral spec consumed by `arch/fitness-spec`, `arch/integration-design`, `qa/acceptance-criteria`, and (Wave B) the `dev/emit-*` family.
+6. `arch/integration-design` — design external integrations (third-party APIs, partner systems) that surfaced from requirements + SUC external-actor references.
+7. `arch/fitness-spec` — derive fitness functions per quality attribute (performance, scalability, security envelope); per-SUC latency budgets when present.
+8. `arch/quality-attributes` — score the architecture against the defined quality attributes.
+9. `arch/governance-check` — final pass: ADR coverage, fitness coverage, no cycles, every interface has a contract, every BUC primary flow has a SUC.
 
 Decisions worth recording (algorithm choices, async boundaries, technology selections) are captured via `arch/decision-record` interleaved at the point of decision — not as a final batch.
 

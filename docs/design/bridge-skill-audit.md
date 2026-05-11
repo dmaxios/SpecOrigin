@@ -48,6 +48,8 @@ Skills that don't produce a viewable artifact (gates, clarification handlers, ro
 
 ### arch/ — Architecture
 
+**Note (2026-05-11):** A new spec-layer skill `arch/system-use-cases` was added (v1.3) after the bridge audit revealed that dev/emit-* skills needed a behavioral spec (OOSE System Use Cases) that didn't exist in arch/'s output. The SUC skill produces the behavioral middle between BUCs (re/) and interface contracts (arch/). Its bridge counterpart `arch/render-system-use-cases` was added to Wave A.
+
 | Spec skill | Spec output | Bridge candidate | Priority | Notes |
 | --- | --- | --- | --- | --- |
 | `component-design` | `component-set.json` | `arch/render-component-diagram` | **HIGH** | Mermaid component diagram. Highest visibility win for arch/ scope. |
@@ -55,13 +57,27 @@ Skills that don't produce a viewable artifact (gates, clarification handlers, ro
 | `dependency-graph` | `graph.json` | `arch/render-dependency-graph` | **HIGH** | Mermaid graph / flowchart. |
 | `interface-contract` | `interfaces.json` | `arch/emit-api-specs` | **HIGH** | OpenAPI (REST) / AsyncAPI (events) / gRPC `.proto` files. Bridges into machine-readable contracts downstream tools can consume. |
 | `integration-design` | `integrations.json` | `arch/render-sequence-diagrams` | **HIGH** | Mermaid sequence diagrams per sync/async flow. |
+| `system-use-cases` *(new spec, v1.3)* | `system-use-cases.json` + `coverage.json` | `arch/render-system-use-cases` | **HIGH** | OOSE-style System Use Cases (preconditions, primary + alternative + exception flows, postconditions). Bridge renders as Mermaid sequence diagrams + Cockburn-style HTML tabular views. Consumed by qa/acceptance-criteria + Wave B dev/emit-* family. |
 | `fitness-spec` | `fitness-specs.json` | `arch/emit-fitness-tests` | MEDIUM | Emit executable fitness-function tests (ArchUnit, NetArchTest, custom). Could also delegate to qa/emit-tests; design TBD. |
 | `quality-attributes` | `quality.json` | `arch/render-quality-scorecard` | LOW | Quality scorecard markdown/HTML. |
 | `decision-record` | ADRs | `arch/render-adr-catalog` | LOW | Aggregate/index of project ADRs (already markdown; nice-to-have catalog view). |
 | `clarification-handler` | — | — | n/a | Handler. |
 | `governance-check` | gate result | — | n/a | Gate. |
 
-**arch/ is the bridge-richest scope** — 5 HIGH-priority candidates. Author's "real entity diagrams + component diagrams" expectation maps directly to `render-er-diagram` + `render-component-diagram`.
+**arch/ is the bridge-richest scope** — 6 HIGH-priority candidates (was 5; system-use-cases added). Author's "real entity diagrams + component diagrams" expectation maps directly to `render-er-diagram` + `render-component-diagram`; the SUC behavioral spec closes the gap that downstream code-gen needs.
+
+### Note on spec-completeness audit (separate work)
+
+The bridge-skill audit walked **existing** skills looking for bridge counterparts. The `arch/system-use-cases` addition surfaced that the audit didn't ask "what spec skills are *missing*?" Other potentially missing spec skills (not authored this round, surfaced for future consideration):
+
+| Potentially missing | Scope | Role | Status |
+| --- | --- | --- | --- |
+| `arch/state-model` | arch/ | State machines for entities with lifecycle (orders, accounts, subscriptions) | Surfaced 2026-05-11; not authored |
+| `sec/access-control-model` | sec/ | Explicit RBAC/ABAC model (currently distributed across threat-model + interfaces) | Surfaced 2026-05-11; not authored |
+| `arch/error-catalog` | arch/ | System-wide error taxonomy with semantic codes | Surfaced 2026-05-11; not authored |
+| `ux/content-strategy` | ux/ | Content tone, voice, microcopy patterns | Surfaced 2026-05-11; not authored |
+
+A focused spec-completeness audit (analogous to this bridge audit) is queued as a future activity if more gaps surface during Wave B execution.
 
 ### sec/ — Security
 
