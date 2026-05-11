@@ -20,12 +20,15 @@ Skills that don't produce a viewable artifact (gates, clarification handlers, ro
 
 | Priority | Count | Scope distribution |
 | --- | --- | --- |
-| HIGH (directly addresses author's vision) | **17** | arch ×5, dev ×5, qa ×3, ux ×4 |
+| HIGH (directly addresses author's vision) | **23** | arch ×5, dev ×11, qa ×3, ux ×4 |
 | MEDIUM | 11 | re ×1, arch ×1, sec ×2, dev ×3, qa ×1, ux ×2, pm ×1 |
 | LOW (deferrable) | 12 | re ×3, arch ×2, sec ×1, dev ×1, qa ×2, ux ×1, pm ×2 |
+| Optional dev/ extensions (defer to demand) | 10 | dev ×10 (see Optional dev/ extensions section) |
 | No bridge needed (gates / handlers / triage) | 22 | all scopes (governance-checks, clarification-handlers, intake-triage, etc.) |
 
-**Recommendation: ship the 17 HIGH-priority bridge skills first**, in roughly the order shown in the [Wave plan](#wave-plan) section below. The 11 MEDIUM-priority skills follow as a Wave C. LOW-priority are deferred indefinitely.
+**Recommendation: ship the 23 HIGH-priority bridge skills first**, in roughly the order shown in the [Wave plan](#wave-plan) section below. The 11 MEDIUM-priority skills follow as a Wave C. LOW-priority are deferred indefinitely. Optional dev/ extensions are added on a per-project basis driven by profile fragments.
+
+**Change log:** 2026-05-11 — `dev/emit-code` split into 7 target-typed skills per author confirmation (`emit-api`, `emit-view`, `emit-ui`, `emit-business-logic`, `emit-data-access`, `emit-worker`, `emit-state`) + `emit-lib` for cross-side shared code. HIGH-priority count grew from 17 to 23.
 
 ## Per-scope detailed audit
 
@@ -73,10 +76,20 @@ Skills that don't produce a viewable artifact (gates, clarification handlers, ro
 
 ### dev/ — Development
 
+**Note (2026-05-11):** The headline `dev/emit-code` skill was split into 7 target-type-specific skills per author confirmation, to keep each subagent's brief tight and aligned with how developers think about code organization. `decompose-tasks` gets a `target_type` field per task driving routing. The 9-skill catalog below is locked.
+
 | Spec skill | Spec output | Bridge candidate | Priority | Notes |
 | --- | --- | --- | --- | --- |
 | `refine-prp` | `prp.json` | `dev/scaffold-project` | **HIGH** | Emit project skeleton per tech profile (build config, source/test dirs, lint config). |
-| `decompose-tasks` | `tasks.json` | `dev/emit-code` | **HIGH** | The big one — dispatches subagent to emit source code per task. Brief-as-canonical-artifact per ADR-006. |
+| `decompose-tasks` | `tasks.json` | *(routes into 7 emit-* skills below)* | **HIGH** | `tasks.json` gains `target_type: api \| view \| ui \| business-logic \| data-access \| worker \| lib \| state \| iac` driving bridge dispatch. The 7 emit-* skills are siblings; each dispatches subagent per task. Brief-as-canonical-artifact per ADR-006. |
+| ↳ for `target_type: api` | (BE endpoint task) | `dev/emit-api` | **HIGH** | REST / gRPC / GraphQL endpoint handlers. |
+| ↳ for `target_type: view` | (FE screen task) | `dev/emit-view` | **HIGH** | Top-level views / screens / pages — navigable destinations. |
+| ↳ for `target_type: ui` | (FE component task) | `dev/emit-ui` | **HIGH** | Reusable UI components — building blocks shared across views. |
+| ↳ for `target_type: business-logic` | (BE domain task) | `dev/emit-business-logic` | **HIGH** | Domain logic, services, use cases. |
+| ↳ for `target_type: data-access` | (BE persistence task) | `dev/emit-data-access` | **HIGH** | Repositories, ORM mappings, queries. |
+| ↳ for `target_type: worker` | (BE async task) | `dev/emit-worker` | **HIGH** | Background jobs, async consumers, scheduled tasks. |
+| ↳ for `target_type: state` | (FE state task) | `dev/emit-state` | **HIGH** | State management stores (Redux, Zustand, Pinia, etc.). |
+| ↳ for `target_type: lib` | (cross-side shared task) | `dev/emit-lib` | **HIGH** | Shared types, DTOs, validation schemas, enums. |
 | `coding-standard` | `standard.json` | `dev/emit-lint-config` | **HIGH** | Emit `.eslintrc`, `.prettierrc`, `tsconfig.json`, formatter config etc. per tech profile. |
 | `dependency-policy` | `policy.json` + `allowlist.json` | `dev/emit-dependency-config` | **HIGH** | Emit dependabot/renovate config + package.json constraints + license-check config. |
 | `observability-design` | `design.json` | `dev/emit-observability-config` | **HIGH** | Emit OpenTelemetry collector config, Prometheus rules, log format config. |
@@ -86,7 +99,26 @@ Skills that don't produce a viewable artifact (gates, clarification handlers, ro
 | `clarification-handler` | — | — | n/a | Handler. |
 | `governance-check` | gate result | — | n/a | Gate. |
 
-**dev/ has 5 HIGH-priority candidates** — primarily config-emission skills (lint, deps, observability) + the headline `emit-code` + `scaffold-project`.
+**dev/ now has 11 HIGH-priority candidates** (was 5; grew with the emit-code split): 7 target-typed emit-* skills + `scaffold-project` + 3 config emitters (lint / dependency / observability).
+
+#### Optional dev/ extensions (defer to demand)
+
+These bridge skills are not in the core catalog but are anticipated as extensions when project complexity demands. Each follows the same patterns (subagent dispatch for code, inline for config). Document here so the catalog is complete and decisions are visible.
+
+| Bridge candidate | Produces | When to add |
+| --- | --- | --- |
+| `dev/emit-auth` | Auth middleware, RBAC/ABAC policies, token verification scaffolding | When project has non-trivial auth (multi-role, federated identity, fine-grained authorization). |
+| `dev/emit-migration` | DB schema migrations + versioning (Alembic, Flyway, Knex, EF migrations, etc.) | When project has a persistent database with schema evolution. |
+| `dev/emit-api-client` | Type-safe API SDK for FE, generated from `arch/emit-api-specs` output (OpenAPI/AsyncAPI/Proto) | When FE consumes its own BE's API and type-drift between them is a real risk. |
+| `dev/emit-middleware` | Cross-cutting middleware — logging, rate-limit, retry, circuit-breaker | When request-handling is complex enough that middleware ordering becomes architecturally significant. |
+| `dev/emit-i18n-config` | Internationalization / localization scaffolding — locale files, translation infrastructure | When project ships to multiple locales (B2C apps in EU, regulated multi-language industries). |
+| `dev/emit-styles` | Design tokens, theme configuration, CSS-in-JS theme files | When FE has a design system with explicit tokens (typical for mid-team and above). |
+| `dev/emit-config` | Runtime config / env handling (dotenv schemas, config schemas, secret-injection patterns) | When project has multiple environments (dev/staging/prod) with non-trivial config differences. |
+| `dev/emit-cli` | CLI entry points, argument parsers, sub-command structure | When project includes a CLI tool (developer tools, ops utilities, hybrid library+CLI). |
+| `dev/emit-mobile-screen` | Native mobile screen (SwiftUI View, Jetpack Compose, React Native screen) | When project targets native mobile platforms specifically (distinct from emit-view which covers cross-platform views). |
+| `dev/emit-iac` | Infrastructure as code (Terraform, Pulumi, CloudFormation, K8s manifests) | When project's deployment requires reproducible infrastructure. |
+
+Each optional extension follows the brief-as-canonical-artifact pattern (ADR-006 Option B). Selection criteria: a project pins a profile-fragment that requires the extension, or the audit-trail explicitly identifies the need.
 
 ### qa/ — Quality assurance
 
@@ -157,12 +189,20 @@ The headline bridge work. Per ADR-006 delegation policy (Option B): each bridge 
 
 9. `dev/scaffold-project` (mostly inline; tool calls for `bun init`/`npm init`)
 10. `arch/emit-api-specs` (OpenAPI/AsyncAPI; mostly inline)
-11. `dev/emit-code` (subagent per task)
-12. `qa/emit-bdd-features` (mostly inline)
-13. `qa/emit-tests` (subagent per test set)
-14. `qa/emit-fixtures` (inline)
+11. `dev/emit-api` (subagent per task with `target_type: api`)
+12. `dev/emit-view` (subagent per task with `target_type: view`)
+13. `dev/emit-ui` (subagent per task with `target_type: ui`)
+14. `dev/emit-business-logic` (subagent per task with `target_type: business-logic`)
+15. `dev/emit-data-access` (subagent per task with `target_type: data-access`)
+16. `dev/emit-worker` (subagent per task with `target_type: worker`)
+17. `dev/emit-state` (subagent per task with `target_type: state`)
+18. `dev/emit-lib` (subagent per task with `target_type: lib`)
+19. `qa/emit-bdd-features` (mostly inline)
+20. `qa/emit-tests` (subagent per test set)
+21. `qa/emit-fixtures` (inline)
+22. **`dev/decompose-tasks` SKILL.md update** — add `target_type` field to `tasks.json` output shape so the planner can route tasks to the right emit-* skill. Not a new bridge skill; an update to the existing spec skill that enables the routing.
 
-6 skills. The two subagent-dispatching skills (`dev/emit-code`, `qa/emit-tests`) are weeks of work each for the first tech profile. The four inline ones are days each.
+13 skills + 1 spec-skill update. The 8 subagent-dispatching skills (7 `dev/emit-*` + `qa/emit-tests`) are weeks of work each for the first tech profile. The 5 inline ones are days each.
 
 ### Wave C — Config emitters (mostly inline, scoped to tech profile)
 

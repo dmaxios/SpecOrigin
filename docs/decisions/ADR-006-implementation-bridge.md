@@ -200,9 +200,20 @@ Rationale: the framework's differentiated value is *upstream methodology* (cross
 | `ux/render-mockups` | **Inline** | `.html` + `.css` files | — |
 | `ux/render-clickdummy` | **Inline** for shell; inline per-page HTML | Static-site files | — |
 | `dev/scaffold-project` | **Inline** for config files; tool call for `bun init` / `npm init` | Config files + dir scaffold | (init-command output) |
-| `dev/emit-code` | **Subagent** per task or work-unit | `brief.md` + dispatch manifest | Source files emitted by subagent |
+| `dev/emit-api` *(target_type: api)* | **Subagent** per task | `brief.md` + dispatch manifest | API endpoint code emitted by subagent |
+| `dev/emit-view` *(target_type: view)* | **Subagent** per task | `brief.md` + dispatch manifest | View/page code emitted by subagent |
+| `dev/emit-ui` *(target_type: ui)* | **Subagent** per task | `brief.md` + dispatch manifest | UI component code emitted by subagent |
+| `dev/emit-business-logic` *(target_type: business-logic)* | **Subagent** per task | `brief.md` + dispatch manifest | Domain/service code emitted by subagent |
+| `dev/emit-data-access` *(target_type: data-access)* | **Subagent** per task | `brief.md` + dispatch manifest | Repository / ORM mapping code emitted by subagent |
+| `dev/emit-worker` *(target_type: worker)* | **Subagent** per task | `brief.md` + dispatch manifest | Worker / job code emitted by subagent |
+| `dev/emit-state` *(target_type: state)* | **Subagent** per task | `brief.md` + dispatch manifest | State-management code emitted by subagent |
+| `dev/emit-lib` *(target_type: lib)* | **Subagent** per task | `brief.md` + dispatch manifest | Shared library code emitted by subagent |
 | `qa/emit-tests` | **Subagent** per test set | `brief.md` + dispatch manifest | Test files emitted by subagent |
 | `qa/emit-fixtures` | **Inline** | Fixture data files | — |
+
+The `dev/emit-*` family is locked at 8 skills (2026-05-11): 7 by `target_type` + `scaffold-project`. `dev/decompose-tasks` produces `tasks.json` with each task carrying a `target_type` field driving which sibling emit-* skill the planner dispatches. The split is by *target* (what's being emitted) rather than by FE/BE — modern full-stack frameworks (Next.js, Remix, SvelteKit) blur the FE/BE line, but each target type stays distinct.
+
+Optional `dev/` extensions (not in the locked 8; add per profile-fragment demand): `emit-auth`, `emit-migration`, `emit-api-client`, `emit-middleware`, `emit-i18n-config`, `emit-styles`, `emit-config`, `emit-cli`, `emit-mobile-screen`, `emit-iac`. See [`docs/design/bridge-skill-audit.md`](../design/bridge-skill-audit.md) for criteria.
 
 For skills with downstream-derived output: the bridge skill's manifest lists which files are canonical (the brief) and which are downstream-derived (the emitted code), enabling auditors to trace the methodology→brief→code chain without conflating the layers.
 
@@ -354,3 +365,4 @@ Ship the bridge layer as a distinct project (e.g. "OriginForge") that depends on
 - *2026-05-11* — Naming decision **deferred** by author. Project keeps "SpecOrigin" for now; naming question parked.
 - *2026-05-11* — Subagent delegation policy locked: **brief-as-canonical-artifact model** adopted (Option B from `docs/concept.md`). Bridge skills that delegate to a subagent produce a `brief.md` as their canonical artifact; downstream-emitted source/test files are captured but flagged as downstream-derived. Two-part quality gate added: brief completeness + code consistency.
 - *2026-05-11* — Three-layer model directory + planner architecture locked. Spec + bridge skills share `skills/<scope>/<skill>/` flat layout with `layer:` frontmatter metadata. Integration skills get top-level `skills/integration/<target>/<skill>/` (cross-cutting; organized by target system). Planner model: 7 scope-planners cover spec + bridge per scope; 1 new `integration.planner` covers integration cross-scope (8 planners total). Detailed integration-layer architecture deferred to ADR-007.
+- *2026-05-11* — `dev/emit-code` split into 7 target-typed bridge skills (`emit-api`, `emit-view`, `emit-ui`, `emit-business-logic`, `emit-data-access`, `emit-worker`, `emit-state`) + `emit-lib` for cross-side shared code. Split rationale: tighter per-target subagent brief (smaller Tier-3 cache footprint per call); aligns with how developers think about code organization; handles full-stack frameworks cleanly (one task may spawn multiple emit-* actions); language-ecosystem-universal vocabulary (Java/Spring, TypeScript/Node, Python/Django, .NET all map cleanly). `dev/decompose-tasks` gains `target_type` field per task driving planner routing. Optional dev/ extensions catalog added (emit-auth, emit-migration, emit-api-client, emit-middleware, emit-i18n-config, emit-styles, emit-config, emit-cli, emit-mobile-screen, emit-iac).
