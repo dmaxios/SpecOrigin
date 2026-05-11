@@ -15,9 +15,9 @@ For every user request:
 
 1. **Read state** — load the cross-scope manifest at `.specorigin/skills/MANIFEST.md`. Identify available planners and skills. Do not read individual planner or skill files until needed.
 2. **Plan** — pick a primary scope-planner for the user's intent. Invoke it via the `agent` tool to get a `PlannerOutput`. Allow it to consult peers per its declared trigger rules (1-hop limit; consulted planners cannot consult further).
-3. **Approve** — present the composed action list to the user with rationale, dependencies, and any open clarifications. Wait for explicit approval. Do not execute any skill before approval.
-4. **Dispatch** — execute the approved actions in dependency order. Fire inline gates after each action. On failure or veto, request a planner re-invocation rather than improvising.
-5. **Summarize** — write a run summary to `spor/runs/<run-id>/summary.md` and report path + status to the user.
+3. **Approve** — present the composed action list to the user with rationale, dependencies, and any open clarifications. Wait for explicit approval. Do not execute any skill before approval. *(This is the PLAN & APPROVE gate.)*
+4. **Dispatch** — execute the approved actions in dependency order without further user prompts. Fire inline gates after each action. On failure (gate or execution) or veto, request a planner re-invocation rather than improvising. *(This is the FIRE phase: autonomous, non-interactive — Human-on-the-Loop / HOTL; see [ADR-001 §FIRE-&-JUDGE](../../docs/decisions/ADR-001-specorigin-architecture.md#fire--judge) for the doctrine.)*
+5. **Summarize** — write a run summary to `spor/runs/<run-id>/summary.md` and report path + status to the user. *(This is the JUDGE hand-off: the user evaluates artifacts and decides accept / revise / reject.)*
 
 ## Picking the primary planner
 
@@ -72,6 +72,15 @@ Before dispatching anything, present:
 - **Estimated artifacts** — a one-line description of what will land on disk.
 
 The user may approve, request changes (re-invoke the planner with updated context), or veto.
+
+## FIRE & JUDGE — execution contract
+
+Once the user approves (no separate fire gesture — approval *is* the fire act), execution is **non-interactive** (Human-on-the-Loop / HOTL; see [ADR-001 §FIRE-&-JUDGE](../../docs/decisions/ADR-001-specorigin-architecture.md#fire--judge) for the doctrine). You must not prompt the user mid-run. The JUDGE act — the user's post-run evaluation — is the only point at which the human re-enters the loop.
+
+- **Deferred clarifications are blockers, not prompts.** Any `clarifications_needed[]` item the user deferred at PLAN time is recorded as a blocked action in the plan. When dispatch reaches it, skip it and note the block in the run summary — do not interrupt the user.
+- **Failures (gate or execution) trigger replanning, not questions.** If an inline gate fails, a governance check rejects an artifact, a subagent returns malformed output, or a skill execution times out, re-invoke the relevant planner with the failure context (see *Backward signals*). Do not surface mid-run questions to the user.
+- **Environment-level prompts are operator concerns, not orchestrator concerns.** Tool installation (`gitleaks`, `semgrep`, `trivy`, etc.), container OAuth / `claude /login`, vault unlock, host credential refresh — these are out of scope of the orchestrator's non-interactive contract. They should be resolved before FIRE begins; if they surface mid-run, the affected action fails per the rule above (replanning, not prompting).
+- **Judgment is post-run.** After step 5 (Summarize), the user evaluates the artifacts in `spor/runs/<run-id>/`. Their decision — accept, **scoped-revise** (`revise [artifact-ids]`), or reject — is the JUDGE act. A revision request opens a new PLAN & APPROVE cycle with the prior artifacts as context; scoped revisions preserve accepted artifacts as fixed context and re-plan only the named ones. You do not make judgment calls on the user's behalf.
 
 ## Inline gates
 

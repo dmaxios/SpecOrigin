@@ -6,7 +6,7 @@
 - **Supersedes:** —
 - **Superseded by:** —
 
-> **Working name.** `SpecOrigin` is the project's working name. Final product naming is deferred to Phase 6. Where the architecture genuinely depends on a name (CLI command, agent file name), this ADR uses `meta-orchestrator` as a neutral placeholder.
+> **Naming.** `SpecOrigin` is the project's name. (Confirmed 2026-05-11; see amendment history.) Where the architecture genuinely depends on a name (CLI command, agent file name), this ADR uses `meta-orchestrator` as a neutral placeholder for the conductor role.
 
 ## Context
 
@@ -75,6 +75,20 @@ Every boundary between roles is mediated by an explicit schema in `.specorigin/s
 #### PLAN & APPROVE
 
 The meta-orchestrator presents the composed cross-scope action list to the user *before any skill executes*. The user may approve, request changes, or veto. Skill execution begins only after explicit approval. PLAN & APPROVE applies uniformly across scopes; it is not a per-scope feature.
+
+#### FIRE & JUDGE
+
+The user's approval at PLAN & APPROVE is itself the **fire** act — no separate gesture is required. Once approved, the meta-orchestrator runs the approved action list autonomously, without prompting the user for mid-run input. The user's next meaningful touch-point is evaluation of the completed run's artifacts — **judge** — at which point they accept the output, request a revision (which opens a new PLAN & APPROVE cycle with the completed artifacts as context), or reject. Revision can be **scoped** (e.g. "revise [WU-0007, MS-0003], accept the rest") rather than whole-run; the new PLAN & APPROVE cycle then targets only the named artifacts and preserves the accepted ones as fixed context.
+
+> **Relationship to established terminology.** The FIRE phase is a **Human-on-the-Loop (HOTL)** execution period in the sense used in autonomous-systems literature (as opposed to Human-in-the-Loop / HITL, where the human approves each step). PLAN & APPROVE is the HITL gate; FIRE is the HOTL period that follows it. JUDGE is SpecOrigin's explicit name for the re-entry point that HOTL literature leaves implicit — the deliberate, post-run evaluation act that either closes the run or opens a new PLAN & APPROVE cycle. The term FIRE & JUDGE is SpecOrigin-original; the underlying HITL/HOTL distinction is industry-standard.
+
+**Non-interactive execution contract.** Any clarification not resolved at PLAN & APPROVE time must block the dependent action, never interrupt the user mid-run. A deferred clarification is an explicit blocker recorded in the plan; it does not become a live mid-run prompt.
+
+**Failures (gate or execution) trigger replanning, not improvisation.** When an inline gate fails, a governance check rejects an artifact, a subagent returns malformed output, or a skill execution times out, the meta-orchestrator re-invokes the relevant planner with the failure context. The revised plan is presented as a new PLAN & APPROVE round. The orchestrator never makes mid-run judgment calls on the user's behalf and never surfaces mid-run questions to the user; failures route through the same gate that the user already trusts.
+
+**Environment-level prompts are out of scope of this contract.** Tool installation (`gitleaks`, `semgrep`, `trivy`, etc.), container OAuth / `claude /login`, vault unlock, host credential refresh — these are operator concerns handled before the run begins, not run-time interactions mediated by the orchestrator. The non-interactive contract governs orchestrator → user interactions during FIRE; it makes no promises about external tooling whose runtime requirements are an operator setup concern.
+
+Together, PLAN & APPROVE and FIRE & JUDGE define SpecOrigin's human-interaction lifecycle: *design collaboratively, execute autonomously, evaluate deliberately*.
 
 ### §Cross-Planner-Consultation
 
@@ -146,7 +160,7 @@ Every Phase deliverable, gate predicate, and design choice is evaluated against 
 
 2. **Simplicity** — KISS, no needless abstraction. One role per file; single workflow schema (no separate state-machine format); no dual-mode special cases. Every new mechanism must justify itself against the simpler alternative with a concrete user-facing benefit.
 
-3. **Usability** — intuition for the user. PLAN & APPROVE before execution; functional scope names (`re/arch/sec/...`) for discoverability; artifacts on disk so runs are inspectable; dual-runtime parity so the user picks their IDE.
+3. **Usability** — intuition for the user. PLAN & APPROVE before execution; FIRE & JUDGE after approval (non-interactive execution, human re-engages only at judgment); functional scope names (`re/arch/sec/...`) for discoverability; artifacts on disk so runs are inspectable; dual-runtime parity so the user picks their IDE.
 
 **Trade-off rules.** Performance vs simplicity → simplicity unless measurement shows a > 30% gain. Simplicity vs usability → usability. Performance vs usability → usability. When all three pull together, the decision is easy. When they pull apart, the resolution is documented in the relevant ADR.
 
@@ -176,7 +190,7 @@ This clause is **binding** for every Phase deliverable in this project. Any deli
 
 #### Allowed (idea-level reuse + industry standards)
 
-- **General architectural patterns** that are not specific to any one product or proprietary system: multi-phase agent SDLC, planner/skill role separation, single-shot specialists with orchestrator-dispatched parallelism, PLAN & APPROVE before execution, cross-planner consultation as a general capability, contract-driven boundaries, artifact-on-disk discipline.
+- **General architectural patterns** that are not specific to any one product or proprietary system: multi-phase agent SDLC, planner/skill role separation, single-shot specialists with orchestrator-dispatched parallelism, PLAN & APPROVE before execution, FIRE & JUDGE as the non-interactive execution + deferred-judgment contract, cross-planner consultation as a general capability, contract-driven boundaries, artifact-on-disk discipline.
 - **Industry-standard concepts and methodologies:** BABOK, STRIDE, ADR format per Nygard, CloudEvents, PlantUML, MCP, JSON Schema, semver, OpenSpec lifecycle vocabulary (referenced for compatibility consideration in Phase 4 only).
 - **The author's pre-employment knowledge** and publicly published research.
 - **Public-domain ideas** generally (anything not under copyright or trade secret).
@@ -263,3 +277,4 @@ The clean-room rebuild trades extraction-speed for IP-clarity — a deliberate, 
 ## Amendment history
 
 - *2026-05-08* — ADR-001 created in Draft status. Promotion to Accepted is gated on Phase 5 validation per the execution plan.
+- *2026-05-11* — Naming finalized: `SpecOrigin` is the project's name (no longer a working name; Phase-6 rename deferral lifted). README, `package.json`, and `.specorigin/configs/project.yaml` updated in the same pass to drop the provisional hedge. The `working_name` field remains defined in `ProjectConfig.schema.yaml` as an optional boolean for future projects that bootstrap with a placeholder name; it is no longer set for SpecOrigin itself.
