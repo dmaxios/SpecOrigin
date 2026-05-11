@@ -97,6 +97,7 @@
 "ux/clarification-handler":     v3
 "ux/render-wireframes":         v4 (bridge)
 "ux/render-clickdummy":         v4 (bridge)
+"ux/render-journey-maps":       v4 (bridge)
 
 # pm/ skills ---------------------------------------------------------------
 "pm/charter":                v3
