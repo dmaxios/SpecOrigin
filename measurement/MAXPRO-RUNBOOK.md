@@ -18,6 +18,21 @@ Running both arms inside Claude Code changes the meaning of the comparison:
 
 The Max-Pro path is methodologically weaker on absolute cost but **more useful for your real workflow**, because your production runs will also be inside Claude Code.
 
+## Scope of measurement (what's in, what's out)
+
+**In:** the 49 spec-layer skills (re/ 5 + arch/ 8 + sec/ 3 + dev/ 9 + qa/ 7 + ux/ 10 + pm/ 7). Phase 1's headline ≥ 30 % savings gate (per [ADR-005](../docs/decisions/ADR-005-prompt-cache-strategy.md)) is defined against this surface — the spec composition cost compared to an unframed baseline walking the same 49 skills.
+
+**Out:** the 44 bridge skills (`<scope>/render-*`, `dev/emit-*`, `qa/emit-*`) and the 9 integration skills (`integration/<target>/<skill>`). Excluded for four structural reasons:
+
+1. **`delegation: subagent` bridge skills are incompatible with this runbook.** The 8 subagent-delegated emit-* skills (per the brief-as-canonical-artifact contract — [ADR-006 §Brief-as-canonical-artifact](../docs/decisions/ADR-006-implementation-bridge.md)) dispatch a downstream code-gen agent. The runbook forbids `Agent` / `subagent_type` / `Task` dispatch (§Procedure below) because subagent activity collapses into one opaque `usage` aggregate in the parent transcript. The framework's contract for those skills is the brief, not the emitted source.
+2. **Integration writes emit external side effects.** `integration/<target>/create-*` skills create real GitHub issues / Jira tickets / Confluence pages. The runbook's 3-iteration model would create them 3 times. Integration has its own per-action `dry_run: true` safety default that's incompatible with a repeated-iteration measurement.
+3. **Ground truth only exists for spec artifacts.** [`tests/fixtures/expected/`](../tests/fixtures/expected/) carries reference JSON for the 49 spec skills. No reference `.mmd` / source / test files; no reference integration manifests. ADR-006 §Demo-fixture-extension records the extension as sequenced per scope after bridge-skill stabilization.
+4. **Bridge + integration gates are Phase 2+.** [ADR-006 §Adoption plan item 12](../docs/decisions/ADR-006-implementation-bridge.md) ("Phase 2 measurement design. Define a new gate covering end-to-end spec → implementation cost; methodology design parallels Phase 1's structure") is not yet authored. ADR-007 (integration) is already Accepted on design-completeness grounds (per [PROMOTION.md](../docs/decisions/PROMOTION.md)) — its operational measurement gate is also Phase 2.
+
+**What Phase 1 will tell you:** whether the spec-layer architecture (meta + planners + per-scope spec skills) earns its envelope cost on the 49-skill pipeline. If the gate fires, ADR-005 promotes Draft → Accepted. If it fails, the spec-layer overhead exceeds its savings — architectural revision, not just tuning.
+
+**What it will not tell you:** whether bridge subagent dispatch is cost-effective, whether the brief-as-canonical-artifact contract earns its keep, or whether integration writes are operationally sound. Those questions belong to Phase 2 / live-system verification.
+
 ## Prerequisites
 
 - Max Pro subscription active in this VS Code workspace
