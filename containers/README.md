@@ -97,21 +97,42 @@ Both variants share the project workspace (bind-mounted at `/work`) and the cach
 
 …and compare outputs, latency, or cost between runtimes. Each runtime's `/login` state persists independently.
 
+## Known gap — Copilot CLI does not yet consume SpecOrigin's runtime artifacts
+
+The Copilot variant's container works (CLI starts, authenticates, the `--spor` bind takes effect, `exec` / `prompt` / `measurement` subcommands all dispatch correctly), **but Copilot CLI uses a different per-project context format than what SpecOrigin's build currently emits**:
+
+| Runtime | Per-project context that SpecOrigin emits | Picked up automatically? |
+|---|---|---|
+| Claude Code CLI | `.claude/agents/`, `.claude/skills/`, `.claude/commands/` | ✓ |
+| Copilot Agent Mode (VS Code, **not** the CLI) | `.github/agents/`, `.github/skills/`, `.github/prompts/`, `.github/instructions/` | ✓ — but only inside the IDE |
+| Copilot CLI (standalone) | `copilot-instructions.md` at the workspace root (per Copilot CLI's `/init` convention) | ✗ — SpecOrigin does not emit this file today |
+
+What this means in practice:
+
+- On Copilot CLI's first startup inside the container, you'll see a yellow hint: `No copilot instructions found. Run /init to generate a copilot-instructions.md file for this project.` That's accurate — there isn't one yet.
+- The trust prompt asks about `/work` and is normal Copilot UX. Accepting it covers `/work/spor` recursively (no separate prompt for the bind-mounted subtree).
+- You can still use the Copilot CLI variant for ad-hoc work in the project tree, and `--spor` sandbox testing functions correctly at the file-system level — but Copilot CLI won't have SpecOrigin's planner / skill / meta-orchestrator context the way Claude Code does. Prompts that rely on those skills won't dispatch through SpecOrigin's framework; they'll be plain Copilot CLI conversations.
+
+**Phase B item — Copilot CLI artifact adapter.** A future release will extend `.specorigin/scripts/build.ts` with a third emission target that maps SpecOrigin's planners / skills into Copilot CLI's instruction format (`copilot-instructions.md` or the closest equivalent). Until that ships, treat the Copilot CLI variant as "container infrastructure is ready; framework integration follows."
+
 ## Sandbox testing with `--spor`
 
 By default, SpecOrigin reads source documents from `spor/sources/` and writes runs to `spor/runs/...` inside the project tree. For sandbox testing — or any time you want mock inputs and run outputs to live outside the framework repo — point them at a host directory:
 
 ```sh
-./containers/specorigin --spor ~/vsc-projects/ai-space shell
+./containers/specorigin --spor ~/vsc-projects/aibox shell
+```
+```sh
+./containers/specorigin --runtime copilot --spor ~/vsc-projects/aibox shell
 ```
 
 Inside the container, `/work/spor` is bound to that host path, so:
 
 | Inside the container          | On the host                                |
 | ----------------------------- | ------------------------------------------ |
-| `/work/spor/sources/foo.pdf`  | `~/vsc-projects/ai-space/sources/foo.pdf`  |
-| `/work/spor/runs/<run-id>/…`  | `~/vsc-projects/ai-space/runs/<run-id>/…`  |
-| `/work/spor/artifacts/…`      | `~/vsc-projects/ai-space/artifacts/…`      |
+| `/work/spor/sources/foo.pdf`  | `~/vsc-projects/aibox/sources/foo.pdf`  |
+| `/work/spor/runs/<run-id>/…`  | `~/vsc-projects/aibox/runs/<run-id>/…`  |
+| `/work/spor/artifacts/…`      | `~/vsc-projects/aibox/artifacts/…`      |
 
 The host directory is auto-created if missing. The framework repo's own `spor/` is hidden by the bind for the duration of the container, so nothing the user-facing skills write touches the repo.
 
