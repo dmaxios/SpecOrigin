@@ -189,6 +189,14 @@ function transformAgent(
   const description = (fm.description as string | undefined) ?? "";
   const tools = (fm.tools as string[] | undefined) ?? [];
   const model = fm.model as string | undefined;
+  // Copilot Agent Mode frontmatter field (per
+  // https://docs.github.com/en/copilot/reference/custom-agents-configuration):
+  // when false, the agent cannot be manually selected by the user and can
+  // only be accessed programmatically. Used to mark scope-planners as
+  // dispatchable-only-by-meta-orchestrator. Claude Code subagent
+  // frontmatter does not have an equivalent field; the discipline lives in
+  // body prose for that runtime.
+  const userInvocable = fm["user-invocable"] as boolean | undefined;
 
   const outputs: OutputFile[] = [];
 
@@ -198,6 +206,7 @@ function transformAgent(
     mode: "agent",
   };
   if (model) copilotFm.model = model;
+  if (userInvocable === false) copilotFm["user-invocable"] = false;
   const copilotTools = mapTools(tools, "copilot", cfg.tool_vocabulary);
   if (copilotTools.length > 0) copilotFm.tools = copilotTools;
   const copilotPath = join(
