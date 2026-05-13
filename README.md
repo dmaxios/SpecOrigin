@@ -4,6 +4,21 @@ SpecOrigin operates the **end-to-end path from source documents to running softw
 
 Start with the project concept: [`docs/concept.md`](docs/concept.md).
 
+## Release status — `0.1.0-alpha.1`
+
+This is the **first alpha**. Honest framing of what this version asserts and what it does not:
+
+| | Status |
+|---|---|
+| **Architecture** | Schema-validated; 10 schemas / 120 SKILL frontmatters / 171 producer-consumer DAG edges; 18 CI jobs / 14 doctrine-property tests; tamper-evident bootstrap lock + run-lock hash chain + append-only integration ledger; dual-runtime build (Claude Code + Copilot Agent Mode) smoke-tested. |
+| **Provenance** | Independent original work in the AI-SDLC field; ADR-001 §Provenance is the binding source. MIT licensed. |
+| **Cost claim (≥30 % token savings, net of envelope)** | **Unverified.** Phase 1 measurement is deliberately deferred per ADR-005 — instrumentation is in place; the run has not yet fired against the demo fixture. |
+| **End-to-end demo run** | **Not yet recorded.** Demo fixture exists at [`spor/sources/re/demo-fixture/`](spor/sources/re/demo-fixture/); harness exists; a green E2E run on a fresh checkout is the next milestone. |
+| **ADR promotions** | ADR-007 (integration layer) is Accepted. ADR-001/002/003/004/005 are Draft; ADR-006 is Proposed. Promotion gates are spelled out in [docs/decisions/PROMOTION.md](docs/decisions/PROMOTION.md) and are work-bound, not time-bound. |
+| **Stability** | Pre-1.0 — contracts may change. Track [docs/decisions/](docs/decisions/) for any breaking changes. The provenance discipline (no proprietary terminology, no artifact copying) is stable and binding. |
+
+**Suitable for:** early-adopter feedback, friends-and-collaborators trial runs, learning the architecture. **Not yet suitable for:** production reliance on the cost-savings claim.
+
 ## Three layers
 
 | Layer | What it produces | Examples |
@@ -27,7 +42,7 @@ A bad brief is a framework defect; bad code from a good brief is a subagent defe
 ## Try it in 5 minutes
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/dmaxios/pre-specorigin.git
 cd pre-specorigin
 npm ci
 npm run ci             # typecheck + schemas + DAG + build + smoke + tests
@@ -72,9 +87,10 @@ npm run ci                             # all of the above + typecheck
 - [`docs/assessment/`](docs/assessment/) — periodic status & improvement assessments.
 - [`spor/`](spor/) — project-author content (default data root; configurable per project).
 - [`tests/`](tests/), [`measurement/`](measurement/), [`containers/`](containers/).
+- [`LICENSE`](LICENSE) — MIT.
 
 ## Project status & phase nomenclature
 
-Phase 0 (clean-room bootstrap, in progress). SDLC scopes live at `v1` (re/+arch/+sec/) + `v2` (dev/+qa/) + `v3` (ux/+pm/) + `v4` (profile customization across all). Project-plan phases (0–6) are recorded in [ADR-001](docs/decisions/ADR-001-specorigin-architecture.md) §execution-plan; per-skill status lives in [`.specorigin/skills/MANIFEST.md`](.specorigin/skills/MANIFEST.md).
+Phase 0 (project bootstrap, in progress). SDLC scopes live at `v1` (re/+arch/+sec/) + `v2` (dev/+qa/) + `v3` (ux/+pm/) + `v4` (profile customization across all). Project-plan phases (0–6) are recorded in [ADR-001](docs/decisions/ADR-001-specorigin-architecture.md) §execution-plan; per-skill status lives in [`.specorigin/skills/MANIFEST.md`](.specorigin/skills/MANIFEST.md). ADR promotion gates are documented in [docs/decisions/PROMOTION.md](docs/decisions/PROMOTION.md).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the clean-room rules and contribution conventions.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the provenance rules and contribution conventions.
