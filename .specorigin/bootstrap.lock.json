@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-05-13T15:26:55.112Z",
-  "framework_root_hash": "fe3d3efc4883db3fc272c03235d814572d2c7df2e93b829813da4f4e3ea0c91c",
+  "computed_at": "2026-05-13T15:35:04.525Z",
+  "framework_root_hash": "51708075aa0a198a7d594173ad93e0996345fe8710d0ec5fc8590a889e4cc5f0",
   "entries": [
     {
       "path": ".specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -845,7 +845,7 @@
     },
     {
       "path": "templates/_shared/copilot-instructions-preamble.md",
-      "sha256": "c444107aef3319497b27b8788a1688deb68749fbdecfbec651455b5fe7545f5c",
+      "sha256": "d98d7f4d8fbc6ad2f730a6853725a566190b3943894161271fa42976ba311a1b",
       "scope": "shared_block"
     },
     {

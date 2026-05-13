@@ -4,7 +4,7 @@ SpecOrigin operates the **end-to-end path from source documents to running softw
 
 Start with the project concept: [`docs/concept.md`](docs/concept.md).
 
-## Release status — `0.1.0-alpha.4`
+## Release status — `0.1.0-alpha.5`
 
 This is an **early alpha**. Honest framing of what this version asserts and what it does not:
 

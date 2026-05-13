@@ -93,7 +93,14 @@ The doctrine in summary:
 
 ## Slash commands
 
-Invoke from the Copilot palette in VS Code, or via Copilot CLI's prompt facility.
+In **VS Code Agent Mode** these show up in the Copilot command palette — invoke with `/<name>`.
+
+In **Copilot CLI** the `/` syntax is reserved for built-in commands; custom slash commands
+are not yet supported upstream (see [github/copilot-cli#618](https://github.com/github/copilot-cli/issues/618)
+and [#1113](https://github.com/github/copilot-cli/issues/1113)). To invoke these workflows in
+Copilot CLI, ask Copilot to **follow the procedure** from the prompt file path — e.g., "run the
+`spor:plan` workflow on `spor/sources/...` — read `.github/prompts/spor:plan.prompt.md` and
+execute its steps." See the *Notes for Copilot CLI users* section below.
 
 | Command | Description | Prompt file |
 | --- | --- | --- |
@@ -137,9 +144,34 @@ quick operations, use the slash commands listed above.
 
 ## Notes for Copilot CLI users
 
-Copilot CLI does **not** auto-discover `.github/agents/` or `.github/skills/`. This file
-(`.github/copilot-instructions.md`) plus any `AGENTS.md` files and `.github/instructions/*.instructions.md`
-files are your project orientation surface.
+Copilot CLI does **not** auto-discover `.github/agents/` or `.github/skills/`, and (today)
+does **not** recognize `.github/prompts/*.prompt.md` as invokable slash commands either —
+typing `/spor:plan` in the CLI will report "command not found". This is an upstream gap
+tracked in [github/copilot-cli#618](https://github.com/github/copilot-cli/issues/618) and
+[#1113](https://github.com/github/copilot-cli/issues/1113); Copilot CLI's `/` syntax is
+currently reserved for its built-in commands (`/help`, `/clear`, `/model`, `/session`,
+`/add-dir`, etc.).
+
+This file (`.github/copilot-instructions.md`) plus any `AGENTS.md` files and
+`.github/instructions/*.instructions.md` files are your project orientation surface.
+
+### Invoking SpecOrigin workflows from Copilot CLI
+
+Until upstream ships custom slash commands, ask Copilot CLI in natural language to **follow
+the procedure** from a specific prompt file. Examples:
+
+- "Run the `spor:plan` workflow on `spor/sources/re/demo-fixture/` — read
+  `.github/prompts/spor:plan.prompt.md` and follow it as a procedure."
+- "Execute the `spor:execute` workflow against `spor/runs/<run-id>/_context/approval.json`
+  — see `.github/prompts/spor:execute.prompt.md` for the steps."
+- "Initialize SpecOrigin layout in this project — follow `.github/prompts/spor:init.prompt.md`."
+
+Each prompt file under `.github/prompts/` is a self-contained procedure with its own frontmatter
+(`mode`, `description`, `tools`). Read it, then execute its steps. The `tools:` list in the
+frontmatter maps to Copilot's native tool names (`read_file`, `replace_string_in_file`,
+`run_in_terminal`, `run_subagent`, etc.).
+
+### Loading agent / skill bodies on demand
 
 When a SpecOrigin task arrives:
 
