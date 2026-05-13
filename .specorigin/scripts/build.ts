@@ -296,6 +296,146 @@ const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
 };
 
 // --------------------------------------------------------------------------
+// Synthesis — .github/copilot-instructions.md
+// --------------------------------------------------------------------------
+
+/**
+ * Synthesize `.github/copilot-instructions.md` — the repo-wide system prompt
+ * for GitHub Copilot (both Copilot CLI and Copilot Agent Mode in VS Code).
+ *
+ * Copilot CLI does not auto-discover `.github/agents/` or `.github/skills/`,
+ * so this file is the *only* entry point through which Copilot CLI sees
+ * SpecOrigin's framework. In VS Code Agent Mode, `.github/agents/` is
+ * auto-discovered but there's still no top-level orientation telling the user
+ * (or Copilot) that meta-orchestrator is the entry point — this file fills
+ * that gap.
+ *
+ * Prose template lives at `templates/_shared/copilot-instructions-preamble.md`
+ * with `<!-- INJECT: NAME -->` placeholders. The synthesizer renders dynamic
+ * tables (planners, slash commands, skill scopes) from the artifact set and
+ * substitutes them into the template.
+ */
+function synthesizeCopilotInstructions(
+  artifacts: Artifact[],
+  _cfg: BuildConfig,
+  repoRoot: string,
+): OutputFile | null {
+  const preamblePath = join(repoRoot, "templates", "_shared", "copilot-instructions-preamble.md");
+  if (!existsSync(preamblePath)) {
+    // Synthesis is opt-in by preamble presence. Projects (and fixtures) that
+    // don't want the instructions file simply omit the template. The framework's
+    // own preamble is protected by bootstrap-check, so accidental deletion in
+    // the canonical tree is caught there — not silently dropped.
+    return null;
+  }
+  let template = readFileSync(preamblePath, "utf-8");
+
+  // ---- Planners table ----
+  const planners = artifacts
+    .filter(a => a.kind === "planner")
+    .map(a => {
+      const name = (a.frontmatter.name as string | undefined) ?? a.relPath;
+      const description = (a.frontmatter.description as string | undefined) ?? "";
+      const baseName = name.includes("/") ? name.split("/").join("-") : name;
+      return { name, description, agentFile: `agents/${baseName}.agent.md` };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const plannersTable = [
+    "## Planners",
+    "",
+    "| Planner | Description | Agent file |",
+    "| --- | --- | --- |",
+    ...planners.map(p => `| \`${p.name}\` | ${p.description} | [\`${p.agentFile}\`](${p.agentFile}) |`),
+  ].join("\n");
+
+  // ---- Slash commands table ----
+  const commands = artifacts
+    .filter(a => a.kind === "command")
+    .map(a => {
+      const name = (a.frontmatter.name as string | undefined) ?? a.relPath.split(sep).pop()!.replace(/\.md$/, "");
+      const description = (a.frontmatter.description as string | undefined) ?? "";
+      const promptFile = `prompts/${name}.prompt.md`;
+      return { name, description, promptFile };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const commandsTable = [
+    "## Slash commands",
+    "",
+    "Invoke from the Copilot palette in VS Code, or via Copilot CLI's prompt facility.",
+    "",
+    "| Command | Description | Prompt file |",
+    "| --- | --- | --- |",
+    ...commands.map(c => `| \`/${c.name}\` | ${c.description} | [\`${c.promptFile}\`](${c.promptFile}) |`),
+  ].join("\n");
+
+  // ---- Skills index by scope ----
+  // Group skill artifacts by scope prefix (e.g., "re", "arch"). Count + brief.
+  const skillsByScope = new Map<string, { name: string; description: string }[]>();
+  for (const a of artifacts) {
+    if (a.kind !== "skill") continue;
+    // relPath: "skills/re/extract-requirements/SKILL.md" → scope "re"
+    const parts = a.relPath.split(sep);
+    if (parts.length < 3) continue;
+    const scope = parts[1];
+    const name = (a.frontmatter.name as string | undefined) ?? `${scope}/${parts[2]}`;
+    const description = (a.frontmatter.description as string | undefined) ?? "";
+    if (!skillsByScope.has(scope)) skillsByScope.set(scope, []);
+    skillsByScope.get(scope)!.push({ name, description });
+  }
+  const scopes = Array.from(skillsByScope.keys()).sort();
+
+  const skillsIndex = [
+    "## Skills (by scope)",
+    "",
+    "Full one-line index lives in [`.specorigin/skills/MANIFEST.md`](../.specorigin/skills/MANIFEST.md).",
+    "Skill bodies (read on demand when a planner references them) live at",
+    "`.github/skills/<scope>/<name>/SKILL.md`.",
+    "",
+    "| Scope | Skills | Purpose |",
+    "| --- | ---: | --- |",
+    ...scopes.map(s => {
+      const count = skillsByScope.get(s)!.length;
+      const purpose = SCOPE_PURPOSE[s] ?? "—";
+      return `| \`${s}/\` | ${count} | ${purpose} |`;
+    }),
+  ].join("\n");
+
+  // ---- Substitute placeholders ----
+  template = template
+    .replace("<!-- INJECT: planners-table -->", plannersTable)
+    .replace("<!-- INJECT: slash-commands-table -->", commandsTable)
+    .replace("<!-- INJECT: skills-index -->", skillsIndex);
+
+  // Surface unsubstituted placeholders loudly — silent passthrough would
+  // produce a stale instructions file with broken markers.
+  const leftover = template.match(/<!-- INJECT:[^>]+-->/);
+  if (leftover) {
+    throw new Error(`copilot-instructions preamble has unsubstituted placeholder: ${leftover[0]}`);
+  }
+
+  return {
+    runtime: "copilot",
+    relPath: ".github/copilot-instructions.md",
+    content: template,
+  };
+}
+
+// Hand-curated 1-line purpose per scope. Keep in sync with planner descriptions
+// in `.specorigin/skills/MANIFEST.md` when scopes are added or repurposed.
+const SCOPE_PURPOSE: Record<string, string> = {
+  re: "Requirements engineering — extract, validate, score, derive BUCs",
+  arch: "Architecture — components, contracts, data model, ADRs, fitness specs",
+  sec: "Security — design review, threat model, secret scan, SAST/SCA wrappers",
+  dev: "Development — task decomposition, coding policies, code emission",
+  qa: "Quality assurance — test plan, acceptance criteria, test cases, test emission",
+  ux: "User experience — personas, journeys, wireframes, a11y review",
+  pm: "Project management — charter, schedule, risk register, status reports",
+  integration: "Integration layer — push artifacts to GitHub / Jira / Confluence",
+};
+
+// --------------------------------------------------------------------------
 // Emission
 // --------------------------------------------------------------------------
 
@@ -368,6 +508,17 @@ async function main(argv: string[]): Promise<number> {
       if (emit(out, repoRoot, values.check, values.verbose)) changedAny = true;
       emitted += 1;
     }
+  }
+
+  // Synthesis pass — emit Copilot's repo-wide instructions file from the
+  // full artifact set. Runs after per-artifact transforms because it needs
+  // every planner/command/skill in scope. Returns null when the project
+  // does not ship a preamble template (e.g., the hello-world fixture), in
+  // which case synthesis is skipped.
+  const copilotInstructions = synthesizeCopilotInstructions(artifacts, cfg, repoRoot);
+  if (copilotInstructions) {
+    if (emit(copilotInstructions, repoRoot, values.check, values.verbose)) changedAny = true;
+    emitted += 1;
   }
 
   if (values.check) {

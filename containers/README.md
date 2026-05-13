@@ -97,23 +97,39 @@ Both variants share the project workspace (bind-mounted at `/work`) and the cach
 
 …and compare outputs, latency, or cost between runtimes. Each runtime's `/login` state persists independently.
 
-## Known gap — Copilot CLI does not yet consume SpecOrigin's runtime artifacts
+## Copilot framework integration — what's emitted
 
-The Copilot variant's container works (CLI starts, authenticates, the `--spor` bind takes effect, `exec` / `prompt` / `measurement` subcommands all dispatch correctly), **but Copilot CLI uses a different per-project context format than what SpecOrigin's build currently emits**:
+`npm run build` emits SpecOrigin's planners, skills, slash commands, and a repo-wide
+instructions file into both runtime trees. The instructions file (added in `0.1.0-alpha.4`)
+closes the gap that previously left Copilot CLI without orientation:
 
-| Runtime | Per-project context that SpecOrigin emits | Picked up automatically? |
+| Runtime | What SpecOrigin emits | Picked up automatically? |
 |---|---|---|
 | Claude Code CLI | `.claude/agents/`, `.claude/skills/`, `.claude/commands/` | ✓ |
-| Copilot Agent Mode (VS Code, **not** the CLI) | `.github/agents/`, `.github/skills/`, `.github/prompts/`, `.github/instructions/` | ✓ — but only inside the IDE |
-| Copilot CLI (standalone) | `copilot-instructions.md` at the workspace root (per Copilot CLI's `/init` convention) | ✗ — SpecOrigin does not emit this file today |
+| Copilot Agent Mode (VS Code) | `.github/agents/*.agent.md`, `.github/prompts/*.prompt.md`, `.github/copilot-instructions.md` | ✓ |
+| Copilot CLI (standalone) | `.github/copilot-instructions.md` | ✓ |
 
-What this means in practice:
+The instructions file is auto-generated from the canonical `.specorigin/` tree — it lists
+every planner, slash command, and skill scope, and points Copilot at the meta-orchestrator
+doctrine as the entry point for any spec-driven SDLC task. Both Copilot surfaces read this
+file: VS Code Agent Mode merges it with the auto-discovered agents under `.github/agents/`;
+Copilot CLI treats it as the project's system prompt (since CLI does not auto-discover
+agents).
 
-- On Copilot CLI's first startup inside the container, you'll see a yellow hint: `No copilot instructions found. Run /init to generate a copilot-instructions.md file for this project.` That's accurate — there isn't one yet.
-- The trust prompt asks about `/work` and is normal Copilot UX. Accepting it covers `/work/spor` recursively (no separate prompt for the bind-mounted subtree).
-- You can still use the Copilot CLI variant for ad-hoc work in the project tree, and `--spor` sandbox testing functions correctly at the file-system level — but Copilot CLI won't have SpecOrigin's planner / skill / meta-orchestrator context the way Claude Code does. Prompts that rely on those skills won't dispatch through SpecOrigin's framework; they'll be plain Copilot CLI conversations.
+Practical notes:
 
-**Phase B item — Copilot CLI artifact adapter.** A future release will extend `.specorigin/scripts/build.ts` with a third emission target that maps SpecOrigin's planners / skills into Copilot CLI's instruction format (`copilot-instructions.md` or the closest equivalent). Until that ships, treat the Copilot CLI variant as "container infrastructure is ready; framework integration follows."
+- The trust prompt asks about `/work` and is normal Copilot UX. Accepting it covers
+  `/work/spor` recursively (no separate prompt for the bind-mounted subtree).
+- Copilot CLI's `/init` is no longer needed — the build emits the instructions file. If
+  Copilot still hints `No copilot instructions found` on first start, rebuild with
+  `npm run build`.
+- For best results in Copilot CLI, after starting the session ask Copilot to read
+  `.github/copilot-instructions.md` first; it will then dispatch to the meta-orchestrator
+  doctrine for any SpecOrigin task.
+
+Skill bodies (`.github/skills/<scope>/<name>/SKILL.md`) are still emitted but are not
+auto-discovered by Copilot CLI. The instructions file tells Copilot to read them on demand
+when planners reference them.
 
 ## Sandbox testing with `--spor`
 
