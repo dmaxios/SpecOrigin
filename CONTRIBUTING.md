@@ -1,12 +1,12 @@
 # Contributing to SpecOrigin
 
-SpecOrigin is in **Phase 0 — Clean-room project bootstrap**. The architecture and clean-room rules are binding under [ADR-001](docs/decisions/ADR-001-specorigin-architecture.md); the MCP migration scope is captured in [ADR-002](docs/decisions/ADR-002-mcp-migration-scope.md).
+SpecOrigin is in **Phase 0 — Project bootstrap**. The architecture and provenance rules are binding under [ADR-001](docs/decisions/ADR-001-specorigin-architecture.md); the MCP migration scope is captured in [ADR-002](docs/decisions/ADR-002-mcp-migration-scope.md).
 
-## Clean-room rules (binding)
+## Provenance rules (binding)
 
-Read [ADR-001 §Clean-Room-Scope](docs/decisions/ADR-001-specorigin-architecture.md#clean-room-scope) before contributing. Summary:
+SpecOrigin is **independent original work** in the AI-assisted SDLC field. Read [ADR-001 §Provenance](docs/decisions/ADR-001-specorigin-architecture.md#provenance) before contributing. Summary:
 
-- **Idea-level reuse only.** General architectural patterns and industry-standard methodologies (BABOK, STRIDE, ADR-Nygard, JSON Schema, MCP, semver, …) are fair game.
+- **Idea-level reuse only.** General architectural patterns and industry-standard methodologies (BABOK, IREB CPRE, iSAQB CPSA, ISTQB CTFL, UXQB CPUX, IPMA ICB, NIST SSDF, DDD, OWASP, STRIDE, ADR-Nygard, JSON Schema, MCP, semver, …) are fair game.
 - **No artifact-level copying.** Every file in this repo is authored fresh. No instruction files, prompts, agents, schemas, templates, or fixtures from any proprietary source.
 - **No proprietary terminology.** Use functional scope names only: `re/`, `arch/`, `sec/`, `dev/`, `qa/`, `ux/`, `pm/`.
 - **Fresh ADR sequence.** Cite SpecOrigin ADRs (ADR-001 onward) and public-domain references; never proprietary ADR numbers as authority.
@@ -21,13 +21,13 @@ SpecOrigin's tooling is **TypeScript on Node 20+** (per [ADR-003](docs/decisions
 npm install
 ```
 
-`npm install` also runs a `prepare` script that points Git at the repo's `.githooks/` directory. The pre-commit hook there blocks staging anything under `docs/decisions/drafts/` (pre-clean-room working drafts with proprietary lineage references — per ADR-001 §Clean-Room-Scope). If you cloned without running `npm install`, enable the hook manually:
+`npm install` also runs a `prepare` script that points Git at the repo's `.githooks/` directory. The pre-commit hook there runs `npm run bootstrap-check` whenever a `.specorigin/` source path is staged, catching a stale `bootstrap.lock.json` before the commit lands (saves a CI round-trip on the most common contributor mistake — edit a SKILL.md frontmatter, forget to recompute the lock). If you cloned without running `npm install`, enable the hook manually:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-CI runs `npm run test:clean-room-paths` as a backstop: even if a contributor bypasses the local hook with `--no-verify`, the merge gate fails when a forbidden path lands on `main`.
+The hook is convenience, not security — CI's `bootstrap-integrity` job is the real enforcement. The hook just shortens the feedback loop.
 
 ## Editing canonical sources
 

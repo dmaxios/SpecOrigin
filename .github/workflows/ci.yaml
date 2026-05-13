@@ -101,8 +101,6 @@ jobs:
         run: npm run test:integration-safety-defaults
       - name: pin Wave B subagent max_iterations cap doctrine
         run: npm run test:subagent-caps
-      - name: clean-room IP-boundary guard (no docs/decisions/drafts/ tracked)
-        run: npm run test:clean-room-paths
       - name: pin run.lock.json hash-chain audit doctrine
         run: npm run test:run-lock-doctrine
       - name: pin pre-planner input-scanner (prompt-injection patterns)

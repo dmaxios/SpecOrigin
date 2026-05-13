@@ -193,8 +193,8 @@ if (existsSync(LOCK_PATH)) {
 
 // ----------------------------------------------------------------------
 // 4. Smoke: at least one well-known recurring block is factored. The
-//    framework's clean-room v1 surface should have ≥1 such block; finding
-//    zero would indicate regression of the factoring effort.
+//    framework's v1 surface should have ≥1 such block; finding zero
+//    would indicate regression of the factoring effort.
 // ----------------------------------------------------------------------
 
 const REQUIRED_BLOCKS = ["path-discipline.md"];

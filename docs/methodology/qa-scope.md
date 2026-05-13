@@ -35,7 +35,7 @@ Pick the closest matching section from the §CTFL section reference table above 
 
 ## For auditors — provenance chain
 
-The per-skill mapping table below records each qa/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+The per-skill mapping table below records each qa/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and provenance rationale further down document the bodies the framework draws on and the discipline that keeps the customization auditable.
 
 ### Per-skill mapping
 
@@ -75,7 +75,7 @@ Other qa/ skills (`acceptance-criteria`, `test-cases`, `coverage-analysis`, `tes
 
 The delivery-style supplementary references (IEEE 829 phase-test templates; Scrum / SAFe per-sprint quality plan; *Continuous Delivery* shift-left + DoR/DoD patterns) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay) — a single supplementary catalog covers the delivery axis across pm/, dev/, qa/.
 
-### Clean-room rationale
+### Provenance and authorship
 
 The qa/ scope already cited ISTQB-derived techniques in three skills (acceptance-criteria, test-cases, test-plan) before the catalog round. The 2026-05-10 catalog round elevated **ISTQB CTFL** to the primary methodology body and harmonized the citation pattern across all qa/ skills, while preserving supplementary references (IEEE 829, ISO/IEC/IEEE 29119, BDD/Gherkin, Myers, etc.) that often go deeper than CTFL's foundation-level treatment.
 

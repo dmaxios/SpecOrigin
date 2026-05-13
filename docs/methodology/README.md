@@ -4,7 +4,7 @@ Every SpecOrigin skill cites the public-domain methodology body that underwrites
 
 ## Why methodology grounding matters
 
-1. **Clean-room provenance.** Skills must be defensibly derived from public-domain sources, not from any organization's proprietary materials. Naming the underwriting body per skill makes that boundary auditable.
+1. **Public-source provenance.** Skills must be defensibly derived from public-domain or openly-published sources, not from any organization's proprietary materials. Naming the underwriting body per skill makes that boundary auditable.
 
 2. **LLM reasoning frame.** When a skill is dispatched, the methodology citation tells the executing model what reasoning frame to apply (e.g., "use IREB §5 validation patterns" vs. "infer from scratch"). This is signal, not boilerplate.
 
@@ -52,7 +52,7 @@ Pin via `profiles.delivery: <name>` in `.specorigin/configs/project.yaml` — th
 
 The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field; style-aware planners and skills consume the same string value as `parameters.delivery_style`. Baseline delivery profiles are catalogued in [`.specorigin/profiles/MANIFEST.md`](../../.specorigin/profiles/MANIFEST.md#delivery-profiles-v4-phase-3); per-style overlay references (PRINCE2, PMBOK, Scrum, SAFe, etc.) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay).
 
-## Clean-room compliance
+## Provenance compliance
 
 All methodology bodies cited under SpecOrigin are public-domain or openly-distributed:
 

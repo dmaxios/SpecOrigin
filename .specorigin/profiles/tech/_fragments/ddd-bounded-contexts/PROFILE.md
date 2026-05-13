@@ -61,4 +61,4 @@ includes:
 
 ## Audit trail
 
-Skills that consume this fragment (per `applies_to`) cite the strategic or tactical pattern from Evans/Vernon as supplementary methodology. The framework's clean-room IP boundary is preserved: DDD vocabulary is publicly-published; the framework's customization (specific applies_to + defaults values) is original work.
+Skills that consume this fragment (per `applies_to`) cite the strategic or tactical pattern from Evans/Vernon as supplementary methodology. The framework's independent-original-work boundary is preserved: DDD vocabulary is publicly-published; the framework's customization (specific applies_to + defaults values) is original work.

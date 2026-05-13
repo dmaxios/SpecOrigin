@@ -1,4 +1,4 @@
-# ADR-001: SpecOrigin Architecture and Clean-Room Scope
+# ADR-001: SpecOrigin Architecture and Provenance
 
 - **Status:** Draft
 - **Date:** 2026-05-08
@@ -25,15 +25,15 @@ This ADR is the **foundational decision** for SpecOrigin. It is the binding sour
 3. The single workflow schema (frozen planner output)
 4. The runtime-neutrality requirement (Copilot + Claude Code parity, enforced by build step + CI)
 5. The design principles that bind every Phase deliverable
-6. The **clean-room scope** that governs what may and may not be authored into SpecOrigin
+6. The **provenance discipline** that governs what may and may not be authored into SpecOrigin
 
 Subsequent ADRs (ADR-002 onward) refine, extend, or amend this decision. Where a Phase deliverable conflicts with this ADR, this ADR wins until amended.
 
-The decision being recorded is *not* whether to build a spec-driven framework — that is the project mission. The decision is **the specific shape** of that framework: three roles, one consultation mechanism, one workflow schema, dual-runtime parity as a tested invariant, and a clean-room IP boundary that allows public OSS publication.
+The decision being recorded is *not* whether to build a spec-driven framework — that is the project mission. The decision is **the specific shape** of that framework: three roles, one consultation mechanism, one workflow schema, dual-runtime parity as a tested invariant, and provenance discipline that allows public OSS publication.
 
 ## Decision
 
-SpecOrigin's foundational architecture is **meta-orchestrator + scope-planners + skills**, governed by the design principles, the cross-planner consultation contract, and the clean-room scope set out below.
+SpecOrigin's foundational architecture is **meta-orchestrator + scope-planners + skills**, governed by the design principles, the cross-planner consultation contract, and the provenance discipline set out below.
 
 ### Roles and contracts
 
@@ -182,35 +182,35 @@ Every Phase deliverable, gate predicate, and design choice is evaluated against 
 
 A quality trade-off cannot override an architecture commitment without an ADR amendment. A user-facing simplicity gain cannot override schema discipline. "But this could be done with an LLM call" is not a justification when a script suffices. In practice, all eight principles align in the same direction for most decisions; tensions are documented when they occur.
 
-### §Clean-Room-Scope
+### §Provenance
 
-SpecOrigin is built under a **clean-room rebuild model**. The author has prior exposure to one or more proprietary multi-scope AI SDLC frameworks. SpecOrigin is independently authored from public-domain ideas, industry-standard patterns, and the author's pre-employment knowledge.
+SpecOrigin is an **independent original work** in the AI-assisted SDLC field. The author is separately involved professionally with a proprietary project in the same field; SpecOrigin's goals, design, and architecture are developed independently and do not derive from any proprietary work. The framework synthesizes publicly-published methodologies, industry-standard patterns, and the author's own ideas.
 
 This clause is **binding** for every Phase deliverable in this project. Any deliverable that violates these rules is not accepted into the repository.
 
 #### Allowed (idea-level reuse + industry standards)
 
 - **General architectural patterns** that are not specific to any one product or proprietary system: multi-phase agent SDLC, planner/skill role separation, single-shot specialists with orchestrator-dispatched parallelism, PLAN & APPROVE before execution, FIRE & JUDGE as the non-interactive execution + deferred-judgment contract, cross-planner consultation as a general capability, contract-driven boundaries, artifact-on-disk discipline.
-- **Industry-standard concepts and methodologies:** BABOK, STRIDE, ADR format per Nygard, CloudEvents, PlantUML, MCP, JSON Schema, semver, OpenSpec lifecycle vocabulary (referenced for compatibility consideration in Phase 4 only).
-- **The author's pre-employment knowledge** and publicly published research.
+- **Industry-standard concepts and methodologies:** BABOK, IREB CPRE, iSAQB CPSA, STRIDE, ADR format per Nygard, ISTQB CTFL, UXQB CPUX, IPMA ICB, NIST SSDF, DDD vocabulary per Evans / Vernon, OWASP, CloudEvents, PlantUML, MCP, JSON Schema, semver, OpenSpec lifecycle vocabulary.
+- **The author's own ideas** developed independently of any proprietary work.
 - **Public-domain ideas** generally (anything not under copyright or trade secret).
 
 #### Not allowed (artifact-level copying)
 
-- **Specific instruction files, prompts, agent definitions, schemas, templates, fixtures, or tests** copied or paraphrased from any proprietary source. Every artifact in `.specorigin/` is authored fresh; the act of authoring re-derives equivalent expressions from public-domain ideas, and the resulting files are SpecOrigin's own.
+- **Specific instruction files, prompts, agent definitions, schemas, templates, fixtures, or tests** copied or paraphrased from any proprietary source. Every artifact in `.specorigin/` is authored fresh; the act of authoring derives expressions from public-domain ideas, and the resulting files are SpecOrigin's own.
 - **Proprietary terminology.** No elemental, methodology, agent, or product names from any proprietary source. SpecOrigin's vocabulary uses functional names (`re/arch/sec/dev/qa/ux/pm`) and SpecOrigin-original terms.
 - **ADR numbers from any proprietary source as authority.** SpecOrigin's ADR sequence starts fresh from ADR-001 (this document). Prior ADR numbers from any proprietary source are not citable; reference instead the underlying public-domain idea or industry pattern.
 - **Vendored fixtures, demo data, or measurement baselines from any proprietary source.** The Phase 0 validation fixture and Phase 1 baseline state-machine implementation are SpecOrigin-authored.
 
 #### Documented separation
 
-This section (§Clean-Room-Scope) is the binding statement of allowed and forbidden artifact provenance. Phase 0 and all subsequent phases reference it as the source of truth. Pre-clean-room working drafts may exist outside this repository (uncommitted, local to the author) and may contain private lineage notes for the author's reference; they are not part of SpecOrigin's published material at any time. Published material in this repository (ADRs, README, OSS-facing docs) carries no proprietary references at any time.
+This section (§Provenance) is the binding statement of allowed and forbidden artifact provenance. Phase 0 and all subsequent phases reference it as the source of truth. Published material in this repository (ADRs, README, OSS-facing docs) carries no proprietary references at any time.
 
 ## Consequences
 
 ### Positive
 
-- **IP clarity.** The clean-room rebuild allows public OSS publication without licensing entanglement. Phase 0 setup overhead (CI, repo settings, license headers, schemas, planners, skills, fixture authoring from first principles) is the deliberate trade-off for this clarity.
+- **IP clarity.** Independent original authoring allows public OSS publication without licensing entanglement. Phase 0 setup overhead (CI, repo settings, license headers, schemas, planners, skills, fixture authoring from first principles) is the deliberate trade-off for this clarity.
 - **Bounded prompt size by construction.** Meta and planners hold to their caps (≤ 250 / ≤ 200 lines target) because each role's responsibilities are narrow and well-separated. The cap is a tested CI lint rule, not a permanent engineering discipline.
 - **Cache stability per scope.** Each scope-planner caches independently. Planning-rule changes in one scope do not bust caches in others.
 - **Pluggability per scope.** Replacing how a scope plans becomes "replace `<scope>/planner.md`" — local change, small blast radius.
@@ -220,7 +220,7 @@ This section (§Clean-Room-Scope) is the binding statement of allowed and forbid
 
 ### Negative
 
-- **First-principles authoring takes longer than vendoring would have.** This is the deliberate IP-clarity trade-off. If Phase 0 effort materially exceeds expectations, the v1 skill count is scoped down rather than the clean-room boundary compromised.
+- **First-principles authoring takes longer than vendoring would have.** This is the deliberate IP-clarity trade-off. If Phase 0 effort materially exceeds expectations, the v1 skill count is scoped down rather than the provenance discipline compromised.
 - **Build-step friction.** Edit canonical → run sync → both runtimes updated adds ~2–5 seconds per change. Mitigated by `specorigin watch` (file-watcher auto-sync).
 - **Hook lifecycle asymmetry is irreducible in places.** Some hooks remain runtime-tagged; the build step exposes the asymmetry rather than hiding it.
 - **Workflow library starts empty.** Acceptable for v1 — workflows accumulate via the promotion path. Phase 5 may freeze a few representative runs as starters if needed.
@@ -260,21 +260,20 @@ Each domain capability as a full agent rather than a skill under the six-section
 
 ### Alternative D — Vendored or parallel-constructed artifacts from a proprietary source
 
-Importing or "translating" instruction files, schemas, fixtures, or terminology from prior proprietary work to accelerate Phase 0. Rejected because:
+Importing or "translating" instruction files, schemas, fixtures, or terminology from any proprietary work to accelerate Phase 0. Rejected because:
 
-1. Forfeits the IP-clarity goal that motivated the clean-room rebuild in the first place.
+1. Forfeits the IP-clarity goal that motivated SpecOrigin's independent authoring in the first place.
 2. Creates licensing entanglement that blocks public OSS publication.
 3. Carries proprietary terminology and ADR-number references into SpecOrigin, which then have to be reworked anyway.
 
-The clean-room rebuild trades extraction-speed for IP-clarity — a deliberate, binding choice (see §Clean-Room-Scope).
+Independent authoring trades extraction-speed for IP-clarity — a deliberate, binding choice (see §Provenance).
 
 ## References
 
 - ADR format per Michael Nygard, "Documenting Architecture Decisions" (public domain).
 - BABOK (Business Analysis Body of Knowledge), STRIDE threat-modeling methodology, MCP (Model Context Protocol), JSON Schema, semver — all industry-standard, public-domain references.
-- Pre-clean-room design notes by the author exist as private working drafts and are deliberately **not committed to this repository** per §Clean-Room-Scope. ADR-001 supersedes them as the binding source of truth; their content is not citable as authority and is not part of SpecOrigin's published material.
-
 ## Amendment history
 
 - *2026-05-08* — ADR-001 created in Draft status. Promotion to Accepted is gated on Phase 5 validation per the execution plan.
+- *2026-05-13* — §Clean-Room-Scope renamed and reframed as §Provenance. The earlier "clean-room rebuild model" framing overstated SpecOrigin's relationship to any prior proprietary work — SpecOrigin is an independent original work in the AI-SDLC field, not a rebuild of a prior product. The provenance discipline (allowed idea-level reuse vs. forbidden artifact-level copying) is unchanged in substance; only the framing is corrected. Cross-references in ADR-002, docs/concept.md, CONTRIBUTING.md, methodology docs, profile fragments, and the bootstrap-check / drafts-rejection tooling were updated in the same wave.
 - *2026-05-11* — Naming finalized: `SpecOrigin` is the project's name (no longer a working name; Phase-6 rename deferral lifted). README, `package.json`, and `.specorigin/configs/project.yaml` updated in the same pass to drop the provisional hedge. The `working_name` field remains defined in `ProjectConfig.schema.yaml` as an optional boolean for future projects that bootstrap with a placeholder name; it is no longer set for SpecOrigin itself.

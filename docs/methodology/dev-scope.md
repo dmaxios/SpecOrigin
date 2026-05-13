@@ -116,7 +116,7 @@ Two-layer division (parallel to pm/):
 
 The delivery-style supplementary references (PMBOK 6 WBS templates; Scrum / SAFe rolling-wave templates; INVEST + vertical slicing patterns; *Continuous Delivery* shift-left patterns; IEEE 829 phase-test templates) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay) — a single supplementary catalog covers the delivery axis across pm/, dev/, qa/.
 
-### Clean-room rationale
+### Provenance and authorship
 
 The dev/ scope's references were already grounded in canonical public-domain sources (Clean Code, Refactoring, language style guides, OpenTelemetry, SemVer, RFC 7807, OWASP, etc.) before the catalog round. The 2026-05-10 round consolidated the per-skill citation lists into this catalog and updated the SKILL.md files to the thin-inline + cross-link pattern, with no behavioral changes.
 

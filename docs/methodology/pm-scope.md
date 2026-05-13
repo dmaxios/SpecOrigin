@@ -37,7 +37,7 @@ Pick the closest matching ICB 4.0 competence element from the §ICB 4.0 structur
 
 ## For auditors — provenance chain
 
-The per-skill mapping table below records each pm/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+The per-skill mapping table below records each pm/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and provenance rationale further down document the bodies the framework draws on and the discipline that keeps the customization auditable.
 
 ### Per-skill mapping
 
@@ -106,7 +106,7 @@ These bodies are **supplementary** in this scope — they inform per-style artif
 - **Kanban Method** (David Anderson) — flow-based alternative to sprint-cadenced agile; relevant for projects with continuous delivery rather than fixed iterations.
 - **EVM** (Earned Value Management) — variance-against-baseline reporting referenced by `pm/status-report` classical mode.
 
-### Clean-room rationale
+### Provenance and authorship
 
 Selected after a follow-up discussion that asked whether IPMA might be a better fit than the originally-considered PRINCE2 or PMBOK. The answer was yes: IPMA ICB 4.0 follows the EU-origin Foundation-Level syllabus pattern that re/, arch/, qa/, and ux/ adopt (IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, UXQB CPUX-F respectively).
 

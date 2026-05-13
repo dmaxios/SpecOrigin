@@ -95,4 +95,4 @@ SSDF compliance audits typically require evidence of practice adherence. The fra
 
 ## Audit trail
 
-Practice IDs in this fragment match the NIST SP 800-218 publication's notation (PO.x.y, PS.x.y, PW.x.y, RV.x.y) one-for-one. Auditors can map each framework-emitted artifact back to its source practice via the `binds_to` field. The framework's clean-room IP boundary is preserved: NIST SSDF is a US-government public-domain publication; the framework's customization (specific `applies_to`/`binds_to`/`defaults` mappings) is original work.
+Practice IDs in this fragment match the NIST SP 800-218 publication's notation (PO.x.y, PS.x.y, PW.x.y, RV.x.y) one-for-one. Auditors can map each framework-emitted artifact back to its source practice via the `binds_to` field. The framework's independent-original-work boundary is preserved: NIST SSDF is a US-government public-domain publication; the framework's customization (specific `applies_to`/`binds_to`/`defaults` mappings) is original work.

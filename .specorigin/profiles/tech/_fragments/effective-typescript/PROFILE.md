@@ -70,7 +70,7 @@ profiles:
 
 ## Audit trail
 
-Skills consuming this fragment cite Effective TypeScript Items or the TypeScript handbook as supplementary methodology. The framework's clean-room IP boundary is preserved: published patterns are referenced; the framework's specific customization (applies_to + defaults values) is original work.
+Skills consuming this fragment cite Effective TypeScript Items or the TypeScript handbook as supplementary methodology. The framework's independent-original-work boundary is preserved: published patterns are referenced; the framework's specific customization (applies_to + defaults values) is original work.
 
 ## Future siblings
 

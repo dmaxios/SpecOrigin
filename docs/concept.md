@@ -67,7 +67,7 @@ This is the same intent as the broader "Spec-Driven Development" practice (cf. g
 ## Key constraints
 
 1. **Methodology-grounded.** Each scope is anchored in a recognized methodology: IREB CPRE-FL (re/), iSAQB CPSA-F (arch/), ISTQB CTFL (qa/), UXQB CPUX-F (ux/), IPMA ICB 4.0 (pm/). dev/ and sec/ use aggregate methodologies. The methodology is the source of *what good looks like*; the framework is the *operationalization*. Additional domain-specific methodologies (e.g. C4 model for diagrams, OWASP for security, DDD for architecture) are added via profiles — not the core.
-2. **Clean-room IP boundary.** No proprietary terminology, no artifact copying, fresh decision sequence (ADR-001+). The framework is independently authored.
+2. **Independent original work.** No proprietary terminology, no artifact copying, fresh decision sequence (ADR-001+). The framework is independently authored from publicly-published methodologies and the author's own ideas.
 3. **Runtime-neutral.** The same skills, planners, and orchestrators work under Claude Code, Cursor, Copilot Agent Mode, or any agentic harness that respects the runtime contract (ADR-002). No single AI provider is load-bearing.
 4. **Configuration-driven.** Project conventions are pinned via profiles across four axes: **industry × technology × delivery style × audience**. Switching any axis re-derives both the specs and the implementation artifacts consistently. (Audience axis covers solo developer → small team → mid-size team, adjusting artifact verbosity, role coverage, and integration expectations.)
 5. **Human-in-the-loop.** The author approves plans before execution (PLAN & APPROVE); the framework does not auto-execute irreversible work.

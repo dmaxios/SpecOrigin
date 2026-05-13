@@ -97,14 +97,14 @@ A tool is classified **runtime-specific** when:
 Make every tool an MCP server, including file IO and bash. Rejected because:
 
 1. The runtimes already ship robust built-in implementations of file IO, bash, glob, subagent dispatch. Re-implementing these as MCP servers adds infrastructure cost without reducing the bridge surface materially (the vocabulary mapping is trivial).
-2. Phase 0 effort would balloon. Clean-room rebuild is already deliberately slower than vendoring; piling on additional infrastructure work pushes Phase 1 measurement out.
+2. Phase 0 effort would balloon. Independent authoring is already deliberately slower than vendoring; piling on additional infrastructure work pushes Phase 1 measurement out.
 3. v1 is a validation phase, not a productization phase. MCP for built-ins is a Phase 4+ optimization at best.
 
 ### Alternative B — Defer all MCP migration to v2
 
 Stay runtime-specific for everything in v1; do MCP migration only after the architecture validates. Rejected because:
 
-1. Some tools (schema validation, manifest aggregation) are needed by ≥ 2 scopes from Phase 1 onward. Doing them runtime-specific in v1 means rewriting them when v1 → v2 transitions — a deliberate piece of throwaway work that the clean-room cost-of-change rules already counsel against.
+1. Some tools (schema validation, manifest aggregation) are needed by ≥ 2 scopes from Phase 1 onward. Doing them runtime-specific in v1 means rewriting them when v1 → v2 transitions — a deliberate piece of throwaway work that the cost-of-change discipline already counsels against.
 2. The build step's bridge surface is the dual-runtime parity risk. The earliest MCP migrations remove that risk where it is highest (cross-scope tools).
 3. Phase 5 telemetry requires cross-runtime sink unification; deferring it forces a Phase 5 emergency.
 

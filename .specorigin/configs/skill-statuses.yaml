@@ -14,7 +14,7 @@
 #   - vN (deferred)   : explicitly postponed
 #   - "superseded by <ref>" : replaced by a newer skill
 #
-# Clean-room project-plan phases (0-6) are tracked in README.md + ADR-001 —
+# Project-plan phases (0-6) are tracked in README.md + ADR-001 —
 # NOT here. This sidecar is purely about SDLC scope versions.
 
 # Planners ------------------------------------------------------------------
