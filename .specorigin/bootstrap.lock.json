@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-05-13T15:57:36.212Z",
-  "framework_root_hash": "bab1d2b03e3b7bbbbc9023c5473677b72adbcac39b6b4a0474c9984f037cfd10",
+  "computed_at": "2026-05-13T16:28:52.776Z",
+  "framework_root_hash": "ce7a1cdcbc6c9a3015fa77677a51fdef72c686ad966e1dc46ad41213121ff46a",
   "entries": [
     {
       "path": ".specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -844,12 +844,12 @@
       "scope": "planner"
     },
     {
-      "path": "templates/_shared/copilot-instructions-preamble.md",
+      "path": ".specorigin/templates/_shared/copilot-instructions-preamble.md",
       "sha256": "5e98002c6870baf1f39a49e5b6a1ac7562952784aee368d4061d6fb31d795b81",
       "scope": "shared_block"
     },
     {
-      "path": "templates/_shared/path-discipline.md",
+      "path": ".specorigin/templates/_shared/path-discipline.md",
       "sha256": "f8cf17ac8d11bafabc59292a834532bb7c7478d8dc1ebd5926a0d146a2c8fc43",
       "scope": "shared_block"
     }

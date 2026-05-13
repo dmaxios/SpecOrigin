@@ -4,7 +4,7 @@
  *
  * Closes the runtime-invariant gap deferred in the 2026-05-13 security
  * assessment §5 closure: today, path-discipline lives in the SKILL.md body
- * (included from templates/_shared/path-discipline.md) as a doctrine the
+ * (included from .specorigin/templates/_shared/path-discipline.md) as a doctrine the
  * LLM is asked to honor. This script provides **forensic detection** of
  * doctrine violations after the fact:
  *
