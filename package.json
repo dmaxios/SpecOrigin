@@ -1,8 +1,17 @@
 {
   "name": "specorigin",
-  "version": "0.0.0-phase0",
+  "version": "0.1.0-alpha.1",
   "private": true,
   "description": "Runtime-neutral, spec-driven SDLC framework.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dmaxios/pre-specorigin.git"
+  },
+  "homepage": "https://github.com/dmaxios/pre-specorigin",
+  "bugs": {
+    "url": "https://github.com/dmaxios/pre-specorigin/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
