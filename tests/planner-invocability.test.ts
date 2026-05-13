@@ -65,11 +65,13 @@ async function main(): Promise<number> {
       `actual: ${JSON.stringify(fm["user-invocable"])}`,
     );
 
-    // Body discipline: the "Internal" admonition is present.
+    // Body discipline: the "Internal" admonition is present. The exact wording is intentionally
+    // tight (single line per planner per [[feedback-agent-terseness]]); the regex matches the
+    // shared hook prefix "**Internal.** Dispatched only by `@meta-orchestrator`".
     check(
       `canonical: ${name} body carries Internal admonition`,
-      /\*\*Internal — invoked only by the meta-orchestrator/.test(text),
-      "the > **Internal — invoked only by the meta-orchestrator** block must appear in the body",
+      /\*\*Internal\.\*\* Dispatched only by `@meta-orchestrator`/.test(text),
+      "the > **Internal.** Dispatched only by `@meta-orchestrator` line must appear in the body",
     );
   }
 

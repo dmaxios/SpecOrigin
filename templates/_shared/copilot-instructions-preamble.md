@@ -58,12 +58,8 @@ The doctrine in summary:
 - **Path-discipline.** Each skill declares its inputs via `consumes:` in frontmatter. **Read
   only those paths.** Do not browse for "relevant" context, even if other paths exist and seem
   related — that risks short-circuiting the skill's job and invalidating measurement runs.
-- **Single user-facing agent.** Only `@meta-orchestrator` is user-invocable. All scope-planners
-  (`re/planner`, `arch/planner`, `sec/planner`, `dev/planner`, `qa/planner`, `ux/planner`,
-  `pm/planner`, `integration/planner`) carry `user-invocable: false` in their frontmatter and
-  are dispatched by the meta-orchestrator only (or by one peer planner during a 1-hop
-  consultation). Do not address a scope-planner directly; route SDLC requests through
-  `@meta-orchestrator`.
+- **Single user-facing agent.** Only `@meta-orchestrator` is user-invocable; scope-planners carry
+  `user-invocable: false` and are dispatched by it. Route SDLC requests through `@meta-orchestrator`.
 - **Build sync.** `.github/` and `.claude/` are generated. Edit the canonical source under
   `.specorigin/` and run `npm run build`. CI fails if generated artifacts drift from source
   (`npm run build:check`).

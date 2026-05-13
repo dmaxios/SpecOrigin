@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-05-13T15:52:53.580Z",
-  "framework_root_hash": "67770ad1dd855cd5b36e0742755fd02ec604e5c44f6c22294e579f180bc80229",
+  "computed_at": "2026-05-13T15:57:36.212Z",
+  "framework_root_hash": "bab1d2b03e3b7bbbbc9023c5473677b72adbcac39b6b4a0474c9984f037cfd10",
   "entries": [
     {
       "path": ".specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -800,52 +800,52 @@
     },
     {
       "path": ".specorigin/meta/meta-orchestrator.md",
-      "sha256": "052a1192a0daebfe6cfef29f5dd10d2f41e0daf472566a23eb29ec696935d679",
+      "sha256": "b30d28ea56782b1ab8dd9182aee962760a7c943126d4afbe23b2244388990433",
       "scope": "meta"
     },
     {
       "path": ".specorigin/planners/arch.planner.md",
-      "sha256": "774be9d55c4b0b42f359f53defe5f6134611e8c8c838d425e48c87dae6970ff0",
+      "sha256": "f7c3284c23a6641d1486af9d4ee66ac44e8950b8dc46ba6c33a824a752343739",
       "scope": "planner"
     },
     {
       "path": ".specorigin/planners/dev.planner.md",
-      "sha256": "142222874311f077429caa851aa3a8247ef92b44228361de56cb232f1ae7a326",
+      "sha256": "2cb00dd86a18c8f63d1ea6478ba80fd1af6eb11d016bb55ae495ec5f1b6a950e",
       "scope": "planner"
     },
     {
       "path": ".specorigin/planners/integration.planner.md",
-      "sha256": "02d20f6028f37c472b412e77fede0a3fdf0f90f9a73cbe7ee0c611814af07885",
+      "sha256": "30a28c25e1d8c95be42cf678729c9ce50098defe8451b67dc4671ee852dad4cd",
       "scope": "planner"
     },
     {
       "path": ".specorigin/planners/pm.planner.md",
-      "sha256": "6fb2229a86bdd1a73aa778498b57e1b9b14a0268e4ac2528fcc4a75ff7e3f81a",
+      "sha256": "a4ee243ea4d25af1e28c820d6bcd51d00cb70a348bf5c53679109fa21f9750a8",
       "scope": "planner"
     },
     {
       "path": ".specorigin/planners/qa.planner.md",
-      "sha256": "def1e304ede444d4d020818ef487e3335edfa12eb58dadaa9f0b2000bb848882",
+      "sha256": "82fc6a749b62c3960c646fc3b730236181df1cc6e3f378897ce660fb42bb2693",
       "scope": "planner"
     },
     {
       "path": ".specorigin/planners/re.planner.md",
-      "sha256": "3fca5c0f93725360a361b09ef218655a85503cfc30f3374aaf1bc8a56b1c0cc2",
+      "sha256": "a5371fa371e08ec8ca285ba212236c0622063f725698e36590ca6e101eee5623",
       "scope": "planner"
     },
     {
       "path": ".specorigin/planners/sec.planner.md",
-      "sha256": "bf01b8426a37aabf439d487795943abc24f04276ec3c06a0a55f171c386b36bb",
+      "sha256": "c672553432e020393b0767a4013a60567c36a3a576f8bc377aa72e7460e436d0",
       "scope": "planner"
     },
     {
       "path": ".specorigin/planners/ux.planner.md",
-      "sha256": "1300602791c41583b24e058121142784b703c760debe438fbad506c6d8f9937a",
+      "sha256": "240c9d2b9cd5ac4857adc8dcd9f4889bbad4a36275374fdacd3460e6c3b62a38",
       "scope": "planner"
     },
     {
       "path": "templates/_shared/copilot-instructions-preamble.md",
-      "sha256": "3e51e177604fb753105d747efa621dbdb234f39d98064344e2c64dd6a7245455",
+      "sha256": "5e98002c6870baf1f39a49e5b6a1ac7562952784aee368d4061d6fb31d795b81",
       "scope": "shared_block"
     },
     {
