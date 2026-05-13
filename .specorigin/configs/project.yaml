@@ -54,6 +54,10 @@ data_subdirs:
   artifacts: artifacts          # promoted, current-truth outputs
   runs: runs                    # transient run outputs (per run-id, per scope)
   archive: archive              # superseded artifacts and old runs
+  audit: audit                  # append-only WORM-style audit logs (integration ledger,
+                                # bootstrap checks). Survives run-dir deletion; per the
+                                # 2026-05-13 security assessment §1: integration manifests
+                                # in per-run dirs evaporate when the dir is cleaned.
 
 # --- Conventions used across scopes --------------------------------------
 conventions:

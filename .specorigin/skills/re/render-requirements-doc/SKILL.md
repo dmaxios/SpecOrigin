@@ -16,6 +16,8 @@ Use this skill to render the **human-readable requirements document** — a stru
 
 Position: after `re/extract-requirements` (canonical input). Optionally after `re/business-use-cases` (BUC traceability links) and `re/validate-requirements` (defect annotations rendered inline as quality flags).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source requirements** — `re/extract-requirements/requirements.json` entries: id, type (functional / non-functional / constraint), priority, source (document reference / interview), acceptance criterion, rationale

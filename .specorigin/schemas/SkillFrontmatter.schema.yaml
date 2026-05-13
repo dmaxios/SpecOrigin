@@ -60,6 +60,65 @@ properties:
     minItems: 0
     uniqueItems: true
 
+  # Declared canonical artifact(s) this skill produces. Optional during the
+  # 120-skill migration: skills without a `produces:` field fall back to the
+  # path-prefix inference in validate-consumes-dag.ts. Skills WITH a declaration
+  # benefit from stricter checks:
+  #   - Uniqueness: no two skills may declare the same `produces` path.
+  #   - Exact match: a consumer's `consumes:` entry must match a declared
+  #     producer path exactly (catches "right scope/skill, wrong filename"
+  #     typos that the prefix inference cannot detect).
+  # The canonical artifact is the one downstream consumers depend on. Supporting
+  # outputs (summary.md, transcript.jsonl) need not be enumerated — they belong
+  # to the skill's per-run output surface, not its producer/consumer contract.
+  # Per 2026-05-13 security assessment §4.
+  produces:
+    type: array
+    items:
+      type: string
+      description: >
+        Run-relative path of a canonical artifact this skill produces (e.g.
+        "re/extract-requirements/requirements.json"). Path uniqueness across
+        the entire skill set is enforced by validate-consumes-dag.ts.
+    minItems: 0
+    uniqueItems: true
+
+  # Adjacent files the skill MAY read in addition to its declared consumes
+  # set — typically framework-level configs or context files (project.yaml,
+  # effective-profile JSONs, sec/* config tables). Together, `consumes:` +
+  # `consumes_extra:` + the skill's own per-run output dir form the
+  # **allowed-read-set** that path-discipline doctrine restricts skills to.
+  # Per 2026-05-13 security assessment §5: this raises path-discipline from
+  # in-prompt doctrine to a declarative, auditable contract.
+  # See .specorigin/scripts/audit-read-set.ts (post-run validator).
+  consumes_extra:
+    type: array
+    items:
+      type: string
+      description: >
+        Repo-relative path or glob pattern of an adjacent file this skill MAY
+        read. Examples: ".specorigin/configs/project.yaml",
+        "spor/runs/<run-id>/_context/*.json", ".specorigin/configs/sec/*.yaml".
+    minItems: 0
+    uniqueItems: true
+
+  # Per-artifact security gates this skill MUST pass post-emission. References
+  # gate ids declared in `.specorigin/configs/sec/artifact-gates.yaml`. Each
+  # listed gate runs against the skill's produced artifact(s); any block-
+  # severity failure halts dispatch. Per 2026-05-13 security assessment §3.6
+  # + §5: moves the per-artifact security rules from prompt-procedural to
+  # rule-table-driven runtime invariants.
+  # See .specorigin/scripts/per-artifact-security-gate.ts (rule runner).
+  security_gates:
+    type: array
+    items:
+      type: string
+      pattern: "^SG-[A-Z0-9-]+$"
+      description: >
+        Gate id from artifact-gates.yaml (format: SG-<UPPER-KEBAB-CASE>).
+    minItems: 0
+    uniqueItems: true
+
   # Bridge + integration layers: optional sibling-helper dependency.
   consumes_helper:
     type: string

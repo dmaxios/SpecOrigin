@@ -19,6 +19,8 @@ Inline (no subagent) because observability-config emission is a deterministic tr
 
 Position: after `dev/scaffold-project` (target tree exists) and `dev/observability-design` (the design is authored). Often runs in parallel with `dev/emit-lint-config` and `dev/emit-dependency-config`.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source design** — `dev/observability-design/design.json` declares logging, metrics, tracing, dashboards/alerts seed

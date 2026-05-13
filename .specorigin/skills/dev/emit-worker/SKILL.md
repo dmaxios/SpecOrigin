@@ -12,6 +12,8 @@ consumes:
   - dev/error-handling-policy/policy.json
 delegation: subagent
 max_iterations: 5
+produces:
+  - dev/emit-worker/<task-id>/brief.md
 ---
 
 # `dev/emit-worker`
@@ -23,6 +25,8 @@ Use this skill to emit **background-job / async-consumer / scheduled-task code**
 Distinct from `dev/emit-api` (which handles inbound HTTP/RPC) and `dev/emit-business-logic` (synchronous orchestration). Workers consume domain events, publish events, or react to time triggers.
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Brief sections (worker-specific)
 
@@ -54,7 +58,7 @@ Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/S
 ## Definition of Done
 
 1. `brief.md` includes all 9 sections
-2. Subagent dispatched
+2. Subagent dispatched (within `max_iterations=5` cap)
 3. Handler emitted with idempotency + retry + DLQ logic per spec
 4. State transitions limited to those declared in state-model
 5. Quality gates ran

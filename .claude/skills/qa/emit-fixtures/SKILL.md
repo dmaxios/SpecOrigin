@@ -17,6 +17,8 @@ Use this skill to emit **test fixtures, factories, and seed data** — the data 
 
 Position: after `qa/test-data-strategy` is complete and before/alongside `qa/emit-tests` (the tests reference these fixtures).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source strategy** — `qa/test-data-strategy/strategy.json` declares the data approach (literal fixtures / programmatic factories / faker generation / replayed production samples)

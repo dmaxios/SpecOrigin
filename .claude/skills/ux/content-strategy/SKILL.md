@@ -22,6 +22,8 @@ Skip this skill (or emit a minimal strategy) for data-heavy / B2B-internal proje
 - `parameters.accessibility_path` — `AccessibilitySpec` (WCAG 2.1 plain-language requirements)
 - `parameters.error_catalog_path` (optional) — `ErrorCatalog` (provides default error messages that content strategy may refine for UX)
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — primary references: UXQB CPUX-F microcopy patterns; *Nicely Said* (Boomgaarden, Kissane); Mailchimp Content Style Guide patterns (publicly published); plain-language principles per the Plain Writing Act / WCAG 2.1 Success Criterion 3.1.5; *Conversational Design* (Hoober). Full catalog: `docs/methodology/ux-scope.md`.

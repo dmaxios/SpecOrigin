@@ -18,6 +18,8 @@ This skill replaces the `template.md` + `report.md` previously emitted by `pm/st
 
 Position: after `pm/status-report` (one or both modes). When only `template.json` exists, render template only. When `report.json` exists, render both (the report references the template by id).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source template** — `template.json` (section definitions; audience / level-of-detail / data-source per section)

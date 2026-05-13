@@ -24,6 +24,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const ORCHESTRATOR_PATH = resolve(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md");
@@ -123,7 +124,7 @@ const PINS: DefaultPin[] = [
   {
     id: "partial-success-not-backward",
     headlineMatch: /partial.success.*not.*backward.*signal/i,
-    bodyMustContain: ["replanning", "idempotency"],
+    bodyMustContain: ["replanning", "idempotency", "force re-approval", "double-create"],
   },
 ];
 
@@ -194,6 +195,201 @@ assertTrue(
 assertTrue(
   /integration:[\s\S]{0,200}max_actions_per_round:\s*\d+/m.test(yamlBody),
   "specorigin.yaml declares integration.max_actions_per_round",
+);
+
+// ----------------------------------------------------------------------
+// Pin the per-planner consultation-timeout override doctrine. Per the
+// security assessment §3, a global "default to warning" creates a latency
+// oracle: a slow/hung sec/planner silently degrades a STOP to a PROCEED.
+// The override map MUST raise sec/planner and integration/planner timeouts
+// to `block` so the consultation cannot be suppressed by stalling.
+// ----------------------------------------------------------------------
+
+interface SpecoriginConfig {
+  consultation?: {
+    default_verdict_on_timeout?: string;
+    per_planner_timeout_verdict?: Record<string, string>;
+  };
+}
+
+const yamlDoc = yaml.load(yamlBody) as SpecoriginConfig;
+const override = yamlDoc?.consultation?.per_planner_timeout_verdict;
+
+assertTrue(
+  override !== undefined && typeof override === "object",
+  "specorigin.yaml declares consultation.per_planner_timeout_verdict map",
+);
+if (override) {
+  assertEq(
+    override["sec/planner"],
+    "block",
+    "sec/planner consultation timeout MUST default to 'block' (not warning) — closes latency-oracle attack surface",
+  );
+  assertEq(
+    override["integration/planner"],
+    "block",
+    "integration/planner consultation timeout MUST default to 'block' — writes are irreversible",
+  );
+}
+
+// Pin the meta-orchestrator wording so the override doctrine cannot be removed
+// from the meta body without also tripping this test.
+assertTrue(
+  body.includes("Consultation timeout = block for high-consequence planners"),
+  "meta-orchestrator.md surfaces the consultation-timeout = block doctrine under Backward signals",
+);
+assertTrue(
+  body.includes("per_planner_timeout_verdict"),
+  "meta-orchestrator.md cites the per_planner_timeout_verdict override map by name",
+);
+
+// ----------------------------------------------------------------------
+// Pin the per-layer retry policy. Integration writes default to max_attempts: 1
+// to prevent double-create on ambiguous-failure retries (502-after-commit etc.).
+// See assessment §3 "Uniform retry policy ... can double-create".
+// ----------------------------------------------------------------------
+
+interface RetryConfig {
+  max_attempts?: number;
+  backoff_seconds?: number[];
+  per_layer?: {
+    integration_write?: {
+      max_attempts?: number;
+      backoff_seconds?: number[];
+      override_field?: string;
+    };
+  };
+}
+interface SpecoriginConfigWithRetry extends SpecoriginConfig {
+  retry?: RetryConfig;
+}
+
+const cfg = yamlDoc as SpecoriginConfigWithRetry;
+const integrationWrite = cfg?.retry?.per_layer?.integration_write;
+
+assertTrue(
+  integrationWrite !== undefined,
+  "specorigin.yaml declares retry.per_layer.integration_write override",
+);
+if (integrationWrite) {
+  assertEq(
+    integrationWrite.max_attempts,
+    1,
+    "integration writes MUST default to max_attempts: 1 (no silent retry on ambiguous failure)",
+  );
+  assertTrue(
+    Array.isArray(integrationWrite.backoff_seconds) && integrationWrite.backoff_seconds.length === 0,
+    "integration writes MUST have empty backoff_seconds[] (operator-driven retry only)",
+  );
+  assertEq(
+    integrationWrite.override_field,
+    "safe_retry",
+    "integration writes declare 'safe_retry' as the opt-in frontmatter field for retry-safe writes",
+  );
+}
+
+// Meta-orchestrator must explain the per-layer policy.
+assertTrue(
+  body.includes("Retry policy is per-layer"),
+  "meta-orchestrator.md surfaces the per-layer retry doctrine in Dispatch rules",
+);
+assertTrue(
+  body.includes("safe_retry"),
+  "meta-orchestrator.md cites the safe_retry frontmatter opt-in",
+);
+
+// ----------------------------------------------------------------------
+// Pin the planner-output circuit breaker. Closes the §3 gap 5 cost-DoS
+// vector: without a cap, a malicious or hung planner that emits invalid
+// PlannerOutput can cycle the re-invocation loop indefinitely.
+// ----------------------------------------------------------------------
+
+interface CircuitBreakerConfig {
+  max_invalid_outputs?: number;
+}
+interface SpecoriginConfigWithCircuitBreaker extends SpecoriginConfig {
+  circuit_breaker?: CircuitBreakerConfig;
+}
+
+const cfgCb = yamlDoc as SpecoriginConfigWithCircuitBreaker;
+const breaker = cfgCb?.circuit_breaker;
+assertTrue(
+  breaker !== undefined,
+  "specorigin.yaml declares the circuit_breaker block",
+);
+if (breaker) {
+  assertTrue(
+    typeof breaker.max_invalid_outputs === "number" && breaker.max_invalid_outputs >= 1 && breaker.max_invalid_outputs <= 5,
+    `circuit_breaker.max_invalid_outputs is in [1, 5] (got ${breaker.max_invalid_outputs})`,
+  );
+}
+
+assertTrue(
+  body.includes("Circuit breaker on planner-output validity"),
+  "meta-orchestrator.md declares the Circuit breaker doctrine in Backward signals",
+);
+assertTrue(
+  body.includes("max_invalid_outputs"),
+  "meta-orchestrator.md cites the max_invalid_outputs cap",
+);
+assertTrue(
+  /counter resets/i.test(body) && /first valid `?PlannerOutput`?/i.test(body),
+  "meta-orchestrator.md specifies counter-reset semantics (resets on first valid PlannerOutput)",
+);
+
+// ----------------------------------------------------------------------
+// Pin the append-only integration-ledger doctrine. Per-run manifests live
+// inside spor/runs/<run-id>/ which can be deleted; the ledger survives at
+// <data_root>/<audit>/integration-ledger.jsonl. See assessment §1.
+// ----------------------------------------------------------------------
+
+assertTrue(
+  body.includes("Append-only audit ledger"),
+  "meta-orchestrator.md declares the Append-only audit ledger doctrine",
+);
+assertTrue(
+  body.includes("integration-ledger.jsonl"),
+  "meta-orchestrator.md names the ledger file integration-ledger.jsonl",
+);
+assertTrue(
+  body.includes("prev_entry_hash"),
+  "meta-orchestrator.md cites the hash-chain field prev_entry_hash",
+);
+assertTrue(
+  body.includes("approved_plan_hash"),
+  "meta-orchestrator.md requires the approval block (approved_plan_hash) on live writes",
+);
+
+// project.yaml must allocate the audit subdir.
+const projectYamlPath = resolve(REPO_ROOT, ".specorigin", "configs", "project.yaml");
+const projectYaml = readFileSync(projectYamlPath, "utf-8");
+assertTrue(
+  /data_subdirs:[\s\S]*\baudit:\s*audit\b/m.test(projectYaml),
+  "project.yaml allocates data_subdirs.audit",
+);
+
+// The hash-chain schema must exist with prev_entry_hash + approval fields.
+const ledgerSchemaPath = resolve(REPO_ROOT, ".specorigin", "schemas", "IntegrationLedgerEntry.schema.yaml");
+const ledgerSchemaBody = readFileSync(ledgerSchemaPath, "utf-8");
+assertTrue(
+  ledgerSchemaBody.includes("prev_entry_hash"),
+  "IntegrationLedgerEntry.schema.yaml declares prev_entry_hash",
+);
+assertTrue(
+  ledgerSchemaBody.includes("approved_plan_hash"),
+  "IntegrationLedgerEntry.schema.yaml declares approval.approved_plan_hash",
+);
+
+// Writer script must exist and validate before append.
+const writerPath = resolve(REPO_ROOT, ".specorigin", "scripts", "append-integration-ledger.ts");
+const writerBody = readFileSync(writerPath, "utf-8");
+assertTrue(
+  writerBody.includes("O_APPEND") || writerBody.includes('openSync(ledgerPath, "a")'),
+  "append-integration-ledger.ts opens the ledger in append mode (O_APPEND)",
+);
+assertTrue(
+  writerBody.includes("validator(entry)"),
+  "append-integration-ledger.ts validates the entry against the schema before writing",
 );
 
 process.stderr.write(`\n${failures.length === 0 ? "PASS" : `FAIL (${failures.length} failures)`}\n`);

@@ -18,6 +18,8 @@ Inline (no subagent) because policy emission is a templated transformation from 
 
 Position: after `sec/policy-check` (authored policy) and `sec/access-control-model` (RBAC/ABAC matrix). Often runs alongside `dev/emit-auth` (optional extension).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source policy violations + assertions** — `sec/policy-check/violations.json` records detected violations; the underlying *assertions* (positive policy rules) live alongside; this skill emits the rules that prevent violations

@@ -17,6 +17,8 @@ Inline (no subagent) because lint config emission is a deterministic transformat
 
 Position: after `dev/scaffold-project` (the target tree exists) and `dev/coding-standard` (the standard is authored). Typically runs alongside the other Wave C config emitters; ordering between Wave C skills doesn't matter.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source standard** — `dev/coding-standard/standard.json` declares per-language `base_standard`, `formatter`, `linter`, `severity_overrides`, `deviations`. This is the source of truth.

@@ -21,6 +21,8 @@ Why it exists: today access control is implicit and distributed — `arch/interf
 - `parameters.system_use_cases_path` — `SystemUseCaseSet` (SUC primary_actor + supporting_actors)
 - `parameters.threat_model_path` — `ThreatModel` (auth-bypass threats identify model gaps)
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — primary references: NIST SP 800-162 (Attribute-Based Access Control), NIST SP 800-205 (ABAC considerations), Role-Based Access Control as defined in ANSI INCITS 359-2004, NIST SP 800-207 (Zero Trust principles where applicable), OWASP Authorization Cheat Sheet, OAuth 2.0 / OIDC for federated identity. Full catalog: `docs/methodology/sec-scope.md`.

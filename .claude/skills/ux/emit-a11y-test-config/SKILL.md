@@ -17,6 +17,8 @@ Inline (no subagent) because a11y test config is a templated transformation from
 
 Position: after `ux/accessibility-spec` + `dev/scaffold-project` (target dir exists). Often runs alongside other Wave D config emitters.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source a11y spec** — `ux/accessibility-spec/spec.json` declares WCAG level (A / AA / AAA), per-section exceptions, focus-management requirements, motion-sensitivity rules, screen-reader announcements

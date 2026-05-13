@@ -11,6 +11,8 @@ consumes_helper: github/client
 emits_external: true
 idempotency: keyed-by-source-id
 audit_trail: required
+produces:
+- integration/github/create-issues/manifest.json
 ---
 # `integration/github/create-issues`
 
@@ -26,6 +28,8 @@ Position: after `dev/decompose-tasks` (the spec output) and optionally after `pm
 - `parameters.dry_run` (optional; default `false`) — when `true`, the skill enumerates the planned operations into the manifest but performs no external API calls. Recommended for first runs.
 - `parameters.max_operations` (optional; default `200`) — safety cap on external writes per run. If `tasks.json` has more tasks than this cap, the skill processes the first N (sorted by task id) and records the rest as `skipped: cap_exceeded`.
 - Env: `GITHUB_REPOSITORY="owner/repo"` (auth is handled by the `gh` CLI after `gh auth login` — see `../client/README.md` for setup).
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Operations
 

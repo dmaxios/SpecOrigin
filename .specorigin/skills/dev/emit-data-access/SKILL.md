@@ -11,6 +11,8 @@ consumes:
   - dev/error-handling-policy/policy.json
 delegation: subagent
 max_iterations: 5
+produces:
+  - dev/emit-data-access/<task-id>/brief.md
 ---
 
 # `dev/emit-data-access`
@@ -22,6 +24,8 @@ Use this skill to emit **persistence-tier code** — repository interfaces + imp
 Distinct from `dev/emit-business-logic` (which calls repositories) and `dev/emit-migration` (optional extension; manages schema versioning). emit-data-access produces the *runtime* persistence layer.
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Brief sections (data-access-specific)
 
@@ -54,7 +58,7 @@ Per-entity output typically includes: a repository interface (in domain layer), 
 ## Definition of Done
 
 1. `brief.md` includes all 8 sections
-2. Subagent dispatched
+2. Subagent dispatched (within `max_iterations=5` cap)
 3. Repository interface + impl + ORM model emitted
 4. Schema matches data-model 1:1
 5. State validation enforced (when applicable)

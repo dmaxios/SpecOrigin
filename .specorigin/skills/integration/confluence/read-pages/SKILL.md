@@ -8,6 +8,8 @@ consumes_helper: confluence/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+  - integration/confluence/read-pages/data/pages.json
 ---
 
 # `integration/confluence/read-pages`
@@ -29,6 +31,8 @@ Position: anytime; no upstream dependency. Pair with `confluence/read-attachment
 - `parameters.include_body` (optional; default `true`) — when `true`, fetch page bodies; when `false`, fetch metadata only (id / title / space / labels / parent_id / created / updated).
 - `parameters.body_format` (optional; default `markdown`) — `markdown` (storage → markdown via client), `storage` (raw XHTML), or `both` (preserve both representations).
 - Config: `integrations.confluence.{base_url, default_space?}` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Operations
 

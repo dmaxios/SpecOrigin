@@ -1,0 +1,75 @@
+#!/usr/bin/env sh
+#
+# SpecOrigin pre-commit hook.
+#
+# Two checks run before any commit lands:
+#
+#   1. Clean-room IP boundary — reject staged paths under docs/decisions/drafts/
+#      (per ADR-001 §Clean-Room-Scope + 2026-05-13 security assessment §2.5).
+#
+#   2. Bootstrap integrity — when any .specorigin/ source is staged, the
+#      bootstrap lock at .specorigin/bootstrap.lock.json must already be in
+#      sync with the staged working tree. This makes bootstrap verification
+#      a third independent barrier alongside the meta-orchestrator's runtime
+#      check + the CI bootstrap-integrity job (per 2026-05-13 security
+#      assessment §2.1). Without it, a local developer can edit a SKILL.md
+#      frontmatter and forget to run `npm run bootstrap-check:compute`,
+#      shipping a stale lock to CI and burning the round-trip.
+#
+# Install:
+#   git config core.hooksPath .githooks
+# (or `npm install` after the package.json `prepare` script ships, which
+# wires this automatically).
+
+set -eu
+
+FORBIDDEN_PATTERN='^docs/decisions/drafts/'
+BOOTSTRAP_TRIGGER_PATTERN='^\.specorigin/'
+
+# Use --cached to inspect what's staged. Filter out deletions (-d) since
+# staging a delete is fine and may even be desirable.
+staged="$(git diff --cached --name-only --diff-filter=d 2>/dev/null || true)"
+
+if [ -z "$staged" ]; then
+    exit 0
+fi
+
+violations="$(printf '%s\n' "$staged" | grep -E "$FORBIDDEN_PATTERN" || true)"
+
+if [ -n "$violations" ]; then
+    printf '\n'
+    printf 'pre-commit: BLOCKED — staged paths violate clean-room IP boundary:\n\n'
+    printf '%s\n' "$violations" | sed 's/^/  /'
+    printf '\n'
+    printf 'docs/decisions/drafts/ contains pre-clean-room working drafts with\n'
+    printf 'proprietary lineage references and MUST NOT be committed (per\n'
+    printf 'ADR-001 §Clean-Room-Scope). If you intended to publish content from\n'
+    printf 'these drafts, author a fresh, clean-room version under\n'
+    printf 'docs/decisions/ or docs/methodology/ instead.\n\n'
+    printf 'If you genuinely need to bypass (e.g. you are removing the drafts\n'
+    printf 'subtree itself in a one-time cleanup), use:  git commit --no-verify\n\n'
+    exit 1
+fi
+
+# Bootstrap integrity check — only runs when a .specorigin/ path is staged.
+# This bounds the cost: a commit touching only docs/, tests/, or runtime
+# artifacts under .github/ or .claude/ doesn't pay the verify cost.
+specorigin_changes="$(printf '%s\n' "$staged" | grep -E "$BOOTSTRAP_TRIGGER_PATTERN" || true)"
+if [ -n "$specorigin_changes" ]; then
+    if ! npm run --silent bootstrap-check >/dev/null 2>&1; then
+        printf '\n'
+        printf 'pre-commit: BLOCKED — .specorigin/bootstrap.lock.json is out of sync\n'
+        printf 'with the staged working tree.\n\n'
+        printf 'Run:\n'
+        printf '  npm run bootstrap-check:compute\n'
+        printf 'then stage the updated .specorigin/bootstrap.lock.json and re-commit.\n\n'
+        printf 'Full drift report:\n\n'
+        npm run --silent bootstrap-check 2>&1 | sed 's/^/  /'
+        printf '\n'
+        printf 'If you genuinely need to bypass (rare; usually for in-progress\n'
+        printf 'work shared mid-edit), use:  git commit --no-verify\n\n'
+        exit 1
+    fi
+fi
+
+exit 0

@@ -18,6 +18,8 @@ Inline (no subagent) because test-runner config schemas are stable; emission is 
 
 Position: after `dev/scaffold-project` + `dev/test-strategy`. Runs alongside `dev/emit-lint-config` / `dev/emit-dependency-config` (Wave C) — these 4 config emitters often complete together.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source strategy** — `dev/test-strategy/strategy.json` declares test pyramid ratios, framework choice, coverage targets, parallelism, timeout policy

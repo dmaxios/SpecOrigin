@@ -8,6 +8,8 @@ consumes_helper: confluence/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+  - integration/confluence/read-attachments/data/attachments.json
 ---
 
 # `integration/confluence/read-attachments`
@@ -29,6 +31,8 @@ Position: typically after `confluence/read-pages` (which identifies which pages 
 - `parameters.max_files` (optional; default `100`) — safety cap on attachments downloaded.
 - `parameters.max_file_size_mb` (optional; default `50`) — per-file size cap; larger files are recorded in the manifest with `status: skipped_too_large`.
 - Config: `integrations.confluence.base_url` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Operations
 

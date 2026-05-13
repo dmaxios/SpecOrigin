@@ -33,6 +33,8 @@ Do **not** use this skill to emit application *logic*. That's the subagent-deleg
 - `parameters.tech_profile_effective_path` — effective tech profile (drives language / framework / build tool selection)
 - `parameters.target_dir` (optional) — where to emit. Default: `spor/runs/<run-id>/dev/scaffold-project/project/`.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Skill Execution
 
 **Methodology** — primary references: per-language ecosystem conventions encoded in the resolved tech-profile fragments. Common shape across ecosystems: monorepo-vs-polyrepo decision; source/test split; build manifest; lockfile committed; CI-runnable lint + format + type-check. Full catalog: `docs/methodology/dev-scope.md`.

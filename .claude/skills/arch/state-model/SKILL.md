@@ -21,6 +21,8 @@ Skip this skill (or emit an empty StateModels artifact) when all entities are si
 - `parameters.system_use_cases_path` — `SystemUseCaseSet` (SUC flow steps imply transitions)
 - `parameters.bucs_path` — `BUCSet` (BUC lifecycle stages provide hints)
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — primary references: UML 2.x state machines; David Harel's *Statecharts: A Visual Formalism for Complex Systems* (1987) for hierarchical-state notation when needed. Full catalog: `docs/methodology/arch-scope.md`.

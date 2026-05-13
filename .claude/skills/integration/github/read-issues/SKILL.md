@@ -8,6 +8,8 @@ consumes_helper: github/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+- integration/github/read-issues/data/issues.json
 ---
 # `integration/github/read-issues`
 
@@ -36,6 +38,8 @@ Position: anytime; no upstream artifact dependency. Operator-invoked manually, o
 - `parameters.max_results` (optional; default `500`) — safety cap on issues pulled. Pagination handled transparently by the client.
 - `parameters.include_comments` (optional; default `false`) — when `true`, fetch each issue's comments inline. **Adds N+1 API calls** — use sparingly; prefer `read-issues` standalone + a separate run reading specific issues' comments via direct API.
 - Env: `GITHUB_REPOSITORY="owner/repo"` (auth via `gh` CLI; see `../client/README.md`).
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Operations
 

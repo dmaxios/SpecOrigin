@@ -1,6 +1,8 @@
 ---
 name: arch/governance-check
 description: Final gate for the arch/ scope. Coverage, ADR completeness, dependency-graph health, fitness coverage, and policy gates from configs/arch/.
+produces:
+  - arch/governance-check/governance-report.json
 ---
 
 # `arch/governance-check`

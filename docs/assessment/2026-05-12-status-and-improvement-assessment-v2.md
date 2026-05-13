@@ -9,7 +9,7 @@
 
 ## 1. Executive summary
 
-A substantial wave of work has landed since the 2026-05-11 assessment. The framework has roughly doubled in surface (62 → **120 skills**; 4 → **7 ADRs**; 7 → **8 planners**; 3 → **4 profile axes**). Most of v1's "recommendations" did *not* sit unread — many of them shipped, in some cases with sharper engineering than I had outlined. The architecture is materially more coherent than it was a day ago, and the framework now genuinely closes the spec → implementation → integration loop the project author originally described.
+A substantial wave of work has landed siVnce the 2026-05-11 assessment. The framework has roughly doubled in surface (62 → **120 skills**; 4 → **7 ADRs**; 7 → **8 planners**; 3 → **4 profile axes**). Most of v1's "recommendations" did *not* sit unread — many of them shipped, in some cases with sharper engineering than I had outlined. The architecture is materially more coherent than it was a day ago, and the framework now genuinely closes the spec → implementation → integration loop the project author originally described.
 
 **The good (since v1):**
 - **Three-layer model adopted** (`spec` / `bridge` / `integration`) with `layer:` frontmatter, encoded in `SkillFrontmatter.schema.yaml` (new) and reasoned over by planners and the build step (ADR-006).

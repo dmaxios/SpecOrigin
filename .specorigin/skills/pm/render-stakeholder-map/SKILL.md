@@ -17,6 +17,8 @@ This skill replaces the `power-interest.md` previously emitted by `pm/stakeholde
 
 Position: after `pm/stakeholder-map`.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source map** — `stakeholder-map.json` entries with id, role, representing, affiliation, power, interest, communication preferences

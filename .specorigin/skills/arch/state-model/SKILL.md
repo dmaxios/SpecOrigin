@@ -22,6 +22,8 @@ Skip this skill (or emit an empty StateModels artifact) when all entities are si
 - `parameters.system_use_cases_path` — `SystemUseCaseSet` (SUC flow steps imply transitions)
 - `parameters.bucs_path` — `BUCSet` (BUC lifecycle stages provide hints)
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Skill Execution
 
 **Methodology** — primary references: UML 2.x state machines; David Harel's *Statecharts: A Visual Formalism for Complex Systems* (1987) for hierarchical-state notation when needed. Full catalog: `docs/methodology/arch-scope.md`.

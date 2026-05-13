@@ -8,6 +8,8 @@ consumes_helper: github/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+  - integration/github/read-issues/data/issues.json
 ---
 
 # `integration/github/read-issues`
@@ -37,6 +39,8 @@ Position: anytime; no upstream artifact dependency. Operator-invoked manually, o
 - `parameters.max_results` (optional; default `500`) — safety cap on issues pulled. Pagination handled transparently by the client.
 - `parameters.include_comments` (optional; default `false`) — when `true`, fetch each issue's comments inline. **Adds N+1 API calls** — use sparingly; prefer `read-issues` standalone + a separate run reading specific issues' comments via direct API.
 - Env: `GITHUB_REPOSITORY="owner/repo"` (auth via `gh` CLI; see `../client/README.md`).
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Operations
 

@@ -19,6 +19,8 @@ This skill replaces the `template.md` + `report.md` previously emitted by `pm/st
 
 Position: after `pm/status-report` (one or both modes). When only `template.json` exists, render template only. When `report.json` exists, render both (the report references the template by id).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source template** — `template.json` (section definitions; audience / level-of-detail / data-source per section)

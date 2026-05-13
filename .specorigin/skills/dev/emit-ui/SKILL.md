@@ -11,6 +11,8 @@ consumes:
   - dev/coding-standard/standard.json
 delegation: subagent
 max_iterations: 5
+produces:
+  - dev/emit-ui/<task-id>/brief.md
 ---
 
 # `dev/emit-ui`
@@ -22,6 +24,8 @@ Use this skill to emit **reusable UI building blocks** — components that are n
 Distinct from `dev/emit-view` (which emits navigable top-level destinations). UI components live in a `components/` library; views compose them.
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Brief sections (UI-component-specific)
 
@@ -54,7 +58,7 @@ Per-component output typically includes: the component file, a styles file, a st
 ## Definition of Done
 
 1. `brief.md` includes all 8 sections
-2. Subagent dispatched
+2. Subagent dispatched (within `max_iterations=5` cap)
 3. Emitted component, styles, optional stories, test files registered with `downstream_derived: true`
 4. Component exports match conventional name (default export or named export per coding-standard)
 5. Quality gates ran

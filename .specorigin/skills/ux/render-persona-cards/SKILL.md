@@ -16,6 +16,8 @@ Use this skill to render **HTML persona cards** — one viewable card per person
 
 Position: after `ux/personas` produces `persona-set.json`. Companion to `ux/render-journey-maps` (journey maps reference personas; cards give the personas a face).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source persona set** — `ux/personas/persona-set.json` entries: id, name, role, demographics, goals, pain_points, behaviors, motivations, tech_proficiency, accessibility_needs

@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+/**
+ * Pin the bootstrap-check signed-manifest doctrine.
+ *
+ * Per security assessment §2, the framework had no signed manifest of "as of
+ * commit X, these files are the trusted bootstrap state." Without it, local
+ * edits to schemas / SKILL.md frontmatter / configs could change semantics
+ * silently between CI runs.
+ *
+ * This test verifies:
+ *   1. `.specorigin/bootstrap.lock.json` exists, is schema-shaped, and is
+ *      consistent with the live working tree (i.e. CI runs `verify` and it
+ *      passes — but this test asserts that fact independently so a missing
+ *      CI wiring doesn't go unnoticed).
+ *   2. The meta-orchestrator's Project-data bootstrap step 1 cites the
+ *      verify invocation and the refusal doctrine.
+ *   3. End-to-end: tampering one entry breaks `verify` (proves the lock is
+ *      load-bearing, not decorative).
+ */
+import { execSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, readFileSync, copyFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
+const LOCK_PATH = join(REPO_ROOT, ".specorigin", "bootstrap.lock.json");
+const SCRIPT_PATH = join(REPO_ROOT, ".specorigin", "scripts", "bootstrap-check.ts");
+
+const failures: string[] = [];
+function fail(msg: string): void {
+  failures.push(msg);
+  process.stderr.write(`  ✗ ${msg}\n`);
+}
+function ok(msg: string): void {
+  process.stderr.write(`  ✓ ${msg}\n`);
+}
+
+process.stderr.write("\nbootstrap-check signed-manifest doctrine pinning\n");
+
+// ----------------------------------------------------------------------
+// 1. Lock file present and schema-shaped.
+// ----------------------------------------------------------------------
+
+interface BootstrapLock {
+  schema_version: string;
+  computed_at: string;
+  framework_root_hash: string;
+  entries: Array<{ path: string; sha256: string; scope: string }>;
+}
+
+let lock: BootstrapLock;
+try {
+  lock = JSON.parse(readFileSync(LOCK_PATH, "utf-8"));
+  ok(".specorigin/bootstrap.lock.json present");
+} catch (err) {
+  fail(`.specorigin/bootstrap.lock.json missing or unreadable: ${(err as Error).message}`);
+  process.exit(1);
+}
+
+assertEq(lock.schema_version, "1", "bootstrap.lock.json schema_version is '1'");
+assertTrue(/^[0-9a-f]{64}$/.test(lock.framework_root_hash), "framework_root_hash is 64 hex chars");
+assertTrue(Array.isArray(lock.entries) && lock.entries.length > 0, "lock has at least one entry");
+
+// Spot-check scope coverage.
+const scopes = new Set(lock.entries.map(e => e.scope));
+for (const required of ["schema", "skill", "profile", "config", "meta", "planner"]) {
+  if (scopes.has(required)) {
+    ok(`lock covers scope '${required}'`);
+  } else {
+    fail(`lock does not cover scope '${required}'`);
+  }
+}
+
+// ----------------------------------------------------------------------
+// 2. Live verify against the working tree passes — the lock is in sync.
+// ----------------------------------------------------------------------
+
+try {
+  execSync(`npx tsx ${SCRIPT_PATH} verify`, { cwd: REPO_ROOT, stdio: "pipe" });
+  ok("bootstrap-check verify passes against current working tree");
+} catch {
+  fail("bootstrap-check verify FAILED against current tree — run `npm run bootstrap-check:compute` and commit");
+}
+
+// ----------------------------------------------------------------------
+// 3. Meta-orchestrator step 1 cites bootstrap-check + refusal doctrine.
+// ----------------------------------------------------------------------
+
+const meta = readFileSync(join(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md"), "utf-8");
+for (const token of [
+  "bootstrap-check.ts verify",
+  "bootstrap.lock.json",
+  "REFUSE to dispatch",
+]) {
+  if (meta.includes(token)) {
+    ok(`meta-orchestrator.md cites '${token}'`);
+  } else {
+    fail(`meta-orchestrator.md does not cite '${token}'`);
+  }
+}
+
+// ----------------------------------------------------------------------
+// 4. End-to-end tamper detection: copy the lock to a temp file, tamper
+//    one entry, run verify against that file (via env override), assert
+//    exit != 0. To keep this hermetic we copy the script-rooted lock and
+//    temporarily move the real one aside.
+// ----------------------------------------------------------------------
+
+const tmp = mkdtempSync(join(tmpdir(), "bootstrap-tamper-"));
+const tamperedLockPath = LOCK_PATH; // we overwrite & restore
+const backupPath = join(tmp, "bootstrap.lock.json.backup");
+
+try {
+  copyFileSync(tamperedLockPath, backupPath);
+
+  // Flip the framework_root_hash to a clearly-wrong value.
+  const tampered = { ...lock, framework_root_hash: "f".repeat(64) };
+  writeFileSync(tamperedLockPath, JSON.stringify(tampered, null, 2) + "\n");
+
+  let verifyExit = 0;
+  try {
+    execSync(`npx tsx ${SCRIPT_PATH} verify`, { cwd: REPO_ROOT, stdio: "pipe" });
+  } catch (err) {
+    verifyExit = (err as { status?: number }).status ?? 1;
+  }
+  if (verifyExit !== 0) {
+    ok("verify rejects a lock with a tampered framework_root_hash");
+  } else {
+    fail("verify FAILED TO DETECT a tampered framework_root_hash — manifest is decorative");
+  }
+} finally {
+  // Always restore — even on failure — so we don't leave the repo's
+  // bootstrap lock corrupted for subsequent test runs / commits.
+  copyFileSync(backupPath, tamperedLockPath);
+  rmSync(tmp, { recursive: true, force: true });
+}
+
+function assertEq<T>(actual: T, expected: T, msg: string): void {
+  if (actual === expected) ok(msg);
+  else fail(`${msg}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`);
+}
+function assertTrue(cond: boolean, msg: string): void {
+  if (cond) ok(msg);
+  else fail(msg);
+}
+
+process.stderr.write(`\n${failures.length === 0 ? "PASS" : `FAIL (${failures.length} failures)`}\n`);
+if (failures.length > 0) {
+  process.exit(1);
+}

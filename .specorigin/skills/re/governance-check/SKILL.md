@@ -1,6 +1,8 @@
 ---
 name: re/governance-check
 description: Final gate for the re/ scope. Completeness, traceability, and policy gates from configs/re/.
+produces:
+  - re/governance-check/governance-report.json
 ---
 
 # `re/governance-check`

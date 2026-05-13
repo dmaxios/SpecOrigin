@@ -33,6 +33,15 @@ consultation:
                                         # per assessment §3.4.3 + §6.6: bounds worst-case planning envelope
                                         # so a poorly-shaped charter doesn't pay 5 consultation envelopes.
 
+  # Per-planner timeout-verdict overrides. Security and integration consultations
+  # are too consequential to silently degrade to "warning" on a slow planner — a
+  # latency-injecting input or a hung process would otherwise convert STOP into
+  # PROCEED. See docs/assessment/2026-05-13-security-architecture-assessment.md §3.
+  # Pinned by tests/integration-safety-defaults.test.ts so the override cannot drift.
+  per_planner_timeout_verdict:
+    sec/planner: block                  # sec consultation timeout MUST block, never warn
+    integration/planner: block          # integration consultation timeout MUST block (writes are irreversible)
+
 # Integration-layer chain budget.
 # Bounds the operator approval surface for cross-target integration plans.
 # Each emitted action is independently safety-gated (dry-run, manifest review,
@@ -43,10 +52,47 @@ integration:
   max_targets_per_round: 3              # at most N distinct target systems per PlannerOutput
   max_actions_per_round: 12             # at most N total actions per PlannerOutput across all targets
 
-# Uniform retry / error policy (applied to all skill dispatches).
+# Circuit breaker on planner-output validity.
+#
+# When a planner returns an invalid PlannerOutput (schema-invalid, action
+# references an unknown producer, dependencies form a cycle, etc.) the meta's
+# Backward-signals doctrine says "request a planner re-invocation rather than
+# improvising." Without a cap this loop is unbounded — a malicious or hung
+# planner can burn unbounded envelope tokens by cycling invalid outputs. Per
+# 2026-05-13 security assessment §3 (gap 5): a circuit breaker after N
+# consecutive invalid outputs forces the meta to surface to the operator
+# rather than retry endlessly.
+#
+# Counter resets on the first valid PlannerOutput for the same primary planner
+# within a run.
+circuit_breaker:
+  max_invalid_outputs: 2                # halt after N consecutive invalid PlannerOutputs
+                                        # from the same primary planner within a run
+
+# Retry / error policy.
+#
+# Default retry policy is uniform; per-layer overrides shrink the surface for
+# layers where retry-on-ambiguous-failure is unsafe. Integration writes
+# (layer: integration, emits_external: true) deliberately use max_attempts: 1
+# — the "API returned 502 after our write succeeded" case can double-create
+# even with idempotency keys if the key derivation is not perfectly stable.
+# Operator must re-run explicitly; the runtime never silently retries an
+# external write. See docs/assessment/2026-05-13-security-architecture-assessment.md §3.
 retry:
   max_attempts: 2
   backoff_seconds: [1, 4]
+
+  # Per-layer overrides. The layer is read from each SKILL.md's `layer:`
+  # frontmatter (spec / bridge / integration). Integration write skills MAY
+  # be opted back into retry by declaring `safe_retry: true` in their own
+  # frontmatter (the schema does not require this field; it's an explicit
+  # affirmation that the skill's idempotency key derivation is hash-stable
+  # across retries).
+  per_layer:
+    integration_write:
+      max_attempts: 1                   # no silent retry on external writes
+      backoff_seconds: []
+      override_field: safe_retry         # frontmatter opt-in to fall back to defaults
 
 # Default scope set for v1.
 scopes:

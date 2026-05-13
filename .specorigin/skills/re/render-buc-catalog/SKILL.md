@@ -17,6 +17,8 @@ This is the **complement** to [`re/render-use-case-diagrams`](../render-use-case
 
 Position: after `re/business-use-cases`. Optionally after `re/extract-requirements` for inline requirement-id back-references.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source BUCs** — `re/business-use-cases/buc-set.json` entries: id, name, goal, primary_actor, secondary_actors, stakeholders_and_interests, preconditions, trigger, main_success_scenario, extensions, technology_variations, related_info

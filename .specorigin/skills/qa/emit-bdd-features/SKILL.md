@@ -16,6 +16,8 @@ Use this skill to emit **Gherkin `.feature` files** — BDD-style behavior speci
 
 Position: after `qa/acceptance-criteria` has produced `criteria.json`. Often the first qa/ bridge skill to run; its output feeds `qa/emit-tests` (which emits step-definition implementations).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 Even though inline, manifest records the brief assembly:

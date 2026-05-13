@@ -18,6 +18,8 @@ Use this skill to emit **test fixtures, factories, and seed data** — the data 
 
 Position: after `qa/test-data-strategy` is complete and before/alongside `qa/emit-tests` (the tests reference these fixtures).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source strategy** — `qa/test-data-strategy/strategy.json` declares the data approach (literal fixtures / programmatic factories / faker generation / replayed production samples)

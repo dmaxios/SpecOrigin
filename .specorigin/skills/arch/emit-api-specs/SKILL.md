@@ -40,6 +40,8 @@ Do **not** use this skill to **author** API contracts. Authoring happens in `arc
 - `parameters.openapi_version` (optional) — `3.0.3 | 3.1.0`. Default `3.1.0`.
 - `parameters.asyncapi_version` (optional) — `3.0.0`. Default `3.0.0`.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Skill Execution
 
 **Methodology** — primary baselines: OpenAPI Specification 3.x; AsyncAPI Specification 3.0; Protocol Buffers v3 syntax; CloudEvents 1.0 for async-message envelopes (when interfaces declare CloudEvents). REST endpoint emissions follow Microsoft REST API Guidelines + Google API Design Guide where applicable. Full catalog: `docs/methodology/arch-scope.md`.

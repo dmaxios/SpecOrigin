@@ -20,6 +20,8 @@ Do **not** use this skill to design *how* errors are raised in code (that's `dev
 - `parameters.threat_model_path` (optional) — `ThreatModel` (security-error categories)
 - `parameters.compliance_path` (optional) — `ComplianceCheck` (regulatory-mandated error codes; e.g. GDPR-required denial reasons)
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — primary references: HTTP status code semantics (RFC 9110); IETF Problem Details for HTTP APIs (RFC 9457 / formerly 7807); CWE error-handling weakness patterns. Full catalog: `docs/methodology/arch-scope.md`.

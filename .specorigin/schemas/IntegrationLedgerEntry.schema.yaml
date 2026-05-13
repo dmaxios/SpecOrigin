@@ -1,0 +1,159 @@
+# IntegrationLedgerEntry — schema for one JSONL line in spor/audit/integration-ledger.jsonl.
+#
+# The integration ledger is the framework's append-only WORM-style audit trail
+# for external writes. Per-run integration manifests (in spor/runs/<run-id>/.../manifest.json)
+# can be deleted with the run dir; the ledger lives outside per-run dirs and
+# survives.
+#
+# Authoritative reference:
+#   ADR-007 §Outputs (per-run manifest contract — the per-entry shape borrows
+#   from that contract but adds the ledger-specific provenance fields).
+#   docs/assessment/2026-05-13-security-architecture-assessment.md §1 — the
+#   "Integration manifest is not WORM" gap this schema closes.
+#
+# Append-only invariant:
+#   The framework's writer (`.specorigin/scripts/append-integration-ledger.ts`)
+#   opens the file with O_APPEND; concurrent writes from parallel skill
+#   replicas are line-atomic on POSIX. A ledger entry is never edited or
+#   deleted in place. Rotation, when needed, is by renaming to a dated
+#   sibling — the active file always grows.
+#
+# Integrity:
+#   Each entry carries `prev_entry_hash` — SHA-256 of the previous line's
+#   canonical JSON, or all-zeros for the first entry. This forms a hash
+#   chain across the ledger; a tamper attempt to edit a historical entry
+#   invalidates every entry downstream.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:IntegrationLedgerEntry:1"
+title: IntegrationLedgerEntry
+description: >
+  One line in the append-only integration ledger at <data_root>/<audit>/integration-ledger.jsonl.
+  Records one external-write operation outside per-run dirs so the audit trail
+  survives run-directory cleanup.
+type: object
+required:
+  - schema_version
+  - entry_id
+  - timestamp
+  - run_id
+  - skill
+  - target_system
+  - operation
+  - dry_run
+  - idempotency_key
+  - outcome
+  - prev_entry_hash
+additionalProperties: false
+
+properties:
+  schema_version:
+    type: string
+    const: "1"
+    description: Locked to "1" for this schema id; bump on incompatible change.
+
+  entry_id:
+    type: string
+    pattern: "^[0-9a-f]{32}$"
+    description: >
+      128-bit hex (e.g. UUIDv4 with dashes stripped) uniquely identifying this
+      entry. Stable across replays — derived from (run_id, skill, idempotency_key).
+
+  timestamp:
+    type: string
+    format: date-time
+    description: ISO-8601 UTC instant the operation completed (or failed).
+
+  run_id:
+    type: string
+    description: The producing run's id (per project.yaml conventions.run_id_format).
+
+  skill:
+    type: string
+    pattern: "^integration/[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+    description: Canonical skill name producing this entry (e.g. integration/jira/create-tickets).
+
+  target_system:
+    type: string
+    enum: [github, gitlab, bitbucket, jira, confluence, linear, figma, slack, notion]
+    description: External system this write hit. Mirrors SkillFrontmatter.schema.yaml.
+
+  operation:
+    type: string
+    description: >
+      Target-system-specific operation name (e.g. "create-issue", "update-page",
+      "post-message"). Skill authors pick the verb; the ledger preserves it verbatim.
+
+  dry_run:
+    type: boolean
+    description: >
+      True when the operation was simulated (per ADR-007 dry-run-first doctrine).
+      False entries represent real external state change.
+
+  idempotency_key:
+    type: string
+    minLength: 1
+    description: >
+      The idempotency key actually presented to the target API. Together with
+      target_system + operation, lets a re-run match and skip.
+
+  idempotency_strategy:
+    type: string
+    enum: [keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key, read-only]
+    description: >
+      Mirrors the producing skill's frontmatter idempotency strategy.
+
+  outcome:
+    type: object
+    required: [status]
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        enum: [created, updated, skipped-idempotent, failed]
+      external_id:
+        type: string
+        description: ID assigned by the target system (e.g. Jira issue key). Absent on failure.
+      external_url:
+        type: string
+        format: uri
+      error_code:
+        type: string
+        description: Target-system or framework error code. Present iff status=failed.
+
+  prev_entry_hash:
+    type: string
+    pattern: "^[0-9a-f]{64}$"
+    description: >
+      SHA-256 (hex) of the previous ledger line's canonical JSON.
+      "0" × 64 for the first entry in a fresh ledger. Forms the hash chain.
+
+  approval:
+    type: object
+    additionalProperties: false
+    description: >
+      The PLAN & APPROVE record this operation traces to. Required on first
+      live re-run (dry_run: false) so an auditor can answer "who approved this".
+    properties:
+      approved_plan_hash:
+        type: string
+        pattern: "^[0-9a-f]{64}$"
+      approver:
+        type: string
+        description: Identifier for the approver (e.g. git user.email, OAuth subject).
+      approved_at:
+        type: string
+        format: date-time
+
+# Live-write entries carry the approval block. Dry-runs don't need it (no real
+# write occurred).
+allOf:
+  - if:
+      properties:
+        dry_run: { const: false }
+        outcome:
+          properties:
+            status: { not: { const: failed } }
+      required: [dry_run, outcome]
+    then:
+      required: [approval]

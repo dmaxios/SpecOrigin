@@ -16,6 +16,8 @@ This is the **complement** to [`re/render-use-case-diagrams`](../render-use-case
 
 Position: after `re/business-use-cases`. Optionally after `re/extract-requirements` for inline requirement-id back-references.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source BUCs** — `re/business-use-cases/buc-set.json` entries: id, name, goal, primary_actor, secondary_actors, stakeholders_and_interests, preconditions, trigger, main_success_scenario, extensions, technology_variations, related_info

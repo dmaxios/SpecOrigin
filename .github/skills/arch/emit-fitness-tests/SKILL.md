@@ -17,6 +17,8 @@ Inline (no subagent) because fitness assertions are templated from `fitness-spec
 
 Position: after `dev/scaffold-project` (target tree exists) and `arch/fitness-spec` (rules authored). Runs alongside Wave B/C.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source fitness specs** — `fitness-specs.json` entries with `measurement_method: static-analysis` (the subset this skill emits; `runtime-monitor` ones go to `dev/emit-observability-config`)

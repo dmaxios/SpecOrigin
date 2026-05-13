@@ -17,6 +17,8 @@ Inline (no subagent) because error-class emission is templated from `arch/error-
 
 Position: after `arch/error-catalog` + `dev/error-handling-policy`. Often runs alongside `dev/emit-lib` (which emits the typed error classes themselves); this skill emits the *templates* (middleware, serializers, retry helpers) that *use* those classes.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source error catalog** — `arch/error-catalog/error-catalog.json` entries: `code`, `http_status`, `retry_semantics`, `severity`, `user_message`, `developer_message`

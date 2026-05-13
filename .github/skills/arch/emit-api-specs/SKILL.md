@@ -39,6 +39,8 @@ Do **not** use this skill to **author** API contracts. Authoring happens in `arc
 - `parameters.openapi_version` (optional) — `3.0.3 | 3.1.0`. Default `3.1.0`.
 - `parameters.asyncapi_version` (optional) — `3.0.0`. Default `3.0.0`.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Skill Execution
 
 **Methodology** — primary baselines: OpenAPI Specification 3.x; AsyncAPI Specification 3.0; Protocol Buffers v3 syntax; CloudEvents 1.0 for async-message envelopes (when interfaces declare CloudEvents). REST endpoint emissions follow Microsoft REST API Guidelines + Google API Design Guide where applicable. Full catalog: `docs/methodology/arch-scope.md`.

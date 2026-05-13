@@ -8,6 +8,8 @@ consumes_helper: github/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+  - integration/github/read-prs/data/prs.json
 ---
 
 # `integration/github/read-prs`
@@ -36,6 +38,8 @@ Position: anytime; no upstream artifact dependency. Typically followed by `re/re
 - `parameters.include_reviews` (optional; default `true`) — pull each PR's review comments. Adds N API calls — disable when only PR bodies are needed.
 - `parameters.include_diff_stats` (optional; default `false`) — pull the PR's diff stats (files-changed, additions, deletions). Useful for reverse-engineering scope analysis; off by default to save quota.
 - Env: `GITHUB_REPOSITORY="owner/repo"` (auth via `gh` CLI; see `../client/README.md`).
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Operations
 

@@ -14,6 +14,8 @@ Use this skill to render **UML Business Use Case diagrams** — one diagram per 
 
 Position: after `re/business-use-cases` produces `buc-set.json`. Reads optional `re/extract-requirements` for any cross-references. Typically runs early in Wave A pass.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source BUC set** — `buc-set.json` entries: actors, BUCs (id, name, goal, associated actor), include/extend relations

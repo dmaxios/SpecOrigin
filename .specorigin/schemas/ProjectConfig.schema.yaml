@@ -76,11 +76,12 @@ properties:
         description: >
           Delivery profile name (e.g. classical, agile, hybrid, or a custom
           profile composing the baselines). Resolves to
-          .specorigin/profiles/delivery/<name>/profile.yaml. Mutually exclusive
-          with the simpler `delivery_style` string field below — pin one or the
-          other. The resolver derives `delivery_style` from the pinned profile's
-          required `delivery_style` field, so style-aware planners and skills
-          consume the same value either way.
+          .specorigin/profiles/delivery/<name>/profile.yaml. The resolver
+          derives `delivery_style` from the pinned profile's required
+          `delivery_style` field, so style-aware planners and skills consume
+          a single value — this is the only supported pinning form (the
+          earlier top-level `delivery_style` string shortcut was retired
+          per the 2026-05-11 author decisions).
       audience:
         type: string
         pattern: "^[a-z][a-z0-9-]*$"
@@ -155,6 +156,7 @@ properties:
       artifacts: { type: string }
       runs: { type: string }
       archive: { type: string }
+      audit: { type: string }
 
   conventions:
     type: object

@@ -15,6 +15,8 @@ consumes:
   - dev/coding-standard/standard.json
 delegation: subagent
 max_iterations: 5
+produces:
+  - qa/emit-tests/<task-id>/brief.md
 ---
 
 # `qa/emit-tests`
@@ -26,6 +28,8 @@ Use this skill to emit **executable test code** — unit tests, integration test
 Subagent-delegated (the second-largest subagent skill alongside `dev/emit-api`). The Wave B subagent contract from [`dev/emit-api`](../../dev/emit-api/SKILL.md) applies. Brief is canonical; subagent iterates compile → run → fix until tests pass against the emitted code OR identifies real defects in emitted code.
 
 Position: after `qa/test-cases` + `qa/emit-bdd-features` are complete + the dev/ emit-* family has emitted source code (the tests have to test something concrete).
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Brief sections (test-specific)
 
@@ -75,7 +79,7 @@ This is different from emit-api's "code must match brief" model. Tests have a du
 ## Definition of Done
 
 1. `brief.md` includes all 11 sections
-2. Subagent dispatched (within iteration cap)
+2. Subagent dispatched (within `max_iterations=5` cap)
 3. Tests emitted in framework-conventional location
 4. Subagent ran the tests at least once; result recorded in `test_execution_result`
 5. Quality gates ran

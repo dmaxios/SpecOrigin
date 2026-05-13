@@ -14,6 +14,8 @@ Use this skill to render a **visual Mermaid gantt chart** from `pm/schedule`. Th
 
 Inline (no subagent). Position: after `pm/schedule`. Companion to `pm/render-risk-heatmap` (when authored).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source schedule** — `pm/schedule/schedule.json` entries: tasks (id, name, start, duration, dependencies, critical), milestones, sections

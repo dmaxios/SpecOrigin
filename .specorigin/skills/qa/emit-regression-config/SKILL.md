@@ -18,6 +18,8 @@ Inline (no subagent) because regression-config is a templated transformation fro
 
 Position: after `qa/regression-set` + `qa/test-cases` + `qa/emit-tests` (the emitted tests carry the tags this config selects).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source regression set** — `qa/regression-set/regression-set.json` declares the regression suite composition: which test cases are in `smoke`, `regression`, `full`, `nightly` (and any custom buckets)

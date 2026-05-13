@@ -29,11 +29,13 @@ interface SkillNode {
   name: string;
   path: string;
   consumes: string[];
+  produces: string[];
 }
 
 interface Frontmatter {
   name?: string;
   consumes?: unknown;
+  produces?: unknown;
   [key: string]: unknown;
 }
 
@@ -42,6 +44,10 @@ function parseFrontmatter(content: string): Frontmatter {
   if (!match) return {};
   const doc = yaml.load(match[1]);
   return (typeof doc === "object" && doc !== null ? doc : {}) as Frontmatter;
+}
+
+function asStringArray(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 }
 
 function loadSkills(): SkillNode[] {
@@ -53,10 +59,12 @@ function loadSkills(): SkillNode[] {
   for (const p of paths) {
     const fm = parseFrontmatter(readFileSync(p, "utf-8"));
     if (!fm.name) continue;
-    const consumes = Array.isArray(fm.consumes)
-      ? fm.consumes.filter((c): c is string => typeof c === "string")
-      : [];
-    skills.push({ name: fm.name, path: p, consumes });
+    skills.push({
+      name: fm.name,
+      path: p,
+      consumes: asStringArray(fm.consumes),
+      produces: asStringArray(fm.produces),
+    });
   }
   return skills;
 }
@@ -75,7 +83,7 @@ function inferProducerId(consumesPath: string): string | null {
 }
 
 interface Defect {
-  kind: "missing_producer" | "cycle";
+  kind: "missing_producer" | "cycle" | "duplicate_producer" | "consumer_filename_typo";
   message: string;
 }
 
@@ -136,11 +144,41 @@ function validate(): number {
   const index = new Map<string, SkillNode>();
   for (const s of skills) index.set(s.name, s);
 
+  // Build the produces map: declared canonical artifact path → producing skill.
+  // Per security assessment §4.4: this map is the authoritative producer
+  // registry; the prefix-inference is a fallback for skills that haven't yet
+  // declared `produces:`. Duplicate claims are a defect — two skills declaring
+  // the same artifact path means the audit graph is ambiguous about which
+  // skill's output the run.lock should anchor.
+  const producesMap = new Map<string, SkillNode[]>();
+  for (const s of skills) {
+    for (const path of s.produces) {
+      const existing = producesMap.get(path) ?? [];
+      existing.push(s);
+      producesMap.set(path, existing);
+    }
+  }
+
   const defects: Defect[] = [];
 
-  // (1) Missing-producer check.
+  // (0) Duplicate-producer check (only over declared `produces:`).
+  for (const [path, producers] of producesMap) {
+    if (producers.length > 1) {
+      defects.push({
+        kind: "duplicate_producer",
+        message: `  ${producers.map(p => p.name).join(", ")}: all declare 'produces: ${path}' — only one skill may produce a given canonical artifact`,
+      });
+    }
+  }
+
+  // (1) Missing-producer check. Prefer declared-producer resolution; fall back
+  // to prefix inference for skills that haven't migrated to `produces:` yet.
   for (const s of skills) {
     for (const c of s.consumes) {
+      // (1a) Exact-match against declared producers — strongest check.
+      if (producesMap.has(c)) continue;
+
+      // (1b) Fall back to prefix inference.
       const producerId = inferProducerId(c);
       if (!producerId) {
         defects.push({
@@ -149,12 +187,29 @@ function validate(): number {
         });
         continue;
       }
-      if (!index.has(producerId)) {
+      const producer = index.get(producerId);
+      if (!producer) {
         const hint = suggestNearest(producerId, index);
         const suffix = hint ? `  (did you mean '${hint}'?)` : "";
         defects.push({
           kind: "missing_producer",
           message: `  ${s.name}: consumes '${c}' but producer '${producerId}' has no SKILL.md${suffix}`,
+        });
+        continue;
+      }
+
+      // (1c) Consumer-filename-typo check. If the inferred producer HAS
+      // declared `produces:`, then the consumer's path must match one of
+      // those declarations exactly. Mismatch = right scope/skill but
+      // wrong filename — a class of typo that prefix inference alone
+      // cannot detect.
+      if (producer.produces.length > 0) {
+        const filenameSuggestion = producer.produces
+          .map(p => `'${p}'`)
+          .join(", ");
+        defects.push({
+          kind: "consumer_filename_typo",
+          message: `  ${s.name}: consumes '${c}' but '${producer.name}' declares produces: [${filenameSuggestion}] — no exact match (likely a filename typo)`,
         });
       }
     }

@@ -10,6 +10,8 @@ consumes:
   - arch/state-model/state-models.json
   - sec/access-control-model/access-control.json
   - dev/coding-standard/standard.json
+produces:
+  - dev/emit-lib/<task-id>/brief.md
 ---
 
 # `dev/emit-lib`
@@ -21,6 +23,8 @@ Use this skill to emit **cross-side shared library code** — types, DTOs, valid
 This is the **only inline Wave B emit-* skill** (the others are subagent-delegated). Reason: shared types are *templated transformations* from upstream specs. There's no iterative compile/test loop; the output is fully determined by the inputs. Subagent dispatch would add cost without value.
 
 Position: typically early in Wave B emission order — `emit-api`, `emit-view`, `emit-business-logic`, `emit-data-access`, `emit-state` all *import* from the shared lib, so emitting it first means downstream subagents have the types ready.
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Brief sections (lib-specific)
 

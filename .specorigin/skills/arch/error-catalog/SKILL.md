@@ -21,6 +21,8 @@ Do **not** use this skill to design *how* errors are raised in code (that's `dev
 - `parameters.threat_model_path` (optional) — `ThreatModel` (security-error categories)
 - `parameters.compliance_path` (optional) — `ComplianceCheck` (regulatory-mandated error codes; e.g. GDPR-required denial reasons)
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Skill Execution
 
 **Methodology** — primary references: HTTP status code semantics (RFC 9110); IETF Problem Details for HTTP APIs (RFC 9457 / formerly 7807); CWE error-handling weakness patterns. Full catalog: `docs/methodology/arch-scope.md`.

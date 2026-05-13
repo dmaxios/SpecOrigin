@@ -13,6 +13,8 @@ consumes:
   - dev/error-handling-policy/policy.json
 delegation: subagent
 max_iterations: 5
+produces:
+  - dev/emit-business-logic/<task-id>/brief.md
 ---
 
 # `dev/emit-business-logic`
@@ -24,6 +26,8 @@ Use this skill to emit **domain logic** — service classes / use-case modules /
 Distinct from `dev/emit-api` (which emits the *wire-level* endpoint glue calling business logic) and `dev/emit-data-access` (which emits the *persistence-level* repositories). emit-business-logic is the *middle* tier — pure orchestration; no HTTP concerns, no SQL.
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Brief sections (business-logic-specific)
 
@@ -55,7 +59,7 @@ Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/S
 ## Definition of Done
 
 1. `brief.md` includes all 9 sections
-2. Subagent dispatched
+2. Subagent dispatched (within `max_iterations=5` cap)
 3. Emitted source files in domain layer; downstream_derived: true
 4. Public method signatures map to SUC flows
 5. State transitions match state-model

@@ -17,6 +17,8 @@ This skill replaces the `charter.md` previously emitted by `pm/charter` itself. 
 
 Position: after `pm/charter`. Optionally after `pm/stakeholder-map` (for richer stakeholder block); falls back to charter's `stakeholders_initial` roster when the map is absent.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source charter** — `pm/charter/charter.json` (all 10 sections; canonical structure)

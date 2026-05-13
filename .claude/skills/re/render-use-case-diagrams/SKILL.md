@@ -13,6 +13,8 @@ Use this skill to render **UML Business Use Case diagrams** — one diagram per 
 
 Position: after `re/business-use-cases` produces `buc-set.json`. Reads optional `re/extract-requirements` for any cross-references. Typically runs early in Wave A pass.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source BUC set** — `buc-set.json` entries: actors, BUCs (id, name, goal, associated actor), include/extend relations

@@ -11,6 +11,8 @@ consumes:
 - dev/coding-standard/standard.json
 delegation: subagent
 max_iterations: 5
+produces:
+- dev/emit-state/<task-id>/brief.md
 ---
 # `dev/emit-state`
 
@@ -21,6 +23,8 @@ Use this skill to emit **FE state-management code** — stores, reducers, slices
 FE state mirrors BE state machines where shared (e.g. an order's `state` field on the FE matches the BE order's state machine). FE-only state (UI ephemera: modal-open, dropdown-expanded, form-dirty) lives here too but is not derived from BE state-models — it's derived from interactions + view requirements.
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Brief sections (state-specific)
 
@@ -51,7 +55,7 @@ Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/S
 ## Definition of Done
 
 1. `brief.md` includes all 8 sections
-2. Subagent dispatched
+2. Subagent dispatched (within `max_iterations=5` cap)
 3. State holder emitted in the framework-conventional location
 4. Transitions match state-model (when BE-mirrored)
 5. Quality gates ran

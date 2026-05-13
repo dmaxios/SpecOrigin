@@ -18,6 +18,8 @@ Inline (no subagent) because fitness assertions are templated from `fitness-spec
 
 Position: after `dev/scaffold-project` (target tree exists) and `arch/fitness-spec` (rules authored). Runs alongside Wave B/C.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source fitness specs** — `fitness-specs.json` entries with `measurement_method: static-analysis` (the subset this skill emits; `runtime-monitor` ones go to `dev/emit-observability-config`)

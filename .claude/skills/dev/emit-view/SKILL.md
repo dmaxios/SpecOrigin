@@ -14,6 +14,8 @@ consumes:
 - dev/coding-standard/standard.json
 delegation: subagent
 max_iterations: 5
+produces:
+- dev/emit-view/<task-id>/brief.md
 ---
 # `dev/emit-view`
 
@@ -24,6 +26,8 @@ Use this skill to emit **top-level view code** — a complete navigable destinat
 Distinct from `dev/emit-ui` (which emits reusable building-block components used *inside* views). emit-view produces routes/pages; emit-ui produces buttons/modals/cards.
 
 Subagent-delegated. The Wave B subagent contract established by [`dev/emit-api`](../emit-api/SKILL.md#wave-b-subagent-contract-established) applies — `brief.md` is canonical, emitted source is downstream-derived, split quality gates.
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Brief sections (view-specific)
 

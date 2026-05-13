@@ -8,6 +8,8 @@ consumes_helper: jira/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+  - integration/jira/read-tickets/data/tickets.json
 ---
 
 # `integration/jira/read-tickets`
@@ -29,6 +31,8 @@ Position: anytime; no upstream artifact dependency. Typically a first-pass read 
 - `parameters.fields` (optional) — list of fields to fetch. Default: `["summary", "description", "status", "labels", "issuetype", "priority", "components", "fixVersions", "assignee", "reporter", "created", "updated", "parent", "issuelinks", "customfield_*"]`. Limiting fields reduces API payload.
 - `parameters.include_attachments_index` (optional; default `false`) — when `true`, include each ticket's attachment metadata (filename, size, mediaType, url) but NOT the attachment bodies. Use `confluence/read-attachments` analog (TBD) or direct download for bodies.
 - Config: `integrations.jira.{base_url, project_key, source_id_field?}` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Operations
 

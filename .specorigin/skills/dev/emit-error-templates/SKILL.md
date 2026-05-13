@@ -18,6 +18,8 @@ Inline (no subagent) because error-class emission is templated from `arch/error-
 
 Position: after `arch/error-catalog` + `dev/error-handling-policy`. Often runs alongside `dev/emit-lib` (which emits the typed error classes themselves); this skill emits the *templates* (middleware, serializers, retry helpers) that *use* those classes.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source error catalog** — `arch/error-catalog/error-catalog.json` entries: `code`, `http_status`, `retry_semantics`, `severity`, `user_message`, `developer_message`

@@ -17,6 +17,8 @@ Inline (no subagent) because policy emission is a templated transformation from 
 
 Position: after `sec/policy-check` (authored policy) and `sec/access-control-model` (RBAC/ABAC matrix). Often runs alongside `dev/emit-auth` (optional extension).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source policy violations + assertions** — `sec/policy-check/violations.json` records detected violations; the underlying *assertions* (positive policy rules) live alongside; this skill emits the rules that prevent violations

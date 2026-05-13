@@ -17,6 +17,8 @@ Inline (no subagent) because regression-config is a templated transformation fro
 
 Position: after `qa/regression-set` + `qa/test-cases` + `qa/emit-tests` (the emitted tests carry the tags this config selects).
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source regression set** — `qa/regression-set/regression-set.json` declares the regression suite composition: which test cases are in `smoke`, `regression`, `full`, `nightly` (and any custom buckets)

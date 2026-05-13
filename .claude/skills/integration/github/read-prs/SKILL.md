@@ -8,6 +8,8 @@ consumes_helper: github/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+- integration/github/read-prs/data/prs.json
 ---
 # `integration/github/read-prs`
 
@@ -35,6 +37,8 @@ Position: anytime; no upstream artifact dependency. Typically followed by `re/re
 - `parameters.include_reviews` (optional; default `true`) — pull each PR's review comments. Adds N API calls — disable when only PR bodies are needed.
 - `parameters.include_diff_stats` (optional; default `false`) — pull the PR's diff stats (files-changed, additions, deletions). Useful for reverse-engineering scope analysis; off by default to save quota.
 - Env: `GITHUB_REPOSITORY="owner/repo"` (auth via `gh` CLI; see `../client/README.md`).
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Operations
 

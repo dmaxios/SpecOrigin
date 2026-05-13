@@ -17,6 +17,8 @@ Inline (no subagent) because review config is a templated transformation from po
 
 Position: after `dev/scaffold-project` + `dev/code-review-policy` + `pm/stakeholder-map`. The output is platform-aware: GitHub by default; GitLab / Bitbucket / Azure DevOps when tech profile pins them.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source policy** — `dev/code-review-policy/policy.json` declares reviewer count, required-check list, merge-strategy (squash / rebase / merge-commit), branch-naming rules, draft-vs-ready policy

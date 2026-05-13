@@ -8,6 +8,8 @@ consumes_helper: confluence/client
 emits_external: true
 idempotency: keyed-by-content-hash
 audit_trail: required
+produces:
+  - integration/confluence/publish/manifest.json
 ---
 
 # `integration/confluence/publish`
@@ -38,6 +40,8 @@ Position: anytime after the artifacts to publish exist. Composable by other skil
   ```
 - `parameters.default_space_key` (optional; defaults to `integrations.confluence.default_space` from `.specorigin/configs/project.yaml`) — fallback when an entry omits `space_key`.
 - Config: `integrations.confluence.{base_url, default_space, mermaid_macro?}` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Operations
 

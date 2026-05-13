@@ -17,6 +17,8 @@ Distinct from `arch/render-state-diagrams` (when authored — entity lifecycle s
 
 Position: after `ux/interaction-design`. Companion to `ux/render-wireframes` (the wireframes show snapshots; this skill shows the transitions between them).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source interactions** — `ux/interaction-design/interactions.json` entries: components / flows with `states[]`, `transitions[]` (`from`, `to`, `trigger`, `guard?`, `action?`)

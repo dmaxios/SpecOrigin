@@ -16,6 +16,8 @@ Use this skill to render **threat-model visualizations** — Data-Flow Diagrams 
 
 Position: after `sec/threat-model` produces `threat-model.json`. Runs alongside `arch/render-*` for visual coverage.
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source threat model** — `threat-model.json` entries: assets, trust boundaries, data flows, STRIDE categories per flow, threats per category, mitigations

@@ -15,6 +15,8 @@ Use this skill to render a **visual Mermaid gantt chart** from `pm/schedule`. Th
 
 Inline (no subagent). Position: after `pm/schedule`. Companion to `pm/render-risk-heatmap` (when authored).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source schedule** — `pm/schedule/schedule.json` entries: tasks (id, name, start, duration, dependencies, critical), milestones, sections

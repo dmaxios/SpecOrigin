@@ -15,6 +15,8 @@ Use this skill to render **threat-model visualizations** — Data-Flow Diagrams 
 
 Position: after `sec/threat-model` produces `threat-model.json`. Runs alongside `arch/render-*` for visual coverage.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source threat model** — `threat-model.json` entries: assets, trust boundaries, data flows, STRIDE categories per flow, threats per category, mitigations

@@ -13,6 +13,8 @@ consumes:
   - dev/error-handling-policy/policy.json
 delegation: subagent
 max_iterations: 5
+produces:
+  - dev/emit-api/<task-id>/brief.md
 ---
 
 # `dev/emit-api`
@@ -45,6 +47,8 @@ Do **not** use this skill for:
 - `parameters.tech_profile_effective_path` — effective tech profile (drives target language + framework)
 - `parameters.scaffold_project_path` — `dev/scaffold-project/manifest.json` (locate the project skeleton the emitted code lands in)
 - `parameters.target_dir` (optional) — where to emit code. Default: derived from scaffold-project's resolved language conventions.
+
+<!-- include: _shared/path-discipline.md -->
 
 ## Skill Execution
 

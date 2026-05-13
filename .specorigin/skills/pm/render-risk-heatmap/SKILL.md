@@ -16,6 +16,8 @@ This skill replaces the `heatmap.md` previously emitted by `pm/risk-register` it
 
 Position: after `pm/risk-register`. Composable with `pm/render-status-report` (status reports embed an excerpt of the heatmap).
 
+<!-- include: _shared/path-discipline.md -->
+
 ## Brief sections
 
 1. **Source register** — `register.json.risks[]` with category, likelihood (5-level), impact (5-level), priority, mitigation_strategy, owner

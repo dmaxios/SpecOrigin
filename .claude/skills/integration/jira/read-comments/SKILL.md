@@ -8,6 +8,8 @@ consumes_helper: jira/client
 emits_external: false
 idempotency: read-only
 audit_trail: required
+produces:
+- integration/jira/read-comments/data/comments-by-ticket.json
 ---
 # `integration/jira/read-comments`
 
@@ -24,6 +26,8 @@ Position: typically after `jira/read-tickets` (which produces the ticket-key lis
 - `parameters.max_comments_per_ticket` (optional; default `100`) — safety cap per ticket. Most tickets have <20 comments; the cap protects against runaway threads.
 - `parameters.since` (optional) — ISO timestamp; only return comments created/updated since this point. Useful for delta reads.
 - Config: `integrations.jira.base_url` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
 ## Operations
 

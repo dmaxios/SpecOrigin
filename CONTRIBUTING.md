@@ -21,6 +21,14 @@ SpecOrigin's tooling is **TypeScript on Node 20+** (per [ADR-003](docs/decisions
 npm install
 ```
 
+`npm install` also runs a `prepare` script that points Git at the repo's `.githooks/` directory. The pre-commit hook there blocks staging anything under `docs/decisions/drafts/` (pre-clean-room working drafts with proprietary lineage references — per ADR-001 §Clean-Room-Scope). If you cloned without running `npm install`, enable the hook manually:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+CI runs `npm run test:clean-room-paths` as a backstop: even if a contributor bypasses the local hook with `--no-verify`, the merge gate fails when a forbidden path lands on `main`.
+
 ## Editing canonical sources
 
 The hand-edited source of truth lives under [.specorigin/](.specorigin/). Runtime-specific artifacts under `.github/agents/`, `.github/prompts/`, `.github/instructions/`, `.claude/agents/`, `.claude/commands/`, and `.claude/settings.json` are **generated** by the build step — never edit them directly.

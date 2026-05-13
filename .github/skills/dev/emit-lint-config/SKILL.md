@@ -16,6 +16,8 @@ Inline (no subagent) because lint config emission is a deterministic transformat
 
 Position: after `dev/scaffold-project` (the target tree exists) and `dev/coding-standard` (the standard is authored). Typically runs alongside the other Wave C config emitters; ordering between Wave C skills doesn't matter.
 
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
 ## Brief sections
 
 1. **Source standard** — `dev/coding-standard/standard.json` declares per-language `base_standard`, `formatter`, `linter`, `severity_overrides`, `deviations`. This is the source of truth.

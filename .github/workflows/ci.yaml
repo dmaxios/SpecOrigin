@@ -60,3 +60,94 @@ jobs:
       - run: npm ci
       - name: build hello-world fixture and assert dual-runtime equivalence
         run: npm run smoke
+
+  consumes-dag:
+    name: consumes DAG validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: validate producer/consumer DAG across all SKILL.md frontmatter
+        run: npm run validate:dag
+
+  tier1-budget:
+    name: tier-1 cache prefix budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: assert tier-1 prompt prefix stays within token budget
+        run: npm run validate:tier1-budget
+
+  doctrine-pinning:
+    name: doctrine pinning (security gates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: pin integration-layer safety defaults + consultation-timeout + retry policy + ledger
+        run: npm run test:integration-safety-defaults
+      - name: pin Wave B subagent max_iterations cap doctrine
+        run: npm run test:subagent-caps
+      - name: clean-room IP-boundary guard (no docs/decisions/drafts/ tracked)
+        run: npm run test:clean-room-paths
+      - name: pin run.lock.json hash-chain audit doctrine
+        run: npm run test:run-lock-doctrine
+      - name: pin pre-planner input-scanner (prompt-injection patterns)
+        run: npm run test:scan-sources
+      - name: pin governance-check + clarification-handler structural doctrine
+        run: npm run test:governance-clarification-doctrine
+      - name: smoke-test the cross-run consultation aggregator
+        run: npm run test:audit-consultation-history
+      - name: pin skill-granularity rubric (produces declarations)
+        run: npm run test:produces-rubric
+      - name: property-test the tool_vocabulary mapping (every verb × runtime cell)
+        run: npm run test:vocabulary-property
+      - name: pin path-discipline runtime-audit doctrine (forensic read-set check)
+        run: npm run test:path-discipline-audit
+      - name: pin per-artifact security-gate rule table + runner
+        run: npm run test:artifact-gates
+
+  bootstrap-integrity:
+    name: bootstrap integrity (signed manifest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: verify .specorigin/bootstrap.lock.json matches working tree
+        run: npm run bootstrap-check
+      - name: pin bootstrap-check doctrine (tamper detection)
+        run: npm run test:bootstrap-check
+      - name: pin shared-block integrity (include directives resolve, no malformed ones)
+        run: npm run test:shared-blocks
+
+  profile-resolution:
+    name: profile resolution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: load-profile script behavior
+        run: npm run test:load-profile
+      - name: resolve-project-profiles script behavior
+        run: npm run test:resolve-project-profiles
