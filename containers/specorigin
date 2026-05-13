@@ -1,39 +1,55 @@
 #!/usr/bin/env bash
 # Host-side wrapper around `podman run` for the SpecOrigin container.
 #
+# Two runtime variants are supported via --runtime:
+#
+#   claude  (default) — Anthropic Claude Code CLI; Node 20 base
+#   copilot           — GitHub Copilot CLI (@github/copilot); Node 22 base
+#
+# Both variants share the same wrapper, subcommand surface, named-volume
+# pattern, and --spor redirect. Per-runtime Containerfile + entrypoint
+# live in containers/<runtime>/.
+#
 # Usage:
-#   ./containers/specorigin build                       build (or rebuild) the image
-#   ./containers/specorigin [flags] shell               interactive Claude Code shell
-#   ./containers/specorigin [flags] prompt "..."        one-shot prompt
-#   ./containers/specorigin [flags] measurement <args>  measurement/baseline/run.ts <args>
-#   ./containers/specorigin [flags] exec <cmd>          arbitrary command in the container
+#   ./containers/specorigin [flags] build                build (or rebuild) the image
+#   ./containers/specorigin [flags] shell                interactive CLI shell
+#   ./containers/specorigin [flags] prompt "..."         one-shot prompt
+#   ./containers/specorigin [flags] measurement <args>   measurement/baseline/run.ts <args>
+#   ./containers/specorigin [flags] exec <cmd>           arbitrary command in the container
 #
 # Flags (precede the subcommand):
-#   --spor PATH    bind PATH on the host to /work/spor inside the container.
-#                  Redirects all spor/{sources,artifacts,runs,archive} I/O to PATH
-#                  instead of the project tree. Useful for sandbox testing or
-#                  keeping mock inputs/outputs out of the framework repo.
+#   --runtime NAME    claude | copilot (default: claude). Selects the image,
+#                     build context, auth-volume mount path, and image tag.
+#   --spor PATH       bind PATH on the host to /work/spor inside the container.
+#                     Redirects all spor/{sources,artifacts,runs,archive} I/O
+#                     to PATH instead of the project tree.
 #
 # Environment overrides:
-#   SPECORIGIN_IMAGE          image tag (default: localhost/specorigin:latest)
-#   SPECORIGIN_CLAUDE_VOLUME  named volume for ~/.claude (default: specorigin-claude)
-#   SPECORIGIN_CACHE_VOLUME   named volume for ~/.cache  (default: specorigin-cache)
-#   SPECORIGIN_WORKSPACE      bind-mounted to /work      (default: $PWD)
-#   ANTHROPIC_API_KEY         optional, forwarded into the container
+#   SPECORIGIN_RUNTIME           claude | copilot (default: claude)
+#   SPECORIGIN_IMAGE             image tag (default: localhost/specorigin-<runtime>:latest)
+#   SPECORIGIN_AUTH_VOLUME       named volume for the runtime's auth dir
+#                                (default: specorigin-<runtime>)
+#   SPECORIGIN_CACHE_VOLUME      named volume for ~/.cache (default: specorigin-cache)
+#   SPECORIGIN_WORKSPACE         bind-mounted to /work (default: $PWD)
+#   ANTHROPIC_API_KEY            forwarded into the container when set (claude variant)
+#   GITHUB_TOKEN                 forwarded into the container when set (copilot variant)
 
 set -euo pipefail
 
-IMAGE="${SPECORIGIN_IMAGE:-localhost/specorigin:latest}"
-CLAUDE_VOLUME="${SPECORIGIN_CLAUDE_VOLUME:-specorigin-claude}"
-CACHE_VOLUME="${SPECORIGIN_CACHE_VOLUME:-specorigin-cache}"
-WORKSPACE="${SPECORIGIN_WORKSPACE:-$PWD}"
+RUNTIME="${SPECORIGIN_RUNTIME:-claude}"
 SPOR_DIR=""
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# Parse global flags that precede the subcommand.
+# Parse global flags that precede the subcommand. --runtime is parsed first
+# so per-runtime defaults compose correctly with explicit env overrides.
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --runtime)
+      [[ $# -ge 2 ]] || { echo "specorigin: --runtime requires a NAME" >&2; exit 1; }
+      RUNTIME="$2"; shift 2 ;;
+    --runtime=*)
+      RUNTIME="${1#--runtime=}"; shift ;;
     --spor)
       [[ $# -ge 2 ]] || { echo "specorigin: --spor requires a PATH" >&2; exit 1; }
       SPOR_DIR="$2"; shift 2 ;;
@@ -46,6 +62,30 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# Resolve per-runtime defaults. Auth-state path inside the container is
+# CLI-specific (Claude Code uses ~/.claude/; Copilot CLI uses ~/.copilot/),
+# so the named volume mounts to a different path per runtime.
+case "$RUNTIME" in
+  claude)
+    AUTH_MOUNT_PATH="/home/specorigin/.claude"
+    DEFAULT_AUTH_VOLUME="specorigin-claude"
+    ;;
+  copilot)
+    AUTH_MOUNT_PATH="/home/specorigin/.copilot"
+    DEFAULT_AUTH_VOLUME="specorigin-copilot"
+    ;;
+  *)
+    echo "specorigin: unknown runtime '$RUNTIME' (expected: claude, copilot)" >&2
+    exit 1
+    ;;
+esac
+
+IMAGE="${SPECORIGIN_IMAGE:-localhost/specorigin-${RUNTIME}:latest}"
+AUTH_VOLUME="${SPECORIGIN_AUTH_VOLUME:-$DEFAULT_AUTH_VOLUME}"
+CACHE_VOLUME="${SPECORIGIN_CACHE_VOLUME:-specorigin-cache}"
+WORKSPACE="${SPECORIGIN_WORKSPACE:-$PWD}"
+RUNTIME_CTX_DIR="$SCRIPT_DIR/$RUNTIME"
+
 # Resolve --spor to an absolute path; create the dir if it doesn't exist yet
 # (it's an output dir — failing here would be unhelpful).
 if [[ -n "$SPOR_DIR" ]]; then
@@ -55,7 +95,7 @@ fi
 
 ensure_volumes() {
   local v
-  for v in "$CLAUDE_VOLUME" "$CACHE_VOLUME"; do
+  for v in "$AUTH_VOLUME" "$CACHE_VOLUME"; do
     if ! podman volume exists "$v" 2>/dev/null; then
       podman volume create "$v" >/dev/null
     fi
@@ -70,10 +110,15 @@ run_in_container() {
     tty_flag=(--interactive --tty)
   fi
 
-  # Forward the API key only when set; an empty value differs from unset.
+  # Forward CLI-specific auth env vars only when set; an empty value
+  # differs from unset. Each runtime gets its own forwarded credential
+  # variable; the other is ignored.
   local env_args=()
   if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
     env_args+=(--env "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY")
+  fi
+  if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+    env_args+=(--env "GITHUB_TOKEN=$GITHUB_TOKEN")
   fi
 
   # Optional spor redirect: bind on top of /work/spor so SpecOrigin's
@@ -88,9 +133,9 @@ run_in_container() {
   # empty-array expansion.
   exec podman run --rm \
     ${tty_flag[@]+"${tty_flag[@]}"} \
-    --name "specorigin-$$" \
+    --name "specorigin-${RUNTIME}-$$" \
     --volume "$WORKSPACE:/work" \
-    --volume "$CLAUDE_VOLUME:/home/specorigin/.claude" \
+    --volume "$AUTH_VOLUME:$AUTH_MOUNT_PATH" \
     --volume "$CACHE_VOLUME:/home/specorigin/.cache" \
     ${mount_args[@]+"${mount_args[@]}"} \
     ${env_args[@]+"${env_args[@]}"} \
@@ -101,10 +146,14 @@ cmd="${1:-shell}"
 case "$cmd" in
   build)
     shift || true
-    exec podman build -f "$SCRIPT_DIR/Containerfile" -t "$IMAGE" "$SCRIPT_DIR" "$@"
+    [[ -f "$RUNTIME_CTX_DIR/Containerfile" ]] || {
+      echo "specorigin: Containerfile not found at $RUNTIME_CTX_DIR/Containerfile" >&2
+      exit 1
+    }
+    exec podman build -f "$RUNTIME_CTX_DIR/Containerfile" -t "$IMAGE" "$RUNTIME_CTX_DIR" "$@"
     ;;
   -h|--help|help)
-    sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   shell|prompt|measurement|exec)
     run_in_container "$@"
