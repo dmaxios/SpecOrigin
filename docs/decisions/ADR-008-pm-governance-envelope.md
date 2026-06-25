@@ -1,6 +1,6 @@
 # ADR-008: Project Management as the governance envelope
 
-- **Status:** Proposed (2026-06-25)
+- **Status:** Accepted (promoted from Proposed 2026-06-25 — Phase 1 landed same day: `GovernanceEnvelope` schema + `pm/gate-policy` skill + `pm/planner`/`pm/governance-check` reframe + meta-orchestrator default-floor-plus-overlay wiring, all green through build / schema / DAG / bootstrap / tests. Phase 1b risk-coupling and Phase 2 hook extraction remain pending.)
 - **Date:** 2026-06-25
 - **Deciders:** Project author
 - **Supersedes:** —
@@ -153,4 +153,5 @@ The meta consults `pm/planner` at each gate for a live ruling. **Rejected** — 
 ## Amendment history
 
 - **2026-06-25** — Initial draft (Proposed).
+- **2026-06-25** — Promoted to Accepted on Phase 1 landing (schema + `pm/gate-policy` + planner/governance-check reframe + meta overlay wiring; build/schema/DAG/bootstrap/tests green). Phase 1b + Phase 2 pending.
 </content>

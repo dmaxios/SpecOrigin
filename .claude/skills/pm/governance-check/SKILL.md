@@ -21,6 +21,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.schedule_path` — from `pm/schedule`.
 - `parameters.decision_log_path` — from `pm/decision-log`.
 - `parameters.status_report_template_path` — from `pm/status-report` (template mode).
+- `parameters.gate_policy_path` (optional) — `pm/gate-policy/governance-envelope.json`. When present, the envelope-coherence policies (`GP-ENVELOPE-*`) are evaluated; when absent, they are skipped (no envelope authored ⇒ the meta's default-floor gates govern, per ADR-008).
 - `parameters.policy_path` (optional) — `configs/pm/governance.yaml`. v3 default policies (below) used otherwise.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary. Selects which gate variant applies (see Delivery-style sensitivity below).
 
@@ -45,6 +46,14 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 | `GP-STATUS-CADENCE`    | block    | Status-report template covers the audience set (every distinct stakeholder cadence preference).      |
 | `GP-OBJECTIVES-MEASURABLE` | warn  | ≥ 80% of charter objectives are measurable (have explicit metric + threshold).                       |
 | `GP-FOLLOWUP-AGE`      | warn     | No decision-log entry has follow-ups stale > 30 days unaddressed.                                   |
+
+**Envelope-coherence policies** (evaluated only when `gate_policy_path` is present — verify the governance envelope `pm/gate-policy` authored is internally coherent; PM authors the policy, this gate checks it covers the flow):
+
+| Policy id              | Severity | Check                                                                                                |
+| ---------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `GP-ENVELOPE-AUTHORITY`| block    | Envelope `decision_authority.arbiter` is named and consistent with the charter's decision-authority structure. |
+| `GP-ENVELOPE-COVERAGE` | block    | Every in-scope lifecycle phase + cross-cutting discipline is either covered by a pause/acceptance rule or explicitly noted as default-floor delegated in the envelope summary. |
+| `GP-ENVELOPE-RISK-TRACE` | warn   | Every `risk_threshold_rules[]` entry traces to an open risk in the register (no orphan risk rules).  |
 
 ### Delivery-style sensitivity
 

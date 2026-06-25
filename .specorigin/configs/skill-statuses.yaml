@@ -158,6 +158,7 @@
 "pm/decision-log":           v3
 "pm/status-report":          v3
 "pm/governance-check":       v3
+"pm/gate-policy":            v3.1
 "pm/clarification-handler":  v3
 "pm/render-gantt":           v4 (bridge)
 "pm/render-charter":         v4 (bridge)

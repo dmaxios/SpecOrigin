@@ -128,7 +128,7 @@ Skill bodies (read on demand when a planner references them) live at
 | `arch/` | 20 | Architecture — components, contracts, data model, ADRs, fitness specs |
 | `dev/` | 25 | Development — task decomposition, coding policies, code emission |
 | `integration/` | 9 | Integration layer — push artifacts to GitHub / Jira / Confluence |
-| `pm/` | 13 | Project management — charter, schedule, risk register, status reports |
+| `pm/` | 14 | Project management — charter, schedule, risk register, status reports |
 | `qa/` | 12 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
 | `re/` | 13 | Requirements engineering — extract, validate, score, derive BUCs |
 | `sec/` | 9 | Security — design review, threat model, secret scan, SAST/SCA wrappers |

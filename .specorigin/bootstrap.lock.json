@@ -1,11 +1,16 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-05-13T16:28:52.776Z",
-  "framework_root_hash": "ce7a1cdcbc6c9a3015fa77677a51fdef72c686ad966e1dc46ad41213121ff46a",
+  "computed_at": "2026-06-25T14:22:52.066Z",
+  "framework_root_hash": "cf97df5d16c6ff365e77156f4cd2f43cf44e6511b7719c760f0d44a1597b053d",
   "entries": [
     {
       "path": ".specorigin/schemas/ArtifactGatesConfig.schema.yaml",
       "sha256": "18dd4f0ac761ae759997daff00dfe605f71eb90f74c52ccd987950479d3e61c1",
+      "scope": "schema"
+    },
+    {
+      "path": ".specorigin/schemas/GovernanceEnvelope.schema.yaml",
+      "sha256": "1c12a4d9b1d150c2949d5c0dc25f051d9692dc65361660a63e38997faf2c50ad",
       "scope": "schema"
     },
     {
@@ -339,8 +344,13 @@
       "scope": "skill"
     },
     {
+      "path": ".specorigin/skills/pm/gate-policy/SKILL.md",
+      "sha256": "6064e1de68d109bf0ea6786046e9086fdaf80f000114f202b8f3c005c1d4980c",
+      "scope": "skill"
+    },
+    {
       "path": ".specorigin/skills/pm/governance-check/SKILL.md",
-      "sha256": "80d28e39edfe94d6385d77592b3078bbdfdb29ce31094e7d7ac7f3891b52086b",
+      "sha256": "6252aa63325d407f7f39e33312d38f8291d3b4a469afbf8be1ef4dc98f254a2f",
       "scope": "skill"
     },
     {
@@ -790,7 +800,7 @@
     },
     {
       "path": ".specorigin/configs/skill-statuses.yaml",
-      "sha256": "16f8898db3ee23c57b9879551b68c70f401e28fa329be2644ff708dfc384a15d",
+      "sha256": "424edb75a3b26bd79ec2f0ec34971958fac99da90b95a605042173c9b9862aea",
       "scope": "config"
     },
     {
@@ -800,7 +810,7 @@
     },
     {
       "path": ".specorigin/meta/meta-orchestrator.md",
-      "sha256": "b30d28ea56782b1ab8dd9182aee962760a7c943126d4afbe23b2244388990433",
+      "sha256": "b840e39d68d0ec357e86d10228098e3c25c4c85c8eebffdc95d2742db6aba409",
       "scope": "meta"
     },
     {
@@ -820,7 +830,7 @@
     },
     {
       "path": ".specorigin/planners/pm.planner.md",
-      "sha256": "a4ee243ea4d25af1e28c820d6bcd51d00cb70a348bf5c53679109fa21f9750a8",
+      "sha256": "ed31579926e78da394031161e48f838937e78b6d9a25f3a00ec0d438e93386ed",
       "scope": "planner"
     },
     {

@@ -1,0 +1,215 @@
+# GovernanceEnvelope — schema for the PM-produced gate-policy artifact
+# (spor/runs/<run-id>/pm/gate-policy/governance-envelope.json).
+#
+# Per ADR-008 (PM as the governance envelope): PM authors the gate *policy*
+# (cognition); the meta-orchestrator *enforces* it (mechanism). This artifact
+# is the policy. The meta reads it at run-start and applies it as an overlay
+# over its built-in default inline gates (the "default-floor + overlay" model):
+# when no envelope artifact is present, the default floor governs unchanged.
+#
+# This is an artifact schema (a produced run artifact, like charter.json), not
+# a hand-authored config table — the policy is derived by pm/gate-policy from
+# the charter + risk register, not edited by hand. It is the one-layer-up
+# sibling of ArtifactGatesConfig (per-artifact security gates): that table is
+# the inner security band; this envelope is the outer PM band.
+#
+# Phase 1 (ADR-008 §5): the meta honours this overlay prompt-procedurally.
+# Phase 2 extracts enforcement into deterministic hooks; the schema is stable
+# across both — only the enforcement substrate changes.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:GovernanceEnvelope:1"
+title: GovernanceEnvelope
+description: >
+  PM-authored governance policy the meta-orchestrator enforces: where the flow
+  pauses for a human (HITL), what "accepted" means per artifact class, how risk
+  tightens gates, and who arbitrates a conflict. Produced by pm/gate-policy.
+type: object
+required:
+  - version
+  - run_id
+  - generated_at
+  - hitl_pause_points
+  - acceptance_gates
+  - risk_threshold_rules
+  - decision_authority
+additionalProperties: false
+
+properties:
+  version:
+    type: string
+    const: "1"
+
+  run_id:
+    type: string
+    description: Active run id this envelope was authored for.
+
+  generated_at:
+    type: string
+    format: date-time
+    description: ISO-8601 timestamp the envelope was emitted.
+
+  delivery_style:
+    type: string
+    enum: [classical, agile, hybrid]
+    description: >
+      Resolved delivery style (default hybrid). Shapes default pause cadence —
+      e.g. classical pauses at stage gates, agile at sprint/release boundaries.
+
+  # ----------------------------------------------------------------------
+  # HITL pause points — where the flow stops for a human (the vision's
+  # "where the AI pauses" / HITL-granularity question, decided per project).
+  # ----------------------------------------------------------------------
+  hitl_pause_points:
+    type: array
+    minItems: 0
+    description: >
+      Transitions that require a human before the flow may continue. The meta
+      pauses dispatch at a matching point and surfaces it for approval; it does
+      not auto-proceed. Empty list = the default-floor HITL boundary
+      (PLAN & APPROVE + JUDGE) governs unchanged.
+    items:
+      type: object
+      required: [id, applies_to, trigger, rationale]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^GE-HITL-[A-Z0-9-]+$"
+          description: "Stable id. Format: GE-HITL-<UPPER-KEBAB-CASE>."
+        applies_to:
+          type: array
+          minItems: 1
+          description: >
+            Glob patterns over artifact paths (relative to run dir) OR lifecycle
+            phase names (re | arch | dev | qa | deployment) this pause guards.
+          items:
+            type: string
+        trigger:
+          type: string
+          enum: [always, on-acceptance-fail, on-risk-threshold]
+          description: >
+            always — pause every time the point is reached.
+            on-acceptance-fail — pause only when an acceptance gate fails here.
+            on-risk-threshold — pause only when a risk_threshold_rule elevates
+            this point (couples risk tracking to pause decisions per ADR-008 §1b).
+        rationale:
+          type: string
+          minLength: 10
+          description: Why a human is required here; surfaced at the pause.
+
+  # ----------------------------------------------------------------------
+  # Acceptance gates — what "accepted" means for each artifact class. These
+  # overlay (not replace) the meta's schema-validation + per-artifact security
+  # gates; they express PM-level acceptance criteria on top of those.
+  # ----------------------------------------------------------------------
+  acceptance_gates:
+    type: array
+    minItems: 0
+    description: >
+      PM-level acceptance criteria per artifact class. A block-severity failure
+      halts dispatch (and may trigger a matching on-acceptance-fail pause);
+      warn-severity is surfaced at the next PLAN & APPROVE but does not halt.
+    items:
+      type: object
+      required: [id, artifact_kind, criteria, severity, rationale]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^GE-ACC-[A-Z0-9-]+$"
+          description: "Stable id. Format: GE-ACC-<UPPER-KEBAB-CASE>."
+        artifact_kind:
+          type: array
+          minItems: 1
+          description: >
+            Glob patterns over artifact paths this acceptance gate applies to
+            (e.g. "re/extract-requirements/requirements.json").
+          items:
+            type: string
+        criteria:
+          type: array
+          minItems: 1
+          description: >
+            Human-readable acceptance conditions. Phase 1: enforced
+            prompt-procedurally by the meta. Phase 2: compiled to hook checks.
+          items:
+            type: string
+            minLength: 5
+        severity:
+          type: string
+          enum: [block, warn]
+        rationale:
+          type: string
+          minLength: 10
+
+  # ----------------------------------------------------------------------
+  # Risk-threshold rules — how the risk register tightens gates. This is the
+  # concrete payoff of ADR-008 §1b: risk tracking becomes a flow-governance
+  # input rather than an inert document.
+  # ----------------------------------------------------------------------
+  risk_threshold_rules:
+    type: array
+    minItems: 0
+    description: >
+      Rules mapping a risk condition to a gate-tightening effect. Sourced from
+      pm/risk-register. Empty list = risk does not alter the default gates.
+    items:
+      type: object
+      required: [id, when_risk_priority, effect, applies_to, rationale]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^GE-RISK-[A-Z0-9-]+$"
+          description: "Stable id. Format: GE-RISK-<UPPER-KEBAB-CASE>."
+        when_risk_priority:
+          type: string
+          enum: [critical, high, medium]
+          description: >
+            Minimum open-risk priority that activates this rule (a `critical`
+            threshold also fires when an open critical risk is mapped to the
+            applies_to surface).
+        effect:
+          type: string
+          enum: [raise-hitl, require-approval, escalate-arbiter]
+          description: >
+            raise-hitl — promote a matching pause point's trigger to `always`.
+            require-approval — force a PLAN & APPROVE re-gate before continuing.
+            escalate-arbiter — route the decision to decision_authority.arbiter.
+        applies_to:
+          type: array
+          minItems: 1
+          description: Glob patterns over artifact paths or phase names affected.
+          items:
+            type: string
+        rationale:
+          type: string
+          minLength: 10
+
+  # ----------------------------------------------------------------------
+  # Decision authority — who arbitrates a conflict (the vision's
+  # "who arbitrates" question). Sourced from the charter's decision-authority
+  # structure; named here so escalate-arbiter has a concrete target.
+  # ----------------------------------------------------------------------
+  decision_authority:
+    type: object
+    required: [arbiter]
+    additionalProperties: false
+    description: Authority structure governing arbitration and acceptance.
+    properties:
+      arbiter:
+        type: string
+        minLength: 2
+        description: >
+          Role with final say on an unresolved gate conflict (e.g.
+          "project sponsor", "steering committee"). Target of escalate-arbiter.
+      approvers:
+        type: array
+        description: >
+          Roles authorized to approve at HITL pause points. Empty/absent =
+          the default operator approves (the meta's standard PLAN & APPROVE).
+        items:
+          type: string
+          minLength: 2
+        uniqueItems: true
