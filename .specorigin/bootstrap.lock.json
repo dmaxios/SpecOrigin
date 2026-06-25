@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-06-25T14:22:52.066Z",
-  "framework_root_hash": "cf97df5d16c6ff365e77156f4cd2f43cf44e6511b7719c760f0d44a1597b053d",
+  "computed_at": "2026-06-25T14:34:17.061Z",
+  "framework_root_hash": "790520e3896e0ee1e05a9cc68b4c6101ca8d1676671c76e9ba232c60c1e2e818",
   "entries": [
     {
       "path": ".specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -345,12 +345,12 @@
     },
     {
       "path": ".specorigin/skills/pm/gate-policy/SKILL.md",
-      "sha256": "6064e1de68d109bf0ea6786046e9086fdaf80f000114f202b8f3c005c1d4980c",
+      "sha256": "558fdd93b42376a4c1b68d1567a899e4663ba1ec303233d58de80e786578f966",
       "scope": "skill"
     },
     {
       "path": ".specorigin/skills/pm/governance-check/SKILL.md",
-      "sha256": "6252aa63325d407f7f39e33312d38f8291d3b4a469afbf8be1ef4dc98f254a2f",
+      "sha256": "b7ee001aecdeaad6e2ef7bbb96a84b5c86241afcf47d9e7e448d7908860dc672",
       "scope": "skill"
     },
     {
@@ -380,7 +380,7 @@
     },
     {
       "path": ".specorigin/skills/pm/risk-register/SKILL.md",
-      "sha256": "171f9f5321637e20a8848d05300b55e7927e5741068fcd84a0d1cdff52894cb7",
+      "sha256": "a60b650a2f3b295b7e0f2eeccda6a0e4dd278858d48d1343aaf5cb2a501ac738",
       "scope": "skill"
     },
     {

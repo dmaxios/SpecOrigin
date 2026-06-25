@@ -55,6 +55,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 | `GP-ENVELOPE-AUTHORITY`| block    | Envelope `decision_authority.arbiter` is named and consistent with the charter's decision-authority structure. |
 | `GP-ENVELOPE-COVERAGE` | block    | Every in-scope lifecycle phase + cross-cutting discipline is either covered by a pause/acceptance rule or explicitly noted as default-floor delegated in the envelope summary. |
 | `GP-ENVELOPE-RISK-TRACE` | warn   | Every `risk_threshold_rules[]` entry traces to an open risk in the register (no orphan risk rules).  |
+| `GP-RISK-GATE-COVERAGE` | warn    | Reverse of the above: every open `high`/`critical` risk that declares an `affected_surface` is reflected by a `risk_threshold_rules[]` entry; and any `high`/`critical` risk lacking an `affected_surface` is flagged (it cannot tighten a gate). Couples risk tracking to gate governance per ADR-008 §1b. |
 
 ### Delivery-style sensitivity
 

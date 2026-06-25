@@ -1,6 +1,6 @@
 # ADR-008: Project Management as the governance envelope
 
-- **Status:** Accepted (promoted from Proposed 2026-06-25 — Phase 1 landed same day: `GovernanceEnvelope` schema + `pm/gate-policy` skill + `pm/planner`/`pm/governance-check` reframe + meta-orchestrator default-floor-plus-overlay wiring, all green through build / schema / DAG / bootstrap / tests. Phase 1b risk-coupling and Phase 2 hook extraction remain pending.)
+- **Status:** Accepted (promoted from Proposed 2026-06-25 — Phase 1 landed same day: `GovernanceEnvelope` schema + `pm/gate-policy` skill + `pm/planner`/`pm/governance-check` reframe + meta-orchestrator default-floor-plus-overlay wiring, all green through build / schema / DAG / bootstrap / tests. Phase 1b risk-coupling landed 2026-06-25; Phase 2 hook extraction remains pending — harness-gated.)
 - **Date:** 2026-06-25
 - **Deciders:** Project author
 - **Supersedes:** —
@@ -105,15 +105,19 @@ The `GovernanceEnvelope` schema is the only new schema in Phase 1. The security 
 ## Alternatives considered
 
 ### A. Documentation reconciliation only
+
 Declare the meta to be the vision's PM envelope and stop. **Rejected as insufficient** — it gives PM no actual say over the gates; they stay hardcoded in the meta. Retained as Phase 0, not as the terminal state.
 
 ### B2. Split governance into a separate *agent*
+
 Make the meta a pure orchestrator and spawn a distinct governance agent. **Rejected** — both harnesses are turn-based, so a continuously-running governance agent is infeasible; a per-gate agent costs an envelope each time and is not continuous. If the agent carried cognition it would be a second conductor (Alternative C). Done safely (policy-only + procedural), it collapses back into the chosen B1. The *procedural* extraction survives as Phase 2; the *agent* form does not.
 
 ### C. PM absorbs the meta (PM becomes the conductor)
+
 `pm/planner` owns dispatch + gates outright. **Rejected** — breaks ADR-001's single-user-facing-surface and stateless-planner doctrines; creates two orchestrators; delivers nothing B1 does not.
 
 ### D. Per-gate planner consultation
+
 The meta consults `pm/planner` at each gate for a live ruling. **Rejected** — violates ADR-005's "never an envelope cost per gate"; unbounded planning envelope; the same wall the cost-DoS circuit breaker exists to prevent.
 
 ## Consequences
@@ -154,4 +158,5 @@ The meta consults `pm/planner` at each gate for a live ruling. **Rejected** — 
 
 - **2026-06-25** — Initial draft (Proposed).
 - **2026-06-25** — Promoted to Accepted on Phase 1 landing (schema + `pm/gate-policy` + planner/governance-check reframe + meta overlay wiring; build/schema/DAG/bootstrap/tests green). Phase 1b + Phase 2 pending.
+- **2026-06-25** — Phase 1b landed: risk→gate coupling. `pm/risk-register` Risk gains `affected_surface` + `gate_effect`; `pm/gate-policy` derives `risk_threshold_rules[]` deterministically from open high/critical risks; `pm/governance-check` adds `GP-RISK-GATE-COVERAGE`. Phase 2 (hook extraction) remains pending.
 </content>
