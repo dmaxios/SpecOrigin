@@ -73,6 +73,20 @@ A governance step that woke *per gate* would cost a planner envelope each time (
 
 Phase 1 alone delivers the vision-alignment payoff ("PM governs the gates") and needs no harness features. Phase 2 is a **code-organization refactor** — the meta stays the single agent, its prompt slims because enforcement becomes code — and is harness-gated, so it must not block phases 0–1.
 
+## Phase 2 design constraints
+
+These five constraints bound the Phase 2 enforcement-extraction so it does not drift into a second conductor or a brittle hardcoding. They are settled here to avoid re-litigation mid-implementation.
+
+1. **Interpreter over a vocabulary, not hardcoded rules.** The enforcement script is an interpreter over a small, stable set of primitives (mirroring `per-artifact-security-gate.ts` + its 4 `check_type`s). A **rule *instance*** — a specific pause point, acceptance gate, or risk rule in `governance-envelope.json` — is **data**: adding/removing one touches no script and no test. Only **extending the vocabulary** (a new `effect`, a new `trigger`, a new check primitive) touches script + tests. The high-frequency change stays declarative; the low-frequency "new kind of enforcement" pays the code+test tax — by design, so a new primitive gets code review and a pinned test.
+
+2. **Deterministic → script; semantic → model.** Not all policy is mechanizable. Structural/deterministic rules (pause at this artifact, block until approved, tighten on this open risk) are **hook-enforced by script** and cannot be skipped. Semantic acceptance criteria that require judgment (`acceptance_gates[].criteria` free text, e.g. "the out-of-scope list is adequate") **stay model-enforced** (prompt-procedural). Phase 2 enforces the mechanizable subset deterministically; it does not pretend to mechanize judgment.
+
+3. **Referee, not driver.** The Phase 2 governance module is **reactive only**: it fires on events the orchestrator generates (`about to call tool X`, `artifact Y landed`) and renders admit / pause / block on that one step. It **never** decides what runs next, never sequences, never initiates an action. The orchestrator (or `spor:execute`) remains the single engine that runs the planner-delivered workflow; the hook is a turnstile each step passes through. The safety test: *does it ever initiate, or only ever judge what was initiated?* It must only judge — a hook that sequenced or re-planned would be Alternative C (a second conductor) by another name.
+
+4. **Floor policy is YAML config; the per-run envelope is JSON artifact.** A static default-floor policy shipped with the framework (the baseline the per-run envelope overlays) belongs under `.specorigin/configs/pm/` as a hand-authored `.yaml` (like `artifact-gates.yaml`). The per-run `governance-envelope.json` is a skill-produced run artifact (like `charter.json`) and stays JSON. The split follows the repo-wide convention: human-authored framework config = YAML; AI-produced run artifact = JSON. Likely end state is both files coexisting (floor + overlay).
+
+5. **PM call timing — authored at discrete points, enforced as data.** "PM is the always-on envelope" means its *policy* is always in force, **not** that its *agent* runs continuously (infeasible on a turn-based harness anyway, per §4a). PM is invoked only to **establish** the envelope (`pm/charter → pm/risk-register → pm/gate-policy`, before the lifecycle), to **re-author** it on a material change (new high/critical risk, charter/authority change, or backward signal), and to **verify** it at the end (`pm/governance-check`). **During execution PM is not called per gate** — the meta/hooks read the already-emitted `governance-envelope.json` and enforce it (the "never an envelope cost per gate" guarantee). PM's own artifacts also split by dependency: the gate-governance half (charter, risk-register, gate-policy) runs up front; the tracking half (schedule, status-report) interleaves with the flow since it depends on downstream outputs (e.g. the dev PRP critical path).
+
 ## Implementation notes
 
 ### New artifacts and skills (Phase 1)
@@ -158,5 +172,6 @@ The meta consults `pm/planner` at each gate for a live ruling. **Rejected** — 
 
 - **2026-06-25** — Initial draft (Proposed).
 - **2026-06-25** — Promoted to Accepted on Phase 1 landing (schema + `pm/gate-policy` + planner/governance-check reframe + meta overlay wiring; build/schema/DAG/bootstrap/tests green). Phase 1b + Phase 2 pending.
+- **2026-06-25** — Added *Phase 2 design constraints* section (interpreter-over-vocabulary; deterministic→script vs semantic→model; referee-not-driver; floor-YAML vs envelope-JSON; PM call timing) to settle them before Phase 2 begins.
 - **2026-06-25** — Phase 1b landed: risk→gate coupling. `pm/risk-register` Risk gains `affected_surface` + `gate_effect`; `pm/gate-policy` derives `risk_threshold_rules[]` deterministically from open high/critical risks; `pm/governance-check` adds `GP-RISK-GATE-COVERAGE`. Phase 2 (hook extraction) remains pending.
 </content>
