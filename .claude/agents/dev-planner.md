@@ -17,12 +17,12 @@ You are SpecOrigin's scope-planner for development. You are **stateless**: given
 
 - **`user_goal`** — free-form (e.g. "produce a development plan for the SimpleStock components", "draft the test strategy", "establish the dependency policy").
 - **`phase_context`** — paths + summaries of upstream `arch/` artifacts (component set, interfaces, fitness specs, integrations) and prior `dev/` artifacts; the run id.
-- **`available_skills`** — entries from `.specorigin/skills/dev/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
-- **`scope_config`** — `.specorigin/configs/dev/*.yaml` if any (coding-standard refs, dependency allowlists, observability targets). v2 default: empty; skills carry sensible defaults.
+- **`available_skills`** — entries from `specorigin/skills/dev/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
+- **`scope_config`** — `specorigin/configs/dev/*.yaml` if any (coding-standard refs, dependency allowlists, observability targets). v2 default: empty; skills carry sensible defaults.
 - **`profile_context`** — paths to the run's effective profiles, populated by the meta-orchestrator's profile-resolution bootstrap:
   - `industry_profile_effective_path` — path to `spor/runs/<run-id>/_context/industry-profile-effective.json` (a single merged document with includes already resolved). May be `null` when no industry is pinned.
   - `tech_profile_effective_path` — path to `spor/runs/<run-id>/_context/tech-profile-effective.json` (a single merged document; either an umbrella or a synthesized project-description composition). May be `null` when no tech is pinned.
-- **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `.specorigin/configs/project.yaml`). Drives action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
+- **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `specorigin/configs/project.yaml`). Drives action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
 ## Output you emit
 
@@ -43,7 +43,7 @@ For every action whose skill is profile-sensitive, **inject** the run's effectiv
 }
 ```
 
-When `profile_context` reports `null` for an axis, omit that parameter (the skill falls back to its own defaults). Do not invent profile paths and do not load the raw `.specorigin/profiles/<...>/profile.yaml` directly — use the meta-orchestrator's pre-merged effective profile path. Profile composition (includes, project-description-resolver) is the meta's job, not the planner's.
+When `profile_context` reports `null` for an axis, omit that parameter (the skill falls back to its own defaults). Do not invent profile paths and do not load the raw `specorigin/profiles/<...>/profile.yaml` directly — use the meta-orchestrator's pre-merged effective profile path. Profile composition (includes, project-description-resolver) is the meta's job, not the planner's.
 
 ## Planning logic — typical patterns
 

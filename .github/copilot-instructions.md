@@ -4,7 +4,7 @@ This file is the entry point for **GitHub Copilot** working inside a SpecOrigin 
 It is read automatically by both Copilot CLI and Copilot Agent Mode in VS Code, and serves as
 the project-wide system prompt for any spec-driven SDLC task.
 
-> Auto-generated from `.specorigin/` by `npm run build`. Do not edit by hand — edit
+> Auto-generated from `specorigin/` by `npm run build`. Do not edit by hand — edit
 > [`templates/_shared/copilot-instructions-preamble.md`](../templates/_shared/copilot-instructions-preamble.md)
 > for prose, then re-run the build.
 
@@ -16,7 +16,7 @@ meta-orchestrator, eight scope-planners (`re/`, `arch/`, `sec/`, `dev/`, `qa/`, 
 implementation → tests → integration — under an explicit **PLAN & APPROVE** gate, with
 tamper-evident run audit logs.
 
-Canonical source lives under `.specorigin/`. Runtime-specific artifacts are generated into
+Canonical source lives under `specorigin/`. Runtime-specific artifacts are generated into
 `.claude/` (Claude Code) and `.github/` (GitHub Copilot). See [ADR-001](../docs/decisions/ADR-001-specorigin-architecture.md)
 for the full architecture.
 
@@ -33,7 +33,7 @@ arrives and follow its loop yourself.
 
 The doctrine in summary:
 
-1. **Read state.** Load `.specorigin/skills/MANIFEST.md` to discover available planners and skills.
+1. **Read state.** Load `specorigin/skills/MANIFEST.md` to discover available planners and skills.
    Do not pre-load individual planner or skill bodies — load them only when needed.
 2. **Plan.** Pick a primary scope-planner for the user's intent (see the *Planners* table below).
    Invoke it to get a `PlannerOutput` — an ordered action list of skill invocations. Allow
@@ -50,9 +50,9 @@ The doctrine in summary:
 
 ## Repository discipline
 
-- **Bootstrap hash chain.** After editing any file under `.specorigin/`, run
+- **Bootstrap hash chain.** After editing any file under `specorigin/`, run
   `npm run bootstrap-check` to refresh the bootstrap hash. The `pre-commit` hook enforces this
-  for staged `.specorigin/` paths.
+  for staged `specorigin/` paths.
 - **PLAN & APPROVE gate.** Never execute a multi-step action list without explicit user
   approval. Honor a single approval scope; do not extend it to unrelated work.
 - **Path-discipline.** Each skill declares its inputs via `consumes:` in frontmatter. **Read
@@ -61,7 +61,7 @@ The doctrine in summary:
 - **Single user-facing agent.** Only `@meta-orchestrator` is user-invocable; scope-planners carry
   `user-invocable: false` and are dispatched by it. Route SDLC requests through `@meta-orchestrator`.
 - **Build sync.** `.github/` and `.claude/` are generated. Edit the canonical source under
-  `.specorigin/` and run `npm run build`. CI fails if generated artifacts drift from source
+  `specorigin/` and run `npm run build`. CI fails if generated artifacts drift from source
   (`npm run build:check`).
 - **Develop-first git flow.** Land commits on the `develop` branch; promote to `main` via PR.
   Do not push directly to `main`.
@@ -70,9 +70,9 @@ The doctrine in summary:
 
 | Path | What's there |
 |---|---|
-| `.specorigin/` | Canonical source (planners, skills, meta, schemas, configs, scripts) |
-| `.specorigin/skills/MANIFEST.md` | Cross-scope discovery surface — name + 1-line description per planner/skill |
-| `.specorigin/meta/meta-orchestrator.md` | Full meta-orchestrator doctrine (canonical) |
+| `specorigin/` | Canonical source (planners, skills, meta, schemas, configs, scripts) |
+| `specorigin/skills/MANIFEST.md` | Cross-scope discovery surface — name + 1-line description per planner/skill |
+| `specorigin/meta/meta-orchestrator.md` | Full meta-orchestrator doctrine (canonical) |
 | `.github/agents/` | Generated planner + meta agents (`*.agent.md`) — auto-discovered in VS Code |
 | `.github/skills/<scope>/<name>/SKILL.md` | Generated skill bodies — referenced by planners |
 | `.github/prompts/` | Generated slash commands (`*.prompt.md`) — `/spor:plan`, `/spor:execute`, etc. |
@@ -106,10 +106,10 @@ execute its steps." See the *Notes for Copilot CLI users* section below.
 
 | Command | Description | Prompt file |
 | --- | --- | --- |
-| `/spor:build` | Emit runtime-specific artifacts from .specorigin/ canonical sources. | [`prompts/spor:build.prompt.md`](prompts/spor:build.prompt.md) |
+| `/spor:build` | Emit runtime-specific artifacts from specorigin/ canonical sources. | [`prompts/spor:build.prompt.md`](prompts/spor:build.prompt.md) |
 | `/spor:execute` | Dispatch skills against an approved plan. | [`prompts/spor:execute.prompt.md`](prompts/spor:execute.prompt.md) |
 | `/spor:freeze` | Promote an executed plan to a static WorkflowDescriptor for reuse. | [`prompts/spor:freeze.prompt.md`](prompts/spor:freeze.prompt.md) |
-| `/spor:init` | Bootstrap SpecOrigin layout in a project (creates .specorigin/, docs/, spor/, default config). | [`prompts/spor:init.prompt.md`](prompts/spor:init.prompt.md) |
+| `/spor:init` | Bootstrap SpecOrigin layout in a project (creates specorigin/, docs/, spor/, default config). | [`prompts/spor:init.prompt.md`](prompts/spor:init.prompt.md) |
 | `/spor:list` | Browse changes, specs, plans, runs, and frozen workflows. | [`prompts/spor:list.prompt.md`](prompts/spor:list.prompt.md) |
 | `/spor:plan` | Invoke planner(s) and compose an action list for user approval (PLAN & APPROVE). | [`prompts/spor:plan.prompt.md`](prompts/spor:plan.prompt.md) |
 | `/spor:show` | Show details of a single run, plan, artifact, or workflow. | [`prompts/spor:show.prompt.md`](prompts/spor:show.prompt.md) |
@@ -119,7 +119,7 @@ execute its steps." See the *Notes for Copilot CLI users* section below.
 
 ## Skills (by scope)
 
-Full one-line index lives in [`.specorigin/skills/MANIFEST.md`](../.specorigin/skills/MANIFEST.md).
+Full one-line index lives in [`specorigin/skills/MANIFEST.md`](../specorigin/skills/MANIFEST.md).
 Skill bodies (read on demand when a planner references them) live at
 `.github/skills/<scope>/<name>/SKILL.md`.
 
@@ -179,7 +179,7 @@ When a SpecOrigin task arrives:
 
 1. Read [`.github/agents/meta-orchestrator.agent.md`](agents/meta-orchestrator.agent.md) as your
    conductor doctrine.
-2. Read [`.specorigin/skills/MANIFEST.md`](../.specorigin/skills/MANIFEST.md) to discover what
+2. Read [`specorigin/skills/MANIFEST.md`](../specorigin/skills/MANIFEST.md) to discover what
    skills exist.
 3. Read individual planner bodies at `.github/agents/<scope>-planner.agent.md` as you dispatch.
 4. Read individual skill bodies at `.github/skills/<scope>/<name>/SKILL.md` as planners reference

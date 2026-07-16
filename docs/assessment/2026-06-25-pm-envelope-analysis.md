@@ -41,7 +41,7 @@ PM is structurally a **peer scope**, indistinguishable in kind from `sec/` and `
 | --- | --- | --- |
 | **Scope membership** | `pm` is in the v3 scope set, a sibling of `ux`. | `specorigin.yaml` → `scopes.v3: [ux, pm]` |
 | **Planner** | `pm/planner` is one of eight stateless, `user-invocable: false` scope-planners dispatched by the meta. | `pm.planner.md:1-6` |
-| **Skills** | charter, stakeholder-map, risk-register, schedule, decision-log, status-report, governance-check + 5 render bridges — all *artifact producers*. | `.specorigin/skills/pm/` |
+| **Skills** | charter, stakeholder-map, risk-register, schedule, decision-log, status-report, governance-check + 5 render bridges — all *artifact producers*. | `specorigin/skills/pm/` |
 | **Ordering** | "cross-cutting scopes that may run at any point (typically `pm/` early for charter / stakeholder-map)." | `meta-orchestrator.md:47` |
 | **PM "governance"** | `pm/governance-check` validates **PM's own artifacts** (charter completeness, RACI sanity, risk ownership). It is a *scope-level* gate, explicitly **not** flow governance. | `pm/governance-check/SKILL.md`; `pm.planner.md:130` ("PM governance is project-level… scope governance lives in each scope's `<scope>/governance-check`") |
 
@@ -201,7 +201,7 @@ Adopt **Option B (policy/mechanism split), packaged as B1**, in two phases. The 
 ## Appendix — source references
 
 - Target model: `ai-sdlc-vision/vision.md:81-101` (governance envelope), `:141` (DevOps table row), `:152` (non-consensus position), `:162` (HITL granularity open question).
-- Current sidecar implementation: `.specorigin/planners/pm.planner.md`, `.specorigin/skills/pm/`, `.specorigin/configs/specorigin.yaml` (`scopes.v3`).
-- Current de-facto envelope: `.specorigin/meta/meta-orchestrator.md:20-22, 47, 119-136, 146-164`.
-- Existing declarative-gate precedent: `.specorigin/configs/sec/artifact-gates.yaml`, `ArtifactGatesConfig.schema.yaml`.
-- Harness constraint (real-time interception needs hooks, not an agent): `.specorigin/meta/meta-orchestrator.md:134` ("forensic detection — real-time interception waits on harness-level hook integration").
+- Current sidecar implementation: `specorigin/planners/pm.planner.md`, `specorigin/skills/pm/`, `specorigin/configs/specorigin.yaml` (`scopes.v3`).
+- Current de-facto envelope: `specorigin/meta/meta-orchestrator.md:20-22, 47, 119-136, 146-164`.
+- Existing declarative-gate precedent: `specorigin/configs/sec/artifact-gates.yaml`, `ArtifactGatesConfig.schema.yaml`.
+- Harness constraint (real-time interception needs hooks, not an agent): `specorigin/meta/meta-orchestrator.md:134` ("forensic detection — real-time interception waits on harness-level hook integration").

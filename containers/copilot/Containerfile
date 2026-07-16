@@ -24,7 +24,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # @github/copilot is the standalone Copilot CLI (GA Feb 2026; npm-distributed).
-# tsx runs the project's TypeScript helpers (.specorigin/scripts/*.ts and
+# tsx runs the project's TypeScript helpers (specorigin/scripts/*.ts and
 # measurement/baseline/run.ts) without an explicit build step — same role
 # as in the Claude variant.
 RUN npm install -g \

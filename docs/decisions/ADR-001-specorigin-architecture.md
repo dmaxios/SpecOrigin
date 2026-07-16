@@ -37,18 +37,18 @@ SpecOrigin's foundational architecture is **meta-orchestrator + scope-planners +
 
 ### Roles and contracts
 
-Three roles, three explicit contracts. Each role exists in exactly one canonical location under `.specorigin/`.
+Three roles, three explicit contracts. Each role exists in exactly one canonical location under `specorigin/`.
 
 #### Meta-orchestrator (single, cross-scope)
 
-- Single conductor file at `.specorigin/meta/meta-orchestrator.md`.
+- Single conductor file at `specorigin/meta/meta-orchestrator.md`.
 - **Owns:** conversation with the user, PLAN & APPROVE flow, cross-scope manifest reading, plan composition, dispatch (inline vs subagent), inline cross-cutting gate enforcement, project-data bootstrap.
 - **Does not own:** scope-specific planning logic. Scope-specific cognition lives in scope-planners.
 - **Prompt size cap:** ≤ 250 lines (target), ≤ 400 lines (hard cap). If the cap is exceeded, the architecture has leaked planning logic upward — the fix is moving responsibilities back into a scope-planner, not raising the cap.
 
 #### Scope-planner (one per scope, stateless)
 
-- One planner per scope at `.specorigin/planners/<scope>.planner.md`.
+- One planner per scope at `specorigin/planners/<scope>.planner.md`.
 - **Owns:** scope-specific planning cognition. Given (user goal, phase context, available skills in this scope), emits an ordered action list.
 - **Stateless:** invoked at PLAN time only; output is data, not control flow. Does not execute skills.
 - **Prompt size cap:** ≤ 200 lines per planner (target). If a scope's planning legitimately needs more, split the planner into sub-specialists (e.g., `<scope>/planner-greenfield` + `<scope>/planner-brownfield`) — never raise the cap.
@@ -56,16 +56,16 @@ Three roles, three explicit contracts. Each role exists in exactly one canonical
 
 #### Skill (per scope, execution unit)
 
-- Skills live at `.specorigin/skills/<scope>/<name>/SKILL.md`.
+- Skills live at `specorigin/skills/<scope>/<name>/SKILL.md`.
 - **Owns:** execution of a single, well-scoped capability.
 - **Skeleton (mandatory):** six sections — `When to Use`, `Prerequisites`, `Skill Execution`, `Outputs`, `Error Handling`, `Definition of Done`. Frontmatter has exactly two keys: `name`, `description`.
-- **Self-contained:** domain methodology lives inside the skill (in `Skill Execution`) or — when shared across multiple skills — under `.specorigin/templates/` as a referenced template. There is no separate `instructions/` indirection layer.
+- **Self-contained:** domain methodology lives inside the skill (in `Skill Execution`) or — when shared across multiple skills — under `specorigin/templates/` as a referenced template. There is no separate `instructions/` indirection layer.
 - **Dispatched directly** by the meta-orchestrator at execute time (inline for light skills, single-shot subagent replicas for heavy skills, parallel replicas over N input units when fan-out is warranted).
 - **Runtime-agnostic:** the same `SKILL.md` runs in Copilot Agent Mode and Claude Code.
 
 #### Schemas (data contracts)
 
-Every boundary between roles is mediated by an explicit schema in `.specorigin/schemas/`. Free-form data exchange between roles is forbidden (see `Design-Principles-Reference` → contract-driven). The four foundational schemas (Phase 0 deliverable):
+Every boundary between roles is mediated by an explicit schema in `specorigin/schemas/`. Free-form data exchange between roles is forbidden (see `Design-Principles-Reference` → contract-driven). The four foundational schemas (Phase 0 deliverable):
 
 - `PlannerOutput` — common output shape all planners emit: `actions[]` (skill ref + parameters + dependencies + rationale), `clarifications_needed[]`, `confidence`, `metadata`.
 - `PlannerConsultationRequest` — primary planner's intent + draft action list + question being asked.
@@ -102,7 +102,7 @@ Three classes of cross-cutting interaction collapse into a single mechanism:
 | Run a standalone security review on an existing project                | `sec/`             | Not consulted — `sec/` is primary                             |
 | Cross-cutting security gate fires during a normal pipeline (sec veto)  | Same as triggering | Re-invoked with veto context; consults `sec/` for remediation |
 
-**Consultation contract.** A primary planner consults a peer by emitting a `PlannerConsultationRequest`; the consulted planner returns a `PlannerConsultationResponse`. The primary integrates the response into its own `PlannerOutput`. Both schemas are defined in `.specorigin/schemas/`.
+**Consultation contract.** A primary planner consults a peer by emitting a `PlannerConsultationRequest`; the consulted planner returns a `PlannerConsultationResponse`. The primary integrates the response into its own `PlannerOutput`. Both schemas are defined in `specorigin/schemas/`.
 
 **Trigger rules.** Each consulting planner declares **explicit, declarative rules** for when to consult others — short rule blocks (≤ 10 lines per planner), not free-form judgment. Initial v1 triggers for `re/planner` → `sec/planner` and `arch/planner` → `sec/planner`:
 
@@ -123,12 +123,12 @@ Without explicit triggers, planners tend to consult on every goal "just to be sa
 A workflow is a **frozen planner output**. There is one schema for both states:
 
 - **Live state:** `PlannerOutput` (planner emission during a PLAN round, includes `clarifications_needed[]` and `confidence`).
-- **Frozen state:** `WorkflowDescriptor` (file under `.specorigin/workflows/<scope>/<name>.workflow.yaml`, drops the live-only fields).
+- **Frozen state:** `WorkflowDescriptor` (file under `specorigin/workflows/<scope>/<name>.workflow.yaml`, drops the live-only fields).
 
 The `freeze` command promotes an executed `PlannerOutput` to a `WorkflowDescriptor` for reuse. The meta-orchestrator dispatches against either form with **uniform** retry / error / clarification handling — there is no separate state-machine engine, no per-workflow ceremony for transitions, retries, or error states. Errors and retries are handled uniformly by:
 
 - Per-skill `Error Handling` section (Definition of Done + escalation)
-- Meta-level uniform retry policy (configured in `.specorigin/configs/`)
+- Meta-level uniform retry policy (configured in `specorigin/configs/`)
 - Planner re-invocation when a skill emits a recommendation that requires replanning
 
 **Workflow library starts empty.** SpecOrigin v1 ships with no pre-authored static workflows. Workflows accumulate via the promotion path: run interactive mode, freeze the resulting plan, repeat for recurring patterns. The act of using SpecOrigin generates its workflow library.
@@ -137,18 +137,18 @@ The `freeze` command promotes an executed `PlannerOutput` to a `WorkflowDescript
 
 Runtime neutrality is a **tested invariant**, not a documentation claim. Three mechanisms enforce it:
 
-1. **Single canonical source.** `.specorigin/` holds the hand-edited source of truth for every framework artifact (meta, planners, skills, commands, workflows, schemas, configs, templates, hooks). Runtime-specific files are never hand-edited.
+1. **Single canonical source.** `specorigin/` holds the hand-edited source of truth for every framework artifact (meta, planners, skills, commands, workflows, schemas, configs, templates, hooks). Runtime-specific files are never hand-edited.
 
-2. **Build step.** `specorigin build` reads `.specorigin/` and emits runtime-specific artifacts:
+2. **Build step.** `specorigin build` reads `specorigin/` and emits runtime-specific artifacts:
    - **Copilot targets:** `.github/agents/`, `.github/prompts/`, `.github/instructions/`, hook frontmatter on agents.
    - **Claude Code targets:** `.claude/agents/`, `.claude/commands/`, `.claude/settings.json`.
-   Generated artifacts are **committed** (not gitignored). CI fails if generated artifacts are out of sync with `.specorigin/`. An optional `specorigin watch` sibling auto-syncs on save during development.
+   Generated artifacts are **committed** (not gitignored). CI fails if generated artifacts are out of sync with `specorigin/`. An optional `specorigin watch` sibling auto-syncs on save during development.
 
 3. **Dual-runtime CI gate.** CI runs a SpecOrigin-authored validation fixture through both runtimes and asserts artifact equivalence. If a SpecOrigin change works in one runtime but not the other, CI fails. This is a smoke test in Phase 0 and extends to the full v1 pipeline in subsequent phases.
 
 **Runtime-neutral tool vocabulary.** Canonical files use generic verbs (`read`, `edit`, `bash`, `agent`); the build step maps them to runtime-specific tool names via a vocabulary table. Runtime concepts do not leak into source files.
 
-**Hook lifecycle asymmetry is exposed where irreducible.** Some hooks (e.g., `SubagentStart` in Copilot, `PreToolUse` in Claude Code) do not fully map across runtimes. Such hooks carry an explicit `runtime: copilot-only` or `runtime: claude-only` tag in `.specorigin/hooks.yaml`; the build step honors them. Asymmetry is exposed, not hidden.
+**Hook lifecycle asymmetry is exposed where irreducible.** Some hooks (e.g., `SubagentStart` in Copilot, `PreToolUse` in Claude Code) do not fully map across runtimes. Such hooks carry an explicit `runtime: copilot-only` or `runtime: claude-only` tag in `specorigin/hooks.yaml`; the build step honors them. Asymmetry is exposed, not hidden.
 
 ### §Design-Principles-Reference
 
@@ -166,9 +166,9 @@ Every Phase deliverable, gate predicate, and design choice is evaluated against 
 
 #### Architecture principles (structural commitments)
 
-4. **Contract-driven** — every boundary between roles is mediated by an explicit schema in `.specorigin/schemas/`. Free-form data exchange between roles is forbidden. Adding a new boundary starts with the schema; the implementation follows the contract.
+4. **Contract-driven** — every boundary between roles is mediated by an explicit schema in `specorigin/schemas/`. Free-form data exchange between roles is forbidden. Adding a new boundary starts with the schema; the implementation follows the contract.
 
-5. **Configuration-driven** — paths, limits, thresholds, and policies live in `.specorigin/configs/`. Project-data layout, hooks, consultation triggers, profile settings, retry policies — all in config. Behavior is parameterized at runtime, not hardcoded.
+5. **Configuration-driven** — paths, limits, thresholds, and policies live in `specorigin/configs/`. Project-data layout, hooks, consultation triggers, profile settings, retry policies — all in config. Behavior is parameterized at runtime, not hardcoded.
 
 #### Implementation principles (coding discipline)
 
@@ -197,7 +197,7 @@ This clause is **binding** for every Phase deliverable in this project. Any deli
 
 #### Not allowed (artifact-level copying)
 
-- **Specific instruction files, prompts, agent definitions, schemas, templates, fixtures, or tests** copied or paraphrased from any proprietary source. Every artifact in `.specorigin/` is authored fresh; the act of authoring derives expressions from public-domain ideas, and the resulting files are SpecOrigin's own.
+- **Specific instruction files, prompts, agent definitions, schemas, templates, fixtures, or tests** copied or paraphrased from any proprietary source. Every artifact in `specorigin/` is authored fresh; the act of authoring derives expressions from public-domain ideas, and the resulting files are SpecOrigin's own.
 - **Proprietary terminology.** No elemental, methodology, agent, or product names from any proprietary source. SpecOrigin's vocabulary uses functional names (`re/arch/sec/dev/qa/ux/pm`) and SpecOrigin-original terms.
 - **ADR numbers from any proprietary source as authority.** SpecOrigin's ADR sequence starts fresh from ADR-001 (this document). Prior ADR numbers from any proprietary source are not citable; reference instead the underlying public-domain idea or industry pattern.
 - **Vendored fixtures, demo data, or measurement baselines from any proprietary source.** The Phase 0 validation fixture and Phase 1 baseline state-machine implementation are SpecOrigin-authored.
@@ -276,4 +276,4 @@ Independent authoring trades extraction-speed for IP-clarity — a deliberate, b
 
 - *2026-05-08* — ADR-001 created in Draft status. Promotion to Accepted is gated on Phase 5 validation per the execution plan.
 - *2026-05-13* — §Clean-Room-Scope renamed and reframed as §Provenance. The earlier "clean-room rebuild model" framing overstated SpecOrigin's relationship to any prior proprietary work — SpecOrigin is an independent original work in the AI-SDLC field, not a rebuild of a prior product. The provenance discipline (allowed idea-level reuse vs. forbidden artifact-level copying) is unchanged in substance; only the framing is corrected. Cross-references in ADR-002, docs/concept.md, CONTRIBUTING.md, methodology docs, profile fragments, and the bootstrap-check / drafts-rejection tooling were updated in the same wave.
-- *2026-05-11* — Naming finalized: `SpecOrigin` is the project's name (no longer a working name; Phase-6 rename deferral lifted). README, `package.json`, and `.specorigin/configs/project.yaml` updated in the same pass to drop the provisional hedge. The `working_name` field remains defined in `ProjectConfig.schema.yaml` as an optional boolean for future projects that bootstrap with a placeholder name; it is no longer set for SpecOrigin itself.
+- *2026-05-11* — Naming finalized: `SpecOrigin` is the project's name (no longer a working name; Phase-6 rename deferral lifted). README, `package.json`, and `specorigin/configs/project.yaml` updated in the same pass to drop the provisional hedge. The `working_name` field remains defined in `ProjectConfig.schema.yaml` as an optional boolean for future projects that bootstrap with a placeholder name; it is no longer set for SpecOrigin itself.

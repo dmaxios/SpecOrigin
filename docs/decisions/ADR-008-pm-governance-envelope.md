@@ -83,7 +83,7 @@ These five constraints bound the Phase 2 enforcement-extraction so it does not d
 
 3. **Referee, not driver.** The Phase 2 governance module is **reactive only**: it fires on events the orchestrator generates (`about to call tool X`, `artifact Y landed`) and renders admit / pause / block on that one step. It **never** decides what runs next, never sequences, never initiates an action. The orchestrator (or `spor:execute`) remains the single engine that runs the planner-delivered workflow; the hook is a turnstile each step passes through. The safety test: *does it ever initiate, or only ever judge what was initiated?* It must only judge — a hook that sequenced or re-planned would be Alternative C (a second conductor) by another name.
 
-4. **Floor policy is YAML config; the per-run envelope is JSON artifact.** A static default-floor policy shipped with the framework (the baseline the per-run envelope overlays) belongs under `.specorigin/configs/pm/` as a hand-authored `.yaml` (like `artifact-gates.yaml`). The per-run `governance-envelope.json` is a skill-produced run artifact (like `charter.json`) and stays JSON. The split follows the repo-wide convention: human-authored framework config = YAML; AI-produced run artifact = JSON. Likely end state is both files coexisting (floor + overlay).
+4. **Floor policy is YAML config; the per-run envelope is JSON artifact.** A static default-floor policy shipped with the framework (the baseline the per-run envelope overlays) belongs under `specorigin/configs/pm/` as a hand-authored `.yaml` (like `artifact-gates.yaml`). The per-run `governance-envelope.json` is a skill-produced run artifact (like `charter.json`) and stays JSON. The split follows the repo-wide convention: human-authored framework config = YAML; AI-produced run artifact = JSON. Likely end state is both files coexisting (floor + overlay).
 
 5. **PM call timing — authored at discrete points, enforced as data.** "PM is the always-on envelope" means its *policy* is always in force, **not** that its *agent* runs continuously (infeasible on a turn-based harness anyway, per §4a). PM is invoked only to **establish** the envelope (`pm/charter → pm/risk-register → pm/gate-policy`, before the lifecycle), to **re-author** it on a material change (new high/critical risk, charter/authority change, or backward signal), and to **verify** it at the end (`pm/governance-check`). **During execution PM is not called per gate** — the meta/hooks read the already-emitted `governance-envelope.json` and enforce it (the "never an envelope cost per gate" guarantee). PM's own artifacts also split by dependency: the gate-governance half (charter, risk-register, gate-policy) runs up front; the tracking half (schedule, status-report) interleaves with the flow since it depends on downstream outputs (e.g. the dev PRP critical path).
 
@@ -162,10 +162,10 @@ The meta consults `pm/planner` at each gate for a live ruling. **Rejected** — 
 
 - Target model: `ai-sdlc-vision/vision.md:81-101` (governance envelope), `:152` (non-consensus position), `:162` (HITL granularity open question).
 - Analysis: `docs/assessment/2026-06-25-pm-envelope-analysis.md`.
-- Current sidecar implementation: `.specorigin/planners/pm.planner.md`, `.specorigin/skills/pm/`, `.specorigin/configs/specorigin.yaml` (`scopes.v3`).
-- Current de-facto envelope: `.specorigin/meta/meta-orchestrator.md:20-22, 47, 119-136, 146-164`.
-- Declarative-gate precedent: `.specorigin/configs/sec/artifact-gates.yaml`, `ArtifactGatesConfig.schema.yaml`.
-- Harness constraint: `.specorigin/meta/meta-orchestrator.md:134`.
+- Current sidecar implementation: `specorigin/planners/pm.planner.md`, `specorigin/skills/pm/`, `specorigin/configs/specorigin.yaml` (`scopes.v3`).
+- Current de-facto envelope: `specorigin/meta/meta-orchestrator.md:20-22, 47, 119-136, 146-164`.
+- Declarative-gate precedent: `specorigin/configs/sec/artifact-gates.yaml`, `ArtifactGatesConfig.schema.yaml`.
+- Harness constraint: `specorigin/meta/meta-orchestrator.md:134`.
 - Doctrine: [ADR-001](ADR-001-specorigin-architecture.md) (single conductor; meta = mechanism, planners = cognition); [ADR-005](ADR-005-prompt-cache-strategy.md) ("never an envelope cost per gate").
 
 ## Amendment history

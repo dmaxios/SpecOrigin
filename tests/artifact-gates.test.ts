@@ -29,11 +29,11 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const RUNNER = join(REPO_ROOT, ".specorigin", "scripts", "per-artifact-security-gate.ts");
-const GATES_CONFIG = join(REPO_ROOT, ".specorigin", "configs", "sec", "artifact-gates.yaml");
-const GATES_SCHEMA = join(REPO_ROOT, ".specorigin", "schemas", "ArtifactGatesConfig.schema.yaml");
-const SKILL_SCHEMA = join(REPO_ROOT, ".specorigin", "schemas", "SkillFrontmatter.schema.yaml");
-const META = join(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md");
+const RUNNER = join(REPO_ROOT, "specorigin", "scripts", "per-artifact-security-gate.ts");
+const GATES_CONFIG = join(REPO_ROOT, "specorigin", "configs", "sec", "artifact-gates.yaml");
+const GATES_SCHEMA = join(REPO_ROOT, "specorigin", "schemas", "ArtifactGatesConfig.schema.yaml");
+const SKILL_SCHEMA = join(REPO_ROOT, "specorigin", "schemas", "SkillFrontmatter.schema.yaml");
+const META = join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md");
 
 const failures: string[] = [];
 function fail(msg: string): void {

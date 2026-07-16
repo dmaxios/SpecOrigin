@@ -25,7 +25,7 @@ This ADR records the decision to standardize on **TypeScript** as SpecOrigin's s
 
 ## Decision
 
-**TypeScript is SpecOrigin's canonical scripting language.** All deterministic-task scripts under `.specorigin/scripts/` (framework-level) and per-skill `scripts/` directories are authored in TypeScript.
+**TypeScript is SpecOrigin's canonical scripting language.** All deterministic-task scripts under `specorigin/scripts/` (framework-level) and per-skill `scripts/` directories are authored in TypeScript.
 
 **Runtime: Node.js + tsx for direct execution.**
 
@@ -37,7 +37,7 @@ This ADR records the decision to standardize on **TypeScript** as SpecOrigin's s
 
 - `package.json` at the repo root declares dependencies, dev dependencies, and convenience npm scripts.
 - `tsconfig.json` at the repo root configures the compiler for the whole project.
-- TypeScript source lives co-located with what it serves (`.specorigin/scripts/*.ts`, per-skill `scripts/*.ts`, `tests/*.ts`).
+- TypeScript source lives co-located with what it serves (`specorigin/scripts/*.ts`, per-skill `scripts/*.ts`, `tests/*.ts`).
 - Compiled JS output (`dist/`) and `node_modules/` are gitignored. Generated runtime artifacts under `.github/` and `.claude/` are committed (per ADR-001).
 
 **Library choices (v1, can be revisited per package via ADR amendment):**
@@ -56,7 +56,7 @@ This ADR records the decision to standardize on **TypeScript** as SpecOrigin's s
 
 - **Code reuse across future surfaces.** A TypeScript build pipeline, schema validator, and manifest aggregator drop directly into a VSCode extension, a GitHub Action, an MCP server, or a Node CLI without rewriting.
 - **MCP-server alignment with ADR-002.** Schema validation, manifest aggregation, run-id allocator, and artifact catalog (the MCP-v1 bucket) all run in the same language as their consumers.
-- **Type safety across role boundaries.** TypeScript types generated from JSON Schemas (`.specorigin/schemas/*.schema.yaml`) give compile-time validation of every PlannerOutput, consultation request/response, and WorkflowDescriptor shape. Python achieves this only with extra tooling.
+- **Type safety across role boundaries.** TypeScript types generated from JSON Schemas (`specorigin/schemas/*.schema.yaml`) give compile-time validation of every PlannerOutput, consultation request/response, and WorkflowDescriptor shape. Python achieves this only with extra tooling.
 - **Eats our own dog food.** VSCode is one of SpecOrigin's two target runtimes; matching the dev environment improves edit-loop ergonomics.
 - **Single-toolchain story.** One language, one package manager, one test runner across framework scripts, MCP servers, and any future editor/CI tooling. Onboarding new contributors is simpler than juggling Python + Node.
 
@@ -121,9 +121,9 @@ This ADR's adoption triggers a one-time migration of the Phase 0 Python scripts.
 
 1. Set up Node project root (`package.json`, `tsconfig.json`).
 2. Install dependencies: `js-yaml`, `ajv`, `ajv-formats`, `glob`; dev: `typescript`, `tsx`, `@types/node`, `@types/js-yaml`.
-3. Port `.specorigin/scripts/build.py` → `build.ts`.
-4. Port `.specorigin/scripts/watch.py` → `watch.ts`.
-5. Port `.specorigin/scripts/validate_schemas.py` → `validate-schemas.ts`.
+3. Port `specorigin/scripts/build.py` → `build.ts`.
+4. Port `specorigin/scripts/watch.py` → `watch.ts`.
+5. Port `specorigin/scripts/validate_schemas.py` → `validate-schemas.ts`.
 6. Port `tests/build_smoke.py` → `tests/build-smoke.ts`.
 7. Update CI workflow: `setup-python` → `setup-node`; `pip install` → `npm install`; `python` invocations → `npx tsx`.
 8. Update `CONTRIBUTING.md` and the `/spor:build`, `/spor:watch` slash command specs.

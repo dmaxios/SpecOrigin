@@ -22,9 +22,9 @@ Where `kind` ∈ `runs | plans | artifacts | workflows | skills | planners`.
 2. Look up the resolved root directory:
    - `runs` → `spor/runs/`
    - `artifacts` → `spor/artifacts/<scope>/` (or all scopes if `--scope` not given)
-   - `workflows` → `.specorigin/workflows/<scope>/`
-   - `skills` → `.specorigin/skills/<scope>/`
-   - `planners` → `.specorigin/planners/`
+   - `workflows` → `specorigin/workflows/<scope>/`
+   - `skills` → `specorigin/skills/<scope>/`
+   - `planners` → `specorigin/planners/`
    - `plans` → recent `spor/runs/<run-id>/plan.json` files
 3. Emit a short table — one line per item:
    - Run id / artifact name / workflow name

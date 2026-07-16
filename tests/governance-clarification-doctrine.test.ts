@@ -45,7 +45,7 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const SKILLS_DIR = join(REPO_ROOT, ".specorigin", "skills");
+const SKILLS_DIR = join(REPO_ROOT, "specorigin", "skills");
 
 // Six top-level scopes carry both gate skills today. sec/ is consulted, not
 // gate-bearing, and has no governance-check / clarification-handler.

@@ -38,7 +38,7 @@ process.stderr.write("\nrun.lock.json hash-chain doctrine pinning\n");
 // 1. Schema present with required fields.
 // ----------------------------------------------------------------------
 
-const SCHEMA_PATH = join(REPO_ROOT, ".specorigin", "schemas", "RunLock.schema.yaml");
+const SCHEMA_PATH = join(REPO_ROOT, "specorigin", "schemas", "RunLock.schema.yaml");
 const schemaDoc = yaml.load(readFileSync(SCHEMA_PATH, "utf-8")) as {
   required?: string[];
   properties?: Record<string, unknown>;
@@ -63,7 +63,7 @@ for (const field of [
 // 2. compute-run-lock.ts exists.
 // ----------------------------------------------------------------------
 
-const SCRIPT_PATH = join(REPO_ROOT, ".specorigin", "scripts", "compute-run-lock.ts");
+const SCRIPT_PATH = join(REPO_ROOT, "specorigin", "scripts", "compute-run-lock.ts");
 let scriptBody: string;
 try {
   scriptBody = readFileSync(SCRIPT_PATH, "utf-8");
@@ -84,7 +84,7 @@ for (const token of ["canonicalJson", "computeRootHash", "cmdCompute", "cmdVerif
 // 3. Meta-orchestrator step 5 cites the lock + root_hash.
 // ----------------------------------------------------------------------
 
-const meta = readFileSync(join(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md"), "utf-8");
+const meta = readFileSync(join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md"), "utf-8");
 for (const token of ["run.lock.json", "RunLock.schema.yaml", "root_hash", "approved_plan_hash"]) {
   if (meta.includes(token)) {
     ok(`meta-orchestrator.md cites '${token}'`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Test for the profile loader (.specorigin/scripts/load-profile.ts).
+ * Test for the profile loader (specorigin/scripts/load-profile.ts).
  *
  * Verifies the merge semantics declared in ADR-004 §Composition:
  *   1. `includes` flatten into the outer profile (single fragment).
@@ -24,7 +24,7 @@ import {
   composeProjectTechProfile,
   ResolverError,
   ProjectDescription,
-} from "../.specorigin/scripts/load-profile.js";
+} from "../specorigin/scripts/load-profile.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const FIXTURE_ROOT = resolve(REPO_ROOT, "tests", "fixtures", "profile-loader");
@@ -216,7 +216,7 @@ assertThrows(
 // --------------------------------------------------------------------------
 // Test 5: real production profiles parse without error
 // --------------------------------------------------------------------------
-process.stderr.write("\ntest 5: production profiles (.specorigin/profiles/) load successfully\n");
+process.stderr.write("\ntest 5: production profiles (specorigin/profiles/) load successfully\n");
 
 const productionProfiles = [
   "industry/small-business-saas",

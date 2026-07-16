@@ -2,8 +2,8 @@
 #
 # SpecOrigin pre-commit hook — bootstrap integrity.
 #
-# When a `.specorigin/` source path is staged, the bootstrap lock at
-# `.specorigin/bootstrap.lock.json` must already be in sync with the staged
+# When a `specorigin/` source path is staged, the bootstrap lock at
+# `specorigin/bootstrap.lock.json` must already be in sync with the staged
 # working tree. The hook runs `npm run bootstrap-check` to catch a stale
 # lock before the commit lands.
 #
@@ -24,7 +24,7 @@
 
 set -eu
 
-BOOTSTRAP_TRIGGER_PATTERN='^\.specorigin/'
+BOOTSTRAP_TRIGGER_PATTERN='^specorigin/'
 
 # Use --cached to inspect what's staged. Filter out deletions (-d) — staging
 # a delete is fine.
@@ -34,18 +34,18 @@ if [ -z "$staged" ]; then
     exit 0
 fi
 
-# Bootstrap integrity check — only runs when a .specorigin/ path is staged.
+# Bootstrap integrity check — only runs when a specorigin/ path is staged.
 # Bounds the cost: a commit touching only docs/, tests/, or runtime artifacts
 # under .github/ or .claude/ doesn't pay the verify cost.
 specorigin_changes="$(printf '%s\n' "$staged" | grep -E "$BOOTSTRAP_TRIGGER_PATTERN" || true)"
 if [ -n "$specorigin_changes" ]; then
     if ! npm run --silent bootstrap-check >/dev/null 2>&1; then
         printf '\n'
-        printf 'pre-commit: BLOCKED — .specorigin/bootstrap.lock.json is out of sync\n'
+        printf 'pre-commit: BLOCKED — specorigin/bootstrap.lock.json is out of sync\n'
         printf 'with the staged working tree.\n\n'
         printf 'Run:\n'
         printf '  npm run bootstrap-check:compute\n'
-        printf 'then stage the updated .specorigin/bootstrap.lock.json and re-commit.\n\n'
+        printf 'then stage the updated specorigin/bootstrap.lock.json and re-commit.\n\n'
         printf 'Full drift report:\n\n'
         npm run --silent bootstrap-check 2>&1 | sed 's/^/  /'
         printf '\n'

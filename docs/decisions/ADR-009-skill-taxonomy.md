@@ -78,7 +78,7 @@ composes: [ "<the deterministic checks it sequences>" ]
 
 - `skills/<scope>/<name>/` holds **`kind: capability`** at any `exec` — the scope's model leaves *and* its scripted leaves sit side by side, distinguished by `exec`, not by directory. It may **never** hold a `pattern`.
 - `skills/_patterns/<name>/` holds **`kind: pattern`** at any `exec`. Patterns are scope-agnostic by nature (fan-out, reflection, consult-peer, scripted map-reduce apply to any scope), so they have no scope to nest under — clustering them is the structural signature of "this carries mechanism, not domain."
-- There is **no `_deterministic/` cluster.** `exec` is an executor property, not a scope; it is carried by the field, never by location. Framework-wide deterministic mechanism (the gate floor) is already ADR-003 scripts under `.specorigin/scripts/`, not a skill at all.
+- There is **no `_deterministic/` cluster.** `exec` is an executor property, not a scope; it is carried by the field, never by location. Framework-wide deterministic mechanism (the gate floor) is already ADR-003 scripts under `specorigin/scripts/`, not a skill at all.
 
 A lint rule (extending the existing validation pass) enforces: `_patterns/ ⇒ kind: pattern`; scope-nested ⇒ `kind: capability`. `exec` is unconstrained by folder. Because the folder cannot disambiguate `exec: llm` from `exec: deterministic` within a scope, the field is necessarily authoritative — which is the whole point of carrying it.
 
@@ -192,8 +192,8 @@ Forbid pattern-skills; require any reusable agentic shape to be a planner. **Rej
 - "Never an envelope cost per gate": [ADR-005](ADR-005-prompt-cache-strategy.md).
 - TypeScript for deterministic tasks: [ADR-003](ADR-003-scripting-language.md).
 - Engine-vs-instance boundary: `spor:freeze` / WorkflowDescriptor ([ADR-006](ADR-006-implementation-bridge.md)).
-- Current packaging types: `.specorigin/meta/meta-orchestrator.md`, `.specorigin/planners/<scope>.planner.md`, `.specorigin/skills/<scope>/<skill>/SKILL.md`, `.specorigin/skills/MANIFEST.md`.
-- Existing deterministic precedent: `per-artifact-security-gate.ts` (ADR-008), `.specorigin/configs/sec/artifact-gates.yaml`.
+- Current packaging types: `specorigin/meta/meta-orchestrator.md`, `specorigin/planners/<scope>.planner.md`, `specorigin/skills/<scope>/<skill>/SKILL.md`, `specorigin/skills/MANIFEST.md`.
+- Existing deterministic precedent: `per-artifact-security-gate.ts` (ADR-008), `specorigin/configs/sec/artifact-gates.yaml`.
 
 ## Amendment history
 

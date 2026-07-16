@@ -36,8 +36,8 @@ import { glob } from "glob";
 import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const SCHEMA_PATH = join(REPO_ROOT, ".specorigin", "schemas", "SkillFrontmatter.schema.yaml");
-const SKILLS_DIR = join(REPO_ROOT, ".specorigin", "skills");
+const SCHEMA_PATH = join(REPO_ROOT, "specorigin", "schemas", "SkillFrontmatter.schema.yaml");
+const SKILLS_DIR = join(REPO_ROOT, "specorigin", "skills");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -116,7 +116,7 @@ for (const rel of skillPaths) {
   });
 }
 
-ok(`enumerated ${skills.length} skill(s) under .specorigin/skills/`);
+ok(`enumerated ${skills.length} skill(s) under specorigin/skills/`);
 
 // ----------------------------------------------------------------------
 // (2) Every integration-layer skill MUST declare produces.

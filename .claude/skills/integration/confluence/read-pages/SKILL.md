@@ -29,7 +29,7 @@ Position: anytime; no upstream dependency. Pair with `confluence/read-attachment
 - `parameters.max_results` (optional; default `200`) — safety cap.
 - `parameters.include_body` (optional; default `true`) — when `true`, fetch page bodies; when `false`, fetch metadata only (id / title / space / labels / parent_id / created / updated).
 - `parameters.body_format` (optional; default `markdown`) — `markdown` (storage → markdown via client), `storage` (raw XHTML), or `both` (preserve both representations).
-- Config: `integrations.confluence.{base_url, default_space?}` in `.specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+- Config: `integrations.confluence.{base_url, default_space?}` in `specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 

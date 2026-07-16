@@ -88,7 +88,7 @@ Per-skill applicability is declared in each profile (`applies_to: [<scope>.<skil
 
 ## Schema
 
-A single schema [`Profile.schema.yaml`](../../.specorigin/schemas/Profile.schema.yaml) validates all profile kinds with a tagged-union shape:
+A single schema [`Profile.schema.yaml`](../../specorigin/schemas/Profile.schema.yaml) validates all profile kinds with a tagged-union shape:
 
 ```yaml
 $id: urn:specorigin:profiles:<name>:<version>
@@ -142,12 +142,12 @@ The `defaults` section is **intentionally schema-loose** — its keys are skill-
 | `tech-fragment`       | **no**                      | same as industry-fragment                                        | Reusable building block for tech profiles.                                     |
 | `delivery-fragment`   | **no**                      | same as industry-fragment                                        | Reusable building block for delivery profiles. *(Reserved; not yet authored.)*  |
 
-Fragments cannot be pinned directly in `.specorigin/configs/project.yaml` — they are reusable content, not user-facing axes. The loader rejects a config that pins a fragment.
+Fragments cannot be pinned directly in `specorigin/configs/project.yaml` — they are reusable content, not user-facing axes. The loader rejects a config that pins a fragment.
 
 ## Folder layout
 
 ```
-.specorigin/
+specorigin/
 ├── profiles/
 │   ├── MANIFEST.md                              # discovery surface; one line per profile
 │   ├── industry/
@@ -183,7 +183,7 @@ Mirrors the `skills/` layout for cognitive consistency. Discovery is via `MANIFE
 
 ## Project pinning
 
-Project-level profile pinning lives in [`.specorigin/configs/project.yaml`](../../.specorigin/configs/project.yaml):
+Project-level profile pinning lives in [`specorigin/configs/project.yaml`](../../specorigin/configs/project.yaml):
 
 ```yaml
 # Example for SpecOrigin itself:
@@ -202,7 +202,7 @@ profiles:
 #   deployment: [cloud]
 ```
 
-The resolver ([`.specorigin/scripts/resolve-project-profiles.ts`](../../.specorigin/scripts/resolve-project-profiles.ts)) reads project config at run-start, validates against `ProjectConfig.schema.yaml`, performs all `includes`-merge and project-description-driven composition, and writes a single merged "effective" profile per axis to `<run-context-dir>/`. The meta-orchestrator threads the resulting paths into every scope-planner consultation.
+The resolver ([`specorigin/scripts/resolve-project-profiles.ts`](../../specorigin/scripts/resolve-project-profiles.ts)) reads project config at run-start, validates against `ProjectConfig.schema.yaml`, performs all `includes`-merge and project-description-driven composition, and writes a single merged "effective" profile per axis to `<run-context-dir>/`. The meta-orchestrator threads the resulting paths into every scope-planner consultation.
 
 Run-time override: the meta-orchestrator's PLAN & APPROVE step accepts per-axis overrides for ad-hoc evaluation rounds (e.g. `--tech-profile <name>`); explicit user parameters always outrank project-config pins.
 
@@ -238,7 +238,7 @@ A profile may compose smaller pieces via a top-level `includes` field. At load t
 A hand-authored regular profile with `includes: [...]`. Right for *named, vetted* combinations exercised by fixtures/templates/measurement:
 
 ```yaml
-# .specorigin/profiles/tech/web-spa-node-ts/profile.yaml
+# specorigin/profiles/tech/web-spa-node-ts/profile.yaml
 $id: urn:specorigin:profiles:web-spa-node-ts:1
 kind: tech
 name: web-spa-node-ts
@@ -261,7 +261,7 @@ Add a curated umbrella when the combination is named, vetted, and pinned by a si
 
 Hand-authoring an umbrella profile per stack combination ("web + JVM + Keycloak + Postgres + cloud" as one file; "web + .NET + Keycloak + Postgres + cloud" as another; etc.) is a **combinatorial trap**. Each new aspect (message broker, cache, monitoring stack) multiplies the umbrella count.
 
-Projects opt into dynamic composition by declaring a `project_description:` block in `.specorigin/configs/project.yaml`:
+Projects opt into dynamic composition by declaring a `project_description:` block in `specorigin/configs/project.yaml`:
 
 ```yaml
 profiles:
@@ -277,7 +277,7 @@ project_description:
 fixture: demo-fixture
 ```
 
-A small **aspect → fragment registry** (in [`load-profile.ts`](../../.specorigin/scripts/load-profile.ts) `ASPECT_REGISTRY`) maps each `<aspect, value>` pair to a fragment path. The resolver synthesizes a virtual tech profile equivalent to a hand-authored umbrella that included those fragments. From the consuming-skill side, there's no observable difference between a curated umbrella and a project-description-resolved one.
+A small **aspect → fragment registry** (in [`load-profile.ts`](../../specorigin/scripts/load-profile.ts) `ASPECT_REGISTRY`) maps each `<aspect, value>` pair to a fragment path. The resolver synthesizes a virtual tech profile equivalent to a hand-authored umbrella that included those fragments. From the consuming-skill side, there's no observable difference between a curated umbrella and a project-description-resolved one.
 
 Validated values per aspect (initial registry; extensible per ADR amendment):
 
@@ -326,7 +326,7 @@ The merge runs **at load time**, recursively. For an outer profile and N include
 The loader fails fast if:
 - An included path points to a non-existent profile directory.
 - An include cycle is detected (A includes B includes A).
-- A regular profile is pinned in `.specorigin/configs/project.yaml` but its `kind` is a fragment.
+- A regular profile is pinned in `specorigin/configs/project.yaml` but its `kind` is a fragment.
 - A `kind: delivery` profile lacks the required `delivery_style` field.
 
 These are loader-level errors, not skill-level ones — they fail the planner before any action runs.
@@ -397,7 +397,7 @@ The delivery axis (step 5) does not generally conflict with industry/tech — it
 
 This ADR's adoption is the v4 deliverable. Status reflects implementation as of 2026-05-11:
 
-1. **✓ Schema + structure.** `Profile.schema.yaml`, the `.specorigin/profiles/` folder layout, `MANIFEST.md`, `.specorigin/configs/project.yaml`, and `ProjectConfig.schema.yaml` are authored and CI-validated.
+1. **✓ Schema + structure.** `Profile.schema.yaml`, the `specorigin/profiles/` folder layout, `MANIFEST.md`, `specorigin/configs/project.yaml`, and `ProjectConfig.schema.yaml` are authored and CI-validated.
 2. **✓ Baseline-pair profiles.** `small-business-saas` (industry) + `web-spa-node-ts` (tech) capture the demo-fixture's implicit defaults explicitly.
 3. **✓ Skill adaptation (proof-of-concept).** `dev/coding-standard` and `dev/dependency-policy` read `parameters.tech_profile_path` and apply `defaults.dev.coding-standard.*` / `defaults.dev.dependency-policy.*`.
 4. **○ Re-baseline.** *Deferred — runs in Phase 1 measurement.* Output should equal today's ground truth when `web-spa-node-ts` is pinned, validating the explicit-equals-implicit invariant.
@@ -458,7 +458,7 @@ The Phase 1+2 implementation used a `delivery_style: classical | agile | hybrid`
 - *2026-05-09* — ADR-004 created in Draft status. Two profile axes (industry + tech), single composition mode (curated umbrella). Promotion to Accepted gated on the v4 adoption plan completing through step 5.
 - *2026-05-10* — **Composition section added.** Introduced the `includes` mechanism, fragment kinds (`industry-fragment`, `tech-fragment`), merge semantics, updated resolution order. Triggered by the v4 wave-2 authoring round: copy/paste of Keycloak/PostgreSQL/web-SPA defaults across three language-rooted tech profiles violated DRY. Composition happens inside profiles, not at the project-pin level.
 - *2026-05-10* — **Project-description-driven composition added** as the preferred mode for arbitrary stacks. Triggered partway through wave-2 when the umbrella tech profiles per language-stack were recognized as combinatorial artifacts. The resolver-driven approach replaces them: project config declares orthogonal aspects, a resolver registry maps each aspect to a fragment, the planner composes the effective profile at planning time. Curated umbrella profiles remain allowed for vetted, named combinations. Deployment-mode fragments split per-mode (`deploy-onprem`, `deploy-cloud`).
-- *2026-05-10* — **Per-project config consolidation.** The two per-project files — `.specorigin/config.yaml` (active pinning) and `.specorigin/configs/project.yaml` (identity + path layout) — were merged into a single `.specorigin/configs/project.yaml`. The dynamic-composition input block was renamed `project:` → `project_description:` to free the `project:` slot for project identity. Schema `$id` (`urn:specorigin:schemas:ProjectConfig:1`) preserved.
+- *2026-05-10* — **Per-project config consolidation.** The two per-project files — `specorigin/config.yaml` (active pinning) and `specorigin/configs/project.yaml` (identity + path layout) — were merged into a single `specorigin/configs/project.yaml`. The dynamic-composition input block was renamed `project:` → `project_description:` to free the `project:` slot for project identity. Schema `$id` (`urn:specorigin:schemas:ProjectConfig:1`) preserved.
 - *2026-05-10* — **Delivery axis introduced** as a project-config string `delivery_style: classical | agile | hybrid`. pm/+dev/+qa/ skills + their planners became style-aware (per-style emit shape + per-style cadence overlay).
 - *2026-05-11* — **Delivery axis promoted to a third profile axis (Phase 3).** Added `kind: delivery | delivery-fragment` to `Profile.schema.yaml`, `profiles.delivery: <name>` to `ProjectConfig.schema.yaml`, and three baseline profiles (`delivery/classical`, `delivery/agile`, `delivery/hybrid`). The resolver derives `delivery_style` from the pinned delivery profile's required `delivery_style` field. Two pinning modes (profile-pin + simpler string shortcut) initially coexisted; the string shortcut was retired on the same day per the §7.2 assessment recommendation. Custom delivery profiles can now compose on top of baselines via `includes` (e.g. a future `safe-pi-quarterly` could include `delivery/agile`).
 - *2026-05-11* — **ADR-004 consolidated re-draft.** Same content reorganized into a single coherent narrative — §Composition unified (was three "amended" sections), 3 axes treated symmetrically, current state reflected throughout. No semantic changes; editorial cleanup per assessment recommendation §6.3. Amendment history preserved.

@@ -7,7 +7,7 @@ The **IREB Certified Professional for Requirements Engineering — Foundation Le
 ### Why IREB CPRE-FL
 
 - **Purpose-built for RE.** Unlike broader business-analysis bodies (e.g., BABOK), IREB CPRE is exclusively focused on requirements engineering.
-- **EU/German origin.** Aligns with the industry profiles already shipped in `.specorigin/profiles/industry/` (`fintech-eu`, `medical-software-de`, `energy-software-de`).
+- **EU/German origin.** Aligns with the industry profiles already shipped in `specorigin/profiles/industry/` (`fintech-eu`, `medical-software-de`, `energy-software-de`).
 - **Open syllabus.** The CPRE-FL handbook is openly distributed (the certification is commercial, but the underlying reference material is free).
 - **Section structure maps cleanly to re/ skills.** Sections §3-§6 cover documentation, elicitation, validation/negotiation, and management — direct slots for almost every re/ skill.
 

@@ -7,7 +7,7 @@ tools:
 ---
 # `/spor:freeze`
 
-Promote the result of a PLAN & APPROVE round to a reusable workflow file under `.specorigin/workflows/<scope>/<name>.workflow.yaml`. The frozen file conforms to `schemas/WorkflowDescriptor.schema.yaml` (single schema for live and frozen forms).
+Promote the result of a PLAN & APPROVE round to a reusable workflow file under `specorigin/workflows/<scope>/<name>.workflow.yaml`. The frozen file conforms to `schemas/WorkflowDescriptor.schema.yaml` (single schema for live and frozen forms).
 
 ## Procedure
 
@@ -28,7 +28,7 @@ Promote the result of a PLAN & APPROVE round to a reusable workflow file under `
    - `planner_versions` (semver of each contributing planner at freeze time)
    - `schema_version` (current `WorkflowDescriptor` schema version)
 6. Validate the result against `schemas/WorkflowDescriptor.schema.yaml`.
-7. Write to `.specorigin/workflows/<scope>/<name>.workflow.yaml`. Refuse to overwrite an existing workflow without `--force`.
+7. Write to `specorigin/workflows/<scope>/<name>.workflow.yaml`. Refuse to overwrite an existing workflow without `--force`.
 8. Run `spor:build` to emit any runtime-specific artifacts that reference the new workflow.
 
 ## Notes

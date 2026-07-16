@@ -2,7 +2,7 @@
 
 - **Date:** 2026-05-11
 - **Reviewer:** AI architect (external pass)
-- **Scope:** State of `.specorigin/`, planners, skills, profiles, ADRs (excluding `docs/decisions/drafts/`), build pipeline, measurement harness.
+- **Scope:** State of `specorigin/`, planners, skills, profiles, ADRs (excluding `docs/decisions/drafts/`), build pipeline, measurement harness.
 - **Focus axes (requested):** performance & token consumption · usability & simplicity.
 - **Working tree state at review:** clean, on `main`, last commit `bda3e60` (v4 Phase 3, delivery_style promoted to third profile axis).
 
@@ -39,8 +39,8 @@ Everything else in this report is downstream of those two facts. The recommendat
 These items do not need attention; they form the stable foundation the rest of the assessment builds on.
 
 - **Role split holds under measurement.** Meta-orchestrator is 129 lines (cap 250), planners are 100–138 lines (cap 200). No role is anywhere near its hard cap. The "splitting is the escape valve, not raising the cap" doctrine in every planner is a healthy guard rail.
-- **Schemas are real boundaries.** `PlannerOutput`, `PlannerConsultationRequest`, `PlannerConsultationResponse`, `WorkflowDescriptor`, `Profile`, `ProjectConfig` are all authored, JSON-Schema-2020-12, and CI-validated. The data contract discipline is observable in [.specorigin/scripts/validate-schemas.ts](../../.specorigin/scripts/validate-schemas.ts).
-- **Dual-runtime build is operating.** [.specorigin/scripts/build.ts](../../.specorigin/scripts/build.ts) emits `.github/agents/` + `.claude/agents/` + `skills/` + commands from one canonical source, with a vocabulary table in [.specorigin/configs/build.yaml](../../.specorigin/configs/build.yaml). `npm run build:check` is wired into `npm run ci`.
+- **Schemas are real boundaries.** `PlannerOutput`, `PlannerConsultationRequest`, `PlannerConsultationResponse`, `WorkflowDescriptor`, `Profile`, `ProjectConfig` are all authored, JSON-Schema-2020-12, and CI-validated. The data contract discipline is observable in [specorigin/scripts/validate-schemas.ts](../../specorigin/scripts/validate-schemas.ts).
+- **Dual-runtime build is operating.** [specorigin/scripts/build.ts](../../specorigin/scripts/build.ts) emits `.github/agents/` + `.claude/agents/` + `skills/` + commands from one canonical source, with a vocabulary table in [specorigin/configs/build.yaml](../../specorigin/configs/build.yaml). `npm run build:check` is wired into `npm run ci`.
 - **Script-first principle is upheld.** The expensive parts (profile resolution, schema validation, build, watch) are TypeScript scripts. Profile merge is done once at run-start and the merged JSON is passed by path — exactly right.
 - **Methodology citation per skill** is short (≈ 2 lines), points to `docs/methodology/<scope>-scope.md` for detail, and avoids inlining a full reference list per SKILL.md. The cost is bounded and the audit trail is preserved.
 - **Clean-room rules** are unambiguous (ADR-001 §Clean-Room-Scope), separate the *allowed* (public-domain ideas, industry-standard patterns) from the *not allowed* (artifact-level copying, proprietary terminology, ADR-number references), and are visibly honored — no proprietary lineage in published material.
@@ -55,10 +55,10 @@ These items do not need attention; they form the stable foundation the rest of t
 
 Per ADR-001 §Design-Principles-Reference, the framework should pay for itself in tokens by:
 
-1. **Manifest-first discovery.** Planners read a one-line-per-skill manifest (`.specorigin/skills/MANIFEST.md`, ~125 lines) instead of pre-loading every SKILL.md body. The meta-orchestrator also reads only the manifest until dispatch time.
+1. **Manifest-first discovery.** Planners read a one-line-per-skill manifest (`specorigin/skills/MANIFEST.md`, ~125 lines) instead of pre-loading every SKILL.md body. The meta-orchestrator also reads only the manifest until dispatch time.
 2. **Stateless planners + 1-hop consultation cap.** Each planner emits data, not control flow. The recursion cap prevents consultation chains from compounding.
 3. **Caps as a tested CI lint.** Meta ≤ 250 / 400, planner ≤ 200, enforced. Splitting is the escape valve.
-4. **Profile resolution offloaded to a script.** [`resolve-project-profiles.ts`](../../.specorigin/scripts/resolve-project-profiles.ts) does the deterministic merge once per run and writes effective-profile JSON to disk; planners and skills receive a *path*, not a body.
+4. **Profile resolution offloaded to a script.** [`resolve-project-profiles.ts`](../../specorigin/scripts/resolve-project-profiles.ts) does the deterministic merge once per run and writes effective-profile JSON to disk; planners and skills receive a *path*, not a body.
 
 These are the right defaults. The architecture is performance-aware by construction.
 
@@ -86,8 +86,8 @@ These are the right defaults. The architecture is performance-aware by construct
 ### 3.4 Performance recommendations
 
 1. **Run the Phase 1 measurement end-to-end before adding more scope.** The harness is built, the fixture is pinned, the comparison protocol is in [`docs/design/MEASUREMENT.md`](../design/MEASUREMENT.md). Three repetitions × 2 runtimes × 2 paths = 12 runs is one solid week of compute + analysis. The outputs answer two questions at once: does the architecture earn its keep on tokens, and does the dual-runtime parity hold on a real pipeline. **Do this before #2–#10.** Every other recommendation is easier to evaluate once we know whether the gate fires by 30 % or by 0 %.
-2. **Add per-scope manifest slices.** Keep `.specorigin/skills/MANIFEST.md` as the cross-scope index (planner table + scope summary lines), and move per-scope skill tables to `.specorigin/skills/<scope>/MANIFEST.md`. Each planner loads its own scope's slice (~25–30 lines) plus the cross-scope index (~30 lines).
-3. **Constrain `pm/planner` consultations.** Add a hard budget (`max_consultations_per_round: 2` in `.specorigin/configs/specorigin.yaml`) and require `pm/planner` to *batch* its questions when more than two triggers fire. This keeps the worst-case planning envelope bounded.
+2. **Add per-scope manifest slices.** Keep `specorigin/skills/MANIFEST.md` as the cross-scope index (planner table + scope summary lines), and move per-scope skill tables to `specorigin/skills/<scope>/MANIFEST.md`. Each planner loads its own scope's slice (~25–30 lines) plus the cross-scope index (~30 lines).
+3. **Constrain `pm/planner` consultations.** Add a hard budget (`max_consultations_per_round: 2` in `specorigin/configs/specorigin.yaml`) and require `pm/planner` to *batch* its questions when more than two triggers fire. This keeps the worst-case planning envelope bounded.
 4. **Document and adopt a prompt-cache strategy.** Specifically: meta-orchestrator body + manifest + project.yaml + effective profiles form one stable system block reused across every planner invocation in a run. The baseline runner already exists; instrument it to declare the cache boundary so the Phase 1 numbers reflect cache-aware execution.
 5. **Add `read-profile-section.ts` helper.** Returns the `defaults.<scope>.<skill>.*` slice for a given (skill, axis). Wire SKILL.md "Profile sensitivity" sections to call this helper instead of recommending raw file reads.
 
@@ -100,13 +100,13 @@ These are the right defaults. The architecture is performance-aware by construct
 - **PLAN & APPROVE + FIRE & JUDGE is a strong UX commitment.** The user sees a composed action list before any skill runs (PLAN & APPROVE), then fires execution and steps back — the meta-orchestrator runs autonomously with no mid-run prompts. The user re-engages only to judge the completed artifacts. The meta-orchestrator's §Backward-signals (replan on gate veto) give the user a coherent mental model of "approve → dispatch → maybe replan → judge."
 - **Functional scope naming (`re/arch/sec/dev/qa/ux/pm`)** is discoverable, IP-clean, and consistent with the clean-room boundary.
 - **Six-section skill skeleton.** Every SKILL.md uses the same `When to Use` / `Prerequisites` / `Skill Execution` / `Outputs` / `Error Handling` / `Definition of Done` layout. The consistency is a real comprehension win across 62 files.
-- **One canonical source.** "Edit canonical, never generated" is stated in [.specorigin/README.md](../../.specorigin/README.md) and enforced by `npm run build:check` in CI.
+- **One canonical source.** "Edit canonical, never generated" is stated in [specorigin/README.md](../../specorigin/README.md) and enforced by `npm run build:check` in CI.
 - **Per-scope methodology catalogs** in [`docs/methodology/<scope>-scope.md`](../methodology/) keep the citation noise out of individual SKILL.md files.
 
 ### 4.2 Friction points
 
 1. **The README does not tell a new user what to do first.** Today's README is 30 lines: status, quick-start commands (build, validate, smoke, ci), repo layout pointer. A first-time reader who has installed the package has no narrative path from `npm install` to "I just produced a requirements set." The fixture exists (`spor/sources/re/demo-fixture/`), the prior runs exist (`spor/runs/20260508-*/`), but the README does not stitch them together.
-2. **Two correct ways to pin `delivery_style`.** [.specorigin/configs/project.yaml](../../.specorigin/configs/project.yaml) supports `profiles.delivery: <name>` (profile pin) **and** `delivery_style: <string>` (shortcut), mutually exclusive. The schema enforces exclusivity; the resolver supports both; planners consume the resolved value either way. This is genuine flexibility but it adds a decision point a first-time user does not need.
+2. **Two correct ways to pin `delivery_style`.** [specorigin/configs/project.yaml](../../specorigin/configs/project.yaml) supports `profiles.delivery: <name>` (profile pin) **and** `delivery_style: <string>` (shortcut), mutually exclusive. The schema enforces exclusivity; the resolver supports both; planners consume the resolved value either way. This is genuine flexibility but it adds a decision point a first-time user does not need.
 3. **ADR-004 is 456 lines with three amendments in two days.** The document is correct and the amendments resolve consistently, but a reader without the lineage gets lost between original §Decision, §Composition (amended 2026-05-10), and §Project-description-driven composition (added 2026-05-10). It needs a final consolidated re-draft now that the design has converged.
 4. **Working name `SpecOrigin` is treated as semi-final.** ADR-001 §Working-name says final naming is deferred to Phase 6, but the name appears in 30+ files (README, every ADR, every SKILL.md citation block). The `working_name: true` flag in `project.yaml` is the right declaration; the cost is mostly editorial.
 5. **Duplicated boilerplate per SKILL.md.** Same observation as §3.3 but the usability angle: every skill author copies the Path-discipline block, the Methodology pointer, and (selectively) the Profile-sensitivity section. Drift is a real risk — wording diverges, defenses weaken silently. Factor these into `templates/_shared/`.
@@ -121,7 +121,7 @@ These are the right defaults. The architecture is performance-aware by construct
 1. **README quickstart.** Add a "Try it in 5 minutes" section that walks a new user through: clone → `npm ci` → look at `spor/sources/re/demo-fixture/` → run `/spor:plan` against it in Claude Code → look at `spor/runs/<run-id>/`. Even pre-Phase-1 measurement, this is the single most leveraged usability change in the repo.
 2. **Collapse the delivery pinning modes.** Pick one: either `profiles.delivery: <name>` (recommended — composition + custom profile authoring) or `delivery_style: <string>` (simpler, no profile semantics). Keeping both means every user makes a meta-decision before pinning. Recommend removing the string shortcut and offering `profiles.delivery: classical` (etc.) as the only mode.
 3. **Consolidate ADR-004 into a clean draft.** Same content, single coherent narrative, no "amended 2026-05-10" interleavings. Keep the amendment history at the bottom; rewrite the body. The ADR is the front door for anyone authoring a profile — its length is a usability tax.
-4. **Factor shared SKILL.md blocks.** Author once under `.specorigin/templates/_shared/`:
+4. **Factor shared SKILL.md blocks.** Author once under `specorigin/templates/_shared/`:
    - `path-discipline.md` — the defensive block
    - `methodology-pointer.md` — the inline citation conventions
    - `profile-sensitivity.md` — the parameter-injection contract
@@ -143,7 +143,7 @@ These are not yet failures, but they are the places where the architecture is mo
 4. **Skill-level boilerplate drift.** Path-discipline and methodology blocks are copy/pasted across 62 SKILL.md files. The first time one diverges silently (e.g., a single skill's path discipline forgets the `tests/fixtures/expected/` exclusion), measurement contamination becomes possible.
 5. **Cross-scope planning composition is one paragraph.** Meta-orchestrator §Cross-scope planning describes the two-step `re/ → arch/` composition in 8 lines. The full v3 chain (re→arch→dev→qa→ux→pm) is not described. Until it is, every new scope-chain is a per-run improvisation.
 6. **ADR-004 still in Draft.** Promotion is gated on the v4 adoption-plan step 5 (contrasting profile produces visibly divergent output). The `embedded-c-misra` + `medical-device-iec62304` pair exists; the divergence check has not been published.
-7. **Build pipeline runs on every artifact regardless of change.** [.specorigin/scripts/build.ts](../../.specorigin/scripts/build.ts) reads all artifacts, transforms all of them, then writes only the changed ones. Fine at 70 artifacts; at 500+ this becomes a noticeable CI step. Add a content-hash short-circuit if the manifest grows.
+7. **Build pipeline runs on every artifact regardless of change.** [specorigin/scripts/build.ts](../../specorigin/scripts/build.ts) reads all artifacts, transforms all of them, then writes only the changed ones. Fine at 70 artifacts; at 500+ this becomes a noticeable CI step. Add a content-hash short-circuit if the manifest grows.
 8. **Demo-fixture is the only fixture.** Phase 5 plans for multi-fixture validation; pre-Phase-5, every measurement claim rests on one SDLC slice. A second fixture (a pure arch/ refactor or a sec-only audit) is cheap insurance.
 
 ---
@@ -209,7 +209,7 @@ The five questions in the draft of this assessment were answered by the project 
 - Profiles: [ADR-004](../decisions/ADR-004-profiles.md)
 - Measurement protocol: [docs/design/MEASUREMENT.md](../design/MEASUREMENT.md)
 - Methodology catalogs: [docs/methodology/](../methodology/)
-- Canonical source root: [.specorigin/](../../.specorigin/)
+- Canonical source root: [specorigin/](../../specorigin/)
 - Generated runtime artifacts: [.claude/](../../.claude/), [.github/](../../.github/)
 - Demo fixture: [spor/sources/re/demo-fixture/](../../spor/sources/re/demo-fixture/)
 - Baseline measurement: [measurement/baseline/](../../measurement/)
