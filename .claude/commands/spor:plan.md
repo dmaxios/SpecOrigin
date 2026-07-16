@@ -12,7 +12,7 @@ Run a PLAN round: pick a primary scope-planner for the user's intent, allow it t
 ## Procedure
 
 1. Read the user's stated goal (free-form prompt argument or interactive question).
-2. Read `.specorigin/configs/specorigin.yaml` for cross-scope policy (caps, retry, consultation rules).
+2. Read `specorigin/configs/specorigin.yaml` for cross-scope policy (caps, retry, consultation rules).
 3. Identify the **primary planner** for the goal:
    - Build/extend a system → `re/planner` (or `arch/planner` if requirements are settled).
    - Standalone security review → `sec/planner`.

@@ -1,0 +1,47 @@
+# SpecOrigin runtime container.
+# Modes: interactive Claude Code shell, one-shot prompts, headless measurement runs.
+#
+# Build:  ./containers/specorigin build
+# Run:    ./containers/specorigin shell
+
+# Node 20 base aligns the container runtime with the project's host runtime.
+FROM node:20-bookworm-slim
+
+# git: read-only repo ops invoked by skills + Claude Code session tooling.
+# ripgrep: search backbone for skills that scan the workspace.
+# jq: JSON wrangling in shell glue.
+# ca-certificates + curl: HTTPS for npm + future tool installs.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git \
+        ripgrep \
+        jq \
+        ca-certificates \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Claude Code CLI is the orchestration entrypoint. tsx runs the project's
+# TypeScript helpers (specorigin/scripts/*.ts and measurement/baseline/run.ts)
+# without an explicit build step.
+RUN npm install -g \
+        @anthropic-ai/claude-code@latest \
+        tsx@latest \
+    && npm cache clean --force
+
+# Non-root in-container user. Bind-mount UID translation is handled by the
+# Podman machine VM (virtiofs on macOS) rather than by matching a specific UID,
+# so we let useradd pick whatever UID is free. (The node:20 base image already
+# claims UID 1000 for its `node` user.)
+RUN useradd --create-home --shell /bin/bash specorigin
+
+COPY entrypoint.sh /usr/local/bin/specorigin-entrypoint
+RUN chmod +x /usr/local/bin/specorigin-entrypoint
+
+USER specorigin
+WORKDIR /work
+
+# Pre-create mount points so named-volume mounts inherit specorigin ownership.
+RUN mkdir -p /home/specorigin/.claude /home/specorigin/.cache
+
+ENTRYPOINT ["/usr/local/bin/specorigin-entrypoint"]
+CMD ["shell"]

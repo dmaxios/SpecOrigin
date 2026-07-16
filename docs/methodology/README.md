@@ -4,7 +4,7 @@ Every SpecOrigin skill cites the public-domain methodology body that underwrites
 
 ## Why methodology grounding matters
 
-1. **Clean-room provenance.** Skills must be defensibly derived from public-domain sources, not from any organization's proprietary materials. Naming the underwriting body per skill makes that boundary auditable.
+1. **Public-source provenance.** Skills must be defensibly derived from public-domain or openly-published sources, not from any organization's proprietary materials. Naming the underwriting body per skill makes that boundary auditable.
 
 2. **LLM reasoning frame.** When a skill is dispatched, the methodology citation tells the executing model what reasoning frame to apply (e.g., "use IREB §5 validation patterns" vs. "infer from scratch"). This is signal, not boilerplate.
 
@@ -14,7 +14,7 @@ Every SpecOrigin skill cites the public-domain methodology body that underwrites
 
 For each scope:
 
-- **Primary methodology body** — one widely-recognized syllabus or standard that maps cleanly to most skills in the scope. Where possible, an EU-origin Foundation-Level syllabus is preferred (open distribution, public-domain access, cross-EU regulatory alignment with the industry profiles already shipped in `.specorigin/profiles/industry/`).
+- **Primary methodology body** — one widely-recognized syllabus or standard that maps cleanly to most skills in the scope. Where possible, an EU-origin Foundation-Level syllabus is preferred (open distribution, public-domain access, cross-EU regulatory alignment with the industry profiles already shipped in `specorigin/profiles/industry/`).
 - **Supplementary references** — additional standards, books, or specifications that cover sub-domains the primary body doesn't address in depth (e.g., specific test-design techniques, specific architecture views).
 
 A skill's SKILL.md cites the primary body inline by section, and points at this directory for the full mapping. The encyclopedic per-scope rationale lives here, once.
@@ -48,11 +48,11 @@ This keeps the inline grounding visible to dispatchers (LLMs and humans alike) w
 
 In addition to per-scope methodology bodies, SpecOrigin supports a **delivery axis** parallel to the industry/tech profile axes (per ADR-004 §Profile-axes). The delivery axis carries a project's PM cadence (classical / agile / hybrid) and overlays artifact templates on top of the scope methodology bodies. It does NOT change the primary methodology body of any scope — IPMA ICB 4.0 stays primary for pm/, the dev/ aggregate stays primary for dev/, ISTQB CTFL stays primary for qa/, regardless of delivery profile.
 
-Pin via `profiles.delivery: <name>` in `.specorigin/configs/project.yaml` — three baselines ship (`classical`, `agile`, `hybrid`), or pin a custom profile that composes the baselines via the `includes` mechanism. When unset, `delivery_style` defaults to `hybrid` silently (no profile loaded, no `delivery-profile-effective.json` emitted) — recommended only for projects that genuinely don't need delivery-style customization.
+Pin via `profiles.delivery: <name>` in `specorigin/configs/project.yaml` — three baselines ship (`classical`, `agile`, `hybrid`), or pin a custom profile that composes the baselines via the `includes` mechanism. When unset, `delivery_style` defaults to `hybrid` silently (no profile loaded, no `delivery-profile-effective.json` emitted) — recommended only for projects that genuinely don't need delivery-style customization.
 
-The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field; style-aware planners and skills consume the same string value as `parameters.delivery_style`. Baseline delivery profiles are catalogued in [`.specorigin/profiles/MANIFEST.md`](../../.specorigin/profiles/MANIFEST.md#delivery-profiles-v4-phase-3); per-style overlay references (PRINCE2, PMBOK, Scrum, SAFe, etc.) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay).
+The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field; style-aware planners and skills consume the same string value as `parameters.delivery_style`. Baseline delivery profiles are catalogued in [`specorigin/profiles/MANIFEST.md`](../../specorigin/profiles/MANIFEST.md#delivery-profiles-v4-phase-3); per-style overlay references (PRINCE2, PMBOK, Scrum, SAFe, etc.) are catalogued in [pm-scope.md §Delivery-style overlay](pm-scope.md#delivery-style-overlay).
 
-## Clean-room compliance
+## Provenance compliance
 
 All methodology bodies cited under SpecOrigin are public-domain or openly-distributed:
 

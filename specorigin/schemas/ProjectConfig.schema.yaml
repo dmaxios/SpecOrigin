@@ -1,0 +1,262 @@
+# ProjectConfig — schema for specorigin/configs/project.yaml.
+#
+# Authoritative reference: ADR-004 §Composition (Project-description-driven composition).
+#
+# This file consolidates per-project state that was previously split between
+# specorigin/config.yaml (pinning) and specorigin/configs/project.yaml
+# (identity + path layout). It does NOT cover framework-wide defaults — those
+# live in specorigin/configs/specorigin.yaml under their own schema.
+#
+# Tech-pinning modes (mutually exclusive — see allOf at the bottom):
+#   (a) curated umbrella tech profile via `profiles.tech`, OR
+#   (b) project-description block (`project_description`) whose aspects the
+#       resolver maps to fragments at planning time.
+#
+# An industry profile (`profiles.industry`) is independent of either choice.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:ProjectConfig:1"
+title: ProjectConfig
+description: >
+  Per-project SpecOrigin configuration. Lives at specorigin/configs/project.yaml.
+  Carries project identity, active profile pinning (umbrella tech profile OR
+  project-description aspects), default fixture, and project-data path layout.
+  The planner reads this file on every run and injects parameters.industry_profile_path
+  / parameters.tech_profile_path into the actions it emits.
+type: object
+required: [version]
+additionalProperties: false
+
+properties:
+  version:
+    type: string
+    enum: ["1"]
+    description: Schema version. Bumps on breaking changes only.
+
+  project:
+    type: object
+    additionalProperties: false
+    description: >
+      Project identity. Distinct from `project_description` below — that one is
+      the dynamic-composition input for tech-profile resolution.
+    properties:
+      name:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: Kebab-case identifier for the project.
+      description:
+        type: string
+        minLength: 3
+      working_name:
+        type: boolean
+        description: >
+          True when the `name` is a placeholder pending finalization.
+
+  profiles:
+    type: object
+    additionalProperties: false
+    properties:
+      industry:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Industry profile name (e.g. small-business-saas, medical-software-de). Resolves to
+          specorigin/profiles/industry/<name>/profile.yaml. Optional — projects with no
+          specific industry context may omit it (planner emits a clarification).
+      tech:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Curated umbrella tech profile name (e.g. web-spa-node-ts). Resolves to
+          specorigin/profiles/tech/<name>/profile.yaml. Mutually exclusive with
+          `project_description` below — pin one or the other.
+      delivery:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Delivery profile name (e.g. classical, agile, hybrid, or a custom
+          profile composing the baselines). Resolves to
+          specorigin/profiles/delivery/<name>/profile.yaml. The resolver
+          derives `delivery_style` from the pinned profile's required
+          `delivery_style` field, so style-aware planners and skills consume
+          a single value — this is the only supported pinning form (the
+          earlier top-level `delivery_style` string shortcut was retired
+          per the 2026-05-11 author decisions).
+      audience:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        description: >
+          Audience profile name (e.g. solo, small-team, mid-team, or a custom
+          profile composing the baselines). Resolves to
+          specorigin/profiles/audience/<name>/profile.yaml. Optional — defaults
+          to small-team when unpinned (the most common audience for projects this
+          framework targets). The resolver derives `team_size` from the pinned
+          profile's required `team_size` field, so audience-aware planners and
+          skills can adapt artifact verbosity, role coverage, governance formality,
+          and integration defaults. Per ADR-004 §Four-orthogonal-axes.
+
+  project_description:
+    type: object
+    additionalProperties: false
+    description: >
+      Project-description block for dynamic tech-profile composition. Each declared aspect
+      is resolved to a fragment by the resolver registry in load-profile.ts. Mutually
+      exclusive with `profiles.tech` above.
+    properties:
+      frontend:
+        type: string
+        enum: [spa, server-rendered, mobile-native, embedded, none]
+      backend_language:
+        type: string
+        enum: [typescript, java, kotlin, dotnet, python, go, rust, c]
+      backend_framework:
+        type: string
+        description: >
+          Language-dependent. Common values: spring-boot/quarkus (jvm); aspnet/minimal-apis
+          (dotnet); fastapi/django/flask (python); fastify/nest (typescript). The resolver
+          rejects invalid combinations (e.g. backend_language=python with backend_framework=spring-boot).
+      iam:
+        type: string
+        enum: [keycloak, okta, auth0, entra-id, cognito, none]
+      database:
+        type: string
+        enum: [postgres, mysql, mssql, oracle, mongodb, dynamodb, none]
+      deployment:
+        type: array
+        items:
+          type: string
+          enum: [cloud, on-prem]
+        minItems: 1
+        uniqueItems: true
+        description: >
+          One or both. The resolver includes the corresponding deploy-cloud / deploy-onprem
+          fragment for each value declared.
+
+  fixture:
+    type: string
+    description: >
+      Fixture name used by measurement/baseline/run.ts to locate ground truth at
+      tests/fixtures/expected/<scope>/<fixture>/...
+
+  data_root:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*$"
+    description: >
+      Directory name (relative to repo root) under which all project-author content lives.
+      Default: "spor".
+
+  data_subdirs:
+    type: object
+    additionalProperties: false
+    description: >
+      Override the default subdirectory names under data_root. All keys optional — omitted
+      values fall back to the default name.
+    properties:
+      sources: { type: string }
+      artifacts: { type: string }
+      runs: { type: string }
+      archive: { type: string }
+      audit: { type: string }
+
+  conventions:
+    type: object
+    additionalProperties: false
+    properties:
+      run_id_format:
+        type: string
+        description: Template for run-ids; tokens YYYYMMDD, HHMMSS, {slug}.
+      scope_subdir_inside_run:
+        type: boolean
+        description: >
+          When true, run output lives at <data_root>/<runs>/<run-id>/<scope>/...; when
+          false, at <data_root>/<runs>/<run-id>/<skill-id>/... (no scope intermediate).
+
+  integrations:
+    type: object
+    additionalProperties: false
+    description: >
+      External-system integration configuration consumed by integration.planner.
+      Each enabled target's operational metadata (which repo, which Jira
+      project, which Confluence space) lives here. Auth is handled by the
+      target's standard transport (gh CLI for GitHub; Atlassian Remote MCP
+      Server for Jira + Confluence) — no secrets in this file. Targets absent
+      from this block are excluded from integration.planner dispatch.
+    properties:
+      github:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          repository:
+            type: string
+            pattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            description: GitHub repository as "owner/repo".
+      jira:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          base_url:
+            type: string
+            format: uri
+            description: For manifest URL construction (e.g. https://your-org.atlassian.net).
+          project_key:
+            type: string
+            pattern: "^[A-Z][A-Z0-9_]+$"
+          source_id_field:
+            type: string
+            pattern: "^customfield_[0-9]+$"
+            description: >
+              Jira custom-field id holding the SpecOrigin source id used for
+              keyed-by-source-id idempotency. One-time project setup per
+              integration/jira/client/README.md.
+      confluence:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          base_url:
+            type: string
+            format: uri
+            description: For manifest URL construction (e.g. https://your-org.atlassian.net/wiki).
+          default_space:
+            type: string
+            pattern: "^[A-Z0-9]+$"
+            description: Default Confluence space key for the publish skill.
+          mermaid_macro:
+            type: boolean
+            description: >
+              True when the operator has the Mermaid plugin installed on this
+              Confluence instance. Controls how the publish skill renders
+              Mermaid blocks (plugin macro / kroki / .mmd attachment fallback).
+      linear:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          team_key:
+            type: string
+      figma:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        properties:
+          enabled: { type: boolean }
+          file_key:
+            type: string
+
+# Mutual exclusion: tech axis — profiles.tech XOR project_description (not both).
+# Delivery axis: pin profiles.delivery (always — no string shortcut).
+allOf:
+  - if:
+      required: [project_description]
+    then:
+      not:
+        required: [profiles]
+        properties:
+          profiles:
+            required: [tech]

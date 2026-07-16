@@ -3,7 +3,7 @@
 Code in this directory exists **solely for empirical validation of SpecOrigin's architecture** against a control. Per the [execution plan](../docs/decisions/ADR-001-specorigin-architecture.md) and [MEASUREMENT.md](../docs/design/MEASUREMENT.md), the contents here are:
 
 - **Authored alongside Phase 1–5 deliverables** to provide token-cost controls.
-- **Not part of SpecOrigin's runtime architecture** — the meta-orchestrator, planners, and skills under [`.specorigin/`](../.specorigin/) are the real product.
+- **Not part of SpecOrigin's runtime architecture** — the meta-orchestrator, planners, and skills under [`specorigin/`](../specorigin/) are the real product.
 - **Discarded after Phase 5** validates (or rejects) the architecture. After Phase 5, this directory is removed from the repository.
 
 ## Two measurement paths
@@ -43,7 +43,7 @@ Per [MEASUREMENT.md](../docs/design/MEASUREMENT.md), Phase 1's gate predicate re
 
 Two reasons:
 
-1. **Code quality discipline.** Measurement code is throwaway. Mixing it with `.specorigin/` (which is the binding canonical source) would invite half-finished cleanup work to drift back into the framework. A dedicated directory makes the lifetime of every file explicit.
+1. **Code quality discipline.** Measurement code is throwaway. Mixing it with `specorigin/` (which is the binding canonical source) would invite half-finished cleanup work to drift back into the framework. A dedicated directory makes the lifetime of every file explicit.
 2. **Clean-room separation hygiene.** Per ADR-001 §Clean-Room-Scope, all SpecOrigin material is authored fresh. Measurement code is also clean-room — but it imitates pre-SpecOrigin patterns (state-machine pipelines) for control purposes. Keeping it physically separated avoids any risk of pre-SpecOrigin patterns leaking into the framework.
 
 ## Lifecycle

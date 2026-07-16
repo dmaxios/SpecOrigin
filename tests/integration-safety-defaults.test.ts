@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Pin the integration-layer safety defaults declared in
- * `.specorigin/meta/meta-orchestrator.md` §Integration-layer dispatch.
+ * `specorigin/meta/meta-orchestrator.md` §Integration-layer dispatch.
  *
  * The meta-orchestrator names five defaults the integration layer must
  * enforce on every push:
@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const ORCHESTRATOR_PATH = resolve(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md");
+const ORCHESTRATOR_PATH = resolve(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md");
 const failures: string[] = [];
 
 function fail(msg: string): void {
@@ -163,7 +163,7 @@ assertTrue(
 // ----------------------------------------------------------------------
 // Pin the chain-budget enforcement paragraph. Companion doctrine: per-PLAN
 // caps on distinct targets + total actions to bound operator approval load.
-// Sourced from .specorigin/configs/specorigin.yaml integration.* keys.
+// Sourced from specorigin/configs/specorigin.yaml integration.* keys.
 // ----------------------------------------------------------------------
 
 const chainBudgetMarker = body.indexOf("**Chain-budget enforcement.**");
@@ -186,7 +186,7 @@ if (chainBudgetMarker !== -1) {
 }
 
 // Cross-verify the corresponding keys exist in specorigin.yaml.
-const SPECORIGIN_YAML_PATH = resolve(REPO_ROOT, ".specorigin", "configs", "specorigin.yaml");
+const SPECORIGIN_YAML_PATH = resolve(REPO_ROOT, "specorigin", "configs", "specorigin.yaml");
 const yamlBody = readFileSync(SPECORIGIN_YAML_PATH, "utf-8");
 assertTrue(
   /integration:\s*\n\s*max_targets_per_round:\s*\d+/m.test(yamlBody),
@@ -361,7 +361,7 @@ assertTrue(
 );
 
 // project.yaml must allocate the audit subdir.
-const projectYamlPath = resolve(REPO_ROOT, ".specorigin", "configs", "project.yaml");
+const projectYamlPath = resolve(REPO_ROOT, "specorigin", "configs", "project.yaml");
 const projectYaml = readFileSync(projectYamlPath, "utf-8");
 assertTrue(
   /data_subdirs:[\s\S]*\baudit:\s*audit\b/m.test(projectYaml),
@@ -369,7 +369,7 @@ assertTrue(
 );
 
 // The hash-chain schema must exist with prev_entry_hash + approval fields.
-const ledgerSchemaPath = resolve(REPO_ROOT, ".specorigin", "schemas", "IntegrationLedgerEntry.schema.yaml");
+const ledgerSchemaPath = resolve(REPO_ROOT, "specorigin", "schemas", "IntegrationLedgerEntry.schema.yaml");
 const ledgerSchemaBody = readFileSync(ledgerSchemaPath, "utf-8");
 assertTrue(
   ledgerSchemaBody.includes("prev_entry_hash"),
@@ -381,7 +381,7 @@ assertTrue(
 );
 
 // Writer script must exist and validate before append.
-const writerPath = resolve(REPO_ROOT, ".specorigin", "scripts", "append-integration-ledger.ts");
+const writerPath = resolve(REPO_ROOT, "specorigin", "scripts", "append-integration-ledger.ts");
 const writerBody = readFileSync(writerPath, "utf-8");
 assertTrue(
   writerBody.includes("O_APPEND") || writerBody.includes('openSync(ledgerPath, "a")'),

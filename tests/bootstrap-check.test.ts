@@ -8,7 +8,7 @@
  * silently between CI runs.
  *
  * This test verifies:
- *   1. `.specorigin/bootstrap.lock.json` exists, is schema-shaped, and is
+ *   1. `specorigin/bootstrap.lock.json` exists, is schema-shaped, and is
  *      consistent with the live working tree (i.e. CI runs `verify` and it
  *      passes — but this test asserts that fact independently so a missing
  *      CI wiring doesn't go unnoticed).
@@ -24,8 +24,8 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const LOCK_PATH = join(REPO_ROOT, ".specorigin", "bootstrap.lock.json");
-const SCRIPT_PATH = join(REPO_ROOT, ".specorigin", "scripts", "bootstrap-check.ts");
+const LOCK_PATH = join(REPO_ROOT, "specorigin", "bootstrap.lock.json");
+const SCRIPT_PATH = join(REPO_ROOT, "specorigin", "scripts", "bootstrap-check.ts");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -52,9 +52,9 @@ interface BootstrapLock {
 let lock: BootstrapLock;
 try {
   lock = JSON.parse(readFileSync(LOCK_PATH, "utf-8"));
-  ok(".specorigin/bootstrap.lock.json present");
+  ok("specorigin/bootstrap.lock.json present");
 } catch (err) {
-  fail(`.specorigin/bootstrap.lock.json missing or unreadable: ${(err as Error).message}`);
+  fail(`specorigin/bootstrap.lock.json missing or unreadable: ${(err as Error).message}`);
   process.exit(1);
 }
 
@@ -87,7 +87,7 @@ try {
 // 3. Meta-orchestrator step 1 cites bootstrap-check + refusal doctrine.
 // ----------------------------------------------------------------------
 
-const meta = readFileSync(join(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md"), "utf-8");
+const meta = readFileSync(join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md"), "utf-8");
 for (const token of [
   "bootstrap-check.ts verify",
   "bootstrap.lock.json",

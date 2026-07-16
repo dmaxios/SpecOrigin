@@ -39,7 +39,7 @@ Pick the closest matching section from the §iSAQB CPSA-F section reference tabl
 
 ## For auditors — provenance chain
 
-The per-skill mapping table below records each arch/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+The per-skill mapping table below records each arch/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and provenance rationale further down document the bodies the framework draws on and the discipline that keeps the customization auditable.
 
 ### Per-skill mapping
 
@@ -75,6 +75,6 @@ The per-skill mapping table below records each arch/ skill's primary methodology
 - **Domain-Driven Design** (Evans) — strategic patterns (bounded contexts, ubiquitous language) and tactical patterns (entities, value objects, aggregates).
 - **CAP theorem** (Brewer) and **PACELC** (Abadi) — consistency/availability tradeoff frames for distributed data architecture.
 
-### Clean-room rationale
+### Provenance and authorship
 
 The arch/ scope citations were already well-grounded in the original authoring round (IEEE 42010, ISO/IEC 25010, Nygard ADRs, *Building Evolutionary Architectures*, etc.). The 2026-05-10 catalog round added **iSAQB CPSA-F** as the unifying primary reference — for consistency with the IREB CPRE-FL pattern in re/, and to give the scope a single EU-origin Foundation-Level syllabus that authors and reviewers can anchor on. The pre-existing citations were preserved as supplementary references, since they often go deeper than CPSA-F's foundation-level coverage (e.g., specific patterns from *Release It* or specific format specs like OpenAPI).

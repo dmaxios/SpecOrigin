@@ -50,6 +50,8 @@ Procedure:
    - `mitigation_actions[]` — concrete actions per mitigation strategy.
    - `owner` — `STK-<NNNN>` from `pm/stakeholder-map`. Every risk must have one owner.
    - `trigger_signals[]` — observable indicators that the risk is materializing (informs `pm/status-report`).
+   - `affected_surface[]` — artifact-path globs and/or lifecycle phase names (`re | arch | dev | qa | deployment`) this risk threatens. **Required for `high`/`critical` risks.** This is the field that turns the register from an inert document into a flow-governance input (ADR-008 §1b): `pm/gate-policy` maps it to a `risk_threshold_rules[].applies_to` so an open risk tightens the gate on exactly the artifacts/phases it endangers. A `high`/`critical` risk with no affected surface cannot govern a gate — flag it (see Error Handling).
+   - `gate_effect` (optional) — recommended gate-tightening while the risk is open: `raise-hitl | require-approval | escalate-arbiter`. When unset, `pm/gate-policy` derives a default from `priority` (`critical` → `require-approval`, `high` → `raise-hitl`).
 3. **Risk-appetite check.** Ensure mitigation strategies are consistent with declared risk appetite:
    - `low` appetite → no `accept` on `high` / `critical` risks; flagged for review.
    - `medium` appetite → `accept` allowed on `medium` risks with rationale.
@@ -64,7 +66,7 @@ Procedure:
 | Risk register    | `spor/runs/<run-id>/pm/risk-register/register.json`               |
 | Summary          | `spor/runs/<run-id>/pm/risk-register/summary.md`                  |
 
-`register.json` shape: `{ run_id, generated_at, risk_appetite, risks: [Risk...] }`.
+`register.json` shape: `{ run_id, generated_at, risk_appetite, risks: [Risk...] }`. Each `Risk` carries `{ id, category, description, likelihood, impact, priority, mitigation_strategy, mitigation_actions, owner, trigger_signals, affected_surface, gate_effect? }` — `affected_surface` + `gate_effect` are the gate-coupling fields consumed by `pm/gate-policy`.
 
 The JSON is canonical. The 5×5 heatmap visualization is produced by the bridge skill [`pm/render-risk-heatmap`](../render-risk-heatmap/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
@@ -73,11 +75,13 @@ The JSON is canonical. The 5×5 heatmap visualization is produced by the bridge 
 - **Charter missing** — fail.
 - **Risk without owner** — fail.
 - **Critical-priority risk with strategy `accept` on low appetite** — fail with the risk + rationale required for amendment.
+- **`high`/`critical` risk without `affected_surface`** — emit but flag in `summary.md`: the risk cannot tighten any gate until it declares the surface it threatens. `pm/governance-check` re-surfaces this as `GP-RISK-GATE-COVERAGE` (warn).
 - **Multiple risks with identical descriptions** — emit but flag for consolidation.
 
 ## Definition of Done
 
 1. Every category has at least one risk identified (or an explicit "no risks identified" rationale).
 2. Every risk has likelihood + impact + priority + strategy + actions + owner.
-3. Risk-appetite consistency check has run.
-4. `summary.md` is ≤ 200 words; top 5 risks + appetite + category counts.
+3. Every `high`/`critical` risk declares an `affected_surface` (or is flagged in `summary.md` as gate-uncoupled).
+4. Risk-appetite consistency check has run.
+5. `summary.md` is ≤ 200 words; top 5 risks + appetite + category counts.

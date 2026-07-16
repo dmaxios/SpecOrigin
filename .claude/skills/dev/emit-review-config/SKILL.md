@@ -33,7 +33,7 @@ Position: after `dev/scaffold-project` + `dev/code-review-policy` + `pm/stakehol
    - Per component in `components.json`, find its `responsible` party in `raci.json`, map to the team handle.
    - `*` line at bottom for default fallback (architecture lead or repo owner).
 2. **PR template** — emit `.github/PULL_REQUEST_TEMPLATE.md` (or `merge_request_templates/Default.md` for GitLab) with sections matching policy: summary, linked-issue, test-plan, checklist (per policy items), rollback-plan.
-3. **Branch protection** — emit `.specorigin/exports/branch-protection.yaml` declaring rules per protected branch (default `main`):
+3. **Branch protection** — emit `specorigin/exports/branch-protection.yaml` declaring rules per protected branch (default `main`):
    - `required_status_checks.contexts[]` from `policy.required_checks[]`
    - `required_pull_request_reviews.required_approving_review_count` from `policy.reviewer_count`
    - `enforce_admins`, `restrictions`, `required_linear_history` per policy
@@ -51,7 +51,7 @@ Position: after `dev/scaffold-project` + `dev/code-review-policy` + `pm/stakehol
 | Summary            | `spor/runs/<run-id>/dev/emit-review-config/summary.md`            |
 | CODEOWNERS         | `<scaffold-project>/.github/CODEOWNERS` (or platform equiv)       |
 | PR template        | `<scaffold-project>/.github/PULL_REQUEST_TEMPLATE.md`             |
-| Branch protection  | `<scaffold-project>/.specorigin/exports/branch-protection.yaml`   |
+| Branch protection  | `<scaffold-project>/specorigin/exports/branch-protection.yaml`   |
 | Labels             | `<scaffold-project>/.github/labels.yml`                           |
 | Commit template    | `<scaffold-project>/.gitmessage` (when policy declares one)       |
 

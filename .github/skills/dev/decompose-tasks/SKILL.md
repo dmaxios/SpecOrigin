@@ -17,7 +17,7 @@ Do **not** use this skill to author code or detailed test cases. Tasks are *impe
 - `parameters.component_set_path` — `ComponentSet` (for cross-reference of component responsibilities).
 - `parameters.interfaces_path` — `InterfaceContracts` (tasks often map 1:1 with contracts).
 - `parameters.target_granularity` (optional) — `coarse | fine`. Default `fine` (≤ 1-day tasks). `coarse` produces ≤ 3-day tasks for early-stage planning.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 

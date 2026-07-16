@@ -2,8 +2,8 @@
 /**
  * Shared-block integrity test.
  *
- * The framework factors recurring SKILL.md prose into templates/_shared/*.md
- * blocks expanded at build time by .specorigin/scripts/build.ts via
+ * The framework factors recurring SKILL.md prose into specorigin/templates/_shared/*.md
+ * blocks expanded at build time by specorigin/scripts/build.ts via
  * `<!-- include: _shared/<name>.md -->` directives. From a security view this
  * is the single-source-of-truth for cross-skill policy (e.g. "no writes
  * outside spor/runs/<run-id>/"). The threats this test pins:
@@ -24,8 +24,8 @@ import { fileURLToPath } from "node:url";
 import { glob } from "glob";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const SKILLS_DIR = join(REPO_ROOT, ".specorigin", "skills");
-const SHARED_DIR = join(REPO_ROOT, "templates", "_shared");
+const SKILLS_DIR = join(REPO_ROOT, "specorigin", "skills");
+const SHARED_DIR = join(REPO_ROOT, "specorigin", "templates", "_shared");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -39,19 +39,19 @@ function ok(msg: string): void {
 process.stderr.write("\nshared-block integrity\n");
 
 // ----------------------------------------------------------------------
-// 1. templates/_shared/ exists and contains at least one .md block.
+// 1. specorigin/templates/_shared/ exists and contains at least one .md block.
 // ----------------------------------------------------------------------
 
 if (!existsSync(SHARED_DIR)) {
-  fail("templates/_shared/ directory missing — include-expansion infrastructure broken");
+  fail("specorigin/templates/_shared/ directory missing — include-expansion infrastructure broken");
   process.exit(1);
 }
 
 const sharedFiles = await glob("*.md", { cwd: SHARED_DIR });
 if (sharedFiles.length === 0) {
-  fail("templates/_shared/ contains no .md blocks");
+  fail("specorigin/templates/_shared/ contains no .md blocks");
 } else {
-  ok(`templates/_shared/ contains ${sharedFiles.length} block(s): ${sharedFiles.sort().join(", ")}`);
+  ok(`specorigin/templates/_shared/ contains ${sharedFiles.length} block(s): ${sharedFiles.sort().join(", ")}`);
 }
 
 // ----------------------------------------------------------------------
@@ -169,7 +169,7 @@ if (missing.length === 0) {
 //    BOTH being in place.
 // ----------------------------------------------------------------------
 
-const LOCK_PATH = join(REPO_ROOT, ".specorigin", "bootstrap.lock.json");
+const LOCK_PATH = join(REPO_ROOT, "specorigin", "bootstrap.lock.json");
 if (existsSync(LOCK_PATH)) {
   interface LockEntry { path: string; scope: string }
   const lock = JSON.parse(readFileSync(LOCK_PATH, "utf-8")) as { entries: LockEntry[] };
@@ -178,9 +178,9 @@ if (existsSync(LOCK_PATH)) {
   );
   let allLocked = true;
   for (const rel of sharedFiles) {
-    const expected = join("templates", "_shared", rel);
+    const expected = join("specorigin", "templates", "_shared", rel);
     if (!lockedSharedPaths.has(expected)) {
-      fail(`shared block templates/_shared/${rel} is not hashed in bootstrap.lock.json — tamper detection gap`);
+      fail(`shared block specorigin/templates/_shared/${rel} is not hashed in bootstrap.lock.json — tamper detection gap`);
       allLocked = false;
     }
   }
@@ -193,8 +193,8 @@ if (existsSync(LOCK_PATH)) {
 
 // ----------------------------------------------------------------------
 // 4. Smoke: at least one well-known recurring block is factored. The
-//    framework's clean-room v1 surface should have ≥1 such block; finding
-//    zero would indicate regression of the factoring effort.
+//    framework's v1 surface should have ≥1 such block; finding zero
+//    would indicate regression of the factoring effort.
 // ----------------------------------------------------------------------
 
 const REQUIRED_BLOCKS = ["path-discipline.md"];

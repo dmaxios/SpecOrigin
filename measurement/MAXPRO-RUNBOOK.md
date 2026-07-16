@@ -62,12 +62,12 @@ Run this in a **fresh Claude Code session** (new chat, not a continuation):
 > do not call any tool with subagent_type or Task). Do NOT use any SpecOrigin
 > meta-orchestrator, planners, or PLAN & APPROVE workflow.
 >
-> Walk the 49 skills under .specorigin/skills/ in this exact order, one at a time,
+> Walk the 49 skills under specorigin/skills/ in this exact order, one at a time,
 > applying each skill to the appropriate inputs from spor/sources/re/demo-fixture/
 > and from the artifacts produced by upstream steps.
 >
 > For each skill:
->   1. Read .specorigin/skills/<scope>/<skill>/SKILL.md
+>   1. Read specorigin/skills/<scope>/<skill>/SKILL.md
 >   2. Follow its "Skill Execution" section verbatim
 >   3. Emit ONLY the files listed in the skill's "Outputs" section — no extras.
 >      Specifically: do NOT generate summary.md, do NOT add provenance.json or
@@ -109,13 +109,13 @@ In a **separate fresh Claude Code session**, paste the seed instruction:
 > must happen as your own assistant turns so per-turn token usage is recorded in
 > this session's transcript.
 >
-> Operate AS the meta-orchestrator defined at .specorigin/meta/meta-orchestrator.md:
+> Operate AS the meta-orchestrator defined at specorigin/meta/meta-orchestrator.md:
 > read that file first, then follow its protocol. Specifically:
->   1. Resolve project profiles (.specorigin/scripts/resolve-project-profiles.ts
+>   1. Resolve project profiles (specorigin/scripts/resolve-project-profiles.ts
 >      output for this fixture; load spor/runs/specorigin-iter-<N>/_context/ if it
 >      already exists, otherwise resolve).
 >   2. For each scope in [re, arch, sec, dev, qa, ux, pm]:
->      - Read the scope planner at .specorigin/planners/<scope>.planner.md and
+>      - Read the scope planner at specorigin/planners/<scope>.planner.md and
 >        invoke it inline (as your own turn, not via Agent): produce a
 >        PlannerOutput per the schema.
 >      - Execute the planner's actions in order, dispatching each skill inline

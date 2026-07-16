@@ -18,8 +18,8 @@ Where `target` ∈ `schemas | sources | artifacts | runs | all` (default: `all`)
 
 ## Procedure
 
-1. **`schemas`** — JSON Schema 2020-12 sanity-check on every file under `.specorigin/schemas/`. Verifies cross-file `$ref` resolution.
-2. **`sources`** — for each canonical source under `.specorigin/`:
+1. **`schemas`** — JSON Schema 2020-12 sanity-check on every file under `specorigin/schemas/`. Verifies cross-file `$ref` resolution.
+2. **`sources`** — for each canonical source under `specorigin/`:
    - Frontmatter required fields present (`name`, `description`).
    - Tool verbs in `tools:` resolve to the build-step vocabulary table.
    - Prompt-size caps honoured (`meta-orchestrator.md` ≤ hard cap; `<scope>.planner.md` ≤ target).
@@ -38,5 +38,5 @@ Where `target` ∈ `schemas | sources | artifacts | runs | all` (default: `all`)
 
 ## Notes
 
-- This command runs as a **script-first** validator: schema validation, frontmatter checks, and file-shape checks are deterministic and live in scripts under `.specorigin/scripts/`. No LLM round-trips.
+- This command runs as a **script-first** validator: schema validation, frontmatter checks, and file-shape checks are deterministic and live in scripts under `specorigin/scripts/`. No LLM round-trips.
 - CI invokes this command with `--strict --target all` as a gate on every change.

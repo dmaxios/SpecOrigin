@@ -26,9 +26,9 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const SCRIPT = join(REPO_ROOT, ".specorigin", "scripts", "audit-read-set.ts");
-const SKILL_SCHEMA = join(REPO_ROOT, ".specorigin", "schemas", "SkillFrontmatter.schema.yaml");
-const META = join(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md");
+const SCRIPT = join(REPO_ROOT, "specorigin", "scripts", "audit-read-set.ts");
+const SKILL_SCHEMA = join(REPO_ROOT, "specorigin", "schemas", "SkillFrontmatter.schema.yaml");
+const META = join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -146,7 +146,7 @@ try {
   // Test that consumes_extra paths are honored.
   // We can't add consumes_extra to a real skill without editing the corpus,
   // so we synthesize a tiny fixture skill in tmp + point the script at it
-  // via... actually the script always reads from REPO_ROOT/.specorigin/skills.
+  // via... actually the script always reads from REPO_ROOT/specorigin/skills.
   // To test consumes_extra without adding it to a real skill, the simplest
   // verification is the schema declaration assertion above + the end-to-end
   // tests on consumes:[]. Future migrations exercising consumes_extra will

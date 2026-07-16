@@ -1,0 +1,53 @@
+# SpecOrigin runtime container — GitHub Copilot CLI variant.
+# Modes: interactive Copilot CLI shell, one-shot prompts, headless measurement runs.
+#
+# Build:  ./containers/specorigin --runtime copilot build
+# Run:    ./containers/specorigin --runtime copilot shell
+#
+# GitHub Copilot CLI requires Node v22+ (per official docs as of Feb 2026
+# GA), which is why this Containerfile uses node:22-bookworm-slim rather
+# than the node:20 base used by the Claude variant.
+
+FROM node:22-bookworm-slim
+
+# git: read-only repo ops invoked by skills + Copilot CLI session tooling.
+# ripgrep: search backbone for skills that scan the workspace.
+# jq: JSON wrangling in shell glue.
+# ca-certificates + curl: HTTPS for npm + future tool installs.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git \
+        ripgrep \
+        jq \
+        ca-certificates \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# @github/copilot is the standalone Copilot CLI (GA Feb 2026; npm-distributed).
+# tsx runs the project's TypeScript helpers (specorigin/scripts/*.ts and
+# measurement/baseline/run.ts) without an explicit build step — same role
+# as in the Claude variant.
+RUN npm install -g \
+        @github/copilot@latest \
+        tsx@latest \
+    && npm cache clean --force
+
+# Non-root in-container user. Bind-mount UID translation is handled by the
+# Podman machine VM (virtiofs on macOS) rather than by matching a specific UID,
+# so we let useradd pick whatever UID is free. (The node:22 base image already
+# claims UID 1000 for its `node` user.)
+RUN useradd --create-home --shell /bin/bash specorigin
+
+COPY entrypoint.sh /usr/local/bin/specorigin-entrypoint
+RUN chmod +x /usr/local/bin/specorigin-entrypoint
+
+USER specorigin
+WORKDIR /work
+
+# Pre-create mount points so named-volume mounts inherit specorigin ownership.
+# Copilot CLI stores auth tokens at ~/.copilot/settings.json (vs Claude Code's
+# ~/.claude/), so the named volume must mount to /home/specorigin/.copilot.
+RUN mkdir -p /home/specorigin/.copilot /home/specorigin/.cache
+
+ENTRYPOINT ["/usr/local/bin/specorigin-entrypoint"]
+CMD ["shell"]

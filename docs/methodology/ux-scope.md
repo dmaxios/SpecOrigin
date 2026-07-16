@@ -38,7 +38,7 @@ Pick the closest matching section from the §CPUX-F structure table above (or §
 
 ## For auditors — provenance chain
 
-The per-skill mapping table below records each ux/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+The per-skill mapping table below records each ux/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and provenance rationale further down document the bodies the framework draws on and the discipline that keeps the customization auditable.
 
 ### Per-skill mapping
 
@@ -78,7 +78,7 @@ The per-skill mapping table below records each ux/ skill's primary methodology c
 - **Sharon Bowman, *Right Research, Right Method*** — research-method-selection matrix.
 - **Nielsen Norman Group library** — open practice articles widely cross-referenced.
 
-### Clean-room rationale
+### Provenance and authorship
 
 Initially the ux/ scope was planned to use an aggregate-citation approach (ISO 9241-210 + WCAG + Nielsen heuristics) because no EU-origin Foundation-Level syllabus had been identified. UXQB CPUX-F was surfaced during the catalog round and recognized as the natural primary — same EU-origin Foundation-Level pattern as IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, and IPMA ICB 4.0. The pre-existing references (Nielsen, Norman, Cooper, WCAG, Krug, etc.) moved to supplementary in this catalog.
 

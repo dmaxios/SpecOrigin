@@ -105,7 +105,7 @@ The per-skill mapping table below records each sec/ skill's primary references. 
 - **arch/integration-design** + **arch/interface-contract** cross with sec-scope at trust boundaries.
 - **re/quality-scorer** v1.1 includes a `feasibility` dimension that crosses with sec-scope when the tech profile constrains security choices.
 
-### Clean-room rationale
+### Provenance and authorship
 
 The sec/ scope's references were already grounded in canonical public-domain sources (OWASP, NIST, STRIDE, regulatory texts) before the catalog round. The 2026-05-10 round consolidated the per-skill citation lists into this catalog and updated the SKILL.md files to the thin-inline + cross-link pattern, with no behavioral changes.
 

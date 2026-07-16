@@ -3,9 +3,9 @@
 - **Date:** 2026-05-13
 - **Author posture:** expert in AI architecture and cybersecurity (external assessment perspective)
 - **Scope:** the framework itself (meta-orchestrator + planners + skills + integration layer), not user-authored artifacts.
-- **Threat model assumed:** a contributor with `.specorigin/` write access, a misconfigured operator running an integration push, a hostile input file in `spor/sources/`, and a curious AI runtime that does what the prompt says rather than what the doctrine intends.
+- **Threat model assumed:** a contributor with `specorigin/` write access, a misconfigured operator running an integration push, a hostile input file in `spor/sources/`, and a curious AI runtime that does what the prompt says rather than what the doctrine intends.
 - **Prior assessments (functional/architectural, not security-led):** [v1 2026-05-11](2026-05-11-status-and-improvement-assessment.md), [v2 2026-05-12](2026-05-12-status-and-improvement-assessment-v2.md), [action plan 2026-05-12](2026-05-12-action-plan.md).
-- **Working tree at review:** `main`, last commit `2b01336`. Per v2 §1 / §7.1, CI had been red on an unquoted YAML colon in [`integration.planner.md:3`](../../.specorigin/planners/integration.planner.md#L3) at the time of the v2 assessment.
+- **Working tree at review:** `main`, last commit `2b01336`. Per v2 §1 / §7.1, CI had been red on an unquoted YAML colon in [`integration.planner.md:3`](../../specorigin/planners/integration.planner.md#L3) at the time of the v2 assessment.
 
 ---
 
@@ -23,7 +23,7 @@ Most mitigations below are mechanical, not architectural. The bones are right; t
 
 ## 1. Auditability of the farm — HIGH severity
 
-The framework produces a run summary at `spor/runs/<run-id>/summary.md` per [meta-orchestrator.md §Your loop step 5](../../.specorigin/meta/meta-orchestrator.md), and integration writes emit a `manifest.json` per [ADR-007](../decisions/ADR-007-integration-layer.md). That is the entire audit story today.
+The framework produces a run summary at `spor/runs/<run-id>/summary.md` per [meta-orchestrator.md §Your loop step 5](../../specorigin/meta/meta-orchestrator.md), and integration writes emit a `manifest.json` per [ADR-007](../decisions/ADR-007-integration-layer.md). That is the entire audit story today.
 
 **Gaps:**
 
@@ -33,28 +33,28 @@ The framework produces a run summary at `spor/runs/<run-id>/summary.md` per [met
 - **PLAN & APPROVE is an implicit, in-conversation signal.** The user types "yes" and the runtime captures nothing structured. For integration writes this is too weak — there is no record of what the user actually approved vs. what the planner proposed.
   - *Mitigation:* require a structured approval record (`approved_plan_hash`, `approver`, `timestamp`, `dry_run_required`) written to disk **before** dispatch. Re-validate hash at dispatch time and refuse if the action list mutated.
 
-- **Consultation graph is invisible across runs.** [meta-orchestrator.md §Cross-scope planning](../../.specorigin/meta/meta-orchestrator.md) records `metadata.consulted_planners` per planner output, but there is no cross-run aggregation. You cannot ask "in the last 30 days, when did `sec/planner` timeout-default-to-warning?" That information evaporates per [`specorigin.yaml`'s `consultation.default_verdict_on_timeout: warning`](../../.specorigin/configs/specorigin.yaml).
+- **Consultation graph is invisible across runs.** [meta-orchestrator.md §Cross-scope planning](../../specorigin/meta/meta-orchestrator.md) records `metadata.consulted_planners` per planner output, but there is no cross-run aggregation. You cannot ask "in the last 30 days, when did `sec/planner` timeout-default-to-warning?" That information evaporates per [`specorigin.yaml`'s `consultation.default_verdict_on_timeout: warning`](../../specorigin/configs/specorigin.yaml).
 
 - **Subagent dispatch (Wave B) is an audit black hole.** ADR-006 makes the brief canonical; the subagent's iteration log is not part of the audit trail. If `dev/emit-api` runs a 12-iteration compile-fix loop, you have the brief and the final code — not the steps between. For security review of generated code, the middle steps are precisely what you want.
 
 - **Integration manifest is not WORM.** It lives in the local run dir; if the operator deletes the run dir post-push, the only record that those Jira tickets were framework-generated is gone.
   - *Mitigation:* an append-only `spor/audit/integration-ledger.jsonl` outside per-run dirs, with hash-chained entries.
 
-- **No telemetry on the planner envelope itself.** ADR-005 promises three-tier caching; without per-tier hit-rate logged to the run, the cache strategy is unfalsifiable. This is also the cost story (≥30% savings, per [`specorigin.yaml`'s `token_gates.phase_1_floor`](../../.specorigin/configs/specorigin.yaml)) — currently an unverifiable claim per v2 §1.
+- **No telemetry on the planner envelope itself.** ADR-005 promises three-tier caching; without per-tier hit-rate logged to the run, the cache strategy is unfalsifiable. This is also the cost story (≥30% savings, per [`specorigin.yaml`'s `token_gates.phase_1_floor`](../../specorigin/configs/specorigin.yaml)) — currently an unverifiable claim per v2 §1.
 
 ---
 
 ## 2. Mandatory bootstrap — HIGH severity (trust foundation)
 
-The framework assumes `.specorigin/` is well-formed at runtime, but trust is enforced only in CI.
+The framework assumes `specorigin/` is well-formed at runtime, but trust is enforced only in CI.
 
-- **Local edits bypass schema validation.** A contributor can edit any SKILL.md frontmatter — including `emits_external`, `idempotency`, `target_system` — and the meta-orchestrator will dispatch it. The v2 assessment notes CI was red for ≥2 days on an unquoted YAML colon in [`integration.planner.md:3`](../../.specorigin/planners/integration.planner.md#L3) — meaning the trust gate that anchors the bootstrap was itself untrusted for that window.
+- **Local edits bypass schema validation.** A contributor can edit any SKILL.md frontmatter — including `emits_external`, `idempotency`, `target_system` — and the meta-orchestrator will dispatch it. The v2 assessment notes CI was red for ≥2 days on an unquoted YAML colon in [`integration.planner.md:3`](../../specorigin/planners/integration.planner.md#L3) — meaning the trust gate that anchors the bootstrap was itself untrusted for that window.
 
 - **No `bootstrap-ok` manifest at project root.** There is no signed/hashed assertion that says "as of commit X, 120 SKILLs validated against `SkillFrontmatter.schema.yaml`, all schemas self-validated, build sync clean." Without it, the meta-orchestrator has to either trust whatever is on disk or re-validate at every run.
 
 - **Two correct ways to pin delivery.** Per the 2026-05-11 author decision, `profiles.delivery: hybrid` is the canonical form but the `delivery_style: <string>` shortcut branch is still in the schema. **Two paths to the same configuration is a classic injection-equivalence problem**: a reviewer reading one form can miss policy violations expressed in the other.
 
-- **Secrets are env-var-only with no scoping policy.** [meta-orchestrator.md §Integration-layer dispatch step 2](../../.specorigin/meta/meta-orchestrator.md) says "auth lives in env vars" — no rotation policy, no per-target scoping doctrine, no key-version pinning. A single overscoped GitHub PAT becomes the framework's de-facto super-admin.
+- **Secrets are env-var-only with no scoping policy.** [meta-orchestrator.md §Integration-layer dispatch step 2](../../specorigin/meta/meta-orchestrator.md) says "auth lives in env vars" — no rotation policy, no per-target scoping doctrine, no key-version pinning. A single overscoped GitHub PAT becomes the framework's de-facto super-admin.
 
 - **Drafts policy relies on `.gitignore`.** [`docs/decisions/drafts/`](../decisions/drafts/) contains proprietary lineage references (per the clean-room rules in [ADR-001](../decisions/ADR-001-specorigin-architecture.md) §Clean-Room-Scope). One careless `git add -A` and the clean-room IP boundary breaks.
   - *Mitigation:* pre-commit hook that rejects any staged path matching `docs/decisions/drafts/`. The `.gitignore` is opt-in; the hook is enforced.
@@ -67,22 +67,22 @@ The framework assumes `.specorigin/` is well-formed at runtime, but trust is enf
 
 Several silently-permissive fallbacks layered together create exploitable behavior:
 
-- **Consultation timeout defaults to `warning`** ([`specorigin.yaml`](../../.specorigin/configs/specorigin.yaml)). A slow `sec/planner` — whether by accident or by adversarial latency injection — converts a "STOP" into a "proceed with warning." **This is a security oracle.**
+- **Consultation timeout defaults to `warning`** ([`specorigin.yaml`](../../specorigin/configs/specorigin.yaml)). A slow `sec/planner` — whether by accident or by adversarial latency injection — converts a "STOP" into a "proceed with warning." **This is a security oracle.**
   - *Mitigation:* per-planner override. `sec/planner` consultation timeout should be `block`, not `warning`.
 
-- **Uniform retry policy** ([`specorigin.yaml`'s `retry.max_attempts: 2`, `backoff: [1, 4]`](../../.specorigin/configs/specorigin.yaml)) applies to deterministic spec skills *and* integration writes. Retry-on-ambiguous-failure for an integration push — "the API returned 502 after our write succeeded" — can double-create if the idempotency-key derivation is not perfectly stable.
+- **Uniform retry policy** ([`specorigin.yaml`'s `retry.max_attempts: 2`, `backoff: [1, 4]`](../../specorigin/configs/specorigin.yaml)) applies to deterministic spec skills *and* integration writes. Retry-on-ambiguous-failure for an integration push — "the API returned 502 after our write succeeded" — can double-create if the idempotency-key derivation is not perfectly stable.
   - *Mitigation:* retry policy per skill `layer`. Integration writes default to `max_attempts: 1` unless explicit `safe_retry: true`.
 
 - **No iteration cap on Wave B subagents.** ADR-006 §Negative explicitly names "runaway compile-fix loops" as a risk; no enforcement today (v2 §3 item 3). This is **cost-DoS-by-design** — a malformed brief can burn unbounded tokens.
 
-- **Partial-success is not a backward signal** ([meta-orchestrator.md §Integration-layer dispatch](../../.specorigin/meta/meta-orchestrator.md)). Reasonable for the happy idempotency case, dangerous when the idempotency key itself is wrong: re-runs create duplicates and the runtime treats it as "operator just re-runs."
+- **Partial-success is not a backward signal** ([meta-orchestrator.md §Integration-layer dispatch](../../specorigin/meta/meta-orchestrator.md)). Reasonable for the happy idempotency case, dangerous when the idempotency key itself is wrong: re-runs create duplicates and the runtime treats it as "operator just re-runs."
   - *Mitigation:* if `failed > 0 AND created > 0` on a dry-run-confirmed live push, force re-approval before retry.
 
-- **No circuit breaker on the meta itself.** If a planner returns invalid `PlannerOutput` 3× in a row, nothing halts dispatch — the doctrine in [meta-orchestrator.md §Your loop step 4](../../.specorigin/meta/meta-orchestrator.md) says "request a planner re-invocation," but enforcement is prompt-level, not harness-level. If the LLM improvises ("skip the bad action and continue"), there is no out-of-band stop.
+- **No circuit breaker on the meta itself.** If a planner returns invalid `PlannerOutput` 3× in a row, nothing halts dispatch — the doctrine in [meta-orchestrator.md §Your loop step 4](../../specorigin/meta/meta-orchestrator.md) says "request a planner re-invocation," but enforcement is prompt-level, not harness-level. If the LLM improvises ("skip the bad action and continue"), there is no out-of-band stop.
 
 - **Inline gate enforcement is a prompt assertion, not a runtime invariant.** The meta-orchestrator is asked to enforce gates inline; if it forgets one — and at 175 lines under load, occasionally it will — nothing in the runtime intercepts.
 
-**Mitigation:** move at least the five integration safety-defaults from prompt-doctrine ([meta-orchestrator.md §Integration-layer dispatch §Safety defaults](../../.specorigin/meta/meta-orchestrator.md)) into a `tests/integration/safety-defaults.test.ts` that the build step refuses to ship without (v2 §4.3 already names this as recommended).
+**Mitigation:** move at least the five integration safety-defaults from prompt-doctrine ([meta-orchestrator.md §Integration-layer dispatch §Safety defaults](../../specorigin/meta/meta-orchestrator.md)) into a `tests/integration/safety-defaults.test.ts` that the build step refuses to ship without (v2 §4.3 already names this as recommended).
 
 ---
 
@@ -93,7 +93,7 @@ Several silently-permissive fallbacks layered together create exploitable behavi
 - **`governance-check` + `clarification-handler` × 7 scopes = 14 near-duplicates** (v2 §6.4). From a security standpoint this is **14 backdoor surfaces for a governance bypass.** A malicious or careless edit to `sec/governance-check` that loosens a gate is harder to spot when it must be visually compared against six near-identical siblings.
   - *Mitigation:* collapse to `_shared/governance-check` parameterized by scope. One file, one diff target, one review surface.
 
-- **8 `dev/emit-*` skills** ([`.specorigin/skills/dev/`](../../.specorigin/skills/dev/)) create an implicit composition obligation on `dev/planner`. The planner has to know which emitters to fire and in what order; a missed ordering means a downstream brief consumes an artifact that does not exist yet. Today there is no static DAG validator (v2 §5.4 P2.4). A typo in a `consumes:` path is a runtime failure, not a CI failure.
+- **8 `dev/emit-*` skills** ([`specorigin/skills/dev/`](../../specorigin/skills/dev/)) create an implicit composition obligation on `dev/planner`. The planner has to know which emitters to fire and in what order; a missed ordering means a downstream brief consumes an artifact that does not exist yet. Today there is no static DAG validator (v2 §5.4 P2.4). A typo in a `consumes:` path is a runtime failure, not a CI failure.
 
 - **No granularity rubric in `SkillFrontmatter.schema.yaml`.** "What is the smallest correct skill?" is unanswerable from the schema.
   - *Mitigation:* require every skill to declare *exactly one* canonical output artifact and validate that no other skill claims it. This makes producer/consumer graph correctness a property of the manifest, not the planners.
@@ -131,7 +131,7 @@ The path-discipline + methodology-pointer + profile-sensitivity blocks copy-past
 
 | # | Action | Class | Effort |
 |---|---|---|---|
-| 1 | Per-planner consultation timeout override (`sec/planner` = `block`) at [`specorigin.yaml`](../../.specorigin/configs/specorigin.yaml) | Fallback | XS |
+| 1 | Per-planner consultation timeout override (`sec/planner` = `block`) at [`specorigin.yaml`](../../specorigin/configs/specorigin.yaml) | Fallback | XS |
 | 2 | Pre-commit hook rejecting `docs/decisions/drafts/` paths | Bootstrap | XS |
 | 3 | `tests/integration/safety-defaults.test.ts` enforcing the 5 doctrine items | Auditability | S |
 | 4 | `max_iterations` cap on Wave B subagent dispatch + brief-frontmatter field | Fallback | S |

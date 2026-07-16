@@ -28,8 +28,8 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const BUILD_SCRIPT = join(REPO_ROOT, ".specorigin", "scripts", "build.ts");
-const REAL_BUILD_YAML = join(REPO_ROOT, ".specorigin", "configs", "build.yaml");
+const BUILD_SCRIPT = join(REPO_ROOT, "specorigin", "scripts", "build.ts");
+const REAL_BUILD_YAML = join(REPO_ROOT, "specorigin", "configs", "build.yaml");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -71,9 +71,9 @@ for (const v of verbs) {
 
 const sandbox = mkdtempSync(join(tmpdir(), "vocab-property-"));
 try {
-  const sb = join(sandbox, ".specorigin");
+  const sb = join(sandbox, "specorigin");
   mkdirSync(join(sb, "configs"), { recursive: true });
-  mkdirSync(join(sb, "commands", "_shared"), { recursive: true });
+  mkdirSync(join(sb, "commands"), { recursive: true });
 
   // Copy the real build.yaml so the test exercises the canonical mapping.
   writeFileSync(join(sb, "configs", "build.yaml"), readFileSync(REAL_BUILD_YAML, "utf-8"));
@@ -90,7 +90,7 @@ try {
     "Synthetic probe — touches every canonical verb. The build step should translate this command's `tools:` frontmatter according to build.yaml.tool_vocabulary.",
     "",
   ].join("\n");
-  writeFileSync(join(sb, "commands", "_shared", "vocab-probe.md"), probeBody);
+  writeFileSync(join(sb, "commands", "vocab-probe.md"), probeBody);
 
   // Run the build.
   try {
@@ -214,7 +214,7 @@ try {
     `tools: [${verbs.join(", ")}]`,
     `tools: [${verbs.join(", ")}, definitely_not_a_real_verb]`,
   );
-  writeFileSync(join(sb, "commands", "_shared", "vocab-probe.md"), probeWithUnknown);
+  writeFileSync(join(sb, "commands", "vocab-probe.md"), probeWithUnknown);
   try {
     execSync(
       `npx tsx ${BUILD_SCRIPT} --source ${sb} --repo-root ${sandbox}`,

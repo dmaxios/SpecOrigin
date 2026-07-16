@@ -20,7 +20,7 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const SCRIPT_PATH = join(REPO_ROOT, ".specorigin", "scripts", "scan-sources.ts");
+const SCRIPT_PATH = join(REPO_ROOT, "specorigin", "scripts", "scan-sources.ts");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -157,7 +157,7 @@ try {
 }
 
 // Meta-orchestrator must cite the scan-sources invocation + halt doctrine.
-const meta = readFileSync(join(REPO_ROOT, ".specorigin", "meta", "meta-orchestrator.md"), "utf-8");
+const meta = readFileSync(join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md"), "utf-8");
 for (const token of ["scan-sources.ts", "Pre-planner input scan", "HALT"]) {
   if (meta.includes(token)) {
     ok(`meta-orchestrator.md cites '${token}'`);

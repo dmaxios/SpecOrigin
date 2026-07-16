@@ -27,8 +27,3 @@ spor/runs/
 # checkouts; the JSONL content is local. Rotation suffixes also ignored.
 spor/audit/integration-ledger.jsonl
 spor/audit/integration-ledger.*.jsonl
-
-# Pre-clean-room working drafts. Kept local for the author's reference only;
-# these contain proprietary lineage references and are deliberately not tracked
-# (per ADR-001 §Clean-Room-Scope).
-docs/decisions/drafts/

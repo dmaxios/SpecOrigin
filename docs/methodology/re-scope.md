@@ -7,7 +7,7 @@ The **IREB Certified Professional for Requirements Engineering — Foundation Le
 ### Why IREB CPRE-FL
 
 - **Purpose-built for RE.** Unlike broader business-analysis bodies (e.g., BABOK), IREB CPRE is exclusively focused on requirements engineering.
-- **EU/German origin.** Aligns with the industry profiles already shipped in `.specorigin/profiles/industry/` (`fintech-eu`, `medical-software-de`, `energy-software-de`).
+- **EU/German origin.** Aligns with the industry profiles already shipped in `specorigin/profiles/industry/` (`fintech-eu`, `medical-software-de`, `energy-software-de`).
 - **Open syllabus.** The CPRE-FL handbook is openly distributed (the certification is commercial, but the underlying reference material is free).
 - **Section structure maps cleanly to re/ skills.** Sections §3-§6 cover documentation, elicitation, validation/negotiation, and management — direct slots for almost every re/ skill.
 
@@ -37,7 +37,7 @@ The one exception: `re/reverse-engineering` cites BABOK §10.31 + IEEE-1219 (IRE
 
 ## For auditors — provenance chain
 
-The per-skill mapping table below records each re/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and clean-room rationale further down document the bodies the framework draws on and the boundary discipline that keeps the customization clean.
+The per-skill mapping table below records each re/ skill's primary methodology citation and supplementary references. The supplementary reference catalog and provenance rationale further down document the bodies the framework draws on and the discipline that keeps the customization auditable.
 
 ### Per-skill mapping
 
@@ -62,7 +62,7 @@ The per-skill mapping table below records each re/ skill's primary methodology c
 - **IEEE-1219** (Standard for Software Maintenance) — reverse-engineering and maintenance lifecycle.
 - **ISO/IEC 14764** (Software maintenance lifecycle) — maintenance-process counterpart for reverse-engineering grounding.
 
-### Clean-room rationale
+### Provenance and authorship
 
 IREB CPRE-FL was selected after auditing the original re/ authoring round (which cited BABOK v3 + IEEE 29148). BABOK is broader BA where RE is one knowledge area; IREB's CPRE syllabus is purpose-built for RE with section-numbered coverage that maps directly to every re/ skill's domain.
 
