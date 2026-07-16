@@ -7,7 +7,7 @@
  * meta-orchestrator or by a peer planner during a 1-hop consultation). This
  * test pins that contract on three surfaces:
  *
- *   1. Canonical sources — every `.specorigin/planners/<scope>.planner.md`
+ *   1. Canonical sources — every `specorigin/planners/<scope>.planner.md`
  *      must declare `user-invocable: false` in frontmatter. The
  *      meta-orchestrator must NOT carry that flag (or must carry it as true).
  *
@@ -51,12 +51,12 @@ async function main(): Promise<number> {
 
   // ---- 1. Canonical sources ----
   const plannerSources = await glob("planners/*.planner.md", {
-    cwd: join(repoRoot, ".specorigin"),
+    cwd: join(repoRoot, "specorigin"),
   });
   check("found planner source files", plannerSources.length === 8, `found ${plannerSources.length}`);
 
   for (const rel of plannerSources) {
-    const text = readFileSync(join(repoRoot, ".specorigin", rel), "utf-8");
+    const text = readFileSync(join(repoRoot, "specorigin", rel), "utf-8");
     const fm = parseFrontmatter(text);
     const name = (fm.name as string | undefined) ?? rel;
     check(
@@ -76,7 +76,7 @@ async function main(): Promise<number> {
   }
 
   // Meta-orchestrator canonical: NOT user-invocable: false.
-  const metaSrcPath = join(repoRoot, ".specorigin", "meta", "meta-orchestrator.md");
+  const metaSrcPath = join(repoRoot, "specorigin", "meta", "meta-orchestrator.md");
   check("found meta-orchestrator source", existsSync(metaSrcPath));
   if (existsSync(metaSrcPath)) {
     const metaText = readFileSync(metaSrcPath, "utf-8");
@@ -93,7 +93,7 @@ async function main(): Promise<number> {
   }
 
   // ---- 2. Copilot Agent Mode emissions ----
-  // Every planner mapped from .specorigin/planners/<scope>.planner.md becomes
+  // Every planner mapped from specorigin/planners/<scope>.planner.md becomes
   // .github/agents/<scope>-planner.agent.md (build replaces the / in `name`
   // with a hyphen for filesystem-safe basenames).
   const plannerAgents = await glob(".github/agents/*-planner.agent.md", { cwd: repoRoot });

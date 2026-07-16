@@ -17,7 +17,7 @@ Both variants share the same wrapper, subcommand surface, named-volume pattern, 
 
 - Node (20 for claude / 22 for copilot; Debian Bookworm slim base)
 - The CLI agent (`@anthropic-ai/claude-code` or `@github/copilot`, latest at build time)
-- `tsx` (latest at build time) — runs `.specorigin/scripts/*.ts` and `measurement/baseline/run.ts` directly
+- `tsx` (latest at build time) — runs `specorigin/scripts/*.ts` and `measurement/baseline/run.ts` directly
 - `git`, `ripgrep`, `jq`, `curl`, `ca-certificates`
 - Non-root user `specorigin`
 
@@ -109,7 +109,7 @@ closes the gap that previously left Copilot CLI without orientation:
 | Copilot Agent Mode (VS Code) | `.github/agents/*.agent.md`, `.github/prompts/*.prompt.md`, `.github/copilot-instructions.md` | ✓ |
 | Copilot CLI (standalone) | `.github/copilot-instructions.md` | ✓ |
 
-The instructions file is auto-generated from the canonical `.specorigin/` tree — it lists
+The instructions file is auto-generated from the canonical `specorigin/` tree — it lists
 every planner, slash command, and skill scope, and points Copilot at the meta-orchestrator
 doctrine as the entry point for any spec-driven SDLC task. Both Copilot surfaces read this
 file: VS Code Agent Mode merges it with the auto-discovered agents under `.github/agents/`;
@@ -152,7 +152,7 @@ Inside the container, `/work/spor` is bound to that host path, so:
 
 The host directory is auto-created if missing. The framework repo's own `spor/` is hidden by the bind for the duration of the container, so nothing the user-facing skills write touches the repo.
 
-The subdirectory layout (`sources`, `runs`, `artifacts`, `archive`) follows the convention defined in [.specorigin/configs/project.yaml](../.specorigin/configs/project.yaml).
+The subdirectory layout (`sources`, `runs`, `artifacts`, `archive`) follows the convention defined in [specorigin/configs/project.yaml](../specorigin/configs/project.yaml).
 
 `--spor` works identically under both runtimes.
 

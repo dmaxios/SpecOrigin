@@ -16,7 +16,7 @@ Do **not** use this skill mid-project for routine status updates — that's `pm/
 - `parameters.requirements_path` (optional) — `RequirementsSet` if exists; informs scope statement.
 - `parameters.bucs_path` (optional) — `BUCSet`; informs success criteria.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs`; informs measurable objectives.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `.specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; can be overridden per-run. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; can be overridden per-run. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 - `parameters.target_release_date` (optional) — informs schedule narrative.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.

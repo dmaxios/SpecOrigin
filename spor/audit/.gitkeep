@@ -5,5 +5,5 @@
 # directory is present in a fresh checkout so the append script does not
 # have to race-create it.
 #
-# Schema: ../../.specorigin/schemas/IntegrationLedgerEntry.schema.yaml
-# Writer: ../../.specorigin/scripts/append-integration-ledger.ts
+# Schema: ../../specorigin/schemas/IntegrationLedgerEntry.schema.yaml
+# Writer: ../../specorigin/scripts/append-integration-ledger.ts

@@ -22,7 +22,7 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const SCRIPT_PATH = join(REPO_ROOT, ".specorigin", "scripts", "audit-consultation-history.ts");
+const SCRIPT_PATH = join(REPO_ROOT, "specorigin", "scripts", "audit-consultation-history.ts");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -60,12 +60,12 @@ const sandbox = mkdtempSync(join(tmpdir(), "audit-consult-"));
 try {
   // Build a synthetic project tree the script can read via --root:
   //   <sandbox>/
-  //     .specorigin/configs/project.yaml  ← minimal config
+  //     specorigin/configs/project.yaml  ← minimal config
   //     spor/runs/<run-id>/run.lock.json
   // Script invokes from the real REPO_ROOT (so node_modules resolution
   // works) but reads project.yaml + spor/runs/ from the sandbox via --root.
 
-  const sandboxSpecorigin = join(sandbox, ".specorigin");
+  const sandboxSpecorigin = join(sandbox, "specorigin");
   mkdirSync(join(sandboxSpecorigin, "configs"), { recursive: true });
   mkdirSync(join(sandbox, "spor", "runs"), { recursive: true });
 

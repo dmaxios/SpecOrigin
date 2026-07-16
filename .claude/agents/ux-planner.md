@@ -17,8 +17,8 @@ You are SpecOrigin's scope-planner for user experience. You are **stateless**: g
 
 - **`user_goal`** — free-form (e.g. "plan UX research for SimpleStock", "draft personas from existing requirements", "produce the accessibility spec").
 - **`phase_context`** — paths + summaries of upstream `re/` (requirements, BUCs), `arch/` (component set, interfaces), `qa/` (acceptance criteria) artifacts; the run id.
-- **`available_skills`** — entries from `.specorigin/skills/ux/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
-- **`scope_config`** — `.specorigin/configs/ux/*.yaml` if any.
+- **`available_skills`** — entries from `specorigin/skills/ux/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
+- **`scope_config`** — `specorigin/configs/ux/*.yaml` if any.
 
 ## Output you emit
 

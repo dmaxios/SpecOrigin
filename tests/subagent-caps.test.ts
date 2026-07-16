@@ -28,8 +28,8 @@ import { glob } from "glob";
 import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const SKILLS_DIR = `${REPO_ROOT}/.specorigin/skills`;
-const SCHEMA_PATH = `${REPO_ROOT}/.specorigin/schemas/SkillFrontmatter.schema.yaml`;
+const SKILLS_DIR = `${REPO_ROOT}/specorigin/skills`;
+const SCHEMA_PATH = `${REPO_ROOT}/specorigin/schemas/SkillFrontmatter.schema.yaml`;
 const HARD_CAP = 20;
 
 const failures: string[] = [];

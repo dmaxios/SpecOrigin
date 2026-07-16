@@ -35,7 +35,7 @@ SpecOrigin adopts a **three-tier nested prompt-cache strategy**, mapped to provi
 │ ─────────────────────────────────────────────────────────────── │
 │ • meta-orchestrator body                                        │
 │ • cross-scope MANIFEST.md (planners + scope summary lines)      │
-│ • .specorigin/configs/project.yaml (resolved at run start)      │
+│ • specorigin/configs/project.yaml (resolved at run start)      │
 │ • industry-profile-effective.json (when pinned)                 │
 │ • tech-profile-effective.json (when pinned)                     │
 │ • delivery-profile-effective.json (when pinned)                 │
@@ -44,7 +44,7 @@ SpecOrigin adopts a **three-tier nested prompt-cache strategy**, mapped to provi
 │ Tier 2 — PLANNER-STABLE (one cache per scope-planner per run)   │
 │ ─────────────────────────────────────────────────────────────── │
 │ • scope-planner body (e.g. re/planner.md)                       │
-│ • per-scope manifest slice (e.g. .specorigin/skills/re/MANIFEST.md) │
+│ • per-scope manifest slice (e.g. specorigin/skills/re/MANIFEST.md) │
 ├─────────────────────────────────────────────────────────────────┤  ← breakpoint
 │ Tier 3 — SKILL-STABLE (one cache per skill per run)             │
 │ ─────────────────────────────────────────────────────────────── │
@@ -84,13 +84,13 @@ Each tier's cache key includes a content hash of its constituent files; any chan
 
 | Change                                            | Tier invalidated | Effect on next run                                                 |
 | ------------------------------------------------- | ---------------- | ------------------------------------------------------------------ |
-| `.specorigin/meta/meta-orchestrator.md` edit      | Tier 1           | All planner + skill calls re-cache Tier 1 once each.                |
-| `.specorigin/skills/MANIFEST.md` edit             | Tier 1           | Same as above.                                                      |
-| `.specorigin/configs/project.yaml` edit            | Tier 1           | Same as above. (Includes profile pinning changes.)                  |
+| `specorigin/meta/meta-orchestrator.md` edit      | Tier 1           | All planner + skill calls re-cache Tier 1 once each.                |
+| `specorigin/skills/MANIFEST.md` edit             | Tier 1           | Same as above.                                                      |
+| `specorigin/configs/project.yaml` edit            | Tier 1           | Same as above. (Includes profile pinning changes.)                  |
 | Industry / tech / delivery profile content edit    | Tier 1           | The merged effective-profile changes → Tier 1 invalidates.          |
-| `.specorigin/planners/<scope>.planner.md` edit    | Tier 2 for that planner | Only that planner's cache resets; siblings unaffected.        |
-| `.specorigin/skills/<scope>/MANIFEST.md` slice edit | Tier 2 for that planner | Same.                                                       |
-| `.specorigin/skills/<scope>/<skill>/SKILL.md` edit | Tier 3 for that skill | Only that skill's cache resets.                              |
+| `specorigin/planners/<scope>.planner.md` edit    | Tier 2 for that planner | Only that planner's cache resets; siblings unaffected.        |
+| `specorigin/skills/<scope>/MANIFEST.md` slice edit | Tier 2 for that planner | Same.                                                       |
+| `specorigin/skills/<scope>/<skill>/SKILL.md` edit | Tier 3 for that skill | Only that skill's cache resets.                              |
 | Shared skill template change (per ADR-004 R4 future item) | Tier 3 for every skill that includes the template | Wide impact; rare. |
 
 ### Runtime mapping
@@ -166,7 +166,7 @@ Treat caching as a measurement-protocol concern; don't elevate to an ADR.
 
 1. **✓ Author this ADR.** (Today.) Draft status; promotion gated on Phase 1 measurement passing with the strategy in place.
 2. **✓ Cache-boundary annotations in `resolve-project-profiles.ts`.** Resolution summary now carries `cache_boundaries: { tier_1: { files, hash }, tier_2: { <planner>: { files, hash } }, tier_3_note }`.
-3. **✓ Per-scope MANIFEST slices.** Emitted by `build-manifest.ts` alongside the cross-scope manifest. Each scope-planner reads its own slice from `.specorigin/skills/<scope>/MANIFEST.md`.
+3. **✓ Per-scope MANIFEST slices.** Emitted by `build-manifest.ts` alongside the cross-scope manifest. Each scope-planner reads its own slice from `specorigin/skills/<scope>/MANIFEST.md`.
 4. **✓ Measurement harness instrumentation.** `measurement/baseline/run.ts` records per-step + aggregate `cache_creation_input_tokens` + `cache_read_input_tokens`, the `cache_hit_rate`, a `cache_strategy` block declaring the run's tier mapping (with optional `specorigin_path_tier_reference` via `--resolution-summary`), and per-skill cold/warm appearance stats with sanity anomalies for cache-miss-on-rerun.
 5. **○ Run Phase 1 measurement with the strategy in place.** Verify the ≥ 30 % gate fires *with cache hits accounted for*. If the gate fails, the architecture needs revision (not the strategy).
 6. **○ Promote ADR-005 to Accepted** once Phase 1 measurement passes.
@@ -176,8 +176,8 @@ Treat caching as a measurement-protocol concern; don't elevate to an ADR.
 - [Anthropic — Prompt caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) — `cache_control: { type: "ephemeral" }` mechanism + 5-minute TTL.
 - [ADR-001](ADR-001-specorigin-architecture.md) §Design-Principles-Reference — the performance principle this ADR operationalizes.
 - [`docs/design/MEASUREMENT.md`](../design/MEASUREMENT.md) — Phase 1 measurement protocol; this ADR's invalidation rules are the contract MEASUREMENT.md verifies.
-- [`.specorigin/skills/MANIFEST.md`](../../.specorigin/skills/MANIFEST.md) — cross-scope manifest (currently a single file; Tier 2 reuse requires the per-scope-slice refactor).
-- [`.specorigin/scripts/resolve-project-profiles.ts`](../../.specorigin/scripts/resolve-project-profiles.ts) — current resolution-summary author; will be extended with `cache_boundaries` in step 2.
+- [`specorigin/skills/MANIFEST.md`](../../specorigin/skills/MANIFEST.md) — cross-scope manifest (currently a single file; Tier 2 reuse requires the per-scope-slice refactor).
+- [`specorigin/scripts/resolve-project-profiles.ts`](../../specorigin/scripts/resolve-project-profiles.ts) — current resolution-summary author; will be extended with `cache_boundaries` in step 2.
 - [`measurement/baseline/run.ts`](../../measurement/baseline/run.ts) — baseline runner; will be extended with cache instrumentation in step 4.
 
 ## Amendment history

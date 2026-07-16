@@ -32,7 +32,7 @@ jobs:
           node-version: "20"
           cache: npm
       - run: npm ci
-      - name: verify generated artifacts are in sync with .specorigin/
+      - name: verify generated artifacts are in sync with specorigin/
         run: npm run build:check
 
   schemas:
@@ -128,7 +128,7 @@ jobs:
           node-version: "20"
           cache: npm
       - run: npm ci
-      - name: verify .specorigin/bootstrap.lock.json matches working tree
+      - name: verify specorigin/bootstrap.lock.json matches working tree
         run: npm run bootstrap-check
       - name: pin bootstrap-check doctrine (tamper detection)
         run: npm run test:bootstrap-check

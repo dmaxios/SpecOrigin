@@ -68,7 +68,7 @@ The per-skill mapping table below records each pm/ skill's primary methodology c
 
 **IPMA ICB 4.0 stays primary across every delivery style** — see the per-skill mapping above. ICB is competence-based and method-agnostic by design, so the *what* a project manager needs to know/do/demonstrate is identical for classical, agile, and hybrid teams. The pm/ scope's `delivery_style` field is an **artifact-template + cadence overlay** layered on top of ICB; it does not replace the methodology.
 
-The pm/ scope reads `delivery_style` from the resolution summary populated by [`resolve-project-profiles.ts`](../../.specorigin/scripts/resolve-project-profiles.ts) — values: `classical | agile | hybrid` (default `hybrid` when unpinned). Set via `profiles.delivery: <name>` in `.specorigin/configs/project.yaml` (see [ProjectConfig.schema.yaml](../../.specorigin/schemas/ProjectConfig.schema.yaml)). Three baselines ship — `classical`, `agile`, `hybrid` — and custom profiles compose on top via the `includes` mechanism (e.g. a `safe-pi-quarterly` profile could include `delivery/agile`). The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field.
+The pm/ scope reads `delivery_style` from the resolution summary populated by [`resolve-project-profiles.ts`](../../specorigin/scripts/resolve-project-profiles.ts) — values: `classical | agile | hybrid` (default `hybrid` when unpinned). Set via `profiles.delivery: <name>` in `specorigin/configs/project.yaml` (see [ProjectConfig.schema.yaml](../../specorigin/schemas/ProjectConfig.schema.yaml)). Three baselines ship — `classical`, `agile`, `hybrid` — and custom profiles compose on top via the `includes` mechanism (e.g. a `safe-pi-quarterly` profile could include `delivery/agile`). The resolver derives `delivery_style` from the pinned profile's required `delivery_style` field.
 
 When `profiles.delivery` is unset, the resolver silently defaults `delivery_style` to `hybrid` (no profile loaded, no `delivery-profile-effective.json` emitted). The downstream value flows identically: style-aware skills and planners receive `parameters.delivery_style`, which selects a different set of artifact templates and reporting cadences per value. The IPMA competence elements that underwrite each skill (§4.7, §4.8, §4.11, §4.13, §4.10, §4.5, §5.5, etc.) stay constant.
 
@@ -80,7 +80,7 @@ When `profiles.delivery` is unset, the resolver silently defaults `delivery_styl
 
 `delivery_style` is propagated from the project config through `resolve-project-profiles.ts` into both:
 
-- **`pm/planner`** — reads `delivery_style` and adjusts the *action sequence + cadence*: which artifacts to bootstrap, when to recommend re-runs, which gate-policy overlay to invoke per style. See [`pm.planner.md`](../../.specorigin/planners/pm.planner.md) §"Delivery-style cadence overlay".
+- **`pm/planner`** — reads `delivery_style` and adjusts the *action sequence + cadence*: which artifacts to bootstrap, when to recommend re-runs, which gate-policy overlay to invoke per style. See [`pm.planner.md`](../../specorigin/planners/pm.planner.md) §"Delivery-style cadence overlay".
 - **Each style-aware pm/ skill** — receives `parameters.delivery_style` from the planner's emitted action and adjusts the *artifact emit shape*: section structure, metric set, template references. See the "Delivery-style sensitivity" subsection in each of `charter`, `schedule`, `status-report`, `governance-check`.
 
 These two concerns are orthogonal:

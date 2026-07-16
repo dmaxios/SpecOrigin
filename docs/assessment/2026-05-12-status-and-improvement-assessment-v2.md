@@ -22,7 +22,7 @@ A substantial wave of work has landed siVnce the 2026-05-11 assessment. The fram
 - **Brief-as-canonical-artifact** delegation model for code/test emission — a clean intellectual move that lets the framework own *what to build* while subagents own *the act of building*.
 
 **The bad (introduced or worsened):**
-- **CI is currently red.** `.specorigin/planners/integration.planner.md` line 3 has an unquoted `:` inside the YAML description field (`...project.yaml's integrations: block, and...`), which `js-yaml`'s block-mapping parser refuses. `npm run ci` fails before anything else runs. **P0 fix.**
+- **CI is currently red.** `specorigin/planners/integration.planner.md` line 3 has an unquoted `:` inside the YAML description field (`...project.yaml's integrations: block, and...`), which `js-yaml`'s block-mapping parser refuses. `npm run ci` fails before anything else runs. **P0 fix.**
 - **Phase 1 measurement still has not been run** — and the surface to measure is now roughly twice as large. The framework's headline cost-savings claim (≥ 30 % vs. baseline, net of envelope) is no longer just unproven; it now has to hold against a much bigger envelope (Tier 1 prefix now spans four merged profile JSONs + a larger manifest).
 - **ADR promotion is inconsistent.** ADR-007 jumped Proposed → Accepted in a single day on "design-completeness." ADR-001 / 002 / 003 / 004 / 005 / 006 are still Draft or Proposed, with promotion gated on measurement. Either ADR-007 set a new bar or it was promoted prematurely; the criterion needs an explicit doctrine.
 - **Subagent delegation introduces operational risk that is described but not yet capped.** ADR-006 §Negative names "runaway compile-fix loops" as a risk; no `max_iterations` is yet enforced.
@@ -139,7 +139,7 @@ The **three idempotency strategies** (`keyed-by-source-id` / `keyed-by-content-h
 
 **Risks:**
 - Auth / rate-limit / API-version drift is now a framework concern. ADR-007 §Negative names this; mitigation is "pin API versions per target client." Real but bounded.
-- Five meta-enforced safety defaults are in [meta-orchestrator §Integration-layer dispatch](../../.specorigin/meta/meta-orchestrator.md#integration-layer-dispatch): `dry_run: true` on first push, manifest summary before live re-run, no auto-raise of `max_operations`, secret-leak spot-check, partial-success not a backward signal. This list is doctrine; a `tests/integration/safety-defaults.test.ts` is not yet present to *enforce* the doctrine. Recommended.
+- Five meta-enforced safety defaults are in [meta-orchestrator §Integration-layer dispatch](../../specorigin/meta/meta-orchestrator.md#integration-layer-dispatch): `dry_run: true` on first push, manifest summary before live re-run, no auto-raise of `max_operations`, secret-leak spot-check, partial-success not a backward signal. This list is doctrine; a `tests/integration/safety-defaults.test.ts` is not yet present to *enforce* the doctrine. Recommended.
 
 ### 4.4 Three-tier prompt cache strategy (ADR-005)
 
@@ -160,7 +160,7 @@ The 4th axis drives:
 - `dev/code-review-policy` reviewer counts (solo: optional / self-review-with-AI; mid-team: ≥ 2 reviewers + lead approval)
 - Multi-approver governance flow in `<scope>/governance-check` (solo: pass = local approval; mid-team: multi-role sign-off)
 
-**Right move.** The framework was tacitly biased toward mid-team workflows (full RACI tables, multi-approver governance) which over-engineer for a solo author. The audience axis makes that bias explicit and adjustable. The framework dog-foods this: `.specorigin/configs/project.yaml` now pins `audience: solo`.
+**Right move.** The framework was tacitly biased toward mid-team workflows (full RACI tables, multi-approver governance) which over-engineer for a solo author. The audience axis makes that bias explicit and adjustable. The framework dog-foods this: `specorigin/configs/project.yaml` now pins `audience: solo`.
 
 ---
 
@@ -292,14 +292,14 @@ The right read is *not* "the architecture is in trouble" — it's "the architect
 - ADR-006 (Proposed) — Implementation bridge
 - ADR-007 (Accepted) — Integration layer
 - `SkillFrontmatter.schema.yaml` — per-layer conditional validation
-- `.specorigin/scripts/build-manifest.ts` — generated MANIFESTs (cross-scope + per-scope slices)
-- `.specorigin/scripts/read-profile-section.ts` — per-skill profile slice helper
-- `.specorigin/configs/skill-statuses.yaml` — sidecar consumed by `build-manifest.ts`
-- `.specorigin/planners/integration.planner.md` — 8th planner (cross-scope, end-of-chain)
-- `.specorigin/profiles/audience/{solo,small-team,mid-team}/` — 4th profile axis
-- `.specorigin/skills/integration/` — new scope with 9 skills + 3 `client/` helpers
-- `.specorigin/skills/*/render-*` — 22 render skills across re/arch/sec/ux/pm
-- `.specorigin/skills/dev/emit-*` — 13 dev bridge skills (8 code emitters + 4 config emitters + scaffold-project)
-- `.specorigin/skills/qa/emit-*` — 4 qa bridge skills
+- `specorigin/scripts/build-manifest.ts` — generated MANIFESTs (cross-scope + per-scope slices)
+- `specorigin/scripts/read-profile-section.ts` — per-skill profile slice helper
+- `specorigin/configs/skill-statuses.yaml` — sidecar consumed by `build-manifest.ts`
+- `specorigin/planners/integration.planner.md` — 8th planner (cross-scope, end-of-chain)
+- `specorigin/profiles/audience/{solo,small-team,mid-team}/` — 4th profile axis
+- `specorigin/skills/integration/` — new scope with 9 skills + 3 `client/` helpers
+- `specorigin/skills/*/render-*` — 22 render skills across re/arch/sec/ux/pm
+- `specorigin/skills/dev/emit-*` — 13 dev bridge skills (8 code emitters + 4 config emitters + scaffold-project)
+- `specorigin/skills/qa/emit-*` — 4 qa bridge skills
 - Meta-orchestrator `agents:` allowlist extended from 3 → all 8 planners
 - Naming finalized: "working name" hedge stripped (last v1 follow-up shipped)

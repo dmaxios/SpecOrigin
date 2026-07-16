@@ -5,7 +5,7 @@ allowed-tools:
 ---
 # `/spor:watch`
 
-Watch `.specorigin/` for file changes and automatically re-run the build step on every save. Intended for development; not run in CI.
+Watch `specorigin/` for file changes and automatically re-run the build step on every save. Intended for development; not run in CI.
 
 ## Usage
 
@@ -15,12 +15,12 @@ Watch `.specorigin/` for file changes and automatically re-run the build step on
 
 ## Procedure
 
-1. Invoke `npm run watch` — wraps `tsx .specorigin/scripts/watch.ts`.
-2. The watcher polls (default 0.5s) for mtime changes under `.specorigin/`.
-3. On any change, re-runs `tsx .specorigin/scripts/build.ts`.
+1. Invoke `npm run watch` — wraps `tsx specorigin/scripts/watch.ts`.
+2. The watcher polls (default 0.5s) for mtime changes under `specorigin/`.
+3. On any change, re-runs `tsx specorigin/scripts/build.ts`.
 4. Stops on Ctrl-C.
 
 ## Notes
 
 - Polling-based — no fsevents/inotify dependency. Adequate for typical edit sessions; CI uses `--check` mode in the build command instead of `watch`.
-- If you prefer event-based watching, run an external tool (e.g., `entr`, `fswatch`, `nodemon`) against `.specorigin/` invoking `npm run build`. The bundled `watch.ts` is a zero-extra-deps fallback.
+- If you prefer event-based watching, run an external tool (e.g., `entr`, `fswatch`, `nodemon`) against `specorigin/` invoking `npm run build`. The bundled `watch.ts` is a zero-extra-deps fallback.

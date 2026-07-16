@@ -1,0 +1,65 @@
+# Per-project SpecOrigin configuration.
+#
+# Single source of truth for this project's identity, path layout, and active
+# profile pinning. Framework-wide defaults (caps, gates, retry, scopes) live in
+# specorigin/configs/specorigin.yaml — separated so framework upgrades don't
+# collide with per-project edits.
+#
+# Schema: see specorigin/schemas/ProjectConfig.schema.yaml.
+
+version: "1"
+
+# --- Project identity ----------------------------------------------------
+project:
+  name: specorigin
+  description: Runtime-neutral, spec-driven SDLC framework.
+
+# --- Active profile pinning ----------------------------------------------
+# Pin exactly one tech mode:
+#   - profiles.tech: <umbrella name>      (curated, single-line)
+#   - project_description: { ... }        (dynamic, aspect-driven; mutually
+#                                          exclusive with profiles.tech)
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+  # Delivery profile (classical | agile | hybrid, or a custom profile composing
+  # the baselines). SpecOrigin itself runs in a hybrid mode (milestone-driven
+  # phases with rolling-wave detail inside each).
+  delivery: hybrid
+  # Audience profile (solo | small-team | mid-team, or a custom profile composing
+  # the baselines). SpecOrigin's own development is currently solo-authored;
+  # flip to small-team once additional contributors join. Resolver defaults to
+  # small-team when this field is omitted.
+  audience: solo
+
+# Default fixture used by measurement/baseline/run.ts to locate ground truth.
+fixture: demo-fixture
+
+# Optional: project-description block for dynamic tech-profile composition.
+# When present, replaces profiles.tech. Each declared aspect maps to a
+# tech-fragment via the resolver registry in load-profile.ts.
+# project_description:
+#   frontend: spa
+#   backend_language: java
+#   backend_framework: spring-boot
+#   iam: keycloak
+#   database: postgres
+#   deployment: [cloud]
+
+# --- Project-data path layout --------------------------------------------
+# Configurable per project; SpecOrigin uses the defaults below.
+data_root: spor                 # default name for project-author content
+data_subdirs:
+  sources: sources              # source documents (PDFs, transcripts, brownfield baselines)
+  artifacts: artifacts          # promoted, current-truth outputs
+  runs: runs                    # transient run outputs (per run-id, per scope)
+  archive: archive              # superseded artifacts and old runs
+  audit: audit                  # append-only WORM-style audit logs (integration ledger,
+                                # bootstrap checks). Survives run-dir deletion; per the
+                                # 2026-05-13 security assessment §1: integration manifests
+                                # in per-run dirs evaporate when the dir is cleaned.
+
+# --- Conventions used across scopes --------------------------------------
+conventions:
+  run_id_format: "YYYYMMDD-HHMMSS-{slug}"
+  scope_subdir_inside_run: true # spor/runs/<run-id>/<scope>/...

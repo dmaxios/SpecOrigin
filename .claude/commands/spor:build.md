@@ -1,11 +1,11 @@
 ---
-description: Emit runtime-specific artifacts from .specorigin/ canonical sources.
+description: Emit runtime-specific artifacts from specorigin/ canonical sources.
 allowed-tools:
 - Bash
 ---
 # `/spor:build`
 
-Run the SpecOrigin build step. Reads canonical sources under `.specorigin/` and emits runtime-specific artifacts to `.github/` (Copilot Agent Mode) and `.claude/` (Claude Code) per ADR-001 §Runtime-Neutrality.
+Run the SpecOrigin build step. Reads canonical sources under `specorigin/` and emits runtime-specific artifacts to `.github/` (Copilot Agent Mode) and `.claude/` (Claude Code) per ADR-001 §Runtime-Neutrality.
 
 ## Usage
 
@@ -15,13 +15,13 @@ Run the SpecOrigin build step. Reads canonical sources under `.specorigin/` and 
 
 ## Procedure
 
-1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx .specorigin/scripts/build.ts`.
+1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx specorigin/scripts/build.ts`.
 2. Surface any errors verbatim.
 3. On success, print a one-line summary (number of artifacts emitted, both targets).
 
 ## Flags
 
-- `--check` — verify that generated artifacts under `.github/` and `.claude/` are in sync with `.specorigin/`. Exits nonzero if any output would change. Used by CI as a sync gate.
+- `--check` — verify that generated artifacts under `.github/` and `.claude/` are in sync with `specorigin/`. Exits nonzero if any output would change. Used by CI as a sync gate.
 - `--verbose` — print every file action.
 
 ## Notes

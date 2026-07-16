@@ -13,7 +13,7 @@
  *      branch) — Copilot ends up without one of the auto-generated tables.
  *   2. The preamble template gets out of sync with the build (placeholder
  *      removed but synthesizer still tries to substitute it, or vice versa).
- *   3. The emitted file diverges from what's actually under `.specorigin/` —
+ *   3. The emitted file diverges from what's actually under `specorigin/` —
  *      e.g., the planners table is missing a planner or lists a stale one.
  *   4. The Copilot CLI orientation section is removed by accident, leaving
  *      CLI users with no guidance about meta-orchestrator dispatch.
@@ -81,17 +81,17 @@ async function main(): Promise<number> {
     leftover ? `found: ${leftover[0]}` : undefined,
   );
 
-  // ---- Planners table parity with .specorigin/planners/ ----
-  const plannerFiles = await glob("planners/**/*.planner.md", { cwd: join(repoRoot, ".specorigin") });
+  // ---- Planners table parity with specorigin/planners/ ----
+  const plannerFiles = await glob("planners/**/*.planner.md", { cwd: join(repoRoot, "specorigin") });
   const expectedPlanners = new Set<string>();
   for (const rel of plannerFiles) {
-    const text = readFileSync(join(repoRoot, ".specorigin", rel), "utf-8");
+    const text = readFileSync(join(repoRoot, "specorigin", rel), "utf-8");
     const fmMatch = /^---\s*\n([\s\S]*?)\n---/.exec(text);
     if (!fmMatch) continue;
     const fm = yaml.load(fmMatch[1]) as Record<string, unknown>;
     if (typeof fm?.name === "string") expectedPlanners.add(fm.name);
   }
-  check("found planner artifacts under .specorigin/", expectedPlanners.size > 0);
+  check("found planner artifacts under specorigin/", expectedPlanners.size > 0);
   for (const name of expectedPlanners) {
     check(
       `instructions list planner: ${name}`,
@@ -100,17 +100,17 @@ async function main(): Promise<number> {
     );
   }
 
-  // ---- Slash commands parity with .specorigin/commands/ ----
-  const commandFiles = await glob("commands/**/*.md", { cwd: join(repoRoot, ".specorigin") });
+  // ---- Slash commands parity with specorigin/commands/ ----
+  const commandFiles = await glob("commands/**/*.md", { cwd: join(repoRoot, "specorigin") });
   const expectedCommands = new Set<string>();
   for (const rel of commandFiles) {
-    const text = readFileSync(join(repoRoot, ".specorigin", rel), "utf-8");
+    const text = readFileSync(join(repoRoot, "specorigin", rel), "utf-8");
     const fmMatch = /^---\s*\n([\s\S]*?)\n---/.exec(text);
     if (!fmMatch) continue;
     const fm = yaml.load(fmMatch[1]) as Record<string, unknown>;
     if (typeof fm?.name === "string") expectedCommands.add(fm.name);
   }
-  check("found command artifacts under .specorigin/", expectedCommands.size > 0);
+  check("found command artifacts under specorigin/", expectedCommands.size > 0);
   for (const name of expectedCommands) {
     check(
       `instructions list slash command: /${name}`,
@@ -122,13 +122,13 @@ async function main(): Promise<number> {
   // ---- Skill scopes table parity (presence per scope) ----
   // glob with `**/SKILL.md` to catch both 2-deep (`skills/<scope>/<name>/SKILL.md`)
   // and 3-deep (`skills/integration/<target>/<name>/SKILL.md`) layouts.
-  const skillFiles = await glob("skills/**/SKILL.md", { cwd: join(repoRoot, ".specorigin") });
+  const skillFiles = await glob("skills/**/SKILL.md", { cwd: join(repoRoot, "specorigin") });
   const expectedScopes = new Set<string>();
   for (const rel of skillFiles) {
     const scope = rel.split("/")[1];
     expectedScopes.add(scope);
   }
-  check("found skill artifacts under .specorigin/", expectedScopes.size > 0);
+  check("found skill artifacts under specorigin/", expectedScopes.size > 0);
   for (const scope of expectedScopes) {
     check(
       `instructions list scope: ${scope}/`,

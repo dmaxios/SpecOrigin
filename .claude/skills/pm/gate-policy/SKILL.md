@@ -8,7 +8,7 @@ consumes:
 - pm/risk-register/register.json
 - pm/stakeholder-map/stakeholder-map.json
 consumes_extra:
-- .specorigin/configs/project.yaml
+- specorigin/configs/project.yaml
 - spor/runs/<run-id>/_context/*.json
 ---
 # `pm/gate-policy`

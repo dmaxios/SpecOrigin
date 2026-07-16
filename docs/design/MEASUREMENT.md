@@ -6,7 +6,7 @@ Phase 1's gate predicate (per the execution plan) requires SpecOrigin's `re/`-on
 
 Two implementations of the same SDLC slice (the [demo-fixture](../../spor/sources/re/demo-fixture/)):
 
-1. **SpecOrigin path** — the meta-orchestrator + `re/planner` + 6 `re/*` skills as authored under `.specorigin/`. Runs through PLAN & APPROVE; planner emits a `PlannerOutput`; meta dispatches each action.
+1. **SpecOrigin path** — the meta-orchestrator + `re/planner` + 6 `re/*` skills as authored under `specorigin/`. Runs through PLAN & APPROVE; planner emits a `PlannerOutput`; meta dispatches each action.
 2. **Baseline path** — the same skills walked in a flat sequence with no planner, no PLAN & APPROVE, no orchestrator decision-making.
 
 Both paths operate on identical inputs (`spor/sources/re/demo-fixture/`) and produce artifacts that are compared against the [ground truth](../../tests/fixtures/expected/re/demo-fixture/).

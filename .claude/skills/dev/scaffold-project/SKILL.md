@@ -57,7 +57,7 @@ Procedure:
 4. **Lint / format / type-check config** wired into CI: emit `Makefile` (or `package.json` scripts / `taskfile.yml`) with `lint`, `format`, `typecheck`, `test` targets matching `effective-<lang>` fragment principles.
 5. **README + AGENTS.md placeholders:**
    - `README.md` — title, one-paragraph description (from `pm/charter` if available), build + test instructions per resolved tech profile
-   - `AGENTS.md` — minimal stub pointing at `.specorigin/` (or `spor/runs/<run-id>/`) for AI agents using the project
+   - `AGENTS.md` — minimal stub pointing at `specorigin/` (or `spor/runs/<run-id>/`) for AI agents using the project
 6. **Lockfile commit policy.** Per `effective-typescript` (and equivalents) — lockfile is committed; emit a placeholder lockfile + a note in the manifest that the operator should run `<package-manager> install` to populate it.
 7. **Dependency manifest seeding.** Read `dependency-allowlist.json` and seed the package manifest's dependencies block with the allowed (and version-pinned) deps from the allowlist. Do not install — the operator runs `install` post-scaffold.
 8. **Idempotency.** Re-runs produce identical output for unchanged inputs (per the Wave B `source_hash` convention from `arch/emit-api-specs`). Files with no source-input changes are preserved; files with changed inputs are overwritten with a `.bak` of the prior version.

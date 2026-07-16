@@ -13,7 +13,7 @@
  * What this IS
  *   - A direct sequence of Claude API calls, each loading one re/* SKILL.md as
  *     a system prompt and feeding the relevant inputs. Skill prompts are
- *     unchanged from .specorigin/skills/ — only the dispatch surface differs.
+ *     unchanged from specorigin/skills/ — only the dispatch surface differs.
  *
  * Pipeline (skipping clarification-handler, which requires user input):
  *   extract → validate → quality → bucs → governance
@@ -64,7 +64,7 @@ type StepOutput = string | { filename: string; cacheKey: string };
 interface PipelineStep {
   name: string;
   scope: Scope;
-  skill: string; // path under .specorigin/skills/ (e.g., "re/extract-requirements")
+  skill: string; // path under specorigin/skills/ (e.g., "re/extract-requirements")
   outputs: StepOutput[]; // artifact filenames + optional cache-key overrides
   /** Build the user message body. The system prompt is the SKILL.md verbatim. */
   buildUserMessage: (ctx: PipelineContext) => string;
@@ -1212,7 +1212,7 @@ const PIPELINE: PipelineStep[] = [
 const SYSTEM_WRAPPER = `You are executing a SpecOrigin skill defined below. Follow its Skill Execution section precisely. Your response must be exactly ONE fenced JSON code block (\`\`\`json … \`\`\`) matching the shape described in the skill's Outputs section. Do not include any prose outside the JSON block.\n\n---\n\n`;
 
 function loadSkill(skill: string): string {
-  const path = join(REPO_ROOT, ".specorigin", "skills", skill, "SKILL.md");
+  const path = join(REPO_ROOT, "specorigin", "skills", skill, "SKILL.md");
   if (!existsSync(path)) throw new Error(`SKILL.md not found: ${path}`);
   return readFileSync(path, "utf-8");
 }

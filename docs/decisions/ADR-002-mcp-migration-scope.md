@@ -29,7 +29,7 @@ Every tool that SpecOrigin will use (or already uses via the runtime's built-in 
 | -------------------- | -------------------------------------------------------------------------------------------------------- |
 | **MCP-v1**           | Migrate to an MCP server during v1. The build step does not emit runtime-specific calls for these tools. |
 | **MCP-v2**           | Recognised candidate, but deferred — implementation cost or stability concerns push it past v1.          |
-| **Runtime-specific** | Stays as a per-runtime tool. The build step's `tool_vocabulary` table (in `.specorigin/configs/build.yaml`) maps the canonical verb to the per-runtime tool name. |
+| **Runtime-specific** | Stays as a per-runtime tool. The build step's `tool_vocabulary` table (in `specorigin/configs/build.yaml`) maps the canonical verb to the per-runtime tool name. |
 | **Out-of-scope**     | Not used by SpecOrigin in any v1 scope. May be reconsidered if a v2/v3 scope demands it.                 |
 
 A tool is classified **MCP-v1** when:
@@ -50,7 +50,7 @@ A tool is classified **runtime-specific** when:
 | Glob / Grep / file search                         | Runtime-specific     | Built-in. Vocabulary mapping suffices.                                                                                                                          |
 | Subagent dispatch                                 | Runtime-specific     | Each runtime exposes its own subagent primitive (`Agent` in Claude; `run_subagent` in Copilot). Semantically equivalent for v1; bridged via vocabulary table.   |
 | **Schema validation** (JSON Schema 2020-12)       | **MCP-v1**           | Used by `validate-requirements`, `arch/*`, `sec/*` skills, the build step, and CI. Cross-scope and runtime-neutral.                                              |
-| **Manifest aggregation** (`.specorigin/skills/MANIFEST.md` reader)        | **MCP-v1**           | The meta-orchestrator and every planner consume the manifest. Implementing it once as an MCP server avoids duplicating discovery logic into each runtime emission.|
+| **Manifest aggregation** (`specorigin/skills/MANIFEST.md` reader)        | **MCP-v1**           | The meta-orchestrator and every planner consume the manifest. Implementing it once as an MCP server avoids duplicating discovery logic into each runtime emission.|
 | **Run-id allocator** (run id generation, run-state stamping)              | **MCP-v1**           | Cross-scope; deterministic; identical semantics in any runtime.                                                                                                  |
 | **Artifact-on-disk catalog** (path + summary lookup for prior artifacts)  | **MCP-v1**           | Cross-scope. Skills and the meta-orchestrator both query it. Encodes the artifact-on-disk discipline from ADR-001 §Roles-and-contracts.                          |
 | Threat-model rule pack (STRIDE templates)         | MCP-v2               | Used by `sec/*` skills only in v1; cross-scope reuse is speculative until `dev/`+`qa/` arrive.                                                                  |
@@ -62,14 +62,14 @@ A tool is classified **runtime-specific** when:
 
 ### Implementation sequencing
 
-- **Phase 1:** Implement the **schema validation** MCP server first (smallest surface; needed by Phase 1 skills and the existing `validate-schemas.ts`). The TypeScript script under `.specorigin/scripts/validate-schemas.ts` is the v1 implementation (per [ADR-003](ADR-003-scripting-language.md)); wrapping it as an MCP server using the TypeScript reference SDK is a straightforward Phase 1 follow-up.
+- **Phase 1:** Implement the **schema validation** MCP server first (smallest surface; needed by Phase 1 skills and the existing `validate-schemas.ts`). The TypeScript script under `specorigin/scripts/validate-schemas.ts` is the v1 implementation (per [ADR-003](ADR-003-scripting-language.md)); wrapping it as an MCP server using the TypeScript reference SDK is a straightforward Phase 1 follow-up.
 - **Phase 1:** Implement the **manifest aggregation** server alongside `re/planner` so the planner queries the manifest via MCP rather than ad-hoc file reads.
 - **Phase 2:** Implement **run-id allocator** and **artifact catalog** as `arch/`+`sec/` come online and cross-scope artifact reuse becomes load-bearing.
 - **Phase 5:** Implement **telemetry sinks** alongside the multi-fixture measurement work.
 
 ### Build-step vocabulary table
 
-`.specorigin/configs/build.yaml` already declares the runtime-specific vocabulary mapping for the **runtime-specific** bucket. MCP-served tools do **not** appear in the vocabulary table — they are referenced by their MCP tool name directly in canonical sources, and the build step emits MCP server config under each runtime's MCP entry point (`.mcp.json` for Copilot; `.claude/settings.json` for Claude Code).
+`specorigin/configs/build.yaml` already declares the runtime-specific vocabulary mapping for the **runtime-specific** bucket. MCP-served tools do **not** appear in the vocabulary table — they are referenced by their MCP tool name directly in canonical sources, and the build step emits MCP server config under each runtime's MCP entry point (`.mcp.json` for Copilot; `.claude/settings.json` for Claude Code).
 
 ## Consequences
 
@@ -116,7 +116,7 @@ The chosen approach. MCP earns its keep where it removes cross-scope duplication
 
 - [ADR-001 §Runtime-Neutrality](ADR-001-specorigin-architecture.md#runtime-neutrality) — the binding requirement that motivates this ADR.
 - [Model Context Protocol specification](https://modelcontextprotocol.io) — public, runtime-neutral.
-- [`.specorigin/configs/build.yaml`](../../.specorigin/configs/build.yaml) — vocabulary table consumed by the runtime-specific bucket.
+- [`specorigin/configs/build.yaml`](../../specorigin/configs/build.yaml) — vocabulary table consumed by the runtime-specific bucket.
 
 ## Amendment history
 

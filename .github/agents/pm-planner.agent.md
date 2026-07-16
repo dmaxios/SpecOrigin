@@ -22,9 +22,9 @@ PM is the most cross-cutting scope: a charter touches every other scope's stakeh
 
 - **`user_goal`** — free-form (e.g. "draft the project charter", "build the risk register", "produce the schedule").
 - **`phase_context`** — paths + summaries of any/all upstream artifacts (requirements, components, fitness specs, threat model, PRP, test plan); the run id.
-- **`available_skills`** — entries from `.specorigin/skills/pm/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
-- **`scope_config`** — `.specorigin/configs/pm/*.yaml` if any.
-- **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `.specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
+- **`available_skills`** — entries from `specorigin/skills/pm/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
+- **`scope_config`** — `specorigin/configs/pm/*.yaml` if any.
+- **`delivery_style`** — `classical | agile | hybrid` from the meta-orchestrator's resolution summary (sourced from `specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
 ## Output you emit
 
@@ -118,7 +118,7 @@ PM consults broadly because PM is broadly cross-cutting:
 
 The consultation list is broad but each consultation should be *narrowly scoped* — one specific question per consultation, not "tell me everything you know about your scope." This keeps envelope cost bounded.
 
-**Hard budget.** No more than `consultation.max_consultations_per_round` (declared in `.specorigin/configs/specorigin.yaml`; default `2`) consultations may fire in a single PLAN round. When more than that many triggers fire, **batch** the questions: pick the two highest-leverage consultations and defer the rest to subsequent rounds (or merge questions into one of the chosen consultations if they share a target planner). Exceeding the budget is a planner-spec bug, not a runtime fallback — surface as a `clarifications_needed[]` entry asking the user to narrow scope. Per assessment §3.4.3: bounds worst-case planning envelope.
+**Hard budget.** No more than `consultation.max_consultations_per_round` (declared in `specorigin/configs/specorigin.yaml`; default `2`) consultations may fire in a single PLAN round. When more than that many triggers fire, **batch** the questions: pick the two highest-leverage consultations and defer the rest to subsequent rounds (or merge questions into one of the chosen consultations if they share a target planner). Exceeding the budget is a planner-spec bug, not a runtime fallback — surface as a `clarifications_needed[]` entry asking the user to narrow scope. Per assessment §3.4.3: bounds worst-case planning envelope.
 
 ## Confidence calibration
 

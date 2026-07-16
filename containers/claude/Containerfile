@@ -21,7 +21,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Claude Code CLI is the orchestration entrypoint. tsx runs the project's
-# TypeScript helpers (.specorigin/scripts/*.ts and measurement/baseline/run.ts)
+# TypeScript helpers (specorigin/scripts/*.ts and measurement/baseline/run.ts)
 # without an explicit build step.
 RUN npm install -g \
         @anthropic-ai/claude-code@latest \

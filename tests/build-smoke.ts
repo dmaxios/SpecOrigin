@@ -22,7 +22,7 @@ import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const FIXTURE = join(REPO_ROOT, "tests", "fixtures", "hello-world");
-const BUILD_SCRIPT = join(REPO_ROOT, ".specorigin", "scripts", "build.ts");
+const BUILD_SCRIPT = join(REPO_ROOT, "specorigin", "scripts", "build.ts");
 
 const FRONTMATTER_RE = /^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/;
 const failures: string[] = [];
@@ -44,7 +44,7 @@ function runBuild(check: boolean): number {
     "tsx",
     BUILD_SCRIPT,
     "--source",
-    join(FIXTURE, ".specorigin"),
+    join(FIXTURE, "specorigin"),
     "--repo-root",
     FIXTURE,
   ];
@@ -76,11 +76,11 @@ async function main(): Promise<number> {
   // 2. Each canonical command must produce one Copilot output AND one Claude output.
   const sources = (
     await glob("**/*.md", {
-      cwd: join(FIXTURE, ".specorigin", "commands"),
+      cwd: join(FIXTURE, "specorigin", "commands"),
       nodir: true,
     })
   )
-    .map(p => join(FIXTURE, ".specorigin", "commands", p))
+    .map(p => join(FIXTURE, "specorigin", "commands", p))
     .sort();
 
   if (sources.length === 0) {

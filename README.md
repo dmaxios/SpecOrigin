@@ -79,7 +79,7 @@ npm run ci                             # all of the above + typecheck
 
 ## Layout
 
-- [`.specorigin/`](.specorigin/) — canonical, hand-edited framework sources (see [`.specorigin/README.md`](.specorigin/README.md)).
+- [`specorigin/`](specorigin/) — canonical, hand-edited framework sources (see [`specorigin/README.md`](specorigin/README.md)).
 - `.github/`, `.claude/` — generated runtime-specific artifacts. **Do not edit by hand.**
 - [`docs/concept.md`](docs/concept.md) — the readable framework map.
 - [`docs/decisions/`](docs/decisions/) — Architecture Decision Records.
@@ -91,6 +91,6 @@ npm run ci                             # all of the above + typecheck
 
 ## Project status & phase nomenclature
 
-Phase 0 (project bootstrap, in progress). SDLC scopes live at `v1` (re/+arch/+sec/) + `v2` (dev/+qa/) + `v3` (ux/+pm/) + `v4` (profile customization across all). Project-plan phases (0–6) are recorded in [ADR-001](docs/decisions/ADR-001-specorigin-architecture.md) §execution-plan; per-skill status lives in [`.specorigin/skills/MANIFEST.md`](.specorigin/skills/MANIFEST.md). ADR promotion gates are documented in [docs/decisions/PROMOTION.md](docs/decisions/PROMOTION.md).
+Phase 0 (project bootstrap, in progress). SDLC scopes live at `v1` (re/+arch/+sec/) + `v2` (dev/+qa/) + `v3` (ux/+pm/) + `v4` (profile customization across all). Project-plan phases (0–6) are recorded in [ADR-001](docs/decisions/ADR-001-specorigin-architecture.md) §execution-plan; per-skill status lives in [`specorigin/skills/MANIFEST.md`](specorigin/skills/MANIFEST.md). ADR promotion gates are documented in [docs/decisions/PROMOTION.md](docs/decisions/PROMOTION.md).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the provenance rules and contribution conventions.

@@ -20,8 +20,8 @@ You are **cross-scope** (unlike the 7 scope-planners) — you reason about which
 
 - **`user_goal`** — typical phrasings: "push tickets to Jira", "publish the charter to Confluence", "create GitHub issues from the decomposed tasks", "sync everything we've produced to the team's tools".
 - **`phase_context`** — paths + summaries of available bridge / spec artifacts in the current run (any scope), the run id.
-- **`available_skills`** — entries from `.specorigin/skills/integration/MANIFEST.md` (organized by target system).
-- **`integrations_config`** — the `integrations:` block from `.specorigin/configs/project.yaml`. Declares which target systems are configured for this project + their connection metadata (auth method, base URL, project key, etc.). Secrets are NOT in this block — they live in env vars.
+- **`available_skills`** — entries from `specorigin/skills/integration/MANIFEST.md` (organized by target system).
+- **`integrations_config`** — the `integrations:` block from `specorigin/configs/project.yaml`. Declares which target systems are configured for this project + their connection metadata (auth method, base URL, project key, etc.). Secrets are NOT in this block — they live in env vars.
 
 ## Output you emit
 
@@ -135,7 +135,7 @@ Defaults baked into every action this planner emits:
 
 ## Chain budget
 
-Hard caps on PlannerOutput shape (declared in `.specorigin/configs/specorigin.yaml`):
+Hard caps on PlannerOutput shape (declared in `specorigin/configs/specorigin.yaml`):
 
 - `integration.max_targets_per_round` — at most N distinct target systems per PlannerOutput (default `3`).
 - `integration.max_actions_per_round` — at most N total actions per PlannerOutput across all targets (default `12`).

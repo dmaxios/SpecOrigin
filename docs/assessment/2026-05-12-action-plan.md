@@ -30,7 +30,7 @@ The list below is the recommended order. Items are independent unless a `depends
 
 #### P1.1 Static `consumes:` DAG validator (CI gate)
 - **Why:** 120 skills declare producer/consumer edges. A typo in one `consumes:` path is currently a runtime failure, not a CI failure.
-- **Output:** new step in `npm run ci`. Validator script under `.specorigin/scripts/validate-consumes-dag.ts`. Fails on (a) missing producer for a declared consumer, (b) cycles, (c) `consumes:` paths that don't resolve to any skill's `outputs:`.
+- **Output:** new step in `npm run ci`. Validator script under `specorigin/scripts/validate-consumes-dag.ts`. Fails on (a) missing producer for a declared consumer, (b) cycles, (c) `consumes:` paths that don't resolve to any skill's `outputs:`.
 - **Acceptance:** running `npm run ci` on a synthetic broken consumes path exits non-zero with the offending skill named.
 - **Effort:** S (½–1 day).
 - **Status:** DONE — validator + `npm run validate:dag` step wired into CI. Baseline clean: 120 skills, 171 producer→consumer edges, 0 defects. Synthetic typo test exits non-zero with offending skill named + nearest-match suggestion.
@@ -63,7 +63,7 @@ The list below is the recommended order. Items are independent unless a `depends
 - **Output:** assertion in `build-manifest.ts` (or new `validate-tier1-budget.ts`) that the resolved merged-profile JSON for `demo-fixture` is ≤ 8 K tokens. Threshold revisable based on measurement.
 - **Acceptance:** running CI on a profile that crosses the budget fails with the size delta named.
 - **Effort:** XS (½ day).
-- **Status:** DONE — new `.specorigin/scripts/validate-tier1-budget.ts` runs the resolver, sums the resulting tier_1 file sizes, and fails if the prefix exceeds the budget. Budget set at 128 KB (~32 K tokens) — current state is ~85 KB (~21 K tokens, 64.7% of budget), leaving ~50 % headroom for organic growth. The 8 K original target was unrealistic (`MANIFEST.md` alone is ~37 KB / ~9.3 K tokens). Synthetic regression verified: a 100 KB manifest insertion fails the gate with the 67 KB over-budget delta named. Wired into `npm run ci` as `validate:tier1-budget`.
+- **Status:** DONE — new `specorigin/scripts/validate-tier1-budget.ts` runs the resolver, sums the resulting tier_1 file sizes, and fails if the prefix exceeds the budget. Budget set at 128 KB (~32 K tokens) — current state is ~85 KB (~21 K tokens, 64.7% of budget), leaving ~50 % headroom for organic growth. The 8 K original target was unrealistic (`MANIFEST.md` alone is ~37 KB / ~9.3 K tokens). Synthetic regression verified: a 100 KB manifest insertion fails the gate with the 67 KB over-budget delta named. Wired into `npm run ci` as `validate:tier1-budget`.
 
 ### Lane P2 — usability & onboarding
 
