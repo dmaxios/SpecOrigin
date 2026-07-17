@@ -83,7 +83,7 @@ The workbench exposes planners and standalone skills as MCP tools; any MCP clien
 
 ### M6 — Portfolio (horizon)
 
-Multi-target workbench: one workbench governs N repos (e.g. a microservice fleet), arch/integration scopes reason *across* targets, cross-repo consistency checks become first-class. Requires nothing conceptually new — it is M2 with `configs/targets/` holding N entries and planners receiving a target parameter — but should wait until single-target workbench is proven.
+Multi-target workbench: one workbench governs N repos (e.g. a microservice fleet), arch/integration scopes reason *across* targets, cross-repo consistency checks become first-class. Requires nothing conceptually new — it is M2 pointed at N self-describing targets with planners receiving a target parameter — but should wait until single-target workbench is proven.
 
 ## 4. The unifying concept: three roots
 
@@ -95,7 +95,7 @@ Every coupling in §2 reduces to one conflation: the framework currently assumes
 | **workspace root(s)** | the code under analysis/construction | same repo | external repo(s), declared read mounts; writes via `integration/git` | host CWD |
 | **data root** | `spor/` — runs, artifacts, evidence, telemetry | same repo | **inside the target** (`<target>/spor/`) | host CWD or user-chosen |
 
-**Embedded mode is the degenerate case where all three coincide.** That is the crucial design property: M1 requires no special-casing, no migration, and no second code path — it is M2 with three identical roots. The resolution layer is small: `project.yaml` (or the target registry entry) declares the roots; scripts and skills resolve paths through them instead of assuming repo-root-relative. The recent `parameters.output_dir` dispatch change is already the right shape — the executor derives absolute paths centrally; skills never reconstruct them.
+**Embedded mode is the degenerate case where all three coincide.** That is the crucial design property: M1 requires no special-casing, no migration, and no second code path — it is M2 with three identical roots. The resolution layer is small: the target's `project.yaml` (discovered at its data root) declares the roots; scripts and skills resolve paths through them instead of assuming repo-root-relative. The recent `parameters.output_dir` dispatch change is already the right shape — the executor derives absolute paths centrally; skills never reconstruct them.
 
 Mode is then not a proliferation of products but a configuration vector: *which roots, which role stack (full envelope vs. skills-only), which distribution channel (repo, plugin pack, action, MCP)*.
 
