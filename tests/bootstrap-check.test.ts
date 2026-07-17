@@ -64,7 +64,7 @@ assertTrue(Array.isArray(lock.entries) && lock.entries.length > 0, "lock has at 
 
 // Spot-check scope coverage.
 const scopes = new Set(lock.entries.map(e => e.scope));
-for (const required of ["schema", "skill", "profile", "config", "meta", "planner"]) {
+for (const required of ["schema", "skill", "profile", "config", "meta", "planner", "script"]) {
   if (scopes.has(required)) {
     ok(`lock covers scope '${required}'`);
   } else {
