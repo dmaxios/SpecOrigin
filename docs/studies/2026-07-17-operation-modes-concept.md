@@ -46,12 +46,12 @@ Reads are simpler: brownfield analysis (`re/reverse-engineering`, arch scopes) n
 
 What changes:
 
-- **Target registry** — `configs/targets/<name>/project.yaml`: one ProjectConfig per target (path/URL, profile pinning, integrations). Resolves C3.
-- **Per-target data root** — `spor/<target>/…` inside the workbench: runs, artifacts, evidence, telemetry centralized and auditable. Resolves C2.
-- **Run-lock gains `target_ref`** — the target's git SHA at run start, so every attested run records *which state of the target* it analysed. Without this, workbench provenance has a hole embedded mode never had.
+- **Target self-description** — each target carries its own `project.yaml` at its data root (profile pinning, integrations); the orchestrator is pointed at a target path and discovers everything there. No committed per-target state in the framework repo (a gitignored recent-targets list is permitted as convenience). Resolves C3.
+- **Per-target data root** — `<target>/spor/…` inside the **target**: runs, artifacts, evidence, telemetry stay co-versioned with the code and never leave the project (multi-client confidentiality). The framework repo holds zero project state and is read-only. Resolves C2.
+- **Run-lock gains `framework_ref`** — the framework repo's git SHA + `framework_root_hash` at run start. The lock lives in the target (co-versioned with the target's state); what must be recorded explicitly is which framework produced it.
 - **Writes via `integration/git`** — resolves C5 under existing ADR-007 safety defaults.
 
-Wins: the upgrade problem disappears (one framework repo to update), target repos stay clean (at most a thin `AGENTS.md` pointer), multi-project becomes natural, and the evidence store (telemetry, ledgers, locks) is centralized — the strongest possible audit posture. Costs: the host runtime must grant cross-directory access (Claude Code `--add-dir`; Copilot workspace config), and CI gates on the *target* repo need a separate delivery (see M4).
+Wins: the upgrade problem disappears (one framework repo to update), the framework is a read-only, tag-pinnable tool, multi-project becomes natural, and project evidence stays inside each target — co-versioned and confidentiality-safe. Costs: the host runtime must grant cross-directory access (Claude Code `--add-dir`; Copilot workspace config), and CI gates on the *target* repo need a separate delivery (see M4).
 
 ### M3 — Skill-pack / plugin (author's second intent)
 
@@ -93,7 +93,7 @@ Every coupling in §2 reduces to one conflation: the framework currently assumes
 | --- | --- | --- | --- | --- |
 | **framework root** | `specorigin/` canonical tree, scripts, schemas | target repo | workbench repo | host plugin dir (generated) |
 | **workspace root(s)** | the code under analysis/construction | same repo | external repo(s), declared read mounts; writes via `integration/git` | host CWD |
-| **data root** | `spor/` — runs, artifacts, evidence, telemetry | same repo | workbench, per target | host CWD or user-chosen |
+| **data root** | `spor/` — runs, artifacts, evidence, telemetry | same repo | **inside the target** (`<target>/spor/`) | host CWD or user-chosen |
 
 **Embedded mode is the degenerate case where all three coincide.** That is the crucial design property: M1 requires no special-casing, no migration, and no second code path — it is M2 with three identical roots. The resolution layer is small: `project.yaml` (or the target registry entry) declares the roots; scripts and skills resolve paths through them instead of assuming repo-root-relative. The recent `parameters.output_dir` dispatch change is already the right shape — the executor derives absolute paths centrally; skills never reconstruct them.
 
@@ -103,12 +103,12 @@ Mode is then not a proliferation of products but a configuration vector: *which 
 
 | | M1 embedded | M2 workbench | M3b plugin | M4 CI gate | M5 MCP |
 | --- | --- | --- | --- | --- | --- |
-| Governance strength | full | **full + centralized evidence** | advisory only | gates only | depends on host |
+| Governance strength | full | **full; evidence co-versioned in target** | advisory only | gates only | depends on host |
 | Setup friction | high (repo pollution) | medium | **lowest** | low | medium |
 | Upgrade path | worst (stranded copies) | **best** (one repo) | good (plugin update) | good (pinned action) | good |
 | Multi-project | none | **native** | n/a | per-repo | native |
 | Adoption funnel role | committed users | power users | **first contact** | team entry | ecosystem reach |
-| New risk surface | — | cross-repo access; needs `target_ref` in run-lock | skills without envelope | — | auth/transport |
+| New risk surface | — | cross-repo access; needs `framework_ref` in run-lock | skills without envelope | — | auth/transport |
 
 ## 6. Recommendation and phasing
 
@@ -116,7 +116,7 @@ Mode is then not a proliferation of products but a configuration vector: *which 
 
 Phasing, each step independently shippable:
 
-1. **Phase A — three-roots resolution + target registry.** Path indirection layer; `configs/targets/`; `target_ref` in `RunLock.schema.yaml`; read-only workbench works (brownfield analysis of an external repo end-to-end). No write path yet — lowest risk, immediately demoable.
+1. **Phase A — three-roots resolution + target self-description.** Path indirection layer; target discovery from `<target>/spor/project.yaml`; `framework_ref` in `RunLock.schema.yaml`; read-only workbench works (brownfield analysis of an external repo end-to-end, evidence written to the target's data root). No workspace write path yet — lowest risk, immediately demoable.
 2. **Phase B — `integration/git` target.** Branch/commit/PR writes under ADR-007 safety defaults; full workbench. This is the largest single piece and the one that must be right; the existing integration-ledger and dry-run machinery carry most of the load.
 3. **Phase C — standalone-skill contract + plugin build target.** `standalone:` frontmatter + doctrine test; `build --target plugin` emitting the curated pack for Claude Code (marketplace format) and Copilot.
 4. **Phase D — CI gate action (M4), then MCP adapter (M5).** Both are thin layers over machinery Phases A–C produce.
@@ -126,3 +126,9 @@ Suggested decision instrument: an **ADR-010 "Operation modes — three-roots mod
 ---
 
 *Provenance note: this study derives from SpecOrigin's own design documents and the public-source landscape study of 2026-07-16. Peer-framework distribution facts (Superpowers, OpenSpec) are from the public sources cited there. No proprietary material was consulted.*
+
+---
+
+## Amendments
+
+- **2026-07-17 (author review):** M2 state placement inverted from the initial draft — the data root lives **inside the target**, not the workbench; the framework repo holds zero project state and is read-only from a security perspective. Registry replaced by target self-description; `target_ref` → `framework_ref`. Bound in [ADR-010](../decisions/ADR-010-operation-modes.md).
