@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-17T13:52:44.184Z",
-  "framework_root_hash": "9f9727e655eb71484c10aae803d1cc891f6234d97aeba02e1e96e2dc4a9c177b",
+  "computed_at": "2026-07-17T13:59:42.791Z",
+  "framework_root_hash": "bc68795becebebf04cfba568a03798fd317366aa4965a31ee47ed14f9c4e3243",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -40,7 +40,7 @@
     },
     {
       "path": "specorigin/schemas/ProjectConfig.schema.yaml",
-      "sha256": "b1cd488a281640a334cb91551d061ab0864ddf80748e55e3dbc2311c3c17e9f6",
+      "sha256": "f2fcdbe9e4332700e6e25ec5e1c6d12d8b80aab5c649f46abadeaa283270a7cf",
       "scope": "schema"
     },
     {
@@ -800,7 +800,7 @@
     },
     {
       "path": "specorigin/configs/project.yaml",
-      "sha256": "70e53d2a5cf723105af04bea0215fef0456dcc0f04bb608c1a52adadb4e2301c",
+      "sha256": "47374a6dc49e21e6a088077dde1d6ad078f7b7876747b8fd41bde2479a43941d",
       "scope": "config"
     },
     {
@@ -936,6 +936,11 @@
     {
       "path": "specorigin/scripts/validate-consumes-dag.ts",
       "sha256": "13fcbe37088b28fc38e4453513874586ef992579dbc7597e6fd4e5a8378c1fe9",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/validate-run-layout.ts",
+      "sha256": "7c02d00071967a352f23231414daa7dd941a31f51ca05e9b5e1859118dad996a",
       "scope": "script"
     },
     {
