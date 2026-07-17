@@ -47,7 +47,7 @@ interface BootstrapEntry {
   // body-level edits (the procedural instructions the meta-orchestrator
   // surfaces to the LLM) unverified. Per 2026-05-13 security assessment §6.5,
   // body content is equally trust-bearing and must be in the lock.
-  scope: "schema" | "skill" | "profile" | "config" | "meta" | "planner" | "shared_block";
+  scope: "schema" | "skill" | "profile" | "config" | "meta" | "planner" | "shared_block" | "script";
 }
 
 interface BootstrapLock {
@@ -116,6 +116,17 @@ async function collectEntries(): Promise<BootstrapEntry[]> {
   for (const rel of (await glob("*.md", { cwd: sharedRoot })).sort()) {
     const abs = join(sharedRoot, rel);
     entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "shared_block" });
+  }
+
+  // Framework scripts at specorigin/scripts/. build.ts alone rewrites every
+  // generated artifact under .claude/ and .github/, and collect-run-telemetry.ts
+  // produces the numbers the token-savings claim cites — the highest-leverage
+  // tamper targets in the tree. Hashing them closes the envelope gap where the
+  // lock attested the sources but not the machinery that transforms them.
+  const scriptsRoot = join(REPO_ROOT, "specorigin", "scripts");
+  for (const rel of (await glob("*.ts", { cwd: scriptsRoot })).sort()) {
+    const abs = join(scriptsRoot, rel);
+    entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "script" });
   }
 
   return entries;
