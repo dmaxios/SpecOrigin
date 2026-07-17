@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-17T11:39:42.861Z",
-  "framework_root_hash": "e79bcf5c255d76cf622b6c398798e4258187b6e0130e6cb91255d1bbe13a0356",
+  "computed_at": "2026-07-17T13:36:10.793Z",
+  "framework_root_hash": "744a3c1910a4b4992075fa7c898294e7261067ec4bc9e15eb33a57a2b55c49fa",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -46,6 +46,11 @@
     {
       "path": "specorigin/schemas/RunLock.schema.yaml",
       "sha256": "8484cec1aed694478c41babd330bf6c88660f0caa1f436cb4ae9e1a36e3cdfad",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/RunTelemetry.schema.yaml",
+      "sha256": "84724e9a4898270c09d60a42f10e6f857db5b95531e8e360f11d47d4c8a6a35c",
       "scope": "schema"
     },
     {

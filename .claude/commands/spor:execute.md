@@ -25,6 +25,14 @@ Dispatch the skills in an approved `PlannerOutput` against the project. Honours 
 4. After each action completes, fire any inline gates declared in the plan's `gates[]` (e.g., security sidecar). On `veto` verdict, pause execution and re-invoke the relevant scope-planner with veto context for a replan; do not proceed without user approval of the revised plan.
 5. On `failure` after `max_attempts`, emit a structured error per the skill's `Error Handling` section and stop.
 6. On full completion, emit a run summary to `spor/runs/<run-id>/summary.md`.
+7. Collect run telemetry (script-first — never narrate token figures yourself):
+
+   ```bash
+   npx tsx specorigin/scripts/collect-run-telemetry.ts spor/runs/<run-id> \
+       --transcript <session-transcript.jsonl> --since <run-start-ISO>
+   ```
+
+   Emits `spor/runs/<run-id>/run-telemetry.json` (per `schemas/RunTelemetry.schema.yaml`): wall-clock timing, API-reported token consumption, control-flow counts. Omit `--transcript` when the runtime exposes no usage metadata — the collector records `tokens.available: false` rather than fabricated zeros.
 
 ## Notes
 
