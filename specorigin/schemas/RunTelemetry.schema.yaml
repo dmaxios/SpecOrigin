@@ -1,0 +1,236 @@
+# RunTelemetry — schema for spor/runs/<run-id>/run-telemetry.json.
+#
+# Deterministic, script-collected operational record for one run: wall-clock
+# timing, API-reported token consumption, and control-flow counts. Emitted by
+# specorigin/scripts/collect-run-telemetry.ts at run end (JUDGE phase) — never
+# authored or estimated by a model. A model narrating its own token usage is
+# not measurement; only transcript/API metadata counts.
+#
+# Design invariants:
+#   - Absent ≠ zero. Runtimes differ in what usage metadata they expose
+#     (Claude Code session transcripts carry per-turn usage; other runtimes
+#     may not). Every measured field is nullable and `tokens.available`
+#     states explicitly whether usage was observable. A run that could not
+#     be measured reports null, never 0.
+#   - Telemetry is bound to the tamper-evident chain: when run.lock.json
+#     exists, `run_lock_root_hash` cites its root hash so an auditor can
+#     tie the numbers to the attested run.
+#   - Every run is a measurement data point. The planner-envelope vs
+#     execution split (breakdown.by_role) is the figure the token gates in
+#     configs/specorigin.yaml are phrased against ("net of envelope",
+#     ADR-005 §Measurement).
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:RunTelemetry:1"
+title: RunTelemetry
+description: >
+  Script-collected operational telemetry for one SpecOrigin run: timing,
+  API-reported token consumption, and control-flow counts. Nullable fields
+  mean "not observable in this runtime", never zero.
+type: object
+required:
+  - schema_version
+  - run_id
+  - collected_at
+  - source
+  - timing
+  - tokens
+additionalProperties: false
+
+properties:
+  schema_version:
+    type: string
+    const: "1"
+
+  run_id:
+    type: string
+    description: Run id per project.yaml conventions.run_id_format.
+
+  collected_at:
+    type: string
+    format: date-time
+    description: When the collector script produced this document.
+
+  run_lock_root_hash:
+    type: [string, "null"]
+    pattern: "^[0-9a-f]{64}$"
+    description: >
+      root_hash of the run's run.lock.json when present; null when the run
+      has no lock. Binds the telemetry to the tamper-evident audit chain.
+
+  source:
+    type: object
+    required: [runtime, collector, transcript]
+    additionalProperties: false
+    description: Provenance of every measured number in this document.
+    properties:
+      runtime:
+        type: string
+        enum: [claude, copilot, other]
+      collector:
+        type: string
+        description: >
+          Script (repo-relative path) that emitted this document, e.g.
+          "specorigin/scripts/collect-run-telemetry.ts".
+      transcript:
+        type: [string, "null"]
+        description: >
+          Path to the session transcript the token figures were tallied
+          from; null when no transcript was available (tokens.available
+          MUST then be false).
+      window:
+        type: object
+        additionalProperties: false
+        description: Time window applied when tallying a shared transcript.
+        properties:
+          since:
+            type: [string, "null"]
+          until:
+            type: [string, "null"]
+
+  timing:
+    type: object
+    required: [started_at, finished_at, wall_clock_seconds]
+    additionalProperties: false
+    properties:
+      started_at:
+        type: [string, "null"]
+        description: >
+          From run.lock.json when present, else the earliest observed
+          transcript turn in the window, else null.
+      finished_at:
+        type: [string, "null"]
+      wall_clock_seconds:
+        type: [number, "null"]
+        minimum: 0
+
+  tokens:
+    type: object
+    required: [available]
+    additionalProperties: false
+    properties:
+      available:
+        type: boolean
+        description: >
+          True only when API-reported usage counters were observed. When
+          false, every count below is null — the runtime did not expose
+          usage, which is not the same as consuming nothing.
+      turn_count:
+        type: [integer, "null"]
+        minimum: 0
+      input:
+        type: [integer, "null"]
+        minimum: 0
+      output:
+        type: [integer, "null"]
+        minimum: 0
+      cache_creation:
+        type: [integer, "null"]
+        minimum: 0
+      cache_read:
+        type: [integer, "null"]
+        minimum: 0
+      billable_raw:
+        type: [integer, "null"]
+        minimum: 0
+        description: input + output + cache_creation + cache_read (cold-cache figure).
+      billable_steady_state:
+        type: [integer, "null"]
+        minimum: 0
+        description: >
+          input + output + 0.10 × cache_read + 1.25 × cache_creation, per
+          Anthropic's published cache rates. The Phase 1 comparison gate
+          figure (ADR-005 §Measurement).
+      cache_hit_rate:
+        type: [number, "null"]
+        minimum: 0
+        maximum: 1
+
+  breakdown:
+    type: object
+    additionalProperties: false
+    description: >
+      Optional per-role attribution. Only present when the collector can
+      attribute turns deterministically (e.g. sidechain metadata in the
+      transcript); omitted otherwise — never estimated.
+    properties:
+      by_role:
+        type: array
+        items:
+          type: object
+          required: [role, turn_count, input, output]
+          additionalProperties: false
+          properties:
+            role:
+              type: string
+              description: >
+                "meta", "planner:<scope>", "skill:<scope>/<name>", or
+                "other".
+            turn_count:
+              type: integer
+              minimum: 0
+            input:
+              type: integer
+              minimum: 0
+            output:
+              type: integer
+              minimum: 0
+            cache_creation:
+              type: [integer, "null"]
+              minimum: 0
+            cache_read:
+              type: [integer, "null"]
+              minimum: 0
+      planner_envelope_tokens:
+        type: [integer, "null"]
+        minimum: 0
+        description: >
+          Sum of billable tokens across meta + planner roles — the
+          "envelope" the token gates net out.
+
+  control_flow:
+    type: object
+    additionalProperties: false
+    description: >
+      Counts sourced from the run's persisted artifacts (plan.json,
+      run.lock.json). Null where the source artifact is absent.
+    properties:
+      actions_planned:
+        type: [integer, "null"]
+        minimum: 0
+      actions_executed:
+        type: [integer, "null"]
+        minimum: 0
+      actions_failed:
+        type: [integer, "null"]
+        minimum: 0
+      retries:
+        type: [integer, "null"]
+        minimum: 0
+      consultations:
+        type: [integer, "null"]
+        minimum: 0
+      clarifications:
+        type: [integer, "null"]
+        minimum: 0
+      gate_outcomes:
+        type: object
+        additionalProperties: false
+        properties:
+          pass:
+            type: [integer, "null"]
+            minimum: 0
+          warning:
+            type: [integer, "null"]
+            minimum: 0
+          block:
+            type: [integer, "null"]
+            minimum: 0
+      circuit_breaker_trips:
+        type: [integer, "null"]
+        minimum: 0
+
+  notes:
+    type: array
+    items:
+      type: string

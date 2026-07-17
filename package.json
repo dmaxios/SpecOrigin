@@ -1,6 +1,6 @@
 {
   "name": "specorigin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Runtime-neutral, spec-driven SDLC framework.",
   "license": "MIT",
@@ -25,6 +25,7 @@
     "validate:schemas": "tsx specorigin/scripts/validate-schemas.ts",
     "validate:dag": "tsx specorigin/scripts/validate-consumes-dag.ts",
     "validate:tier1-budget": "tsx specorigin/scripts/validate-tier1-budget.ts",
+    "validate:run-layout": "tsx specorigin/scripts/validate-run-layout.ts",
     "bootstrap-check": "tsx specorigin/scripts/bootstrap-check.ts verify",
     "bootstrap-check:compute": "tsx specorigin/scripts/bootstrap-check.ts compute",
     "smoke": "tsx tests/build-smoke.ts",
@@ -44,13 +45,16 @@
     "test:artifact-gates": "tsx tests/artifact-gates.test.ts",
     "test:copilot-instructions": "tsx tests/copilot-instructions-emission.test.ts",
     "test:planner-invocability": "tsx tests/planner-invocability.test.ts",
+    "test:run-telemetry": "tsx tests/run-telemetry.test.ts",
+    "test:artifact-path-convention": "tsx tests/artifact-path-convention.test.ts",
+    "telemetry:collect": "tsx specorigin/scripts/collect-run-telemetry.ts",
     "audit:consultation": "tsx specorigin/scripts/audit-consultation-history.ts",
     "audit:read-set": "tsx specorigin/scripts/audit-read-set.ts",
     "audit:artifact-gate": "tsx specorigin/scripts/per-artifact-security-gate.ts",
     "measure:baseline": "tsx measurement/baseline/run.ts",
     "measure:tally": "tsx measurement/tally-transcript.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run validate:schemas && npm run validate:dag && npm run validate:tier1-budget && npm run bootstrap-check && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles && npm run test:integration-safety-defaults && npm run test:subagent-caps && npm run test:run-lock-doctrine && npm run test:bootstrap-check && npm run test:scan-sources && npm run test:shared-blocks && npm run test:governance-clarification-doctrine && npm run test:audit-consultation-history && npm run test:produces-rubric && npm run test:vocabulary-property && npm run test:path-discipline-audit && npm run test:artifact-gates && npm run test:copilot-instructions && npm run test:planner-invocability"
+    "ci": "npm run typecheck && npm run validate:schemas && npm run validate:dag && npm run validate:tier1-budget && npm run bootstrap-check && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles && npm run test:integration-safety-defaults && npm run test:subagent-caps && npm run test:run-lock-doctrine && npm run test:bootstrap-check && npm run test:scan-sources && npm run test:shared-blocks && npm run test:governance-clarification-doctrine && npm run test:audit-consultation-history && npm run test:produces-rubric && npm run test:vocabulary-property && npm run test:path-discipline-audit && npm run test:artifact-gates && npm run test:copilot-instructions && npm run test:planner-invocability && npm run test:run-telemetry && npm run test:artifact-path-convention"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

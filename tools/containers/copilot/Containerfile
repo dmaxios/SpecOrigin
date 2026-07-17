@@ -1,8 +1,8 @@
 # SpecOrigin runtime container — GitHub Copilot CLI variant.
 # Modes: interactive Copilot CLI shell, one-shot prompts, headless measurement runs.
 #
-# Build:  ./containers/specorigin --runtime copilot build
-# Run:    ./containers/specorigin --runtime copilot shell
+# Build:  ./tools/containers/specorigin --runtime copilot build
+# Run:    ./tools/containers/specorigin --runtime copilot shell
 #
 # GitHub Copilot CLI requires Node v22+ (per official docs as of Feb 2026
 # GA), which is why this Containerfile uses node:22-bookworm-slim rather

@@ -1,8 +1,8 @@
 # SpecOrigin runtime container.
 # Modes: interactive Claude Code shell, one-shot prompts, headless measurement runs.
 #
-# Build:  ./containers/specorigin build
-# Run:    ./containers/specorigin shell
+# Build:  ./tools/containers/specorigin build
+# Run:    ./tools/containers/specorigin shell
 
 # Node 20 base aligns the container runtime with the project's host runtime.
 FROM node:20-bookworm-slim

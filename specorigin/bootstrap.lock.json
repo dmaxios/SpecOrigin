@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-16T21:57:40.996Z",
-  "framework_root_hash": "e79bcf5c255d76cf622b6c398798e4258187b6e0130e6cb91255d1bbe13a0356",
+  "computed_at": "2026-07-17T13:59:42.791Z",
+  "framework_root_hash": "bc68795becebebf04cfba568a03798fd317366aa4965a31ee47ed14f9c4e3243",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -40,12 +40,17 @@
     },
     {
       "path": "specorigin/schemas/ProjectConfig.schema.yaml",
-      "sha256": "b1cd488a281640a334cb91551d061ab0864ddf80748e55e3dbc2311c3c17e9f6",
+      "sha256": "f2fcdbe9e4332700e6e25ec5e1c6d12d8b80aab5c649f46abadeaa283270a7cf",
       "scope": "schema"
     },
     {
       "path": "specorigin/schemas/RunLock.schema.yaml",
       "sha256": "8484cec1aed694478c41babd330bf6c88660f0caa1f436cb4ae9e1a36e3cdfad",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/RunTelemetry.schema.yaml",
+      "sha256": "84724e9a4898270c09d60a42f10e6f857db5b95531e8e360f11d47d4c8a6a35c",
       "scope": "schema"
     },
     {
@@ -795,7 +800,7 @@
     },
     {
       "path": "specorigin/configs/project.yaml",
-      "sha256": "70e53d2a5cf723105af04bea0215fef0456dcc0f04bb608c1a52adadb4e2301c",
+      "sha256": "47374a6dc49e21e6a088077dde1d6ad078f7b7876747b8fd41bde2479a43941d",
       "scope": "config"
     },
     {
@@ -862,6 +867,96 @@
       "path": "specorigin/templates/_shared/path-discipline.md",
       "sha256": "f8cf17ac8d11bafabc59292a834532bb7c7478d8dc1ebd5926a0d146a2c8fc43",
       "scope": "shared_block"
+    },
+    {
+      "path": "specorigin/scripts/append-integration-ledger.ts",
+      "sha256": "c56f7c8a2347948a2a2efd4c8e843e059829ab2cd23284eb587dc28fd8996461",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/audit-consultation-history.ts",
+      "sha256": "c182b7d7c3d7116053e7b4f5ec7600f4d3545088e5b951a7ac87b78ac8784137",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/audit-read-set.ts",
+      "sha256": "1707cefbe2d9b294e63558b1e8b3d8ebf7e997435b9d360371f6978aac91a85d",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/bootstrap-check.ts",
+      "sha256": "ade1241e50b54b6968454c3770b30ed842ee4cfb02f63d09c8054746c7a8e626",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/build-manifest.ts",
+      "sha256": "187f707c71f2e2ef17add406a838a7fd1690ec141a93bd6a76ef871c9f9e7129",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/build.ts",
+      "sha256": "0d6400a75e0baf9ccb2f386caa20cc3851a6a731d557e3060d847f6cd10da59f",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/collect-run-telemetry.ts",
+      "sha256": "bbb2b0e7791b6cb25dec374feb542a1ae27103804b45539ca819ad84e8ab30a9",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/compute-run-lock.ts",
+      "sha256": "3774f7623d68da4adb30b70bb95cc5ed394ace18d0c92fed74453ebfcd993dc6",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/load-profile.ts",
+      "sha256": "0422cc745f3310961798ee491c957eca2734771143bd05d7436e4b9a7dc5e009",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/per-artifact-security-gate.ts",
+      "sha256": "b381d51fcf43d8023576f094940cc033feb14d0517933b98eb5c214bb43ad1bf",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/read-profile-section.ts",
+      "sha256": "7fec57b561a93bf8e55dde1db5438445d7640f82160af2d5739c2dea675f10ac",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/resolve-project-profiles.ts",
+      "sha256": "dab1f7cfaf46159d2fc01b5eefdcc62357f24d76b7e4d9bb748b00b14612b4be",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/scan-sources.ts",
+      "sha256": "f2c3a4f3d3beb3bf7e4d5bd5e08a056ba1c1ee6a0a3b93365cbbf52c7ed53167",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/validate-consumes-dag.ts",
+      "sha256": "13fcbe37088b28fc38e4453513874586ef992579dbc7597e6fd4e5a8378c1fe9",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/validate-run-layout.ts",
+      "sha256": "7c02d00071967a352f23231414daa7dd941a31f51ca05e9b5e1859118dad996a",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/validate-schemas.ts",
+      "sha256": "6612f1c481b99bf0690fb9b002f003a4c1162b3e2c6549afadc912d26a23b326",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/validate-tier1-budget.ts",
+      "sha256": "8884727dfb798c1927dfb59cc88d65dbd789f7f5c534762e9d93f36ee1f92afb",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/watch.ts",
+      "sha256": "226b40d1980cf7c6582acdb40a44b632ff78af1622ceb9f2b82577160fdd064a",
+      "scope": "script"
     }
   ]
 }

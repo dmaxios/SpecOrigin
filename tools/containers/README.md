@@ -9,7 +9,7 @@ Two variants ship today, mirroring SpecOrigin's dual-runtime architecture (ADR-0
 | **`claude`** *(default)* | `node:20-bookworm-slim` | `@anthropic-ai/claude-code` | `~/.claude/` | `localhost/specorigin-claude:latest` |
 | **`copilot`** | `node:22-bookworm-slim` | `@github/copilot` | `~/.copilot/` | `localhost/specorigin-copilot:latest` |
 
-Both variants share the same wrapper, subcommand surface, named-volume pattern, and `--spor` redirect. Per-runtime image definitions live under `containers/<runtime>/`.
+Both variants share the same wrapper, subcommand surface, named-volume pattern, and `--spor` redirect. Per-runtime image definitions live under `tools/containers/<runtime>/`.
 
 > Copilot CLI requires Node 22+ per GitHub's official docs; that's the only structural difference between the two Containerfiles besides the CLI package itself.
 
@@ -26,7 +26,7 @@ What's *not* inside: `gitleaks`, `semgrep`, `trivy`, and other `sec/*` tooling. 
 ## Files
 
 ```
-containers/
+tools/containers/
   claude/
     Containerfile          # image definition (Claude Code CLI; Node 20)
     entrypoint.sh          # container-side dispatcher
@@ -41,17 +41,17 @@ containers/
 
 ```sh
 # From the project root. Default --runtime is claude.
-./containers/specorigin build
+./tools/containers/specorigin build
 
 # Or explicitly:
-./containers/specorigin --runtime claude  build
-./containers/specorigin --runtime copilot build
+./tools/containers/specorigin --runtime claude  build
+./tools/containers/specorigin --runtime copilot build
 
 # Open an interactive CLI shell and complete /login once.
 # Credentials persist to the specorigin-<runtime> named volume,
 # which the wrapper auto-creates on first use.
-./containers/specorigin shell                       # claude (default)
-./containers/specorigin --runtime copilot shell     # copilot
+./tools/containers/specorigin shell                       # claude (default)
+./tools/containers/specorigin --runtime copilot shell     # copilot
 ```
 
 After `/login`, every subsequent invocation of the same runtime reuses the saved credentials. To pass an API key / token directly instead, export the appropriate variable before invoking the wrapper:
@@ -67,21 +67,21 @@ The wrapper forwards whichever variable is set into the container; the other is 
 
 ```sh
 # Interactive shell (default)
-./containers/specorigin
-./containers/specorigin shell
-./containers/specorigin shell --continue                # passes flags through to `claude`
-./containers/specorigin --runtime copilot shell
+./tools/containers/specorigin
+./tools/containers/specorigin shell
+./tools/containers/specorigin shell --continue                # passes flags through to `claude`
+./tools/containers/specorigin --runtime copilot shell
 
 # One-shot prompt (non-interactive)
-./containers/specorigin prompt "Audit this branch for unmerged TODOs"
-./containers/specorigin --runtime copilot prompt "Same audit, Copilot's take"
+./tools/containers/specorigin prompt "Audit this branch for unmerged TODOs"
+./tools/containers/specorigin --runtime copilot prompt "Same audit, Copilot's take"
 
 # Headless measurement-pipeline run (runtime-agnostic — runs the local TS harness)
-./containers/specorigin measurement --fixture demo-e2e --scopes re,arch,sec
+./tools/containers/specorigin measurement --fixture demo-e2e --scopes re,arch,sec
 
 # Arbitrary command in the container (escape hatch)
-./containers/specorigin exec bash
-./containers/specorigin exec npm test
+./tools/containers/specorigin exec bash
+./tools/containers/specorigin exec npm test
 ```
 
 The wrapper auto-detects whether stdin/stdout are TTYs and adds `-it` accordingly, so the same commands work from a terminal or from a script/CI runner.
@@ -91,8 +91,8 @@ The wrapper auto-detects whether stdin/stdout are TTYs and adds `-it` accordingl
 Both variants share the project workspace (bind-mounted at `/work`) and the cache volume (`specorigin-cache`). Only the per-runtime **auth** volume differs (`specorigin-claude` vs `specorigin-copilot`). This means you can run the same SpecOrigin invocation under either CLI:
 
 ```sh
-./containers/specorigin                          prompt "extract requirements from spor/sources/re/demo-fixture/"
-./containers/specorigin --runtime copilot        prompt "extract requirements from spor/sources/re/demo-fixture/"
+./tools/containers/specorigin                          prompt "extract requirements from spor/sources/re/demo-fixture/"
+./tools/containers/specorigin --runtime copilot        prompt "extract requirements from spor/sources/re/demo-fixture/"
 ```
 
 …and compare outputs, latency, or cost between runtimes. Each runtime's `/login` state persists independently.
@@ -136,10 +136,10 @@ when planners reference them.
 By default, SpecOrigin reads source documents from `spor/sources/` and writes runs to `spor/runs/...` inside the project tree. For sandbox testing — or any time you want mock inputs and run outputs to live outside the framework repo — point them at a host directory:
 
 ```sh
-./containers/specorigin --spor ~/vsc-projects/aibox shell
+./tools/containers/specorigin --spor ~/vsc-projects/aibox shell
 ```
 ```sh
-./containers/specorigin --runtime copilot --spor ~/vsc-projects/aibox shell
+./tools/containers/specorigin --runtime copilot --spor ~/vsc-projects/aibox shell
 ```
 
 Inside the container, `/work/spor` is bound to that host path, so:
@@ -192,9 +192,9 @@ podman machine ssh -- sudo chronyc -a makestep
 
 To add a third runtime (e.g. Cursor CLI when it ships) or the security toolkit:
 
-1. Create `containers/<name>/Containerfile` + `containers/<name>/entrypoint.sh` modelled on either existing variant.
+1. Create `tools/containers/<name>/Containerfile` + `tools/containers/<name>/entrypoint.sh` modelled on either existing variant.
 2. Add a `<name>) ... ;;` arm to the `case "$RUNTIME"` block in [`specorigin`](specorigin) declaring the auth-mount path + default volume name.
-3. Build with: `./containers/specorigin --runtime <name> build`.
+3. Build with: `./tools/containers/specorigin --runtime <name> build`.
 
 For the security toolkit (`gitleaks` for `sec/secret-scan`, `semgrep` for `sec/sast-wrapper`, `trivy` for `sec/sca-wrapper`), prefer authoring it as a sibling layer on top of either CLI variant rather than a third runtime — those tools are CLI-agnostic.
 
