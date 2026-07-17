@@ -9,18 +9,13 @@ Each work package is independently shippable, lands on `develop` via its own bra
 
 ---
 
-## WP0 — Planner protocol factoring *(prerequisite for WP1; small)*
+## WP1 — ADR-011 migration: planners → planning-skills *(medium; one branch, two ordered commits)*
 
-Factor the shared 8-section planner skeleton into `templates/_shared/` include blocks; planner bodies keep only scope doctrine (`Planning logic`, consultation triggers). No behavior change — build output byte-comparable modulo include expansion.
+**Commit 1 — factoring (no behavior change).** Factor the shared 8-section planner skeleton into `templates/_shared/` include blocks; planner bodies keep only scope doctrine. Correctness is mechanical: rebuild and diff — emitted planner artifacts functionally unchanged. This commit exists so the invariant "nothing changed" is proven *before* the files move; once they move there is no baseline to diff, and any regression found later is attributable to the migration alone.
 
-- **Deliverables:** shared blocks; slimmed planner bodies; `shared-blocks` test extended to the new blocks.
-- **Gate:** CI green; planner emissions functionally unchanged.
+**Commit 2 — migration.** `planners/<scope>.planner.md` → `skills/<scope>/plan/SKILL.md` with `kind: capability`, `exec: llm`, `produces:`, structured `consults:` frontmatter (D5). Meta + `spor:plan` rewired to dispatch planning-skills directly with dispatch-mode-by-weight criteria (D4). Consultation-isolation doctrine sentence pinned in the meta (D3).
 
-## WP1 — ADR-011 migration: planners → planning-skills *(medium)*
-
-`planners/<scope>.planner.md` → `skills/<scope>/plan/SKILL.md` with `kind: capability`, `exec: llm`, `produces:`, structured `consults:` frontmatter (D5). Meta + `spor:plan` rewired to dispatch planning-skills directly with dispatch-mode-by-weight criteria (D4). Consultation-isolation doctrine sentence pinned in the meta (D3).
-
-- **Deliverables:** 8 planning-skills; meta/`spor:plan` updates; `build.yaml` planner-target retirement; migrated `planner-invocability` test (now asserting on `skills/<scope>/plan/`); new doctrine test: consultations-always-isolated wording + `consults:` frontmatter validity.
+- **Deliverables:** shared blocks + slimmed bodies (commit 1); 8 planning-skills; meta/`spor:plan` updates; `build.yaml` planner-target retirement; migrated `planner-invocability` test (now asserting on `skills/<scope>/plan/`); new doctrine test: consultations-always-isolated wording + `consults:` frontmatter validity; `shared-blocks` test extended.
 - **Gate:** CI green incl. migrated tests; ADR-011 → Accepted.
 - **Risk:** silent loss of `user-invocable: false` discipline in the move — the migrated test is the guard; land test changes in the same commit as the file moves.
 
