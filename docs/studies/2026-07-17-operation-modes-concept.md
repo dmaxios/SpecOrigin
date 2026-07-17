@@ -46,8 +46,8 @@ Reads are simpler: brownfield analysis (`re/reverse-engineering`, arch scopes) n
 
 What changes:
 
-- **Target self-description** — each target carries its own `project.yaml` at its data root (profile pinning, integrations); the orchestrator is pointed at a target path and discovers everything there. No committed per-target state in the framework repo (a gitignored recent-targets list is permitted as convenience). Resolves C3.
-- **Per-target data root** — `<target>/spor/…` inside the **target**: runs, artifacts, evidence, telemetry stay co-versioned with the code and never leave the project (multi-client confidentiality). The framework repo holds zero project state and is read-only. Resolves C2.
+- **Target anchor `.specorigin/`** — each target self-describes via `.specorigin/project.yaml` at its root (profile pinning, integrations, framework pin, profile overlays), discovered by a git-style walk-up probe; on absence SpecOrigin offers consent-gated bootstrap. No committed per-target state in the framework repo. Resolves C3.
+- **Placement map inside the target** — machine-facing state under `.specorigin/` (`runs/` gitignored, `audit/` WORM, `archive/`); human-facing promoted artifacts under `docs/specorigin/` (following the `docs/<framework>/` trend of OpenSpec/Superpowers). Everything co-versioned with the code, nothing leaves the project (multi-client confidentiality); the framework repo holds zero project state and is read-only. Resolves C2.
 - **Run-lock gains `framework_ref`** — the framework repo's git SHA + `framework_root_hash` at run start. The lock lives in the target (co-versioned with the target's state); what must be recorded explicitly is which framework produced it.
 - **Writes via `integration/git`** — resolves C5 under existing ADR-007 safety defaults.
 
@@ -93,7 +93,7 @@ Every coupling in §2 reduces to one conflation: the framework currently assumes
 | --- | --- | --- | --- | --- |
 | **framework root** | `specorigin/` canonical tree, scripts, schemas | target repo | workbench repo | host plugin dir (generated) |
 | **workspace root(s)** | the code under analysis/construction | same repo | external repo(s), declared read mounts; writes via `integration/git` | host CWD |
-| **data root** | `spor/` — runs, artifacts, evidence, telemetry | same repo | **inside the target** (`<target>/spor/`) | host CWD or user-chosen |
+| **data root** | project declaration, state, artifacts | same repo | **inside the target**: `.specorigin/` (state) + `docs/specorigin/` (artifacts) | host CWD; `.specorigin/` anchor honored if present |
 
 **Embedded mode is the degenerate case where all three coincide.** That is the crucial design property: M1 requires no special-casing, no migration, and no second code path — it is M2 with three identical roots. The resolution layer is small: the target's `project.yaml` (discovered at its data root) declares the roots; scripts and skills resolve paths through them instead of assuming repo-root-relative. The recent `parameters.output_dir` dispatch change is already the right shape — the executor derives absolute paths centrally; skills never reconstruct them.
 
@@ -116,7 +116,7 @@ Mode is then not a proliferation of products but a configuration vector: *which 
 
 Phasing, each step independently shippable:
 
-1. **Phase A — three-roots resolution + target self-description.** Path indirection layer; target discovery from `<target>/spor/project.yaml`; `framework_ref` in `RunLock.schema.yaml`; read-only workbench works (brownfield analysis of an external repo end-to-end, evidence written to the target's data root). No workspace write path yet — lowest risk, immediately demoable.
+1. **Phase A — three-roots resolution + `.specorigin/` target anchor.** Path indirection layer; walk-up anchor discovery with consent-gated bootstrap; placement-map defaults; `framework_ref` in `RunLock.schema.yaml` + framework pin in the anchor; read-only workbench works (brownfield analysis of an external repo end-to-end, evidence written to the target's anchor). No workspace write path yet — lowest risk, immediately demoable.
 2. **Phase B — `integration/git` target.** Branch/commit/PR writes under ADR-007 safety defaults; full workbench. This is the largest single piece and the one that must be right; the existing integration-ledger and dry-run machinery carry most of the load.
 3. **Phase C — standalone-skill contract + plugin build target.** `standalone:` frontmatter + doctrine test; `build --target plugin` emitting the curated pack for Claude Code (marketplace format) and Copilot.
 4. **Phase D — CI gate action (M4), then MCP adapter (M5).** Both are thin layers over machinery Phases A–C produce.
@@ -132,3 +132,4 @@ Suggested decision instrument: an **ADR-010 "Operation modes — three-roots mod
 ## Amendments
 
 - **2026-07-17 (author review):** M2 state placement inverted from the initial draft — the data root lives **inside the target**, not the workbench; the framework repo holds zero project state and is read-only from a security perspective. Registry replaced by target self-description; `target_ref` → `framework_ref`. Bound in [ADR-010](../decisions/ADR-010-operation-modes.md).
+- **2026-07-17 (author review 2):** target self-description rebuilt around a **`.specorigin/` anchor** at the target root (fixes the config-at-data-root bootstrapping flaw), with consent-gated creation on absence and a placement map: `.specorigin/` for machine-facing state, `docs/specorigin/` for human-facing artifacts per the `docs/<framework>/` ecosystem trend. Bound in [ADR-010](../decisions/ADR-010-operation-modes.md) D2.

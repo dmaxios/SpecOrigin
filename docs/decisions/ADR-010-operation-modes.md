@@ -29,15 +29,29 @@ The framework distinguishes three roots wherever a path is resolved:
 | --- | --- | --- |
 | **framework root** | the `specorigin/` canonical tree, scripts, schemas | workbench repo — **read-only** |
 | **workspace root(s)** | the code under analysis / construction | target repo |
-| **data root** | `spor/` — runs, artifacts, evidence, telemetry | **inside the target** (`<target>/spor/`) |
+| **data root** | project declaration, state, and artifacts | **inside the target**, split per the D2 placement map (`.specorigin/` + `docs/specorigin/`) |
 
 **The framework repo holds zero project state** (its own `spor/` exists only for dogfooding, target = self). All project persistence — runs, locks, telemetry, ledgers, specs — lives with the project: evidence stays co-versioned with the code it attests, and multi-client work never mixes project data into a shared repo. From a security perspective the framework repo is a read-only, tag-pinnable tool.
 
 **Embedded mode is the degenerate case where all three coincide.** There is no mode enum and no second code path: a *mode* is the resolved configuration vector (which roots, which role stack, which distribution channel). Scripts and skills never assume repo-root-relative paths; they resolve through a single resolver, extending the `parameters.output_dir` dispatch precedent (the executor derives paths centrally; writers never reconstruct them).
 
-### D2 — Targets self-describe; no registry in the framework repo
+### D2 — Target anchor `.specorigin/`: discovery, bootstrap, placement
 
-Consequence of D1: the framework repo keeps no committed per-target state. Each target carries its own `project.yaml` at its data root (profile pinning, integrations, path conventions) — the orchestrator is pointed at a target path and discovers everything project-specific there. Today's embedded `configs/project.yaml` is exactly this file in the degenerate case; nothing changes for embedded projects. A local recent-targets list in the workbench is permitted as a gitignored convenience, never as committed state.
+Consequence of D1: the framework repo keeps no committed per-target state — each target self-describes. The anchor is a well-known directory at the target root, playing the role `.git/` plays for git:
+
+- **Discovery.** The orchestrator (and any standalone skill) probes for `.specorigin/project.yaml`, walking up parent directories from CWD. Everything project-specific resolves from that file. This is the fix for the bootstrapping flaw of config-at-data-root: `data_root` is declared *in* `project.yaml`, so `project.yaml` cannot live at a location the config itself defines.
+- **Bootstrap on absence.** When no anchor is found, SpecOrigin **offers** to create it (`.specorigin/project.yaml` + default layout) — with explicit user confirmation, never as a silent side effect of pointing the orchestrator at a repo. Creating files in a target one was asked to *analyze* is a write, and writes get consent.
+- **Placement map** (defaults; every path remappable via `project.yaml` `data_subdirs`):
+
+  | Class | Default location | Nature |
+  | --- | --- | --- |
+  | declaration | `.specorigin/` — `project.yaml`, framework pin, `profiles/` overlays | committed |
+  | operational state | `.specorigin/runs/` (gitignored by default), `.specorigin/audit/` (committed WORM), `.specorigin/archive/` | machine-facing evidence |
+  | human-facing artifacts | `docs/specorigin/` — promoted specs, rendered diagrams; `docs/specorigin/sources/` | the target's own documentation |
+
+  The split follows the ecosystem trend (`docs/<framework>/` as practiced by OpenSpec, Superpowers) for what it fits — promoted artifacts *are* the target's documentation — while keeping run state and ledgers out of the docs tree, which the peers can afford only because they carry no evidence machinery. A separated target's root gains exactly one hidden directory; everything visible lands inside `docs/`.
+- **Naming.** The dot-prefix is deliberate and consistent with the framework-repo rename, not a reversal of it: visible = the product (in the framework repo, `specorigin/` *is* the product), dotted = tool-facing metadata (in a target repo, SpecOrigin config is tooling). One brand, two anchors: `.specorigin/` (machine-facing) and `docs/specorigin/` (human-facing). `spor` remains the command namespace only.
+- **Degenerate case.** Today's embedded `configs/project.yaml` remains valid for the self-target; resolution order is `.specorigin/project.yaml` first. A local recent-targets list in the workbench is permitted as a gitignored convenience, never as committed state.
 
 ### D3 — Write boundary: data root direct, workspace via integration
 
@@ -45,12 +59,12 @@ Reads from a separated workspace need no ceremony beyond **declared read mounts*
 
 Writes split by a path rule the path-discipline audit enforces:
 
-- **Under the target's data root (`<target>/spor/…`)** — direct writes are permitted: this is the framework's own additive evidence subtree (runs, artifacts, locks, telemetry), the same writes embedded mode performs today.
+- **Under the D2 placement map (`.specorigin/…`, `docs/specorigin/…`)** — direct writes are permitted: this is the framework's own additive evidence-and-artifacts surface, the same writes embedded mode performs today.
 - **Anywhere else in the target tree (the code)** — exclusively through a new **`integration/git` target** (branch → commit → PR) under the full ADR-007 safety envelope: PLAN & APPROVE, dry-run-first, per-write manifests, append-only ledger, `max_attempts: 1`, consultation-timeout → block. Bridge skills (`dev/emit-*`, `qa/emit-tests`) write briefs and generated code to the data root; *landing* that code in the workspace is an integration action.
 
 ### D4 — Run provenance binds the framework state
 
-With the run-lock living in the target's data root, the target's own state is co-versioned with the evidence — what must be recorded explicitly is the inverse: **which framework ran**. `RunLock.schema.yaml` gains a `framework_ref` field — the framework repo's git SHA plus its `framework_root_hash` from `bootstrap.lock.json` at run start. A run that cannot state which framework version produced it is not attestable; embedded runs had this implicitly via co-versioning, separated runs record it explicitly. Phase A (see Adoption) must include this.
+With the run-lock living in the target's data root, the target's own state is co-versioned with the evidence — what must be recorded explicitly is the inverse: **which framework ran**. `RunLock.schema.yaml` gains a `framework_ref` field — the framework repo's git SHA plus its `framework_root_hash` from `bootstrap.lock.json` at run start; the target's committed framework pin in `.specorigin/project.yaml` (D2) is its declaration-side counterpart, letting `spor:upgrade` and the M4 CI-gate action check compatibility without a run. A run that cannot state which framework version produced it is not attestable; embedded runs had this implicitly via co-versioning, separated runs record it explicitly. Phase A (see Adoption) must include this.
 
 ### D5 — Standalone-skill contract
 
@@ -95,7 +109,7 @@ Rebuild SpecOrigin as a skills library (the Superpowers shape) and drop the cond
 ### Positive
 
 - The embedded upgrade problem dissolves: one framework repo to update; targets carry at most a thin pointer.
-- Target repos carry only their own `spor/` data root plus at most a thin pointer; multi-project (portfolio) is just more self-describing targets, not a redesign.
+- Target repos carry exactly one hidden anchor (`.specorigin/`) plus artifacts inside their own `docs/` tree; multi-project (portfolio) is just more self-describing targets, not a redesign.
 - Project evidence (runs, telemetry, ledgers, locks) stays in the target, co-versioned with the code it attests; no project data ever accumulates in the framework repo — the confidentiality-safe posture for multi-client use.
 - Writes to targets inherit the best-governed path in the framework (ADR-007) instead of creating a new risk surface.
 - The plugin pack gives a low-friction adoption funnel without forking; users graduate into the envelope.
@@ -111,7 +125,7 @@ Rebuild SpecOrigin as a skills library (the Superpowers shape) and drop the cond
 
 Work-bound phases per [PROMOTION.md](PROMOTION.md); each independently shippable:
 
-1. **Phase A — roots + target self-description + provenance.** Resolver module; target discovery from `<target>/spor/project.yaml`; `framework_ref` in RunLock; read-only workbench end-to-end (brownfield analysis of an external repo, evidence written to the target's data root). Promotion gate for this ADR → Proposed.
+1. **Phase A — roots + target anchor + provenance.** Resolver module; `.specorigin/` discovery (walk-up probe) with consent-gated bootstrap; placement-map defaults; `framework_ref` in RunLock + framework pin in the anchor; read-only workbench end-to-end (brownfield analysis of an external repo, evidence written to the target's anchor). Promotion gate for this ADR → Proposed.
 2. **Phase B — `integration/git`.** Governed writes; full workbench. Gate → Accepted.
 3. **Phase C — standalone contract + plugin build target.** `standalone:` frontmatter + doctrine test; curated pack emission.
 4. **Phase D — CI-gate action, then MCP adapter.** Thin layers over A–C machinery.
@@ -126,3 +140,4 @@ Work-bound phases per [PROMOTION.md](PROMOTION.md); each independently shippable
 
 - **2026-07-17** — Initial draft.
 - **2026-07-17 (author review)** — M2 state placement inverted: data root lives **inside the target**, the framework repo holds zero project state and is read-only (multi-client confidentiality; evidence co-versioned with code; framework tag-pinnable). Registry replaced by target self-description; `target_ref` replaced by `framework_ref`; session-CWD guidance added.
+- **2026-07-17 (author review 2)** — D2 rebuilt around the **`.specorigin/` target anchor**: walk-up discovery, consent-gated bootstrap on absence, and a placement map splitting machine-facing state (`.specorigin/`) from human-facing artifacts (`docs/specorigin/`, following the `docs/<framework>/` ecosystem trend). Framework pin added to the anchor as the declaration-side counterpart of `framework_ref`.
