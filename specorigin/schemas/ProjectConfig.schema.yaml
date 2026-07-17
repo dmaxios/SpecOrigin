@@ -169,7 +169,17 @@ properties:
         type: boolean
         description: >
           When true, run output lives at <data_root>/<runs>/<run-id>/<scope>/...; when
-          false, at <data_root>/<runs>/<run-id>/<skill-id>/... (no scope intermediate).
+          false, at <data_root>/<runs>/<run-id>/<skill-name>/... (no scope intermediate).
+      artifact_dir_naming:
+        type: string
+        enum: [skill-name]
+        description: >
+          Folder naming below the scope level. "skill-name": each skill writes to
+          <scope>/<skill-name>/ (the path its SKILL.md declares in Outputs) — plan
+          action ids identify plan-graph nodes, never folders. Fan-out skills
+          (dev/emit-*, qa/emit-tests) nest their per-dispatch id subfolder inside
+          the skill folder; other repeated dispatches of one skill disambiguate
+          with a qualifier suffix on the skill folder (e.g. compliance-check-re).
 
   integrations:
     type: object

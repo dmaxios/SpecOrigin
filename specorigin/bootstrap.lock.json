@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-17T13:36:10.793Z",
-  "framework_root_hash": "744a3c1910a4b4992075fa7c898294e7261067ec4bc9e15eb33a57a2b55c49fa",
+  "computed_at": "2026-07-17T13:42:27.102Z",
+  "framework_root_hash": "d535e6ec2c83f109520b019a69f67c109d84fc555c130cd37fd4423d35f33c2a",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -40,7 +40,7 @@
     },
     {
       "path": "specorigin/schemas/ProjectConfig.schema.yaml",
-      "sha256": "b1cd488a281640a334cb91551d061ab0864ddf80748e55e3dbc2311c3c17e9f6",
+      "sha256": "f2fcdbe9e4332700e6e25ec5e1c6d12d8b80aab5c649f46abadeaa283270a7cf",
       "scope": "schema"
     },
     {
@@ -800,7 +800,7 @@
     },
     {
       "path": "specorigin/configs/project.yaml",
-      "sha256": "70e53d2a5cf723105af04bea0215fef0456dcc0f04bb608c1a52adadb4e2301c",
+      "sha256": "47374a6dc49e21e6a088077dde1d6ad078f7b7876747b8fd41bde2479a43941d",
       "scope": "config"
     },
     {

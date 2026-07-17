@@ -63,3 +63,5 @@ data_subdirs:
 conventions:
   run_id_format: "YYYYMMDD-HHMMSS-{slug}"
   scope_subdir_inside_run: true # spor/runs/<run-id>/<scope>/...
+  artifact_dir_naming: skill-name # <scope>/<skill-name>/ — never plan-action ids; fan-out
+                                  # skills nest their id subfolder inside the skill folder
