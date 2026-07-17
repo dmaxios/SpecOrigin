@@ -16,7 +16,9 @@
  *   4. Every SKILL.md run-dir output path puts the skill name (not a bare
  *      id placeholder) directly under the scope segment.
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
@@ -103,6 +105,50 @@ for (const p of walk(join(SPECORIGIN, "skills"))) {
   }
 }
 if (badPaths === 0) ok(`all ${pathCount} SKILL.md run-dir paths put the skill name under the scope segment`);
+
+// ----------------------------------------------------------------------
+// 5. Structural enforcement: the executor passes output_dir explicitly —
+//    the writing agent never reconstructs the path.
+// ----------------------------------------------------------------------
+if (executeBody.includes("parameters.output_dir"))
+  ok("spor:execute derives and passes parameters.output_dir at dispatch");
+else fail("spor:execute does not pass parameters.output_dir — writers left to improvise paths");
+if (executeBody.includes("validate-run-layout.ts"))
+  ok("spor:execute verifies the run tree at run end (validate-run-layout.ts)");
+else fail("spor:execute missing the run-end layout verification step");
+
+// ----------------------------------------------------------------------
+// 6. validate-run-layout.ts end-to-end: skill-named and qualifier-suffixed
+//    folders pass; an action-id folder is rejected.
+// ----------------------------------------------------------------------
+const VALIDATOR = join(SPECORIGIN, "scripts", "validate-run-layout.ts");
+const sandbox = mkdtempSync(join(tmpdir(), "run-layout-"));
+try {
+  const runDir = join(sandbox, "20260717-000000-layout-probe");
+  mkdirSync(join(runDir, "re", "extract-requirements"), { recursive: true });
+  mkdirSync(join(runDir, "sec", "compliance-check-re"), { recursive: true });
+
+  try {
+    execSync(`npx tsx ${VALIDATOR} ${runDir}`, { cwd: REPO_ROOT, stdio: "pipe" });
+    ok("validator passes skill-named and qualifier-suffixed folders");
+  } catch {
+    fail("validator rejected a compliant layout (skill name + qualifier suffix)");
+  }
+
+  mkdirSync(join(runDir, "dev", "t1"), { recursive: true });
+  let rejected = false;
+  let stderr = "";
+  try {
+    execSync(`npx tsx ${VALIDATOR} ${runDir}`, { cwd: REPO_ROOT, stdio: "pipe" });
+  } catch (err) {
+    rejected = true;
+    stderr = String((err as { stderr?: Buffer }).stderr ?? "");
+  }
+  if (rejected && stderr.includes("dev/t1")) ok("validator rejects an action-id folder (dev/t1) and names it");
+  else fail("validator failed to reject the action-id folder dev/t1");
+} finally {
+  rmSync(sandbox, { recursive: true, force: true });
+}
 
 // ----------------------------------------------------------------------
 if (failures.length > 0) {

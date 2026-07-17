@@ -25,6 +25,7 @@
     "validate:schemas": "tsx specorigin/scripts/validate-schemas.ts",
     "validate:dag": "tsx specorigin/scripts/validate-consumes-dag.ts",
     "validate:tier1-budget": "tsx specorigin/scripts/validate-tier1-budget.ts",
+    "validate:run-layout": "tsx specorigin/scripts/validate-run-layout.ts",
     "bootstrap-check": "tsx specorigin/scripts/bootstrap-check.ts verify",
     "bootstrap-check:compute": "tsx specorigin/scripts/bootstrap-check.ts compute",
     "smoke": "tsx tests/build-smoke.ts",

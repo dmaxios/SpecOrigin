@@ -26,7 +26,7 @@ Where `target` ∈ `schemas | sources | artifacts | runs | all` (default: `all`)
    - Prompt-size caps honoured (`meta-orchestrator.md` ≤ hard cap; `<scope>.planner.md` ≤ target).
    - Skill files conform to the six-section skeleton (`When to Use`, `Prerequisites`, `Skill Execution`, `Outputs`, `Error Handling`, `Definition of Done`).
 3. **`artifacts`** — promoted artifacts under `spor/artifacts/<scope>/` validate against their declared output schemas (when known).
-4. **`runs`** — for each `spor/runs/<run-id>/`: `plan.json` validates against `PlannerOutput`; per-action outputs validate against their skill's output schema.
+4. **`runs`** — for each `spor/runs/<run-id>/`: `plan.json` validates against `PlannerOutput`; per-action outputs validate against their skill's output schema; the run tree passes `scripts/validate-run-layout.ts` (artifact folders are skill-named, never action ids).
 5. **`all`** — runs every check above.
 
 `--strict` upgrades warnings to errors (e.g., a missing optional metadata field becomes an error).
