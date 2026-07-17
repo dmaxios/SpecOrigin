@@ -80,6 +80,14 @@ Per ADR-001 runtime-neutrality extended to deployment: `specorigin build` gains 
 
 The build-sync CI gate and the edit-canonical-never-generated rule apply to every channel.
 
+### D7 — Promotion mechanism: one capability, scope-parameterized
+
+The D2 placement map needs the step that legitimately moves artifacts into `docs/specorigin/…`: **promotion** — the explicit JUDGE act that turns an accepted run artifact into current truth. Per ADR-009 it is `kind: capability, exec: deterministic`, therefore script-first and **not** a per-scope skill (a 7× per-scope copy would repeat the granularity defect the 2026-05 assessments flagged for `governance-check`/`clarification-handler`). Three pieces:
+
+- **`spor:promote`** — one user-facing command; consent-gated, since promotion defines current truth. Selecting *what* to promote is the user's JUDGE decision (optionally gate-assisted), never a model's.
+- **`scripts/promote-artifacts.ts`** — one deterministic script: copy the artifact to its mapped destination, move the superseded version to `archive/`, stamp provenance (run-id + run-lock `root_hash`) on the promoted artifact, append a promotion record to the audit ledger. **Zero content transformation** — promotion that edits content breaks the attestation chain (promoted bytes must equal attested bytes). Assembly into human-readable form is the `render-*` bridge skills' job, before JUDGE.
+- **`promotes_to:` SKILL.md frontmatter** — the per-scope-ness expressed as declaration: the skill that produces an artifact declares where its accepted form lives in the docs tree; the existing frontmatter/DAG validation machinery covers it.
+
 ## Implementation notes
 
 - The resolver is one module used by scripts and injected into dispatch parameters; no skill body parses roots itself.
@@ -125,7 +133,7 @@ Rebuild SpecOrigin as a skills library (the Superpowers shape) and drop the cond
 
 Work-bound phases per [PROMOTION.md](PROMOTION.md); each independently shippable:
 
-1. **Phase A — roots + target anchor + provenance.** Resolver module; `.specorigin/` discovery (walk-up probe) with consent-gated bootstrap; placement-map defaults; `framework_ref` in RunLock + framework pin in the anchor; read-only workbench end-to-end (brownfield analysis of an external repo, evidence written to the target's anchor). Promotion gate for this ADR → Proposed.
+1. **Phase A — roots + target anchor + provenance + promotion.** Resolver module; `.specorigin/` discovery (walk-up probe) with consent-gated bootstrap; placement-map defaults; `framework_ref` in RunLock + framework pin in the anchor; `spor:promote` + `promote-artifacts.ts` + `promotes_to:` frontmatter (D7 — without it nothing legitimately reaches `docs/specorigin/`); read-only workbench end-to-end (brownfield analysis of an external repo, evidence written to the target's anchor, accepted artifacts promoted). Promotion gate for this ADR → Proposed.
 2. **Phase B — `integration/git`.** Governed writes; full workbench. Gate → Accepted.
 3. **Phase C — standalone contract + plugin build target.** `standalone:` frontmatter + doctrine test; curated pack emission.
 4. **Phase D — CI-gate action, then MCP adapter.** Thin layers over A–C machinery.
@@ -141,3 +149,4 @@ Work-bound phases per [PROMOTION.md](PROMOTION.md); each independently shippable
 - **2026-07-17** — Initial draft.
 - **2026-07-17 (author review)** — M2 state placement inverted: data root lives **inside the target**, the framework repo holds zero project state and is read-only (multi-client confidentiality; evidence co-versioned with code; framework tag-pinnable). Registry replaced by target self-description; `target_ref` replaced by `framework_ref`; session-CWD guidance added.
 - **2026-07-17 (author review 2)** — D2 rebuilt around the **`.specorigin/` target anchor**: walk-up discovery, consent-gated bootstrap on absence, and a placement map splitting machine-facing state (`.specorigin/`) from human-facing artifacts (`docs/specorigin/`, following the `docs/<framework>/` ecosystem trend). Framework pin added to the anchor as the declaration-side counterpart of `framework_ref`.
+- **2026-07-17 (author review 3)** — D7 added: **promotion mechanism** operating the placement map — one deterministic, scope-parameterized capability (`spor:promote` + `promote-artifacts.ts` + `promotes_to:` frontmatter), explicitly not a per-scope skill; zero content transformation to preserve the attestation chain. Added to Phase A.
