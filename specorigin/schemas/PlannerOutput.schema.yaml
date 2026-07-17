@@ -12,7 +12,7 @@ title: PlannerOutput
 description: >
   Common output shape that all scope-planners emit at PLAN time. Carries the ordered
   action list, any open clarifications, the planner's self-assessed confidence, and
-  emission metadata. Composed cross-scope by the meta-orchestrator before PLAN & APPROVE.
+  emission metadata. Composed cross-scope by the orchestrator before PLAN & APPROVE.
 type: object
 required: [planner, actions, confidence, metadata]
 additionalProperties: false

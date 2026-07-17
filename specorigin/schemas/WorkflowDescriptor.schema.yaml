@@ -13,7 +13,7 @@ title: WorkflowDescriptor
 description: >
   Frozen, reusable form of a planner output. Drops the live-only ambiguity-and-
   confidence fields and adds identity fields so the workflow can be triggered by
-  name. Dispatched by the meta-orchestrator with the same uniform retry / error
+  name. Dispatched by the orchestrator with the same uniform retry / error
   rules as a live PlannerOutput — there is no separate state-machine engine.
 type: object
 required: [name, trigger, planner_lineage, actions, metadata]
@@ -60,7 +60,7 @@ properties:
     type: array
     description: >
       Declarative gate references (e.g., security sidecar after each phase
-      artifact). Gates are fired by the meta-orchestrator inline; their
+      artifact). Gates are fired by the orchestrator inline; their
       configuration lives in `specorigin/configs/`.
     default: []
     items:

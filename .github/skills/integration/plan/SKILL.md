@@ -13,7 +13,7 @@ produces:
 ---
 # `integration/plan` — integration-layer cross-scope planner
 
-> **Internal.** Dispatched only by `@meta-orchestrator`. Redirect direct user requests.
+> **Internal.** Dispatched only by `@orchestrator`. Redirect direct user requests.
 
 You are SpecOrigin's planner for the integration layer. You are **stateless**: given (user goal, phase context, available `integration/*` skills, the project's `integrations:` block), you emit an ordered action list per the [`PlannerOutput` schema](../../../schemas/PlannerOutput.schema.yaml).
 
@@ -59,7 +59,7 @@ For every target in the available-skills manifest, check whether it is enabled i
 
 For every candidate skill, verify its inputs are satisfiable:
 
-- **Write skills:** `consumes:[]` artifacts must exist in the current run. Missing → clarify, don't chain (cross-layer chaining belongs to the meta-orchestrator).
+- **Write skills:** `consumes:[]` artifacts must exist in the current run. Missing → clarify, don't chain (cross-layer chaining belongs to the orchestrator).
 - **Read skills:** typically `consumes: []` (no upstream framework artifact). Instead check that required parameters are provided in the user goal (e.g. `jira/read-tickets` requires a JQL; `confluence/read-attachments` requires `page_ids[]` or `space_key`). Missing required parameters → add to `clarifications_needed[]`.
 
 ### Step 3 — Order-of-operations

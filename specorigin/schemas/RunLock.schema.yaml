@@ -5,7 +5,7 @@
 #   - each planner output (PlannerOutput per PlannerOutput.schema.yaml)
 #   - the user's PLAN & APPROVE answer (structured approval record)
 #   - each artifact the run produced
-#   - the meta-orchestrator body in effect when the run started
+#   - the orchestrator body in effect when the run started
 #
 # Root hash = SHA-256 of the canonical JSON of this document with `root_hash`
 # elided. summary.md MUST cite the root_hash so an auditor can verify the
@@ -57,7 +57,11 @@ properties:
     type: string
     pattern: "^[0-9a-f]{64}$"
     description: >
-      SHA-256 of `specorigin/meta/meta-orchestrator.md` as read at run-start.
+      NOTE: the conductor was renamed meta-orchestrator → orchestrator
+      (2026-07-18); this field name is preserved for schema v1 so recorded
+      locks stay valid — it renames to orchestrator_hash at schema v2
+      (planned alongside ADR-010 D4 framework_ref).
+      SHA-256 of `specorigin/orchestrator/orchestrator.md` as read at run-start.
       Catches the case where the meta body changes mid-run (concurrent edits)
       or where a recorded run is re-executed against a different meta version.
 
@@ -77,7 +81,7 @@ properties:
           description: >
             Identifier for this specific invocation (cross-scope chains invoke
             the same planner multiple times in some flows). Format is up to
-            the meta-orchestrator; uniqueness within the run is the only
+            the orchestrator; uniqueness within the run is the only
             invariant.
         output_path:
           type: string

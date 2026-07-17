@@ -76,7 +76,7 @@ For each defect, emit `{ id, requirement_id, rule, severity, description, sugges
 - **Empty requirements set (`requirements: []`)** — emit `defects: []` with `summary.md` noting "no requirements to validate". Do not fail; the upstream extractor or governance check will flag this as a `RE-EMPTY` condition.
 - **Pairwise check N² blow-up on large sets** — when `requirements.length > 1000`, switch `R-CONSISTENT` to bucketed actor/object grouping (declared in `configs/re/validate-requirements.yaml` once authored). Phase 1 default: linear pairwise.
 
-The meta-orchestrator's uniform retry policy applies.
+The orchestrator's uniform retry policy applies.
 
 ## Definition of Done
 

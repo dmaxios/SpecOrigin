@@ -2,21 +2,21 @@
 /**
  * Planner invocability invariants test.
  *
- * SpecOrigin's architecture has one user-facing agent (the meta-orchestrator)
+ * SpecOrigin's architecture has one user-facing agent (the orchestrator)
  * and N scope-planners that are only dispatched programmatically (by the
- * meta-orchestrator or by a peer planner during a 1-hop consultation). This
+ * orchestrator or by a peer planner during a 1-hop consultation). This
  * test pins that contract on three surfaces:
  *
  *   1. Canonical sources — every planning skill `specorigin/skills/<scope>/plan/SKILL.md`
  *      (ADR-011) must declare `user-invocable: false` + `kind: capability` +
- *      `exec: llm`. The meta-orchestrator must NOT carry the flag as false.
+ *      `exec: llm`. The orchestrator must NOT carry the flag as false.
  *
  *   2. Runtime emissions — every `.github/skills/<scope>/plan/SKILL.md` mirror
- *      must carry `user-invocable: false`; `.github/agents/meta-orchestrator.agent.md`
+ *      must carry `user-invocable: false`; `.github/agents/orchestrator.agent.md`
  *      must not (so it defaults to true per Copilot docs).
  *
  *   3. Body discipline — every planning-skill body must contain the "Internal —
- *      invoked only by the meta-orchestrator" admonition, and the meta must pin
+ *      invoked only by the orchestrator" admonition, and the meta must pin
  *      the ADR-011 D3 consultation-isolation doctrine (consultations are always
  *      isolated dispatches — never inline).
  */
@@ -66,7 +66,7 @@ async function main(): Promise<number> {
 
     // Body discipline: the "Internal" admonition is present. The exact wording is intentionally
     // tight (single line per planner per [[feedback-agent-terseness]]); the regex matches the
-    // shared hook prefix "**Internal.** Dispatched only by `@meta-orchestrator`".
+    // shared hook prefix "**Internal.** Dispatched only by `@orchestrator`".
     check(
       `canonical: ${name} declares kind: capability + exec: llm`,
       fm["kind"] === "capability" && fm["exec"] === "llm",
@@ -74,24 +74,24 @@ async function main(): Promise<number> {
     );
     check(
       `canonical: ${name} body carries Internal admonition`,
-      /\*\*Internal\.\*\* Dispatched only by `@meta-orchestrator`/.test(text),
-      "the > **Internal.** Dispatched only by `@meta-orchestrator` line must appear in the body",
+      /\*\*Internal\.\*\* Dispatched only by `@orchestrator`/.test(text),
+      "the > **Internal.** Dispatched only by `@orchestrator` line must appear in the body",
     );
   }
 
-  // Meta-orchestrator canonical: NOT user-invocable: false.
-  const metaSrcPath = join(repoRoot, "specorigin", "meta", "meta-orchestrator.md");
-  check("found meta-orchestrator source", existsSync(metaSrcPath));
+  // Orchestrator canonical: NOT user-invocable: false.
+  const metaSrcPath = join(repoRoot, "specorigin", "orchestrator", "orchestrator.md");
+  check("found orchestrator source", existsSync(metaSrcPath));
   if (existsSync(metaSrcPath)) {
     const metaText = readFileSync(metaSrcPath, "utf-8");
     const metaFm = parseFrontmatter(metaText);
     check(
-      "canonical: meta-orchestrator does not declare user-invocable: false",
+      "canonical: orchestrator does not declare user-invocable: false",
       metaFm["user-invocable"] !== false,
       `actual: ${JSON.stringify(metaFm["user-invocable"])} (must be omitted or true)`,
     );
     check(
-      "canonical: meta-orchestrator body asserts single user-facing surface",
+      "canonical: orchestrator body asserts single user-facing surface",
       /Single user-facing surface/.test(metaText),
     );
     check(
@@ -122,13 +122,13 @@ async function main(): Promise<number> {
     );
   }
 
-  // Meta-orchestrator Copilot output: NOT user-invocable: false.
-  const metaAgentPath = join(repoRoot, ".github", "agents", "meta-orchestrator.agent.md");
-  check("found .github/agents/meta-orchestrator.agent.md", existsSync(metaAgentPath));
+  // Orchestrator Copilot output: NOT user-invocable: false.
+  const metaAgentPath = join(repoRoot, ".github", "agents", "orchestrator.agent.md");
+  check("found .github/agents/orchestrator.agent.md", existsSync(metaAgentPath));
   if (existsSync(metaAgentPath)) {
     const fm = parseFrontmatter(readFileSync(metaAgentPath, "utf-8"));
     check(
-      "copilot output: meta-orchestrator does not declare user-invocable: false",
+      "copilot output: orchestrator does not declare user-invocable: false",
       fm["user-invocable"] !== false,
       `actual: ${JSON.stringify(fm["user-invocable"])}`,
     );

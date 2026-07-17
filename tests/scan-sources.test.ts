@@ -7,7 +7,7 @@
  *   - Warn-severity patterns catch their targets without escalating to block.
  *   - Clean files produce zero findings.
  *   - The script's exit code is non-zero iff any block-severity finding fires.
- *   - The meta-orchestrator's bootstrap step cites the scan-sources doctrine.
+ *   - The orchestrator's bootstrap step cites the scan-sources doctrine.
  *
  * Per security assessment §6: this is defense-in-depth, not a panacea.
  * High precision is the design priority for block-severity patterns; this
@@ -156,13 +156,13 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-// Meta-orchestrator must cite the scan-sources invocation + halt doctrine.
-const meta = readFileSync(join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md"), "utf-8");
+// Orchestrator must cite the scan-sources invocation + halt doctrine.
+const meta = readFileSync(join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md"), "utf-8");
 for (const token of ["scan-sources.ts", "Pre-planner input scan", "HALT"]) {
   if (meta.includes(token)) {
-    ok(`meta-orchestrator.md cites '${token}'`);
+    ok(`orchestrator.md cites '${token}'`);
   } else {
-    fail(`meta-orchestrator.md does not cite '${token}'`);
+    fail(`orchestrator.md does not cite '${token}'`);
   }
 }
 

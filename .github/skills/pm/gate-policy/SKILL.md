@@ -1,6 +1,6 @@
 ---
 name: pm/gate-policy
-description: Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the meta-orchestrator enforces.
+description: Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the orchestrator enforces.
 produces:
 - pm/gate-policy/governance-envelope.json
 consumes:
@@ -15,7 +15,7 @@ consumes_extra:
 
 ## When to Use
 
-Use this skill once the charter and (where available) the risk register exist, to author the **governance envelope**: the machine-readable gate *policy* that PM owns and the meta-orchestrator *enforces* (per ADR-008). It is the artifact that makes PM the governance envelope of the vision — not a discipline applied *to* the artifacts, but the band that governs the flow's gates.
+Use this skill once the charter and (where available) the risk register exist, to author the **governance envelope**: the machine-readable gate *policy* that PM owns and the orchestrator *enforces* (per ADR-008). It is the artifact that makes PM the governance envelope of the vision — not a discipline applied *to* the artifacts, but the band that governs the flow's gates.
 
 Typical position: early in a `pm/` plan, after `pm/charter` (and `pm/risk-register` when present), before the lifecycle phases run — the envelope must exist before it can govern. Re-run when the charter's decision-authority changes or the risk register surfaces a new `critical`/`high` risk that should tighten a gate.
 
@@ -64,7 +64,7 @@ When `delivery_style` conflicts with a requested cadence, surface the conflict i
 | Governance envelope | `spor/runs/<run-id>/pm/gate-policy/governance-envelope.json` |
 | Summary | `spor/runs/<run-id>/pm/gate-policy/summary.md` |
 
-`governance-envelope.json` validates against [`GovernanceEnvelope.schema.yaml`](../../../schemas/GovernanceEnvelope.schema.yaml). The JSON is canonical and is consumed by the meta-orchestrator as a policy overlay over its default inline gates (default-floor + overlay model, ADR-008 §Decision). There is no bridge/render form — this artifact is policy for the runtime, not a human deliverable, though `summary.md` narrates it for review.
+`governance-envelope.json` validates against [`GovernanceEnvelope.schema.yaml`](../../../schemas/GovernanceEnvelope.schema.yaml). The JSON is canonical and is consumed by the orchestrator as a policy overlay over its default inline gates (default-floor + overlay model, ADR-008 §Decision). There is no bridge/render form — this artifact is policy for the runtime, not a human deliverable, though `summary.md` narrates it for review.
 
 ## Error Handling
 

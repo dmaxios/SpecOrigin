@@ -27,7 +27,7 @@ import yaml from "js-yaml";
 // Models
 // --------------------------------------------------------------------------
 
-type ArtifactKind = "meta" | "skill" | "command";
+type ArtifactKind = "orchestrator" | "skill" | "command";
 
 interface Artifact {
   kind: ArtifactKind;
@@ -94,7 +94,7 @@ function renderFrontmatter(fm: Record<string, unknown>, body: string): string {
 async function discoverArtifacts(source: string): Promise<Artifact[]> {
   const artifacts: Artifact[] = [];
   const groups: { kind: ArtifactKind; root: string; pattern: string }[] = [
-    { kind: "meta", root: join(source, "meta"), pattern: "**/*.md" },
+    { kind: "orchestrator", root: join(source, "orchestrator"), pattern: "**/*.md" },
     { kind: "skill", root: join(source, "skills"), pattern: "**/SKILL.md" },
     { kind: "command", root: join(source, "commands"), pattern: "**/*.md" },
   ];
@@ -179,7 +179,7 @@ function transformCommand(art: Artifact, cfg: BuildConfig, _repoRoot: string): O
 function transformAgent(
   art: Artifact,
   cfg: BuildConfig,
-  artifactKind: "meta" | "planner",
+  artifactKind: "orchestrator",
 ): OutputFile[] {
   const fm = { ...art.frontmatter };
   const rawName = (fm.name as string | undefined) ?? art.relPath;
@@ -192,7 +192,7 @@ function transformAgent(
   // https://docs.github.com/en/copilot/reference/custom-agents-configuration):
   // when false, the agent cannot be manually selected by the user and can
   // only be accessed programmatically. Used to mark scope-planners as
-  // dispatchable-only-by-meta-orchestrator. Claude Code subagent
+  // dispatchable-only-by-orchestrator. Claude Code subagent
   // frontmatter does not have an equivalent field; the discipline lives in
   // body prose for that runtime.
   const userInvocable = fm["user-invocable"] as boolean | undefined;
@@ -210,8 +210,8 @@ function transformAgent(
   if (copilotTools.length > 0) copilotFm.tools = copilotTools;
   const copilotPath = join(
     cfg.targets.copilot.root,
-    cfg.targets.copilot.paths[artifactKind === "meta" ? "meta" : "planners"],
-    `${name}${cfg.targets.copilot.file_extensions[artifactKind === "meta" ? "meta" : "planners"]}`,
+    cfg.targets.copilot.paths.orchestrator,
+    `${name}${cfg.targets.copilot.file_extensions.orchestrator}`,
   );
   outputs.push({
     runtime: "copilot",
@@ -226,8 +226,8 @@ function transformAgent(
   if (claudeTools.length > 0) claudeFm.tools = claudeTools;
   const claudePath = join(
     cfg.targets.claude.root,
-    cfg.targets.claude.paths[artifactKind === "meta" ? "meta" : "planners"],
-    `${name}${cfg.targets.claude.file_extensions[artifactKind === "meta" ? "meta" : "planners"]}`,
+    cfg.targets.claude.paths.orchestrator,
+    `${name}${cfg.targets.claude.file_extensions.orchestrator}`,
   );
   outputs.push({
     runtime: "claude",
@@ -239,7 +239,7 @@ function transformAgent(
 }
 
 function transformMeta(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
-  return transformAgent(art, cfg, "meta");
+  return transformAgent(art, cfg, "orchestrator");
 }
 
 /**
@@ -295,7 +295,7 @@ function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): Outp
 type TransformFn = (art: Artifact, cfg: BuildConfig, repoRoot: string) => OutputFile[];
 const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
   command: transformCommand,
-  meta: transformMeta,
+  orchestrator: transformMeta,
   skill: transformSkill,
 };
 
@@ -311,7 +311,7 @@ const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
  * so this file is the *only* entry point through which Copilot CLI sees
  * SpecOrigin's framework. In VS Code Agent Mode, `.github/agents/` is
  * auto-discovered but there's still no top-level orientation telling the user
- * (or Copilot) that meta-orchestrator is the entry point — this file fills
+ * (or Copilot) that orchestrator is the entry point — this file fills
  * that gap.
  *
  * Prose template lives at `specorigin/templates/_shared/copilot-instructions-preamble.md`

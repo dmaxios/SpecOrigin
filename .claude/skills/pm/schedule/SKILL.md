@@ -17,7 +17,7 @@ Do **not** use this skill for sprint-level planning (operational PM tooling), fo
 - `parameters.prp_path` (optional) — `dev/refine-prp` work units + critical path. When absent, schedule is at the "milestone-only" granularity.
 - `parameters.risk_register_path` (optional) — `pm/risk-register`. High-priority risks affect buffer sizing.
 - `parameters.target_release_date` (optional) — overrides charter's date if present.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 

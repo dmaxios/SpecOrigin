@@ -11,7 +11,7 @@
  *   - exit 1 — one or more block-severity gates failed.
  *
  * Per the 2026-05-13 security assessment §3.6 + §5: this moves the
- * per-artifact security rules (declared in meta-orchestrator §Inline gates)
+ * per-artifact security rules (declared in orchestrator §Inline gates)
  * from prompt-procedural to rule-table-driven runtime invariants. A gate
  * mis-stated in YAML fails CI via tests/artifact-gates.test.ts; a gate
  * configured but not firing on a defective artifact fails this runner.

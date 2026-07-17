@@ -26,7 +26,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
-const META_PATH = join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md");
+const META_PATH = join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md");
 const SCHEMA_PATH = join(REPO_ROOT, "specorigin", "schemas", "RunLock.schema.yaml");
 
 interface RunLock {
@@ -133,7 +133,7 @@ function cmdVerify(lockPath: string): number {
   process.stdout.write(`  root_hash=${recorded}\n`);
   process.stdout.write(`  meta_orchestrator_hash=${lock.meta_orchestrator_hash}\n`);
   if (!metaMatches) {
-    process.stdout.write("  NOTE: meta-orchestrator.md has been edited since this run — the lock is still valid for the original meta, but the framework has evolved.\n");
+    process.stdout.write("  NOTE: orchestrator.md has been edited since this run — the lock is still valid for the original meta, but the framework has evolved.\n");
   }
   return 0;
 }

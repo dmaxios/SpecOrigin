@@ -1,6 +1,6 @@
 # SpecOrigin cross-scope manifest
 
-The meta-orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.
+The orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.
 
 The manifest is the lightweight discovery surface; chaining logic lives in planners, not here.
 
@@ -157,7 +157,7 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `pm/charter`                | Author the project charter (purpose, scope, stakeholders, communication plan, high-level objectives).                                                                                                                | v3          |
 | `pm/clarification-handler`  | Resolve outstanding PM-scope clarifications; update affected pm/ artifacts with traceability.                                                                                                                        | v3          |
 | `pm/decision-log`           | Record project-management decisions (process changes, scope adjustments, vendor selections, escalation outcomes) with rationale and outcome traceability.                                                            | v3          |
-| `pm/gate-policy`            | Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the meta-orchestrator enforces.                                            | v3.1        |
+| `pm/gate-policy`            | Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the orchestrator enforces.                                                 | v3.1        |
 | `pm/governance-check`       | Final gate for the pm/ scope. Charter completeness, RACI sanity, risk coverage, schedule viability, configured policy gates from configs/pm/.                                                                        | v3          |
 | `pm/render-charter`         | Render human-readable charter document (markdown) from pm/charter/charter.json. Inline (templated). Supersedes the markdown render previously emitted by pm/charter.                                                 | v4 (bridge) |
 | `pm/render-gantt`           | Render Mermaid gantt chart (with milestones + dependencies + critical path) from pm/schedule. Inline.                                                                                                                | v4 (bridge) |

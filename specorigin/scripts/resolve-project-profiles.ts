@@ -7,7 +7,7 @@
  * Reads specorigin/configs/project.yaml, validates against ProjectConfig schema, applies
  * the includes-merge (industry + tech-umbrella case) or project-description-driven resolver
  * (tech project_description case), and writes a single merged "effective" profile per
- * axis to `<run-context-dir>/`. The meta-orchestrator runs this script at run start
+ * axis to `<run-context-dir>/`. The orchestrator runs this script at run start
  * and threads the resulting paths into every scope-planner consultation.
  *
  * Outputs:
@@ -16,7 +16,7 @@
  *   <context-dir>/resolution-summary.json           (always — paths + clarifications)
  *
  * Stdout: a JSON envelope with the paths above + a clarifications_needed[] array
- * (for the meta-orchestrator to surface to the user via PLAN & APPROVE).
+ * (for the orchestrator to surface to the user via PLAN & APPROVE).
  *
  * Usage:
  *   npx tsx specorigin/scripts/resolve-project-profiles.ts <run-context-dir>
@@ -125,7 +125,7 @@ function computeCacheBoundaries(
 ): CacheBoundaries {
   // Tier 1: run-stable files.
   const tier1Files = [
-    join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md"),
+    join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md"),
     join(REPO_ROOT, "specorigin", "skills", "MANIFEST.md"),
     join(REPO_ROOT, "specorigin", "configs", "project.yaml"),
     join(REPO_ROOT, "specorigin", "configs", "specorigin.yaml"),

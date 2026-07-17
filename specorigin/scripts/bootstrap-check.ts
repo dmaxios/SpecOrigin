@@ -3,19 +3,19 @@
  * Bootstrap integrity check.
  *
  * Emits `specorigin/bootstrap.lock.json` — a single signed manifest of
- * the SHA-256 of every file the meta-orchestrator trusts at run-start:
+ * the SHA-256 of every file the orchestrator trusts at run-start:
  *
  *   schemas:            specorigin/schemas/*.schema.yaml
  *   skill_frontmatters: specorigin/skills/<...>/SKILL.md (frontmatter slice)
  *   profiles:           specorigin/profiles/<...>/profile.yaml
  *   configs:            specorigin/configs/*.yaml
- *   meta:               specorigin/meta/meta-orchestrator.md
+ *   meta:               specorigin/orchestrator/orchestrator.md
  *
  * Two modes:
  *   compute  — recompute hashes, write the lock to disk (run after edits).
  *   verify   — compare hashes against the recorded lock. Non-zero exit if
  *              any tracked file differs. Used as a CI gate AND consulted
- *              by the meta-orchestrator at run-start; the meta refuses to
+ *              by the orchestrator at run-start; the meta refuses to
  *              dispatch when the lock is stale relative to the working tree.
  *
  * Why frontmatter-only for SKILL.md: the schema-validation gate
@@ -43,10 +43,10 @@ interface BootstrapEntry {
   sha256: string;
   // `skill` covers the full SKILL.md content (frontmatter + body). Earlier
   // versions hashed frontmatter only as `skill_frontmatter`; that left
-  // body-level edits (the procedural instructions the meta-orchestrator
+  // body-level edits (the procedural instructions the orchestrator
   // surfaces to the LLM) unverified. Per 2026-05-13 security assessment §6.5,
   // body content is equally trust-bearing and must be in the lock.
-  scope: "schema" | "skill" | "profile" | "config" | "meta" | "shared_block" | "script";
+  scope: "schema" | "skill" | "profile" | "config" | "orchestrator" | "shared_block" | "script";
 }
 
 interface BootstrapLock {
@@ -98,8 +98,8 @@ async function collectEntries(): Promise<BootstrapEntry[]> {
     entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "config" });
   }
 
-  const metaPath = join(SPECORIGIN_ROOT, "meta", "meta-orchestrator.md");
-  entries.push({ path: relative(REPO_ROOT, metaPath), sha256: sha256(readFileSync(metaPath, "utf-8")), scope: "meta" });
+  const orchPath = join(SPECORIGIN_ROOT, "orchestrator", "orchestrator.md");
+  entries.push({ path: relative(REPO_ROOT, orchPath), sha256: sha256(readFileSync(orchPath, "utf-8")), scope: "orchestrator" });
 
 
   // Shared blocks at specorigin/templates/_shared/. These are inlined into

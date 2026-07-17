@@ -12,7 +12,7 @@
  *      consistent with the live working tree (i.e. CI runs `verify` and it
  *      passes — but this test asserts that fact independently so a missing
  *      CI wiring doesn't go unnoticed).
- *   2. The meta-orchestrator's Project-data bootstrap step 1 cites the
+ *   2. The orchestrator's Project-data bootstrap step 1 cites the
  *      verify invocation and the refusal doctrine.
  *   3. End-to-end: tampering one entry breaks `verify` (proves the lock is
  *      load-bearing, not decorative).
@@ -64,7 +64,7 @@ assertTrue(Array.isArray(lock.entries) && lock.entries.length > 0, "lock has at 
 
 // Spot-check scope coverage.
 const scopes = new Set(lock.entries.map(e => e.scope));
-for (const required of ["schema", "skill", "profile", "config", "meta", "script"]) {
+for (const required of ["schema", "skill", "profile", "config", "orchestrator", "script"]) {
   if (scopes.has(required)) {
     ok(`lock covers scope '${required}'`);
   } else {
@@ -84,19 +84,19 @@ try {
 }
 
 // ----------------------------------------------------------------------
-// 3. Meta-orchestrator step 1 cites bootstrap-check + refusal doctrine.
+// 3. Orchestrator step 1 cites bootstrap-check + refusal doctrine.
 // ----------------------------------------------------------------------
 
-const meta = readFileSync(join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md"), "utf-8");
+const meta = readFileSync(join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md"), "utf-8");
 for (const token of [
   "bootstrap-check.ts verify",
   "bootstrap.lock.json",
   "REFUSE to dispatch",
 ]) {
   if (meta.includes(token)) {
-    ok(`meta-orchestrator.md cites '${token}'`);
+    ok(`orchestrator.md cites '${token}'`);
   } else {
-    fail(`meta-orchestrator.md does not cite '${token}'`);
+    fail(`orchestrator.md does not cite '${token}'`);
   }
 }
 

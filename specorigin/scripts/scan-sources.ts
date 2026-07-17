@@ -9,7 +9,7 @@
  *
  * This script enumerates `spor/sources/**` for any source the meta is
  * about to pass to a planner, scans each for a curated set of injection
- * patterns, and emits a JSON finding report. The meta-orchestrator
+ * patterns, and emits a JSON finding report. The orchestrator
  * invokes this before the first planner consultation; findings at
  * `severity: block` halt the run and surface to the operator.
  *

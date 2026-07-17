@@ -5,7 +5,7 @@
  * Walks `specorigin/skills/<scope>/plan/SKILL.md` (planning skills, ADR-011) and `specorigin/skills/<scope>/<skill>/SKILL.md`,
  * parses the frontmatter (`name`, `description`), looks up status from the
  * sidecar `specorigin/configs/skill-statuses.yaml`, and emits a structured
- * MANIFEST.md matching the format the meta-orchestrator + planners read.
+ * MANIFEST.md matching the format the orchestrator + planners read.
  *
  * Per ADR-005 §Implementation notes, this script also emits per-scope manifest
  * slices at `specorigin/skills/<scope>/MANIFEST.md` so scope-planners can
@@ -150,7 +150,7 @@ function renderCrossScopeManifest(planners: Entry[], skills: Map<Scope, Entry[]>
   }
 
   let out = "# SpecOrigin cross-scope manifest\n\n";
-  out += "The meta-orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.\n\n";
+  out += "The orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.\n\n";
   out += "The manifest is the lightweight discovery surface; chaining logic lives in planners, not here.\n\n";
   out += "**Per-scope slices:** per-scope slice manifests live at `specorigin/skills/<scope>/MANIFEST.md`. Each scope-planner reads its own slice rather than this cross-scope index, keeping its prompt-cache prefix compact.\n\n";
   out += "**Profiles:** customization artifacts for industry + technology + delivery axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md). Planners read project pinning from `specorigin/configs/project.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` / `parameters.delivery_profile_path` into actions whose skills declare profile sensitivity.\n\n";

@@ -30,7 +30,7 @@ Do **not** use this skill when the baseline doesn't exist — that's `re/extract
 
 ## Skill Execution
 
-**Methodology** — primary: IREB CPRE-FL §6 (Requirements Management — change handling, traceability, baseline management). Full catalog + supplementary references: `docs/methodology/re-scope.md`. Each item in the CR maps to exactly one classification; the skill emits a *proposal*, not an applied change. The meta-orchestrator surfaces the proposal via PLAN & APPROVE; the user accepts before any artifact is mutated.
+**Methodology** — primary: IREB CPRE-FL §6 (Requirements Management — change handling, traceability, baseline management). Full catalog + supplementary references: `docs/methodology/re-scope.md`. Each item in the CR maps to exactly one classification; the skill emits a *proposal*, not an applied change. The orchestrator surfaces the proposal via PLAN & APPROVE; the user accepts before any artifact is mutated.
 
 Procedure:
 
@@ -101,6 +101,6 @@ Procedure:
 
 ## What this skill does NOT do
 
-- **Does not apply the change to `spor/artifacts/re/`.** That promotion is the meta-orchestrator's job after PLAN & APPROVE.
+- **Does not apply the change to `spor/artifacts/re/`.** That promotion is the orchestrator's job after PLAN & APPROVE.
 - **Does not re-run validation, scoring, or governance.** Those are explicit downstream actions in the planner's revised plan.
 - **Does not version-bump `spor/artifacts/re/requirements.json`.** Versioning is a separate concern (Phase 4+) — for v1.1, the post-CR set replaces the baseline on promotion; the change history lives on each requirement.
