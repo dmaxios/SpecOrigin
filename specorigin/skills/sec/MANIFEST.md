@@ -2,12 +2,6 @@
 
 This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/scripts/build-manifest.ts`. The `sec/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
-## Planner
-
-| Planner       | Description                                                                                                                                             | Status |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `sec/planner` | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions. | v1     |
-
 ## `sec/` skills
 
 | Skill                        | Description                                                                                                                                                                                                                | Status      |

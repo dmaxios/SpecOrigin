@@ -39,6 +39,58 @@ properties:
       One-line description used in the cross-scope manifest. The planner reads
       these to plan against; keep terse and information-dense.
 
+  # ADR-009 orthogonal axes. Optional during catalog migration; planning
+  # skills (ADR-011) declare both.
+  kind:
+    type: string
+    enum: [capability, pattern]
+    description: >
+      Architectural axis (ADR-009): capability does a unit of work itself;
+      pattern composes/governs other skills' work.
+
+  exec:
+    type: string
+    enum: [deterministic, llm]
+    description: >
+      Implementation axis (ADR-009): deterministic = pure function of inputs
+      (code engine); llm = requires model judgment.
+
+  # ADR-011 planning-skill fields.
+  user-invocable:
+    type: boolean
+    description: >
+      false = dispatched only by the meta-orchestrator (single-conductor
+      discipline); never invoked directly by users in envelope mode.
+
+  tools:
+    type: array
+    items:
+      type: string
+      enum: [read, edit, bash, agent, glob, grep, write]
+    description: >
+      Generic tool verbs (build-step vocabulary) this skill needs when
+      dispatched as a subagent.
+
+  consults:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [skill, when]
+      additionalProperties: false
+      properties:
+        skill:
+          type: string
+          pattern: "^(re|arch|sec|dev|qa|ux|pm|integration)/plan$"
+        when:
+          type: string
+          minLength: 5
+    description: >
+      Cross-planner consultation triggers (ADR-011 D5): which peer planning
+      skills this one consults and on what trigger conditions. Consultations
+      are ALWAYS isolated dispatches (ADR-011 D3). Detailed trigger conditions
+      and response-integration rules live in the body's consultation section.
+
   layer:
     type: string
     enum: [spec, bridge, integration]

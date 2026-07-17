@@ -1,6 +1,6 @@
 # ADR-011: Planning as skills — planners repackaged, meta dispatches directly
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Date:** 2026-07-18
 - **Deciders:** Project author
 - **Supersedes:** — (amends ADR-001 §Roles-and-contracts packaging structure)
@@ -91,3 +91,4 @@ Single migration work package (see the operation-modes execution plan, WP1): fac
 ## Amendment history
 
 - **2026-07-18** — Initial draft (author confirmed Option B, 2026-07-18).
+- **2026-07-18 (migration)** — Two findings from the WP1 landing: (1) the planned factoring commit was **empty** — no planner section is verbatim-identical across the 8 bodies (structure is shared, text is scope-tailored), so there was nothing the include mechanism could extract without changing bytes; D6's factoring applies only if the prose is ever deliberately harmonized. (2) Identity scheme: planning-skill identities are `<scope>/plan`; `PlannerOutput`/`RunLock` patterns accept legacy `<scope>/planner` so recorded runs stay valid. `specorigin/planners/` removed entirely. Status → Accepted (CI green incl. migrated doctrine tests).

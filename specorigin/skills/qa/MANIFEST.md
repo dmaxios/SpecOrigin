@@ -2,12 +2,6 @@
 
 This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/scripts/build-manifest.ts`. The `qa/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
-## Planner
-
-| Planner      | Description                                                                                                                                                                                                         | Status |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `qa/planner` | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/planner` for implementation surface and `sec/planner` for security-test triggers. | v2     |
-
 ## `qa/` skills
 
 | Skill                       | Description                                                                                                                                                                                                       | Status      |

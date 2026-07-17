@@ -84,14 +84,14 @@ The doctrine in summary:
 
 | Planner | Description | Agent file |
 | --- | --- | --- |
-| `arch/planner` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/planner` on declared trigger conditions. | [`agents/arch-planner.agent.md`](agents/arch-planner.agent.md) |
-| `dev/planner` | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/planner` on architectural-precommit triggers and `sec/planner` on security-design triggers. | [`agents/dev-planner.agent.md`](agents/dev-planner.agent.md) |
-| `integration/planner` | Stateless planner for the integration layer. Cross-scope. Dispatches integration/<target>/<skill> actions based on which bridge / spec artifacts are present, which targets are configured in project.yaml's integrations block, and the required order-of-operations (e.g. epics before stories that reference them). | [`agents/integration-planner.agent.md`](agents/integration-planner.agent.md) |
-| `pm/planner` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | [`agents/pm-planner.agent.md`](agents/pm-planner.agent.md) |
-| `qa/planner` | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/planner` for implementation surface and `sec/planner` for security-test triggers. | [`agents/qa-planner.agent.md`](agents/qa-planner.agent.md) |
-| `re/planner` | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/planner` on declared trigger conditions. | [`agents/re-planner.agent.md`](agents/re-planner.agent.md) |
-| `sec/planner` | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions. | [`agents/sec-planner.agent.md`](agents/sec-planner.agent.md) |
-| `ux/planner` | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/planner`, `arch/planner`, `qa/planner` on declared triggers. | [`agents/ux-planner.agent.md`](agents/ux-planner.agent.md) |
+| `arch/plan` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`agents/arch-plan.agent.md`](agents/arch-plan.agent.md) |
+| `dev/plan` | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers. | [`agents/dev-plan.agent.md`](agents/dev-plan.agent.md) |
+| `integration/plan` | Stateless planner for the integration layer (cross-scope). Dispatches integration/<target>/<skill> actions from present bridge/spec artifacts, configured targets in project.yaml, and required order-of-operations. | [`agents/integration-plan.agent.md`](agents/integration-plan.agent.md) |
+| `pm/plan` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | [`agents/pm-plan.agent.md`](agents/pm-plan.agent.md) |
+| `qa/plan` | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers. | [`agents/qa-plan.agent.md`](agents/qa-plan.agent.md) |
+| `re/plan` | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`agents/re-plan.agent.md`](agents/re-plan.agent.md) |
+| `sec/plan` | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions. | [`agents/sec-plan.agent.md`](agents/sec-plan.agent.md) |
+| `ux/plan` | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/plan`, `arch/plan`, `qa/plan` on declared triggers. | [`agents/ux-plan.agent.md`](agents/ux-plan.agent.md) |
 
 ## Slash commands
 
@@ -125,14 +125,14 @@ Skill bodies (read on demand when a planner references them) live at
 
 | Scope | Skills | Purpose |
 | --- | ---: | --- |
-| `arch/` | 20 | Architecture — components, contracts, data model, ADRs, fitness specs |
-| `dev/` | 25 | Development — task decomposition, coding policies, code emission |
-| `integration/` | 9 | Integration layer — push artifacts to GitHub / Jira / Confluence |
-| `pm/` | 14 | Project management — charter, schedule, risk register, status reports |
-| `qa/` | 12 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
-| `re/` | 13 | Requirements engineering — extract, validate, score, derive BUCs |
-| `sec/` | 9 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
-| `ux/` | 19 | User experience — personas, journeys, wireframes, a11y review |
+| `arch/` | 21 | Architecture — components, contracts, data model, ADRs, fitness specs |
+| `dev/` | 26 | Development — task decomposition, coding policies, code emission |
+| `integration/` | 10 | Integration layer — push artifacts to GitHub / Jira / Confluence |
+| `pm/` | 15 | Project management — charter, schedule, risk register, status reports |
+| `qa/` | 13 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
+| `re/` | 14 | Requirements engineering — extract, validate, score, derive BUCs |
+| `sec/` | 10 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
+| `ux/` | 20 | User experience — personas, journeys, wireframes, a11y review |
 
 ## Notes for VS Code Agent Mode users
 

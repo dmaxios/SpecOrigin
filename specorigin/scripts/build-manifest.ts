@@ -2,7 +2,7 @@
 /**
  * Generate specorigin/skills/MANIFEST.md from the on-disk tree.
  *
- * Walks `specorigin/planners/*.planner.md` and `specorigin/skills/<scope>/<skill>/SKILL.md`,
+ * Walks `specorigin/skills/<scope>/plan/SKILL.md` (planning skills, ADR-011) and `specorigin/skills/<scope>/<skill>/SKILL.md`,
  * parses the frontmatter (`name`, `description`), looks up status from the
  * sidecar `specorigin/configs/skill-statuses.yaml`, and emits a structured
  * MANIFEST.md matching the format the meta-orchestrator + planners read.
@@ -27,7 +27,6 @@ import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const SKILLS_ROOT = join(REPO_ROOT, "specorigin", "skills");
-const PLANNERS_ROOT = join(REPO_ROOT, "specorigin", "planners");
 const STATUSES_PATH = join(REPO_ROOT, "specorigin", "configs", "skill-statuses.yaml");
 const CROSS_SCOPE_MANIFEST = join(SKILLS_ROOT, "MANIFEST.md");
 
@@ -93,11 +92,13 @@ function loadAllEntries(statuses: Record<string, string>): { planners: Entry[]; 
   const skills = new Map<Scope, Entry[]>();
   for (const scope of SCOPES) skills.set(scope, []);
 
-  // Planners: specorigin/planners/<scope>.planner.md
+  // Planning skills (ADR-011): specorigin/skills/<scope>/plan/SKILL.md.
+  // Listed in the planners section; excluded from the per-scope skill lists
+  // below so each appears exactly once.
   for (const scope of SCOPES) {
-    const p = join(PLANNERS_ROOT, `${scope}.planner.md`);
+    const p = join(SKILLS_ROOT, scope, "plan", "SKILL.md");
     if (existsSync(p)) {
-      const e = loadEntry(p, `${scope}/planner`);
+      const e = loadEntry(p, `${scope}/plan`);
       if (e) {
         e.status = statuses[e.name] ?? "?";
         planners.push(e);
@@ -113,6 +114,7 @@ function loadAllEntries(statuses: Record<string, string>): { planners: Entry[]; 
     if (!SCOPES.includes(scope)) continue;
     const e = loadEntry(p);
     if (e) {
+      if (e.name.endsWith("/plan")) continue; // planning skills live in the planners section
       e.status = statuses[e.name] ?? "?";
       skills.get(scope)!.push(e);
     }

@@ -13,25 +13,21 @@ targets:
     root: .github
     paths:
       meta: agents                # specorigin/meta/<x>.md → .github/agents/<x>.agent.md
-      planners: agents
       skills: skills              # specorigin/skills/<scope>/<name>/SKILL.md → .github/skills/<scope>/<name>/SKILL.md
       commands: prompts           # specorigin/commands/.../<name>.md → .github/prompts/<name>.prompt.md
       instructions: instructions
     file_extensions:
       meta: .agent.md
-      planners: .agent.md
       skills: SKILL.md
       commands: .prompt.md
   claude:
     root: .claude
     paths:
       meta: agents                # specorigin/meta/<x>.md → .claude/agents/<x>.md
-      planners: agents
       skills: skills
       commands: commands
     file_extensions:
       meta: .md
-      planners: .md
       skills: SKILL.md
       commands: .md
 

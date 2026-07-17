@@ -10,7 +10,7 @@ description: Apply organizational and security policies (encryption, secrets-han
 Use this skill to check upstream artifacts (requirements, components, contracts, integrations) against organizational/security policies. Typical positions:
 
 - In a standalone `sec/`-primary review pipeline, after threat modeling.
-- Recommended via consultation from `re/planner` or `arch/planner` when policy-relevant signals appear (auth scope, encryption, secret handling, deployment topology).
+- Recommended via consultation from `re/plan` or `arch/plan` when policy-relevant signals appear (auth scope, encryption, secret handling, deployment topology).
 
 The check is **policy compliance**, not regulatory compliance — that's `sec/compliance-check`. Policies are organization-defined (or framework-defaulted in this Phase 2 v1); regulations are externally-mandated.
 

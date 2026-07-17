@@ -39,8 +39,8 @@ consultation:
   # PROCEED. See docs/assessment/2026-05-13-security-architecture-assessment.md §3.
   # Pinned by tests/integration-safety-defaults.test.ts so the override cannot drift.
   per_planner_timeout_verdict:
-    sec/planner: block                  # sec consultation timeout MUST block, never warn
-    integration/planner: block          # integration consultation timeout MUST block (writes are irreversible)
+    sec/plan: block                  # sec consultation timeout MUST block, never warn
+    integration/plan: block          # integration consultation timeout MUST block (writes are irreversible)
 
 # Integration-layer chain budget.
 # Bounds the operator approval surface for cross-target integration plans.

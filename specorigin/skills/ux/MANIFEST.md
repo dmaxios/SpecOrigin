@@ -2,12 +2,6 @@
 
 This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/scripts/build-manifest.ts`. The `ux/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
-## Planner
-
-| Planner      | Description                                                                                                                                                                                 | Status |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `ux/planner` | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/planner`, `arch/planner`, `qa/planner` on declared triggers. | v3     |
-
 ## `ux/` skills
 
 | Skill                         | Description                                                                                                                                                                                | Status      |
