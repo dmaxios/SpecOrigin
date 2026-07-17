@@ -9,7 +9,7 @@ description: Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO
 Use this skill when the user goal or upstream artifacts reference one or more **regulatory frameworks** and the question is "are we addressing them?" Typical positions:
 
 - In a standalone `sec/`-primary compliance review.
-- Recommended via consultation when `re/planner` or `arch/planner` detects a regulatory framework name in source documents or requirements.
+- Recommended via consultation when `re/plan` or `arch/plan` detects a regulatory framework name in source documents or requirements.
 
 This skill checks **regulatory** compliance (externally mandated). Internal/organizational policy is `sec/policy-check`. The two are deliberately separate: regulatory texts are fixed; org policy is configurable.
 

@@ -6,10 +6,10 @@
  * `planner_outputs[].consulted` entries by (planner, verdict). Answers the
  * question my security assessment §1 explicitly named:
  *
- *   "in the last 30 days, when did sec/planner timeout-default-to-warning?"
+ *   "in the last 30 days, when did sec/plan timeout-default-to-warning?"
  *
  * Per-run, the data is captured by the lock; cross-run, an auditor needs
- * an aggregation surface to spot patterns (a sec/planner that consistently
+ * an aggregation surface to spot patterns (a sec/plan that consistently
  * times out is a latency-oracle attack indicator; a planner that always
  * returns `proceed` may have lost its discriminating power).
  *
@@ -18,7 +18,7 @@
  *
  *   --days N      restrict to runs whose started_at is within the last N days
  *                 (default: 30; pass 0 for all-time)
- *   --planner P   restrict to one planner (e.g. sec/planner)
+ *   --planner P   restrict to one planner (e.g. sec/plan)
  *
  * Reads project.yaml for data_root + data_subdirs.runs; reads every run.lock
  * under that path; aggregates and prints a Markdown report to stdout.
@@ -84,7 +84,7 @@ function parseArgs(argv: string[]): Args {
       process.stdout.write(
         "usage: audit-consultation-history.ts [--days N] [--planner P] [--root DIR]\n" +
         "  --days N     restrict to runs within the last N days (default 30; 0 = all-time)\n" +
-        "  --planner P  restrict to one primary planner (e.g. sec/planner)\n" +
+        "  --planner P  restrict to one primary planner (e.g. sec/plan)\n" +
         "  --root DIR   override the project root; reads <DIR>/specorigin/configs/project.yaml\n" +
         "               and resolves data_root + runs/ relative to <DIR>. Default: this repo.\n",
       );
@@ -227,9 +227,9 @@ function main(): number {
       const sample = r.runs.slice(0, 3).join(", ") + (r.runs.length > 3 ? ` (+${r.runs.length - 3})` : "");
       lines.push(`| ${r.primaryPlanner} | ${r.consultedPlanner} | ${r.verdict} | ${r.count} | ${avg} | ${sample} |`);
     }
-    // Highlight: any non-proceed verdict on sec/planner OR any timeout anywhere.
+    // Highlight: any non-proceed verdict on sec/plan OR any timeout anywhere.
     const flagged = rows.filter(r =>
-      (r.consultedPlanner === "sec/planner" && r.verdict !== "proceed") ||
+      (r.consultedPlanner === "sec/plan" && r.verdict !== "proceed") ||
       r.verdict === "timeout"
     );
     if (flagged.length > 0) {

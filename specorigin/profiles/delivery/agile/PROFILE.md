@@ -25,7 +25,7 @@ The profile sets `delivery_style: agile`, propagated as `parameters.delivery_sty
 | `pm/schedule` | Roadmap (themes/epics) + first 1-2 sprints planned in detail; subsequent sprints rolling-wave |
 | `pm/status-report` | Sprint review summary with velocity, burndown/burnup, cycle time, blockers; cadence per sprint |
 | `pm/governance-check` | Adds 4 sprint/DoD policy overlays: DoD-present, release-readiness, cadence-declared, velocity-plan |
-| `pm/planner` | Bootstrap unchanged; recommended re-run cadence per sprint review + per release/PI |
+| `pm/plan` | Bootstrap unchanged; recommended re-run cadence per sprint review + per release/PI |
 | `dev/refine-prp` | Walking-skeleton-first; only next 1-2 release horizons fully decomposed; placeholder buckets for later |
 | `dev/decompose-tasks` | INVEST stories with vertical slicing; story-point estimation; smaller granularity threshold (8 vs 12) |
 | `dev/test-strategy` | Continuous + shift-left + TDD encouraged; pyramid weighted toward unit + integration + contract |

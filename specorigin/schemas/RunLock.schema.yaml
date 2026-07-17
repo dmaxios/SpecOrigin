@@ -71,7 +71,7 @@ properties:
       properties:
         planner:
           type: string
-          pattern: "^(re|arch|sec|dev|qa|ux|pm|integration)/planner$"
+          pattern: "^(re|arch|sec|dev|qa|ux|pm|integration)/plan(ner)?$"
         invocation_id:
           type: string
           description: >
@@ -102,7 +102,7 @@ properties:
             properties:
               planner:
                 type: string
-                pattern: "^(re|arch|sec|dev|qa|ux|pm|integration)/planner$"
+                pattern: "^(re|arch|sec|dev|qa|ux|pm|integration)/plan(ner)?$"
               verdict:
                 type: string
                 enum: [proceed, warning, veto, block, timeout]

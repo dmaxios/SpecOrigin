@@ -10,7 +10,6 @@
  *   profiles:           specorigin/profiles/<...>/profile.yaml
  *   configs:            specorigin/configs/*.yaml
  *   meta:               specorigin/meta/meta-orchestrator.md
- *   planners:           specorigin/planners/*.planner.md
  *
  * Two modes:
  *   compute  — recompute hashes, write the lock to disk (run after edits).
@@ -47,7 +46,7 @@ interface BootstrapEntry {
   // body-level edits (the procedural instructions the meta-orchestrator
   // surfaces to the LLM) unverified. Per 2026-05-13 security assessment §6.5,
   // body content is equally trust-bearing and must be in the lock.
-  scope: "schema" | "skill" | "profile" | "config" | "meta" | "planner" | "shared_block" | "script";
+  scope: "schema" | "skill" | "profile" | "config" | "meta" | "shared_block" | "script";
 }
 
 interface BootstrapLock {
@@ -102,10 +101,6 @@ async function collectEntries(): Promise<BootstrapEntry[]> {
   const metaPath = join(SPECORIGIN_ROOT, "meta", "meta-orchestrator.md");
   entries.push({ path: relative(REPO_ROOT, metaPath), sha256: sha256(readFileSync(metaPath, "utf-8")), scope: "meta" });
 
-  for (const rel of (await glob("planners/*.planner.md", { cwd: SPECORIGIN_ROOT })).sort()) {
-    const abs = join(SPECORIGIN_ROOT, rel);
-    entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "planner" });
-  }
 
   // Shared blocks at specorigin/templates/_shared/. These are inlined into
   // 70+ SKILL.md files at build time via the include directive; tampering

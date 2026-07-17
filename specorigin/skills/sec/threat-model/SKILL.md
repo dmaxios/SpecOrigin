@@ -9,8 +9,8 @@ description: STRIDE-based threat model over the component graph and data flows.
 
 Use this skill to enumerate threats against a designed system. Typical positions:
 
-- As part of a standalone `sec/`-primary review: `sec/planner` invokes it after components and contracts exist.
-- Recommended via consultation from `arch/planner` when trust boundaries, auth/authz, or sensitive data flows are in scope.
+- As part of a standalone `sec/`-primary review: `sec/plan` invokes it after components and contracts exist.
+- Recommended via consultation from `arch/plan` when trust boundaries, auth/authz, or sensitive data flows are in scope.
 
 Do **not** use this skill on a requirements set without an architecture — there is nothing to threat-model. For requirements-stage privacy/regulatory analysis, use `sec/compliance-check`.
 

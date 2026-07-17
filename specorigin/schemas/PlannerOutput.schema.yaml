@@ -101,9 +101,9 @@ $defs:
   PlannerId:
     type: string
     description: >
-      Planner identifier in `<scope>/planner` form, optionally with a sub-specialist
-      suffix (e.g., `re/planner`, `arch/planner-greenfield`).
-    pattern: "^[a-z]+/planner(-[a-z][a-z0-9-]*)?$"
+      Planner identifier in `<scope>/plan` form (legacy runs: `<scope>/planner`), optionally with a sub-specialist
+      suffix (e.g., `re/plan`, `arch/plan-greenfield`).
+    pattern: "^[a-z]+/plan(ner)?(-[a-z][a-z0-9-]*)?$"
 
   ActionId:
     type: string

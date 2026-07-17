@@ -2,12 +2,6 @@
 
 This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/scripts/build-manifest.ts`. The `dev/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
-## Planner
-
-| Planner       | Description                                                                                                                                                                                                               | Status |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `dev/planner` | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/planner` on architectural-precommit triggers and `sec/planner` on security-design triggers. | v2     |
-
 ## `dev/` skills
 
 | Skill                           | Description                                                                                                                                                                                                                         | Status      |

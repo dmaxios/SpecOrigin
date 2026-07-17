@@ -24,7 +24,7 @@ The profile sets `delivery_style: classical`, which the resolver propagates as `
 | `pm/schedule` | WBS + Gantt + Critical Path Method; baseline-locked; Critical-Chain aggregated buffer |
 | `pm/status-report` | PRINCE2 Highlight Report template with EVM metrics (PV, EV, AC, CPI, SPI) |
 | `pm/governance-check` | Adds 3 stage-gate policy overlays: baseline-locked, stage-gates-defined, EVM-ready |
-| `pm/planner` | Bootstrap unchanged; recommended re-run cadence at stage gates and CCB outcomes |
+| `pm/plan` | Bootstrap unchanged; recommended re-run cadence at stage gates and CCB outcomes |
 | `dev/refine-prp` | Full upfront decomposition; PERT / 3-point estimation; critical path across entire PRP |
 | `dev/decompose-tasks` | Deliverable-centric tasks; hour-bound estimates; baseline-aligned for EVM tracking |
 | `dev/test-strategy` | Phase-bound testing (tests-after-build); balanced pyramid with prominent system-test phase |

@@ -2,12 +2,6 @@
 
 This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/scripts/build-manifest.ts`. The `pm/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
-## Planner
-
-| Planner      | Description                                                                                                                                                                 | Status |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `pm/planner` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | v3     |
-
 ## `pm/` skills
 
 | Skill                       | Description                                                                                                                                                                                                          | Status      |

@@ -27,7 +27,7 @@ import yaml from "js-yaml";
 // Models
 // --------------------------------------------------------------------------
 
-type ArtifactKind = "meta" | "planner" | "skill" | "command";
+type ArtifactKind = "meta" | "skill" | "command";
 
 interface Artifact {
   kind: ArtifactKind;
@@ -95,7 +95,6 @@ async function discoverArtifacts(source: string): Promise<Artifact[]> {
   const artifacts: Artifact[] = [];
   const groups: { kind: ArtifactKind; root: string; pattern: string }[] = [
     { kind: "meta", root: join(source, "meta"), pattern: "**/*.md" },
-    { kind: "planner", root: join(source, "planners"), pattern: "**/*.planner.md" },
     { kind: "skill", root: join(source, "skills"), pattern: "**/SKILL.md" },
     { kind: "command", root: join(source, "commands"), pattern: "**/*.md" },
   ];
@@ -243,10 +242,6 @@ function transformMeta(art: Artifact, cfg: BuildConfig, _repoRoot: string): Outp
   return transformAgent(art, cfg, "meta");
 }
 
-function transformPlanner(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
-  return transformAgent(art, cfg, "planner");
-}
-
 /**
  * Expand `<!-- include: _shared/<name>.md -->` directives by inlining the
  * referenced template's content. Templates live at specorigin/templates/
@@ -301,7 +296,6 @@ type TransformFn = (art: Artifact, cfg: BuildConfig, repoRoot: string) => Output
 const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
   command: transformCommand,
   meta: transformMeta,
-  planner: transformPlanner,
   skill: transformSkill,
 };
 
@@ -342,7 +336,7 @@ function synthesizeCopilotInstructions(
 
   // ---- Planners table ----
   const planners = artifacts
-    .filter(a => a.kind === "planner")
+    .filter(a => a.kind === "skill" && /^skills\/[a-z]+\/plan\/SKILL\.md$/.test(a.relPath.split(sep).join("/")))
     .map(a => {
       const name = (a.frontmatter.name as string | undefined) ?? a.relPath;
       const description = (a.frontmatter.description as string | undefined) ?? "";

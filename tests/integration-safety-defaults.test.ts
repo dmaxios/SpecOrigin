@@ -200,8 +200,8 @@ assertTrue(
 // ----------------------------------------------------------------------
 // Pin the per-planner consultation-timeout override doctrine. Per the
 // security assessment §3, a global "default to warning" creates a latency
-// oracle: a slow/hung sec/planner silently degrades a STOP to a PROCEED.
-// The override map MUST raise sec/planner and integration/planner timeouts
+// oracle: a slow/hung sec/plan silently degrades a STOP to a PROCEED.
+// The override map MUST raise sec/plan and integration/plan timeouts
 // to `block` so the consultation cannot be suppressed by stalling.
 // ----------------------------------------------------------------------
 
@@ -221,14 +221,14 @@ assertTrue(
 );
 if (override) {
   assertEq(
-    override["sec/planner"],
+    override["sec/plan"],
     "block",
-    "sec/planner consultation timeout MUST default to 'block' (not warning) — closes latency-oracle attack surface",
+    "sec/plan consultation timeout MUST default to 'block' (not warning) — closes latency-oracle attack surface",
   );
   assertEq(
-    override["integration/planner"],
+    override["integration/plan"],
     "block",
-    "integration/planner consultation timeout MUST default to 'block' — writes are irreversible",
+    "integration/plan consultation timeout MUST default to 'block' — writes are irreversible",
   );
 }
 
