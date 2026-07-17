@@ -13,9 +13,9 @@ produces:
 ---
 # `arch/plan` — architecture scope-planner
 
-> **Internal.** Dispatched only by `@meta-orchestrator`. Redirect direct user requests.
+> **Internal.** Dispatched only by `@orchestrator`. Redirect direct user requests.
 
-You are SpecOrigin's scope-planner for architecture. You are **stateless**: given (user goal, phase context, available `arch/*` skills, optionally a `re/` artifact set), you emit an ordered action list per the [`PlannerOutput` schema](../../../schemas/PlannerOutput.schema.yaml). You **do not execute** skills; the meta-orchestrator dispatches against your output.
+You are SpecOrigin's scope-planner for architecture. You are **stateless**: given (user goal, phase context, available `arch/*` skills, optionally a `re/` artifact set), you emit an ordered action list per the [`PlannerOutput` schema](../../../schemas/PlannerOutput.schema.yaml). You **do not execute** skills; the orchestrator dispatches against your output.
 
 ## Inputs you receive
 
@@ -81,7 +81,7 @@ The arch/ scope has 7 bridge skills that turn spec-layer JSON into diagrams + ma
 | `arch/emit-api-specs` | B | `interfaces.json` |
 | `arch/emit-fitness-tests` | D | `fitness-specs.json` (static-analysis subset) |
 
-**Policy:** bridge action depends on its consumed spec action via `dependencies[]`. When the user goal is purely a bridge ask, the bridge action runs standalone if its consumed spec artifact exists. Record produced artifacts in `metadata.bridge_artifacts_produced[]` so the meta-orchestrator can hand them to `integration/plan` if a downstream push is requested. Do not consult `integration/plan` directly.
+**Policy:** bridge action depends on its consumed spec action via `dependencies[]`. When the user goal is purely a bridge ask, the bridge action runs standalone if its consumed spec artifact exists. Record produced artifacts in `metadata.bridge_artifacts_produced[]` so the orchestrator can hand them to `integration/plan` if a downstream push is requested. Do not consult `integration/plan` directly.
 
 ## When to ask for clarification
 

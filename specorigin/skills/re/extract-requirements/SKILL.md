@@ -18,7 +18,7 @@ Do **not** use this skill to refine an already-extracted set — that is `re/cla
 ## Prerequisites
 
 - `parameters.sources[]` — list of source paths under `spor/sources/re/`. At least one required.
-- `parameters.run_id` — the active run id (provided by the meta-orchestrator at dispatch time).
+- `parameters.run_id` — the active run id (provided by the orchestrator at dispatch time).
 - The source paths exist and are readable. The skill fails fast if any path is missing.
 
 This skill does **not** depend on any prior `re/*` artifact. It is the typical first action in a greenfield `re/` plan.
@@ -59,7 +59,7 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
 5. **Cross-reference detection** — when a requirement references another by id or by paraphrase, populate `related_ids[]` (best-effort; surface uncertainty in `notes`).
 6. **Emit** the `RequirementsSet` to `spor/runs/<run-id>/re/extract-requirements/requirements.json`. The shape is defined in `schemas/re/RequirementsSet.schema.yaml` (Phase 1+ deliverable; until then, the shape is the attribute set above wrapped in `{ run_id, generated_at, requirements: [] }`).
 
-**Dispatch mode hint:** *heavy*. The meta-orchestrator should run this as a single-shot subagent, or as N parallel replicas when `sources[]` has N independent units.
+**Dispatch mode hint:** *heavy*. The orchestrator should run this as a single-shot subagent, or as N parallel replicas when `sources[]` has N independent units.
 
 ## Outputs
 
@@ -69,7 +69,7 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
 | Extraction summary (one-paragraph)    | `spor/runs/<run-id>/re/extract-requirements/summary.md`            |
 | Per-source provenance map              | `spor/runs/<run-id>/re/extract-requirements/provenance.json`       |
 
-The summary is what the meta-orchestrator surfaces back into its working context (artifact path + summary, not the body). The full set is read by downstream `re/*` skills directly.
+The summary is what the orchestrator surfaces back into its working context (artifact path + summary, not the body). The full set is read by downstream `re/*` skills directly.
 
 ## Error Handling
 
@@ -78,7 +78,7 @@ The summary is what the meta-orchestrator surfaces back into its working context
 - **Encoding errors** — fall back to permissive UTF-8 read; record any replaced bytes in `notes`.
 - **Excessive token consumption** — if the source set exceeds the configured per-skill input cap (declared in `configs/re/extract-requirements.yaml` once authored; default 200K tokens), fail with `{ error: "input_cap_exceeded" }` and recommend partition. Do not silently truncate.
 
-The meta-orchestrator's uniform retry policy (max 2 attempts) applies. A second failure escalates as a structured error; the meta surfaces it for replan.
+The orchestrator's uniform retry policy (max 2 attempts) applies. A second failure escalates as a structured error; the meta surfaces it for replan.
 
 ## Definition of Done
 

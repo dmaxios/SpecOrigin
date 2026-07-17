@@ -9,7 +9,7 @@
  *
  *   - RunLock.schema.yaml exists with the required fields.
  *   - compute-run-lock.ts is present and exercises compute/verify.
- *   - The meta-orchestrator's step 5 (Summarize) cites the lock + root_hash.
+ *   - The orchestrator's step 5 (Summarize) cites the lock + root_hash.
  *
  * Out of scope: per-run lock generation (that's a runtime test against a
  * fixture). This is the *static* CI gate that catches doctrine drift.
@@ -81,15 +81,15 @@ for (const token of ["canonicalJson", "computeRootHash", "cmdCompute", "cmdVerif
 }
 
 // ----------------------------------------------------------------------
-// 3. Meta-orchestrator step 5 cites the lock + root_hash.
+// 3. Orchestrator step 5 cites the lock + root_hash.
 // ----------------------------------------------------------------------
 
-const meta = readFileSync(join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md"), "utf-8");
+const meta = readFileSync(join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md"), "utf-8");
 for (const token of ["run.lock.json", "RunLock.schema.yaml", "root_hash", "approved_plan_hash"]) {
   if (meta.includes(token)) {
-    ok(`meta-orchestrator.md cites '${token}'`);
+    ok(`orchestrator.md cites '${token}'`);
   } else {
-    fail(`meta-orchestrator.md does not cite '${token}'`);
+    fail(`orchestrator.md does not cite '${token}'`);
   }
 }
 

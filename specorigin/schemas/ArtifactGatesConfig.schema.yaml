@@ -1,7 +1,7 @@
 # ArtifactGatesConfig — schema for specorigin/configs/sec/artifact-gates.yaml.
 #
 # The artifact-gates rule table moves the per-artifact security checks called
-# out in meta-orchestrator §Inline gates from prompt-procedural enforcement
+# out in orchestrator §Inline gates from prompt-procedural enforcement
 # (the meta is asked to fire them) to declarative-rule-driven enforcement
 # (a script applies the rule table after each artifact lands; CI sample-runs
 # the rules so a malformed gate fails before it could silently no-op).

@@ -59,7 +59,7 @@ properties:
   user-invocable:
     type: boolean
     description: >
-      false = dispatched only by the meta-orchestrator (single-conductor
+      false = dispatched only by the orchestrator (single-conductor
       discipline); never invoked directly by users in envelope mode.
 
   tools:

@@ -56,7 +56,7 @@ The demo fixture lives at [`spor/sources/re/demo-fixture/`](spor/sources/re/demo
 /spor:plan extract requirements from the demo fixture under spor/sources/re/demo-fixture/
 ```
 
-The meta-orchestrator invokes `re/planner`, composes an action list, and presents it via PLAN & APPROVE. Inspect, approve, the dispatch runs autonomously (FIRE), then review the artifacts under `spor/runs/<run-id>/` (JUDGE). A reference run lives at [`spor/runs/`](spor/runs/) so you can see the artifact shape before running anything.
+The orchestrator invokes `re/plan`, composes an action list, and presents it via PLAN & APPROVE. Inspect, approve, the dispatch runs autonomously (FIRE), then review the artifacts under `spor/runs/<run-id>/` (JUDGE). A reference run lives at [`spor/runs/`](spor/runs/) so you can see the artifact shape before running anything.
 
 **Container alternative:** [`tools/containers/README.md`](tools/containers/README.md) — Podman with credentials persisted to a named volume.
 

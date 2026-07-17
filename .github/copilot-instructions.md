@@ -11,7 +11,7 @@ the project-wide system prompt for any spec-driven SDLC task.
 ## What this repository is
 
 **SpecOrigin** is a runtime-neutral, spec-driven SDLC framework. It coordinates a
-meta-orchestrator, eight scope-planners (`re/`, `arch/`, `sec/`, `dev/`, `qa/`, `ux/`, `pm/`,
+orchestrator, eight scope-planners (`re/`, `arch/`, `sec/`, `dev/`, `qa/`, `ux/`, `pm/`,
 `integration/`), and ~120 skills to take a project from sources → requirements → architecture →
 implementation → tests → integration — under an explicit **PLAN & APPROVE** gate, with
 tamper-evident run audit logs.
@@ -24,10 +24,10 @@ for the full architecture.
 
 When the user gives you a **spec-driven SDLC task** — for example "extract requirements from
 these sources," "design the architecture," "do a security review," "plan dev work," "build test
-cases" — follow the **meta-orchestrator doctrine**.
+cases" — follow the **orchestrator doctrine**.
 
-The full doctrine lives at [`.github/agents/meta-orchestrator.agent.md`](agents/meta-orchestrator.agent.md).
-In VS Code Agent Mode you can invoke it directly with `@meta-orchestrator`. In Copilot CLI the
+The full doctrine lives at [`.github/agents/orchestrator.agent.md`](agents/orchestrator.agent.md).
+In VS Code Agent Mode you can invoke it directly with `@orchestrator`. In Copilot CLI the
 agent system is not auto-discovered, so you must **read that file** when a SpecOrigin task
 arrives and follow its loop yourself.
 
@@ -58,8 +58,8 @@ The doctrine in summary:
 - **Path-discipline.** Each skill declares its inputs via `consumes:` in frontmatter. **Read
   only those paths.** Do not browse for "relevant" context, even if other paths exist and seem
   related — that risks short-circuiting the skill's job and invalidating measurement runs.
-- **Single user-facing agent.** Only `@meta-orchestrator` is user-invocable; scope-planners carry
-  `user-invocable: false` and are dispatched by it. Route SDLC requests through `@meta-orchestrator`.
+- **Single user-facing agent.** Only `@orchestrator` is user-invocable; scope-planners carry
+  `user-invocable: false` and are dispatched by it. Route SDLC requests through `@orchestrator`.
 - **Build sync.** `.github/` and `.claude/` are generated. Edit the canonical source under
   `specorigin/` and run `npm run build`. CI fails if generated artifacts drift from source
   (`npm run build:check`).
@@ -72,7 +72,7 @@ The doctrine in summary:
 |---|---|
 | `specorigin/` | Canonical source (planners, skills, meta, schemas, configs, scripts) |
 | `specorigin/skills/MANIFEST.md` | Cross-scope discovery surface — name + 1-line description per planner/skill |
-| `specorigin/meta/meta-orchestrator.md` | Full meta-orchestrator doctrine (canonical) |
+| `specorigin/orchestrator/orchestrator.md` | Full orchestrator doctrine (canonical) |
 | `.github/agents/` | Generated planner + meta agents (`*.agent.md`) — auto-discovered in VS Code |
 | `.github/skills/<scope>/<name>/SKILL.md` | Generated skill bodies — referenced by planners |
 | `.github/prompts/` | Generated slash commands (`*.prompt.md`) — `/spor:plan`, `/spor:execute`, etc. |
@@ -141,7 +141,7 @@ Custom agents live at `.github/agents/*.agent.md` and are auto-discovered. Slash
 `.github/skills/<scope>/<name>/SKILL.md` are referenced by agents as they dispatch — read them on
 demand, not eagerly.
 
-Invoke the meta-orchestrator with `@meta-orchestrator` when starting a SpecOrigin task. For
+Invoke the orchestrator with `@orchestrator` when starting a SpecOrigin task. For
 quick operations, use the slash commands listed above.
 
 ## Notes for Copilot CLI users
@@ -177,7 +177,7 @@ frontmatter maps to Copilot's native tool names (`read_file`, `replace_string_in
 
 When a SpecOrigin task arrives:
 
-1. Read [`.github/agents/meta-orchestrator.agent.md`](agents/meta-orchestrator.agent.md) as your
+1. Read [`.github/agents/orchestrator.agent.md`](agents/orchestrator.agent.md) as your
    conductor doctrine.
 2. Read [`specorigin/skills/MANIFEST.md`](../specorigin/skills/MANIFEST.md) to discover what
    skills exist.

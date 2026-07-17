@@ -2,7 +2,7 @@
 /**
  * Test for resolve-project-profiles.ts.
  *
- * Verifies the meta-orchestrator's profile-resolution preprocessing per
+ * Verifies the orchestrator's profile-resolution preprocessing per
  * ADR-004 §Composition + §Project-description-driven-composition:
  *
  *   1. Umbrella tech profile case  → loads + writes single effective file.

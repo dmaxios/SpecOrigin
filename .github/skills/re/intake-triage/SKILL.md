@@ -149,7 +149,7 @@ Plus a **set-level recommendation** for the planner:
 - **Input cap exceeded** — fail with `{ error: "input_cap_exceeded" }` and recommend partition. Do not silently truncate.
 - **Single-document run** — proceed normally, but note in `summary.md` that triage on a single source has limited cross-document signal.
 
-The meta-orchestrator's uniform retry policy (max 2 attempts) applies.
+The orchestrator's uniform retry policy (max 2 attempts) applies.
 
 ## Definition of Done
 

@@ -1,6 +1,6 @@
 # SpecOrigin framework defaults.
 #
-# Cross-scope settings consumed by the meta-orchestrator, planners, and the build
+# Cross-scope settings consumed by the orchestrator, planners, and the build
 # step. Per ADR-001 §Design-Principles-Reference (configuration-driven), values
 # that could sensibly differ across projects live here, not hardcoded in code or
 # prompts.
@@ -11,7 +11,7 @@ version: "1"
 
 # Prompt-size caps (CI-enforced; see ADR-001 §Roles-and-contracts).
 caps:
-  meta_orchestrator:
+  orchestrator:
     target_lines: 250
     hard_lines: 400
   scope_planner:
@@ -46,7 +46,7 @@ consultation:
 # Bounds the operator approval surface for cross-target integration plans.
 # Each emitted action is independently safety-gated (dry-run, manifest review,
 # secret check) — without a chain cap a single plan could fan out to 20+ actions
-# across 5 targets and overwhelm the approval loop. See meta-orchestrator.md
+# across 5 targets and overwhelm the approval loop. See orchestrator.md
 # §Integration-layer dispatch for the enforcement layer.
 integration:
   max_targets_per_round: 3              # at most N distinct target systems per PlannerOutput
