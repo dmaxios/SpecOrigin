@@ -1,6 +1,9 @@
 ---
 name: re/business-use-cases
 description: Derive Business Use Cases from a validated RequirementsSet.
+produces:
+  - re/business-use-cases/buc-set.json
+  - re/business-use-cases/coverage.json
 ---
 
 # `re/business-use-cases`

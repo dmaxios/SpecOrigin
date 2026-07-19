@@ -7,6 +7,11 @@ metadata:
   consumes:
   - pm/schedule/schedule.json
   - pm/risk-register/register.json
+  produces:
+  - pm/render-gantt/brief.md
+  - pm/render-gantt/manifest.json
+  - pm/render-gantt/schedule.md
+  - pm/render-gantt/schedule.mmd
 ---
 # `pm/render-gantt`
 

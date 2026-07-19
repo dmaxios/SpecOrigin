@@ -10,6 +10,8 @@ metadata:
   - dev/dependency-policy/policy.json
   - dev/dependency-policy/allowlist.json
   - arch/component-design/component-set.json
+  produces:
+  - dev/scaffold-project/manifest.json
 ---
 # `dev/scaffold-project`
 

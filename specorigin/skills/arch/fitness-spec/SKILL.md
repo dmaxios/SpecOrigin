@@ -1,6 +1,9 @@
 ---
 name: arch/fitness-spec
 description: Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements.
+produces:
+  - arch/fitness-spec/coverage.json
+  - arch/fitness-spec/fitness-specs.json
 ---
 
 # `arch/fitness-spec`

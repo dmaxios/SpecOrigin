@@ -9,6 +9,10 @@ metadata:
   - re/business-use-cases/buc-set.json
   - re/validate-requirements/defects.json
   promotes_to: requirements
+  produces:
+  - re/render-requirements-doc/brief.md
+  - re/render-requirements-doc/manifest.json
+  - re/render-requirements-doc/requirements.md
 ---
 # `re/render-requirements-doc`
 

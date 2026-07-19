@@ -3,6 +3,9 @@ name: arch-component-design
 description: Derive the system component set from a validated requirements set and BUCs.
 metadata:
   canonical_name: arch/component-design
+  produces:
+  - arch/component-design/component-set.json
+  - arch/component-design/coverage.json
 ---
 # `arch/component-design`
 

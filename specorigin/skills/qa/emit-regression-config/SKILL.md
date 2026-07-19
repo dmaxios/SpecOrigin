@@ -6,6 +6,9 @@ consumes:
   - qa/regression-set/regression-set.json
   - qa/test-cases/test-cases.json
   - dev/test-strategy/strategy.json
+produces:
+  - qa/emit-regression-config/brief.md
+  - qa/emit-regression-config/manifest.json
 ---
 
 # `qa/emit-regression-config`

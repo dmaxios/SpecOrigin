@@ -7,6 +7,10 @@ metadata:
   consumes:
   - pm/charter/charter.json
   - pm/stakeholder-map/stakeholder-map.json
+  produces:
+  - pm/render-charter/brief.md
+  - pm/render-charter/charter.md
+  - pm/render-charter/manifest.json
 ---
 # `pm/render-charter`
 

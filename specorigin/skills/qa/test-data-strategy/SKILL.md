@@ -1,6 +1,9 @@
 ---
 name: qa/test-data-strategy
 description: Define test-data approach (fixtures, generation, masking, lifecycle) consistent with privacy and security policies.
+produces:
+  - qa/test-data-strategy/per-entity.json
+  - qa/test-data-strategy/strategy.json
 ---
 
 # `qa/test-data-strategy`

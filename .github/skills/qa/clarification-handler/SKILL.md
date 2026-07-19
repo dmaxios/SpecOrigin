@@ -3,6 +3,8 @@ name: qa-clarification-handler
 description: Resolve outstanding QA-scope clarifications; update affected qa/ artifacts with traceability.
 metadata:
   canonical_name: qa/clarification-handler
+  produces:
+  - qa/clarification-handler/changelog.json
 ---
 # `qa/clarification-handler`
 

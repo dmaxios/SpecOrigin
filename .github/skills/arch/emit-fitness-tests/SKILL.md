@@ -6,8 +6,11 @@ metadata:
   layer: bridge
   consumes:
   - arch/fitness-spec/fitness-specs.json
-  - arch/component-design/components.json
+  - arch/component-design/component-set.json
   - arch/dependency-graph/graph.json
+  produces:
+  - arch/emit-fitness-tests/brief.md
+  - arch/emit-fitness-tests/manifest.json
 ---
 # `arch/emit-fitness-tests`
 

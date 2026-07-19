@@ -5,6 +5,10 @@ layer: bridge
 consumes:
   - re/business-use-cases/buc-set.json
   - re/extract-requirements/requirements.json
+produces:
+  - re/render-buc-catalog/brief.md
+  - re/render-buc-catalog/buc-catalog.md
+  - re/render-buc-catalog/manifest.json
 ---
 
 # `re/render-buc-catalog`

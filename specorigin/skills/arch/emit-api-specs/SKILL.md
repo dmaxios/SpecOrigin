@@ -8,6 +8,9 @@ consumes:
   - arch/error-catalog/error-catalog.json
   - sec/access-control-model/access-control.json
   - arch/component-design/component-set.json
+produces:
+  - arch/emit-api-specs/index.md
+  - arch/emit-api-specs/manifest.json
 ---
 
 # `arch/emit-api-specs`

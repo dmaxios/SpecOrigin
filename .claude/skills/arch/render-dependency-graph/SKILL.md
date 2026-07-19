@@ -7,6 +7,9 @@ metadata:
   consumes:
   - arch/dependency-graph/graph.json
   - arch/component-design/component-set.json
+  produces:
+  - arch/render-dependency-graph/dependencies.mmd
+  - arch/render-dependency-graph/manifest.json
 ---
 # `arch/render-dependency-graph`
 

@@ -3,6 +3,10 @@ name: re-reverse-engineering
 description: Extract implicit requirements from an existing source-code base — observed behaviors, contracts, and constraints that documentation does not capture.
 metadata:
   canonical_name: re/reverse-engineering
+  produces:
+  - re/reverse-engineering/coverage.json
+  - re/reverse-engineering/requirements.json
+  - re/reverse-engineering/signals.json
 ---
 # `re/reverse-engineering`
 

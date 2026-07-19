@@ -6,6 +6,9 @@ consumes:
   - dev/dependency-policy/policy.json
   - dev/dependency-policy/allowlist.json
   - arch/integration-design/integrations.json
+produces:
+  - dev/emit-dependency-config/brief.md
+  - dev/emit-dependency-config/manifest.json
 ---
 
 # `dev/emit-dependency-config`

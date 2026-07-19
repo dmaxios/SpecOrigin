@@ -1,6 +1,9 @@
 ---
 name: ux/clickdummy-spec
 description: Specify clickable prototype scenarios (click paths, transitions, state changes) per journey for usability testing.
+produces:
+  - ux/clickdummy-spec/clickdummies.json
+  - ux/clickdummy-spec/coverage.json
 ---
 
 # `ux/clickdummy-spec`

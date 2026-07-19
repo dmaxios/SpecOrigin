@@ -3,6 +3,8 @@ name: dev-test-strategy
 description: Outline the project's test approach (levels, ratios, tooling) consistent with the architecture's quality attributes.
 metadata:
   canonical_name: dev/test-strategy
+  produces:
+  - dev/test-strategy/strategy.json
 ---
 # `dev/test-strategy`
 

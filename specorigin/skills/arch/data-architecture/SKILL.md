@@ -1,6 +1,9 @@
 ---
 name: arch/data-architecture
 description: Define the data model, ownership boundaries, persistence model, and consistency guarantees per component.
+produces:
+  - arch/data-architecture/data-flow.json
+  - arch/data-architecture/data-model.json
 ---
 
 # `arch/data-architecture`

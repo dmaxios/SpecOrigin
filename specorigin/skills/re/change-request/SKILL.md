@@ -1,6 +1,10 @@
 ---
 name: re/change-request
 description: Process a change request against an existing RequirementsSet; emit a proposed delta with traceability and a previewed post-CR set.
+produces:
+  - re/change-request/post-cr-requirements.json
+  - re/change-request/proposed-delta.json
+  - re/change-request/traceability.json
 ---
 
 # `re/change-request`

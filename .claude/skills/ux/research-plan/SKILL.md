@@ -3,6 +3,8 @@ name: ux-research-plan
 description: Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors and research questions.
 metadata:
   canonical_name: ux/research-plan
+  produces:
+  - ux/research-plan/research-plan.json
 ---
 # `ux/research-plan`
 

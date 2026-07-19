@@ -9,6 +9,11 @@ metadata:
   - ux/clickdummy-spec/coverage.json
   - ux/wireframe-spec/wireframes.json
   - ux/render-wireframes/manifest.json
+  produces:
+  - ux/render-clickdummy/clickdummy.css
+  - ux/render-clickdummy/clickdummy.js
+  - ux/render-clickdummy/index.html
+  - ux/render-clickdummy/manifest.json
 ---
 # `ux/render-clickdummy`
 

@@ -8,6 +8,10 @@ metadata:
   - ux/wireframe-spec/wireframes.json
   - ux/wireframe-spec/coverage.json
   - ux/accessibility-spec/spec.json
+  produces:
+  - ux/render-wireframes/index.html
+  - ux/render-wireframes/manifest.json
+  - ux/render-wireframes/wireframe.css
 ---
 # `ux/render-wireframes`
 

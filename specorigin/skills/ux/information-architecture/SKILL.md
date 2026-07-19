@@ -1,6 +1,9 @@
 ---
 name: ux/information-architecture
 description: Define the information architecture (taxonomy, navigation, content model) anchored on BUCs and personas.
+produces:
+  - ux/information-architecture/content-model.json
+  - ux/information-architecture/ia.json
 ---
 
 # `ux/information-architecture`

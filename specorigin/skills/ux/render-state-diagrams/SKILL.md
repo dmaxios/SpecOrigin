@@ -5,6 +5,9 @@ layer: bridge
 consumes:
   - ux/interaction-design/interactions.json
   - ux/wireframe-spec/wireframes.json
+produces:
+  - ux/render-state-diagrams/brief.md
+  - ux/render-state-diagrams/manifest.json
 ---
 
 # `ux/render-state-diagrams`

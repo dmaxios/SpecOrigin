@@ -3,6 +3,9 @@ name: qa-test-data-strategy
 description: Define test-data approach (fixtures, generation, masking, lifecycle) consistent with privacy and security policies.
 metadata:
   canonical_name: qa/test-data-strategy
+  produces:
+  - qa/test-data-strategy/per-entity.json
+  - qa/test-data-strategy/strategy.json
 ---
 # `qa/test-data-strategy`
 

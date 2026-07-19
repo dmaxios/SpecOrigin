@@ -1,6 +1,9 @@
 ---
 name: arch/state-model
 description: Specify state machines for entities with non-trivial lifecycle — states, transitions, guards, side-effects — derived from the data model + SUC flows.
+produces:
+  - arch/state-model/coverage.json
+  - arch/state-model/state-models.json
 ---
 
 # `arch/state-model`

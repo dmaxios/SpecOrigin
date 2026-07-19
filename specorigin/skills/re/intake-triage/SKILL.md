@@ -1,6 +1,9 @@
 ---
 name: re/intake-triage
 description: Triage incoming source documents — classify by type, complexity, and extraction-readiness; emit routing recommendations.
+produces:
+  - re/intake-triage/classifications.json
+  - re/intake-triage/set-summary.json
 ---
 
 # `re/intake-triage`

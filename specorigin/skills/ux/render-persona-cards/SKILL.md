@@ -6,6 +6,11 @@ consumes:
   - ux/personas/persona-set.json
   - re/business-use-cases/buc-set.json
   - ux/journey-map/journey-maps.json
+produces:
+  - ux/render-persona-cards/brief.md
+  - ux/render-persona-cards/index.html
+  - ux/render-persona-cards/manifest.json
+  - ux/render-persona-cards/styles.css
 ---
 
 # `ux/render-persona-cards`

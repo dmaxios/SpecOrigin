@@ -8,6 +8,10 @@ metadata:
   - ux/journey-map/journey-maps.json
   - ux/journey-map/opportunities.json
   - ux/personas/persona-set.json
+  produces:
+  - ux/render-journey-maps/index.html
+  - ux/render-journey-maps/journey.css
+  - ux/render-journey-maps/manifest.json
 ---
 # `ux/render-journey-maps`
 

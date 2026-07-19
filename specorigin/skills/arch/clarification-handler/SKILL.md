@@ -1,6 +1,8 @@
 ---
 name: arch/clarification-handler
 description: Resolve outstanding architecture clarifications; update affected artifacts (component set, contracts, data model, fitness specs).
+produces:
+  - arch/clarification-handler/changelog.json
 ---
 
 # `arch/clarification-handler`

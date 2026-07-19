@@ -7,7 +7,10 @@ metadata:
   consumes:
   - sec/policy-check/violations.json
   - sec/access-control-model/access-control.json
-  - arch/component-design/components.json
+  - arch/component-design/component-set.json
+  produces:
+  - sec/emit-policy-as-code/brief.md
+  - sec/emit-policy-as-code/manifest.json
 ---
 # `sec/emit-policy-as-code`
 

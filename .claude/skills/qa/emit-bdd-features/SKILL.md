@@ -8,6 +8,9 @@ metadata:
   - qa/acceptance-criteria/criteria.json
   - arch/system-use-cases/system-use-cases.json
   - re/business-use-cases/buc-set.json
+  produces:
+  - qa/emit-bdd-features/brief.md
+  - qa/emit-bdd-features/manifest.json
 ---
 # `qa/emit-bdd-features`
 

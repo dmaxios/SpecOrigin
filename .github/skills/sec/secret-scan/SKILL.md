@@ -6,6 +6,8 @@ metadata:
   kind: capability
   exec: deterministic
   standalone: true
+  produces:
+  - sec/secret-scan/findings.json
 ---
 # `sec/secret-scan`
 

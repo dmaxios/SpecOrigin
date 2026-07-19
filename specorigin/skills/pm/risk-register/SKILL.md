@@ -1,6 +1,8 @@
 ---
 name: pm/risk-register
 description: Identify project risks (technical, schedule, security, compliance, organizational); assign mitigation strategies.
+produces:
+  - pm/risk-register/register.json
 ---
 
 # `pm/risk-register`

@@ -1,6 +1,9 @@
 ---
 name: ux/interaction-design
 description: Specify interaction patterns and component states for user-facing components.
+produces:
+  - ux/interaction-design/interactions.json
+  - ux/interaction-design/state-coverage.json
 ---
 
 # `ux/interaction-design`

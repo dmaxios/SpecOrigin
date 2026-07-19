@@ -3,6 +3,9 @@ name: ux-interaction-design
 description: Specify interaction patterns and component states for user-facing components.
 metadata:
   canonical_name: ux/interaction-design
+  produces:
+  - ux/interaction-design/interactions.json
+  - ux/interaction-design/state-coverage.json
 ---
 # `ux/interaction-design`
 

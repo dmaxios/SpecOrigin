@@ -4,6 +4,9 @@ description: Render an entity-relationship diagram (Mermaid erDiagram syntax) fr
 layer: bridge
 consumes:
   - arch/data-architecture/data-model.json
+produces:
+  - arch/render-er-diagram/entities.mmd
+  - arch/render-er-diagram/manifest.json
 ---
 
 # `arch/render-er-diagram`

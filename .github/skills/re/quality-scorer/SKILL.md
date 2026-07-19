@@ -3,6 +3,8 @@ name: re-quality-scorer
 description: Score a RequirementsSet against the SpecOrigin RE quality rubric.
 metadata:
   canonical_name: re/quality-scorer
+  produces:
+  - re/quality-scorer/quality.json
 ---
 # `re/quality-scorer`
 

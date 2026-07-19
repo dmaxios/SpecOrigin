@@ -3,6 +3,8 @@ name: pm-schedule
 description: Derive the project schedule (milestones, critical path, buffer allocation) from the dev PRP and risk register.
 metadata:
   canonical_name: pm/schedule
+  produces:
+  - pm/schedule/schedule.json
 ---
 # `pm/schedule`
 

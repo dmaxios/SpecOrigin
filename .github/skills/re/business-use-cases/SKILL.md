@@ -3,6 +3,9 @@ name: re-business-use-cases
 description: Derive Business Use Cases from a validated RequirementsSet.
 metadata:
   canonical_name: re/business-use-cases
+  produces:
+  - re/business-use-cases/buc-set.json
+  - re/business-use-cases/coverage.json
 ---
 # `re/business-use-cases`
 

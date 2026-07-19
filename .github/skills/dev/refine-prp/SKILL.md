@@ -3,6 +3,8 @@ name: dev-refine-prp
 description: Derive a Project Resource Plan (work units, dependencies, effort estimates) from architecture artifacts.
 metadata:
   canonical_name: dev/refine-prp
+  produces:
+  - dev/refine-prp/prp.json
 ---
 # `dev/refine-prp`
 

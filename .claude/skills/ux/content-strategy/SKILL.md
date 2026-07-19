@@ -3,6 +3,10 @@ name: ux-content-strategy
 description: Specify the project's content strategy — voice, tone, terminology, microcopy patterns, error-message style, empty-state language — derived from personas + IA + accessibility constraints.
 metadata:
   canonical_name: ux/content-strategy
+  produces:
+  - ux/content-strategy/content-strategy.json
+  - ux/content-strategy/microcopy.json
+  - ux/content-strategy/terminology.json
 ---
 # `ux/content-strategy`
 

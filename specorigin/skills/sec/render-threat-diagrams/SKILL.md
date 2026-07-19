@@ -4,8 +4,13 @@ description: Render data-flow-diagrams (STRIDE-style) and attack trees (Mermaid)
 layer: bridge
 consumes:
   - sec/threat-model/threat-model.json
-  - arch/component-design/components.json
+  - arch/component-design/component-set.json
   - arch/integration-design/integrations.json
+produces:
+  - sec/render-threat-diagrams/brief.md
+  - sec/render-threat-diagrams/dfd.mmd
+  - sec/render-threat-diagrams/manifest.json
+  - sec/render-threat-diagrams/threats.md
 ---
 
 # `sec/render-threat-diagrams`

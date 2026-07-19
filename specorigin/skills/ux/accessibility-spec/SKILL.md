@@ -1,6 +1,9 @@
 ---
 name: ux/accessibility-spec
 description: Specify WCAG-aligned accessibility requirements per component / interaction.
+produces:
+  - ux/accessibility-spec/spec.json
+  - ux/accessibility-spec/wcag-coverage.json
 ---
 
 # `ux/accessibility-spec`

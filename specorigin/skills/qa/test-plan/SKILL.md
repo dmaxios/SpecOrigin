@@ -1,6 +1,8 @@
 ---
 name: qa/test-plan
 description: Derive the project's test plan (scope, levels, entry/exit criteria, environment) from upstream requirements, components, and dev test-strategy.
+produces:
+  - qa/test-plan/test-plan.json
 ---
 
 # `qa/test-plan`

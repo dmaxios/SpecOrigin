@@ -3,6 +3,8 @@ name: sec-policy-check
 description: Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations.
 metadata:
   canonical_name: sec/policy-check
+  produces:
+  - sec/policy-check/violations.json
 ---
 # `sec/policy-check`
 
