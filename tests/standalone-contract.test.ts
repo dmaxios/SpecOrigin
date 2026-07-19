@@ -85,6 +85,9 @@ if (existsSync(emitted)) {
   if (nonStandardTopLevel.length === 0 && meta.standalone === true)
     ok("runtime emission folds non-standard frontmatter under metadata (Agent Skills spec)");
   else fail(`emission fold broken: top-level extras ${JSON.stringify(nonStandardTopLevel)}, metadata.standalone=${JSON.stringify(meta.standalone)}`);
+  if (typeof fm.name === "string" && !fm.name.includes("/") && meta.canonical_name === "sec/secret-scan")
+    ok("emitted name is kebab-case; canonical identity preserved in metadata.canonical_name");
+  else fail(`emitted name/canonical_name wrong: name=${JSON.stringify(fm.name)} canonical=${JSON.stringify(meta.canonical_name)}`);
 } else {
   fail("expected emitted skill .claude/skills/sec/secret-scan/SKILL.md not found");
 }

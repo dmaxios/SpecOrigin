@@ -1,7 +1,8 @@
 ---
-name: dev/emit-review-config
+name: dev-emit-review-config
 description: Emit code-review automation (CODEOWNERS / PR templates / branch-protection / required-checks) from dev/code-review-policy. Inline.
 metadata:
+  canonical_name: dev/emit-review-config
   layer: bridge
   consumes:
   - dev/code-review-policy/policy.json

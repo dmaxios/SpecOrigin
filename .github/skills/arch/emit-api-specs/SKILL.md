@@ -1,7 +1,8 @@
 ---
-name: arch/emit-api-specs
+name: arch-emit-api-specs
 description: Emit machine-readable API contract files (OpenAPI / AsyncAPI / Protobuf) from arch/interface-contract + system-use-cases + error-catalog + access-control-model.
 metadata:
+  canonical_name: arch/emit-api-specs
   layer: bridge
   consumes:
   - arch/interface-contract/interfaces.json

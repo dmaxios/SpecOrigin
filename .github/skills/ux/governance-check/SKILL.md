@@ -1,7 +1,8 @@
 ---
-name: ux/governance-check
+name: ux-governance-check
 description: Final gate for the ux/ scope. Persona evidence, journey coverage, IA traceability, accessibility coverage, configured policy gates from configs/ux/.
 metadata:
+  canonical_name: ux/governance-check
   produces:
   - ux/governance-check/governance-report.json
 ---

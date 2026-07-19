@@ -1,7 +1,8 @@
 ---
-name: dev/emit-api
+name: dev-emit-api
 description: Emit API endpoint code (REST / gRPC / GraphQL) from arch/interface-contract + system-use-cases + error-catalog + access-control-model. Subagent-delegated; brief.md is the canonical artifact.
 metadata:
+  canonical_name: dev/emit-api
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json

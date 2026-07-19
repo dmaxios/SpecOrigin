@@ -1,7 +1,8 @@
 ---
-name: sec/render-threat-diagrams
+name: sec-render-threat-diagrams
 description: Render data-flow-diagrams (STRIDE-style) and attack trees (Mermaid) from sec/threat-model. Inline.
 metadata:
+  canonical_name: sec/render-threat-diagrams
   layer: bridge
   consumes:
   - sec/threat-model/threat-model.json

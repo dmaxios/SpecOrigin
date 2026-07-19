@@ -1,7 +1,8 @@
 ---
-name: integration/git/commit-artifacts
+name: integration-git-commit-artifacts
 description: Commit promoted artifacts (docs/specorigin + .specorigin evidence) onto the run's spor/ branch in the target repo. Content-keyed; identical re-runs skip.
 metadata:
+  canonical_name: integration/git/commit-artifacts
   layer: integration
   target_system: git
   consumes: []

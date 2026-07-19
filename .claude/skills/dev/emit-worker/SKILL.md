@@ -1,7 +1,8 @@
 ---
-name: dev/emit-worker
+name: dev-emit-worker
 description: Emit background-job / async-consumer / scheduled-task code from integrations + system-use-cases + state-models + error-catalog. Subagent-delegated.
 metadata:
+  canonical_name: dev/emit-worker
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json

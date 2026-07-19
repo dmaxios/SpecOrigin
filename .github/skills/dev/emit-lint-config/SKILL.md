@@ -1,7 +1,8 @@
 ---
-name: dev/emit-lint-config
+name: dev-emit-lint-config
 description: Emit framework-specific lint + formatter config files from dev/coding-standard. Inline (templated transformation; no subagent).
 metadata:
+  canonical_name: dev/emit-lint-config
   layer: bridge
   consumes:
   - dev/coding-standard/standard.json

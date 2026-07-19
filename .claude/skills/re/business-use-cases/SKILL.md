@@ -1,6 +1,8 @@
 ---
-name: re/business-use-cases
+name: re-business-use-cases
 description: Derive Business Use Cases from a validated RequirementsSet.
+metadata:
+  canonical_name: re/business-use-cases
 ---
 # `re/business-use-cases`
 

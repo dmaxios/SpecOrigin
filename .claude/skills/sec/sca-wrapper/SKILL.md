@@ -1,6 +1,8 @@
 ---
-name: sec/sca-wrapper
+name: sec-sca-wrapper
 description: Run software composition analysis (SCA) over a project's dependency manifests; normalize CVE findings to the SpecOrigin shape.
+metadata:
+  canonical_name: sec/sca-wrapper
 ---
 # `sec/sca-wrapper`
 

@@ -1,7 +1,8 @@
 ---
-name: integration/confluence/read-pages
+name: integration-confluence-read-pages
 description: Pull Confluence pages matching a CQL query (or space + title pattern) into the run dir. Read-only. Page bodies converted from Confluence storage XHTML to markdown. Counterpart to integration/confluence/publish.
 metadata:
+  canonical_name: integration/confluence/read-pages
   layer: integration
   target_system: confluence
   consumes: []

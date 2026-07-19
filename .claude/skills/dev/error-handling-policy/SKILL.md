@@ -1,6 +1,8 @@
 ---
-name: dev/error-handling-policy
+name: dev-error-handling-policy
 description: Codify structured error patterns aligned to interface contracts and observability design.
+metadata:
+  canonical_name: dev/error-handling-policy
 ---
 # `dev/error-handling-policy`
 

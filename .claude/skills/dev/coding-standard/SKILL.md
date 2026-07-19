@@ -1,6 +1,8 @@
 ---
-name: dev/coding-standard
+name: dev-coding-standard
 description: Establish the project's coding standards (language conventions, formatting, lint rules) consistent with the architecture's quality attributes.
+metadata:
+  canonical_name: dev/coding-standard
 ---
 # `dev/coding-standard`
 

@@ -1,7 +1,8 @@
 ---
-name: ux/render-journey-maps
+name: ux-render-journey-maps
 description: Render journey maps as visual swim-lane diagrams (Mermaid journey + HTML emotion timeline) showing phases, steps, pain points, opportunities, and emotional arc per persona.
 metadata:
+  canonical_name: ux/render-journey-maps
   layer: bridge
   consumes:
   - ux/journey-map/journey-maps.json

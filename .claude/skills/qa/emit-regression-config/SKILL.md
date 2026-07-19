@@ -1,7 +1,8 @@
 ---
-name: qa/emit-regression-config
+name: qa-emit-regression-config
 description: Emit CI test-selection config (tags / globs / sharding hints / matrix) from qa/regression-set + qa/test-cases. Inline.
 metadata:
+  canonical_name: qa/emit-regression-config
   layer: bridge
   consumes:
   - qa/regression-set/regression-set.json

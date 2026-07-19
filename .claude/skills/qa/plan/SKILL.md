@@ -1,5 +1,5 @@
 ---
-name: qa/plan
+name: qa-plan
 description: Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers.
 allowed-tools:
 - Read
@@ -7,6 +7,7 @@ allowed-tools:
 - Grep
 - Agent
 metadata:
+  canonical_name: qa/plan
   kind: capability
   exec: llm
   user-invocable: false

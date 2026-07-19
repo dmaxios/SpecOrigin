@@ -1,6 +1,8 @@
 ---
-name: qa/regression-set
+name: qa-regression-set
 description: Select the regression test subset based on risk, change impact, and coverage criticality.
+metadata:
+  canonical_name: qa/regression-set
 ---
 # `qa/regression-set`
 

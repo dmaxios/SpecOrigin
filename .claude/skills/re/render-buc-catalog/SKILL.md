@@ -1,7 +1,8 @@
 ---
-name: re/render-buc-catalog
+name: re-render-buc-catalog
 description: Render Cockburn-style Business Use Case narrative catalog (markdown) from re/business-use-cases/buc-set.json. Inline. Companion to re/render-use-case-diagrams (diagrams) — this skill emits the prose narrative form.
 metadata:
+  canonical_name: re/render-buc-catalog
   layer: bridge
   consumes:
   - re/business-use-cases/buc-set.json

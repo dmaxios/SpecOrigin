@@ -1,5 +1,5 @@
 ---
-name: arch/plan
+name: arch-plan
 description: Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/plan` on declared trigger conditions.
 allowed-tools:
 - Read
@@ -7,6 +7,7 @@ allowed-tools:
 - Grep
 - Agent
 metadata:
+  canonical_name: arch/plan
   kind: capability
   exec: llm
   user-invocable: false

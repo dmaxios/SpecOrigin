@@ -1,6 +1,8 @@
 ---
-name: arch/system-use-cases
+name: arch-system-use-cases
 description: Derive OOSE-style System Use Cases (preconditions, primary flow, alternative + exception flows, postconditions) from BUCs + components + interfaces. The behavioral bridge between business intent (re/) and code generation (dev/).
+metadata:
+  canonical_name: arch/system-use-cases
 ---
 # `arch/system-use-cases`
 

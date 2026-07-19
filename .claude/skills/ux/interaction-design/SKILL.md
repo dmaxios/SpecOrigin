@@ -1,6 +1,8 @@
 ---
-name: ux/interaction-design
+name: ux-interaction-design
 description: Specify interaction patterns and component states for user-facing components.
+metadata:
+  canonical_name: ux/interaction-design
 ---
 # `ux/interaction-design`
 

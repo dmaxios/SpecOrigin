@@ -1,7 +1,8 @@
 ---
-name: re/governance-check
+name: re-governance-check
 description: Final gate for the re/ scope. Completeness, traceability, and policy gates from configs/re/.
 metadata:
+  canonical_name: re/governance-check
   produces:
   - re/governance-check/governance-report.json
 ---

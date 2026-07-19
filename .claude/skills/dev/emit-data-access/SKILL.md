@@ -1,7 +1,8 @@
 ---
-name: dev/emit-data-access
+name: dev-emit-data-access
 description: Emit repository / ORM / query code from data-model + state-models. The "how data is stored and retrieved" tier. Subagent-delegated.
 metadata:
+  canonical_name: dev/emit-data-access
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json

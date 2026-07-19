@@ -1,7 +1,8 @@
 ---
-name: arch/decision-record
+name: arch-decision-record
 description: Author or update an Architecture Decision Record (ADR) for a non-trivial architectural choice.
 metadata:
+  canonical_name: arch/decision-record
   kind: capability
   exec: llm
   standalone: true

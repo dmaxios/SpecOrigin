@@ -1,7 +1,8 @@
 ---
-name: dev/emit-test-config
+name: dev-emit-test-config
 description: Emit test-framework config (vitest.config / jest.config / pytest.ini / cargo-nextest / dotnet-test-runsettings) from dev/test-strategy. Inline.
 metadata:
+  canonical_name: dev/emit-test-config
   layer: bridge
   consumes:
   - dev/test-strategy/strategy.json

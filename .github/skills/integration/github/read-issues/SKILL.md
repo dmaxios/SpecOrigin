@@ -1,7 +1,8 @@
 ---
-name: integration/github/read-issues
+name: integration-github-read-issues
 description: Pull GitHub issues (filtered by state / labels / milestone / assignee / since) into the run dir. Read-only — no external writes. Provenance manifest records query parameters + each issue's id + URL + read timestamp.
 metadata:
+  canonical_name: integration/github/read-issues
   layer: integration
   target_system: github
   consumes: []

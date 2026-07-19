@@ -1,7 +1,8 @@
 ---
-name: dev/emit-dependency-config
+name: dev-emit-dependency-config
 description: Emit framework-specific dependency manifests + lockfile policy + auto-update config from dev/dependency-policy. Inline (templated transformation; no subagent).
 metadata:
+  canonical_name: dev/emit-dependency-config
   layer: bridge
   consumes:
   - dev/dependency-policy/policy.json

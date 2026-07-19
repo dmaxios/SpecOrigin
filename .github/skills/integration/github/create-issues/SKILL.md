@@ -1,7 +1,8 @@
 ---
-name: integration/github/create-issues
+name: integration-github-create-issues
 description: Create GitHub issues from dev/decompose-tasks (one issue per task; labels + milestone linkage). First integration-layer keystone.
 metadata:
+  canonical_name: integration/github/create-issues
   layer: integration
   target_system: github
   consumes:

@@ -1,6 +1,8 @@
 ---
-name: qa/test-cases
+name: qa-test-cases
 description: Author concrete test cases against the test plan and acceptance criteria; cover positive, alternative, exception, and negative paths.
+metadata:
+  canonical_name: qa/test-cases
 ---
 # `qa/test-cases`
 

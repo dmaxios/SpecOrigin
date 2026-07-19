@@ -1,5 +1,5 @@
 ---
-name: pm/plan
+name: pm-plan
 description: Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers.
 allowed-tools:
 - read_file
@@ -7,6 +7,7 @@ allowed-tools:
 - grep_search
 - run_subagent
 metadata:
+  canonical_name: pm/plan
   kind: capability
   exec: llm
   user-invocable: false

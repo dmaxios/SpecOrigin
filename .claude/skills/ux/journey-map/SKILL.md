@@ -1,6 +1,8 @@
 ---
-name: ux/journey-map
+name: ux-journey-map
 description: Map end-to-end user journeys derived from BUCs + personas, including pain points, opportunities, and emotional arc.
+metadata:
+  canonical_name: ux/journey-map
 ---
 # `ux/journey-map`
 

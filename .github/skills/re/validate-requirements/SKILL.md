@@ -1,6 +1,8 @@
 ---
-name: re/validate-requirements
+name: re-validate-requirements
 description: Apply the SpecOrigin requirements-validation rule set to a RequirementsSet; emit a defect list.
+metadata:
+  canonical_name: re/validate-requirements
 ---
 # `re/validate-requirements`
 

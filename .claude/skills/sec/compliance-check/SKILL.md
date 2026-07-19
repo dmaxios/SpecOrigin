@@ -1,6 +1,8 @@
 ---
-name: sec/compliance-check
+name: sec-compliance-check
 description: Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by the upstream artifacts; emit gap report.
+metadata:
+  canonical_name: sec/compliance-check
 ---
 # `sec/compliance-check`
 

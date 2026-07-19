@@ -1,7 +1,8 @@
 ---
-name: re/render-requirements-doc
+name: re-render-requirements-doc
 description: Render IREB / IEEE 29148-flavored requirements document (markdown) from re/extract-requirements/requirements.json. Inline.
 metadata:
+  canonical_name: re/render-requirements-doc
   layer: bridge
   consumes:
   - re/extract-requirements/requirements.json

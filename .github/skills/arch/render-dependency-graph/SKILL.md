@@ -1,7 +1,8 @@
 ---
-name: arch/render-dependency-graph
+name: arch-render-dependency-graph
 description: Render the component dependency graph as a Mermaid flowchart with cycle + orphan highlighting.
 metadata:
+  canonical_name: arch/render-dependency-graph
   layer: bridge
   consumes:
   - arch/dependency-graph/graph.json

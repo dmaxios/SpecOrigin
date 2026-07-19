@@ -1,6 +1,8 @@
 ---
-name: qa/test-data-strategy
+name: qa-test-data-strategy
 description: Define test-data approach (fixtures, generation, masking, lifecycle) consistent with privacy and security policies.
+metadata:
+  canonical_name: qa/test-data-strategy
 ---
 # `qa/test-data-strategy`
 

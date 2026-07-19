@@ -1,7 +1,8 @@
 ---
-name: pm/render-risk-heatmap
+name: pm-render-risk-heatmap
 description: Render 5×5 risk heatmap (likelihood × impact) + per-cell risk listing from pm/risk-register/register.json. Inline. Supersedes the heatmap.md previously emitted by pm/risk-register.
 metadata:
+  canonical_name: pm/render-risk-heatmap
   layer: bridge
   consumes:
   - pm/risk-register/register.json

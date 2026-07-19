@@ -1,7 +1,8 @@
 ---
-name: integration/git/create-branch
+name: integration-git-create-branch
 description: Create (or reuse) the run's specorigin/<run-id> work branch in the target repo. First step of every governed workspace write.
 metadata:
+  canonical_name: integration/git/create-branch
   layer: integration
   target_system: git
   consumes: []

@@ -1,6 +1,8 @@
 ---
-name: pm/decision-log
+name: pm-decision-log
 description: Record project-management decisions (process changes, scope adjustments, vendor selections, escalation outcomes) with rationale and outcome traceability.
+metadata:
+  canonical_name: pm/decision-log
 ---
 # `pm/decision-log`
 

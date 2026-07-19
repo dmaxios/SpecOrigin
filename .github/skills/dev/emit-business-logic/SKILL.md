@@ -1,7 +1,8 @@
 ---
-name: dev/emit-business-logic
+name: dev-emit-business-logic
 description: Emit domain logic / services / use-case orchestration code from system-use-cases + state-models + components. The "what the system does" implementation — orchestrations across data, integrations, and events. Subagent-delegated.
 metadata:
+  canonical_name: dev/emit-business-logic
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json

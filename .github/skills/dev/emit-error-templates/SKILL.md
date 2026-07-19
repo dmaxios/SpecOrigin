@@ -1,7 +1,8 @@
 ---
-name: dev/emit-error-templates
+name: dev-emit-error-templates
 description: Emit per-language error-class templates / base classes / error-handling middleware from dev/error-handling-policy + arch/error-catalog. Inline.
 metadata:
+  canonical_name: dev/emit-error-templates
   layer: bridge
   consumes:
   - dev/error-handling-policy/policy.json

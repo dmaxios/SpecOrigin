@@ -1,7 +1,8 @@
 ---
-name: ux/render-persona-cards
+name: ux-render-persona-cards
 description: Render HTML persona cards (portrait placeholder, traits, scenarios) from ux/personas. Inline.
 metadata:
+  canonical_name: ux/render-persona-cards
   layer: bridge
   consumes:
   - ux/personas/persona-set.json

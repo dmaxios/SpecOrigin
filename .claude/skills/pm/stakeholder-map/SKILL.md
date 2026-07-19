@@ -1,6 +1,8 @@
 ---
-name: pm/stakeholder-map
+name: pm-stakeholder-map
 description: Detailed stakeholder analysis — RACI assignments, power-interest grid, communication preferences.
+metadata:
+  canonical_name: pm/stakeholder-map
 ---
 # `pm/stakeholder-map`
 

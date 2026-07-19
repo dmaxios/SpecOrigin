@@ -1,7 +1,8 @@
 ---
-name: integration/confluence/publish
+name: integration-confluence-publish
 description: Generic Confluence page publisher — takes a batched publish_set parameter and creates / updates pages by title with content-hash idempotency. Phase A keystone.
 metadata:
+  canonical_name: integration/confluence/publish
   layer: integration
   target_system: confluence
   consumes: []

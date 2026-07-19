@@ -1,7 +1,8 @@
 ---
-name: integration/jira/read-comments
+name: integration-jira-read-comments
 description: Pull Jira comment threads for a set of ticket keys into the run dir. Read-only. Ticket bodies state what; comments state why — carries the unwritten context useful for re/extract-requirements on brownfield Jira-driven projects.
 metadata:
+  canonical_name: integration/jira/read-comments
   layer: integration
   target_system: jira
   consumes: []

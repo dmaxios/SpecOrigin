@@ -1,6 +1,8 @@
 ---
-name: ux/usability-test-plan
+name: ux-usability-test-plan
 description: Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.
+metadata:
+  canonical_name: ux/usability-test-plan
 ---
 # `ux/usability-test-plan`
 

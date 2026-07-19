@@ -1,7 +1,8 @@
 ---
-name: dev/emit-observability-config
+name: dev-emit-observability-config
 description: Emit OpenTelemetry SDK config + structured logger config + dashboard-as-code from dev/observability-design. Inline (templated transformation; no subagent).
 metadata:
+  canonical_name: dev/emit-observability-config
   layer: bridge
   consumes:
   - dev/observability-design/design.json

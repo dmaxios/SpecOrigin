@@ -1,7 +1,8 @@
 ---
-name: qa/emit-tests
+name: qa-emit-tests
 description: Emit executable test code (unit / integration / e2e / contract) from test-cases + acceptance-criteria + SUCs + emitted code. Subagent-delegated; brief.md is canonical, downstream subagent generates + iterates.
 metadata:
+  canonical_name: qa/emit-tests
   layer: bridge
   consumes:
   - qa/test-cases/test-cases.json

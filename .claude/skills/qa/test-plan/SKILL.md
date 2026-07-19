@@ -1,6 +1,8 @@
 ---
-name: qa/test-plan
+name: qa-test-plan
 description: Derive the project's test plan (scope, levels, entry/exit criteria, environment) from upstream requirements, components, and dev test-strategy.
+metadata:
+  canonical_name: qa/test-plan
 ---
 # `qa/test-plan`
 

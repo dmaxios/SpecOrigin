@@ -1,6 +1,8 @@
 ---
-name: arch/component-design
+name: arch-component-design
 description: Derive the system component set from a validated requirements set and BUCs.
+metadata:
+  canonical_name: arch/component-design
 ---
 # `arch/component-design`
 

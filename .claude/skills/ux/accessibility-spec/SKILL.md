@@ -1,6 +1,8 @@
 ---
-name: ux/accessibility-spec
+name: ux-accessibility-spec
 description: Specify WCAG-aligned accessibility requirements per component / interaction.
+metadata:
+  canonical_name: ux/accessibility-spec
 ---
 # `ux/accessibility-spec`
 

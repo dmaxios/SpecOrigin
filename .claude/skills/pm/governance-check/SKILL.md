@@ -1,7 +1,8 @@
 ---
-name: pm/governance-check
+name: pm-governance-check
 description: Final gate for the pm/ scope. Charter completeness, RACI sanity, risk coverage, schedule viability, configured policy gates from configs/pm/.
 metadata:
+  canonical_name: pm/governance-check
   produces:
   - pm/governance-check/governance-report.json
 ---
