@@ -6,6 +6,7 @@ consumes:
   - re/extract-requirements/requirements.json
   - re/business-use-cases/buc-set.json
   - re/validate-requirements/defects.json
+promotes_to: requirements
 ---
 
 # `re/render-requirements-doc`

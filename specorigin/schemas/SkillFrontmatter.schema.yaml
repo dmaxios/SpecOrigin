@@ -135,6 +135,18 @@ properties:
     minItems: 0
     uniqueItems: true
 
+  # ADR-010 D7: where this skill's accepted artifact lands in the
+  # human-facing docs tree when promoted (relative dir under
+  # docs/specorigin/). The per-scope-ness of promotion expressed as
+  # declaration — promotion itself is one deterministic capability
+  # (spor:promote), never a per-scope skill.
+  promotes_to:
+    type: string
+    pattern: "^[a-z][a-z0-9/_-]*$"
+    description: >
+      Destination directory (relative to the docs artifact root) for this
+      skill's promoted artifact, e.g. "requirements" or "architecture/diagrams".
+
   # Adjacent files the skill MAY read in addition to its declared consumes
   # set — typically framework-level configs or context files (project.yaml,
   # effective-profile JSONs, sec/* config tables). Together, `consumes:` +

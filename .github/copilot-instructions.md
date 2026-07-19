@@ -112,6 +112,7 @@ execute its steps." See the *Notes for Copilot CLI users* section below.
 | `/spor:init` | Bootstrap SpecOrigin layout in a project (creates specorigin/, docs/, spor/, default config). | [`prompts/spor:init.prompt.md`](prompts/spor:init.prompt.md) |
 | `/spor:list` | Browse changes, specs, plans, runs, and frozen workflows. | [`prompts/spor:list.prompt.md`](prompts/spor:list.prompt.md) |
 | `/spor:plan` | Invoke planner(s) and compose an action list for user approval (PLAN & APPROVE). | [`prompts/spor:plan.prompt.md`](prompts/spor:plan.prompt.md) |
+| `/spor:promote` | Promote accepted run artifacts into the human-facing docs tree (JUDGE act, ADR-010 D7). | [`prompts/spor:promote.prompt.md`](prompts/spor:promote.prompt.md) |
 | `/spor:show` | Show details of a single run, plan, artifact, or workflow. | [`prompts/spor:show.prompt.md`](prompts/spor:show.prompt.md) |
 | `/spor:status` | Progress on a change, plan, or run. | [`prompts/spor:status.prompt.md`](prompts/spor:status.prompt.md) |
 | `/spor:validate` | Schema and content validation for SpecOrigin sources and artifacts. | [`prompts/spor:validate.prompt.md`](prompts/spor:validate.prompt.md) |

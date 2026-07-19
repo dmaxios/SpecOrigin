@@ -65,6 +65,28 @@ properties:
       Catches the case where the meta body changes mid-run (concurrent edits)
       or where a recorded run is re-executed against a different meta version.
 
+  # ADR-010 D4: which framework produced this run. Optional for embedded
+  # runs (co-versioned); REQUIRED by doctrine for separated (workbench)
+  # runs — a run that cannot state which framework version produced it is
+  # not attestable. The target's committed framework pin in
+  # .specorigin/project.yaml is the declaration-side counterpart.
+  framework_ref:
+    type: object
+    required: [root_hash]
+    additionalProperties: false
+    properties:
+      git_sha:
+        type: [string, "null"]
+        pattern: "^[0-9a-f]{7,40}$"
+        description: Framework repo's git SHA at run start (null when not a git checkout).
+      version:
+        type: [string, "null"]
+        description: Framework package version at run start.
+      root_hash:
+        type: string
+        pattern: "^[0-9a-f]{64}$"
+        description: framework_root_hash from the framework's bootstrap.lock.json at run start.
+
   planner_outputs:
     type: array
     minItems: 1
