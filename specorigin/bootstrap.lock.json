@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-19T16:50:36.316Z",
-  "framework_root_hash": "9682fc5ae1f7dcceb955da845e6916d445f921d12fe7ac2ccb159c45ff1959b9",
+  "computed_at": "2026-07-19T17:01:39.848Z",
+  "framework_root_hash": "e4a49f5adf7c3abe2954dc4553697e127844f59596621359d91a054942d7dd09",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -15,7 +15,7 @@
     },
     {
       "path": "specorigin/schemas/IntegrationLedgerEntry.schema.yaml",
-      "sha256": "6220649404f484d92c8246329e1662233c7d689a8c811ff98da83200de4daab7",
+      "sha256": "2d8e7eb5b20618f0779c97eabcc2ce1337dcabc8365b4c74617cf7b39ed1235d",
       "scope": "schema"
     },
     {
@@ -40,7 +40,7 @@
     },
     {
       "path": "specorigin/schemas/ProjectConfig.schema.yaml",
-      "sha256": "c31a25b246c6c9489fc672aaf9ac3c61666002eb522e394f42d9ac0babfae0bb",
+      "sha256": "0acc5620db976f2fbf443b26fc3cddf4198fbf41d6625f0bf339194984fc3ad3",
       "scope": "schema"
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "path": "specorigin/schemas/SkillFrontmatter.schema.yaml",
-      "sha256": "59e604dac965833492a6b6984accdb4a7713a44bcc70e190a409c34503b14fe0",
+      "sha256": "9af7989d2c2ef55bc2387034b1983d18ccd1c7e24d4a19ddd1afa78d55e674b5",
       "scope": "schema"
     },
     {
@@ -314,6 +314,21 @@
       "scope": "skill"
     },
     {
+      "path": "specorigin/skills/integration/git/commit-artifacts/SKILL.md",
+      "sha256": "3aac64be2812527424be2c1073696602eed304a3003880f567c96cfa0dd7c513",
+      "scope": "skill"
+    },
+    {
+      "path": "specorigin/skills/integration/git/create-branch/SKILL.md",
+      "sha256": "519e77cabd8fbdef4025ec7c0944de7f3880cd72623436894721c01190f3c683",
+      "scope": "skill"
+    },
+    {
+      "path": "specorigin/skills/integration/git/open-pr/SKILL.md",
+      "sha256": "5c0e6952d5742cb3da9d16864906da4101197c4ed3464af6348c0a3b9cd42806",
+      "scope": "skill"
+    },
+    {
       "path": "specorigin/skills/integration/github/create-issues/SKILL.md",
       "sha256": "1e0e51a8a63c9f93d9d0fc1e8b31523f53b680b4114360d6a5ecf43c407da057",
       "scope": "skill"
@@ -345,7 +360,7 @@
     },
     {
       "path": "specorigin/skills/integration/plan/SKILL.md",
-      "sha256": "95c029bfc77f085d3fc6ea7c1cc8f90b4321447d60b3c2aa470364b20f8bdd31",
+      "sha256": "d6d86b906da1b16aa3aaa6f6d7745474b561d48dbccc2225001d2fb0d9a6df82",
       "scope": "skill"
     },
     {
@@ -890,7 +905,7 @@
     },
     {
       "path": "specorigin/scripts/bootstrap-check.ts",
-      "sha256": "16b67db921a9129bbaf15580d83330b1156387dd9275147a4f5c54a359dcbab5",
+      "sha256": "2896aaf92efb8072e7c434a0991f980d69cf2d67466ed2e081499631dee9ef90",
       "scope": "script"
     },
     {
@@ -976,6 +991,11 @@
     {
       "path": "specorigin/scripts/write-artifact.ts",
       "sha256": "4fe945fdf8de26bc7dee8e6e519fa05ae74484d899d494b2916df29759257872",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/skills/integration/git/client/git-client.ts",
+      "sha256": "7d041b7dc36324e185226ebd5a2b1aef0a8a45df391e82f56e245810a49409a0",
       "scope": "script"
     }
   ]

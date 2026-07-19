@@ -208,6 +208,22 @@ properties:
       Server for Jira + Confluence) — no secrets in this file. Targets absent
       from this block are excluded from integration.planner dispatch.
     properties:
+      git:
+        type: object
+        additionalProperties: false
+        required: [enabled]
+        description: >
+          ADR-010 D3 workspace-write target: governed branch/commit/PR writes
+          into the (separated) target repo itself. The only path by which the
+          framework touches the target's code tree.
+        properties:
+          enabled: { type: boolean }
+          base_branch:
+            type: string
+            description: Base branch PRs target (default main).
+          branch_prefix:
+            type: string
+            description: Namespace for framework branches (default "spor/"); writes outside it are refused.
       github:
         type: object
         additionalProperties: false
