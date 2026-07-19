@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-19T17:19:45.114Z",
-  "framework_root_hash": "ff1f7c0d5ddc19ebce00a0ee38b4ee43b7e79a1e50568c9655240f8a37e670bd",
+  "computed_at": "2026-07-19T17:24:26.759Z",
+  "framework_root_hash": "e74196a6c7388869c9063c0a8bf855b246776ff9aedc0f262af98e06279d7acf",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -939,6 +939,11 @@
       "scope": "script"
     },
     {
+      "path": "specorigin/scripts/mcp-server.ts",
+      "sha256": "fa61244bc52dc33e36c1d9b1703fdf6e81e0d90f8daf4093786fc515fb4cb94a",
+      "scope": "script"
+    },
+    {
       "path": "specorigin/scripts/per-artifact-security-gate.ts",
       "sha256": "f455d24baf4ba734b2304e4d495d66db87ec669b20d37b5c09b86d783d834f12",
       "scope": "script"
@@ -966,6 +971,11 @@
     {
       "path": "specorigin/scripts/scan-sources.ts",
       "sha256": "c25ef45f8b83713f5fa647511813bc6fef6c8e755a0bc7a0c601007e1ac94ab2",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/target-gate.ts",
+      "sha256": "470fc579d8f5a1f6cb5bbf83f49031b656f02199bd0d1a6188b5249e194e7850",
       "scope": "script"
     },
     {
