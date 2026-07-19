@@ -47,9 +47,9 @@ Position: anytime; no upstream artifact dependency. Typically a first-pass read 
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/jira/read-tickets/manifest.json`          |
-| Human summary       | `spor/runs/<run-id>/integration/jira/read-tickets/summary.md`             |
-| Pulled data         | `spor/runs/<run-id>/integration/jira/read-tickets/data/tickets.json`      |
+| Provenance manifest | `<run-dir>/integration/jira/read-tickets/manifest.json`          |
+| Human summary       | `<run-dir>/integration/jira/read-tickets/summary.md`             |
+| Pulled data         | `<run-dir>/integration/jira/read-tickets/data/tickets.json`      |
 
 Manifest records `query.jql`, `result.total`, `result.pages_fetched`, `result.truncated_at_max_results`, `result.adf_conversion_warnings` (count of tickets whose description had advanced ADF nodes downgraded).
 

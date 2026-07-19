@@ -19,7 +19,9 @@ Do **not** use this skill to scan for vulnerabilities — that's `sec/sca-wrappe
 - `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the orchestrator's profile-resolution bootstrap). Profile defaults populate package manager, pinning rules, license posture, and CVE thresholds when not explicitly provided.
 - `parameters.industry_profile_path` (optional) — path to an industry profile. Influences license posture (e.g. medical / defense profiles tighten denied-list) and CVE-handling SLAs.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -86,9 +88,9 @@ The industry profile (when present) contributes via `principles[]` binding to `d
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Dependency policy  | `spor/runs/<run-id>/dev/dependency-policy/policy.json`            |
-| Allowlist seed     | `spor/runs/<run-id>/dev/dependency-policy/allowlist.json`         |
-| Summary            | `spor/runs/<run-id>/dev/dependency-policy/summary.md`             |
+| Dependency policy  | `<run-dir>/dev/dependency-policy/policy.json`            |
+| Allowlist seed     | `<run-dir>/dev/dependency-policy/allowlist.json`         |
+| Summary            | `<run-dir>/dev/dependency-policy/summary.md`             |
 
 `policy.json` shape: `{ run_id, generated_at, allowlist_policy, version_pinning, update_cadence, license_posture, cve_handling, lockfile_discipline }`.
 `allowlist.json` shape: `{ direct_dependencies: [{ ecosystem, name, version_range, justification, license, source_artifact_ref }] }` — seeded from integration designs and any project-specific deps the planner identified.

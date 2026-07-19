@@ -9,7 +9,7 @@ produces:
 
 ## When to Use
 
-Use this skill as the **final action** of a `dev/` plan, before the development plan + policies are promoted from `spor/runs/<run-id>/dev/` to `spor/artifacts/dev/`. The check produces a pass/fail verdict and a development-stage governance report.
+Use this skill as the **final action** of a `dev/` plan, before the development plan + policies are promoted from `<run-dir>/dev/` to `<artifacts-dir>/dev/`. The check produces a pass/fail verdict and a development-stage governance report.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier `dev/*` skills or surfaces a clarification.
 
@@ -60,8 +60,8 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/dev/governance-check/governance-report.json` |
-| Summary            | `spor/runs/<run-id>/dev/governance-check/summary.md`             |
+| Governance report  | `<run-dir>/dev/governance-check/governance-report.json` |
+| Summary            | `<run-dir>/dev/governance-check/summary.md`             |
 
 ## Error Handling
 

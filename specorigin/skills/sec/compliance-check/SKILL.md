@@ -60,9 +60,9 @@ The defaults are intentionally **partial** — they cover the controls most comm
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Compliance report  | `spor/runs/<run-id>/sec/compliance-check/compliance.json`         |
-| Gap list           | `spor/runs/<run-id>/sec/compliance-check/gaps.json`               |
-| Summary            | `spor/runs/<run-id>/sec/compliance-check/summary.md`              |
+| Compliance report  | `<run-dir>/sec/compliance-check/compliance.json`         |
+| Gap list           | `<run-dir>/sec/compliance-check/gaps.json`               |
+| Summary            | `<run-dir>/sec/compliance-check/summary.md`              |
 
 `compliance.json` shape:
 

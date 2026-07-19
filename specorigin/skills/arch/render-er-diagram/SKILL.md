@@ -78,9 +78,9 @@ Procedure:
 
 | Output                | Path                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| ER diagram            | `spor/runs/<run-id>/arch/render-er-diagram/entities.mmd`                   |
-| Bridge manifest       | `spor/runs/<run-id>/arch/render-er-diagram/manifest.json`                  |
-| Summary               | `spor/runs/<run-id>/arch/render-er-diagram/summary.md`                     |
+| ER diagram            | `<run-dir>/arch/render-er-diagram/entities.mmd`                   |
+| Bridge manifest       | `<run-dir>/arch/render-er-diagram/manifest.json`                  |
+| Summary               | `<run-dir>/arch/render-er-diagram/summary.md`                     |
 
 `entities.mmd` is the rendered Mermaid source. VS Code's Mermaid preview opens it directly.
 
@@ -94,7 +94,7 @@ Procedure:
   "skill": "arch/render-er-diagram",
   "granularity": "attributes-key-only",
   "inputs": {
-    "data_model": "spor/runs/.../data-model.json"
+    "data_model": "<run-dir>/.../data-model.json"
   },
   "outputs": [
     { "path": "entities.mmd", "format": "mermaid-erDiagram", "canonical": true }

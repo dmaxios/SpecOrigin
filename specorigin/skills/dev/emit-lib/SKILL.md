@@ -48,9 +48,9 @@ Even though inline, the manifest still records a `brief.md` for audit consistenc
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-lib/<task-id>/brief.md`                       |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-lib/<task-id>/manifest.json`                  |
-| Summary            | `spor/runs/<run-id>/dev/emit-lib/<task-id>/summary.md`                     |
+| Canonical brief    | `<run-dir>/dev/emit-lib/<task-id>/brief.md`                       |
+| Bridge manifest    | `<run-dir>/dev/emit-lib/<task-id>/manifest.json`                  |
+| Summary            | `<run-dir>/dev/emit-lib/<task-id>/summary.md`                     |
 | Emitted lib files  | `<scaffold-project>/<shared-or-lib-dir>/...` (templated, framework-emitted) |
 
 Manifest follows the **inline** Wave B contract (matching `arch/emit-api-specs` + `dev/scaffold-project`):

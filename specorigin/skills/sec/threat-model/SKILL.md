@@ -62,8 +62,8 @@ Procedure:
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Threat model      | `spor/runs/<run-id>/sec/threat-model/threat-model.json`             |
-| Risk summary      | `spor/runs/<run-id>/sec/threat-model/summary.md`                    |
+| Threat model      | `<run-dir>/sec/threat-model/threat-model.json`             |
+| Risk summary      | `<run-dir>/sec/threat-model/summary.md`                    |
 
 `threat-model.json` shape:
 

@@ -46,9 +46,9 @@ Procedure:
 
 | Output         | Path                                                                        |
 | -------------- | --------------------------------------------------------------------------- |
-| BUC set        | `spor/runs/<run-id>/re/business-use-cases/buc-set.json`                    |
-| Coverage map   | `spor/runs/<run-id>/re/business-use-cases/coverage.json`                   |
-| Summary        | `spor/runs/<run-id>/re/business-use-cases/summary.md`                      |
+| BUC set        | `<run-dir>/re/business-use-cases/buc-set.json`                    |
+| Coverage map   | `<run-dir>/re/business-use-cases/coverage.json`                   |
+| Summary        | `<run-dir>/re/business-use-cases/summary.md`                      |
 
 `buc-set.json` shape:
 

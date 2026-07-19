@@ -54,10 +54,10 @@ Same data, different section conventions:
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/pm/render-charter/brief.md`                   |
-| Bridge manifest    | `spor/runs/<run-id>/pm/render-charter/manifest.json`              |
-| Summary            | `spor/runs/<run-id>/pm/render-charter/summary.md`                 |
-| Charter document   | `spor/runs/<run-id>/pm/render-charter/charter.md`                 |
+| Canonical brief    | `<run-dir>/pm/render-charter/brief.md`                   |
+| Bridge manifest    | `<run-dir>/pm/render-charter/manifest.json`              |
+| Summary            | `<run-dir>/pm/render-charter/summary.md`                 |
+| Charter document   | `<run-dir>/pm/render-charter/charter.md`                 |
 
 Manifest follows inline Wave A contract (`delegation: "inline"`, `brief_canonical: false`).
 

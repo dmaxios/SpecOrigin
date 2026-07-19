@@ -53,8 +53,8 @@ Procedure:
 
 | Output                | Path                                                                  |
 | --------------------- | --------------------------------------------------------------------- |
-| Integration designs   | `spor/runs/<run-id>/arch/integration-design/integrations.json`        |
-| Summary               | `spor/runs/<run-id>/arch/integration-design/summary.md`               |
+| Integration designs   | `<run-dir>/arch/integration-design/integrations.json`        |
+| Summary               | `<run-dir>/arch/integration-design/summary.md`               |
 
 `integrations.json` shape:
 

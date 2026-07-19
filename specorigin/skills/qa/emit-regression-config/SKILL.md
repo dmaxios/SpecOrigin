@@ -49,9 +49,9 @@ Position: after `qa/regression-set` + `qa/test-cases` + `qa/emit-tests` (the emi
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/qa/emit-regression-config/brief.md`           |
-| Bridge manifest       | `spor/runs/<run-id>/qa/emit-regression-config/manifest.json`      |
-| Summary               | `spor/runs/<run-id>/qa/emit-regression-config/summary.md`         |
+| Canonical brief       | `<run-dir>/qa/emit-regression-config/brief.md`           |
+| Bridge manifest       | `<run-dir>/qa/emit-regression-config/manifest.json`      |
+| Summary               | `<run-dir>/qa/emit-regression-config/summary.md`         |
 | CI workflow files     | `<scaffold-project>/.github/workflows/*.yml` (or platform equiv)  |
 | Runner filter configs | `<scaffold-project>/...` (per runner)                             |
 

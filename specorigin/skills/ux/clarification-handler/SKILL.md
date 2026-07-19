@@ -51,9 +51,9 @@ Procedure:
 
 | Output             | Path                                                                  |
 | ------------------ | --------------------------------------------------------------------- |
-| Updated artifacts  | `spor/runs/<run-id>/ux/clarification-handler/<artifact>.json` (one per affected) |
-| Changelog          | `spor/runs/<run-id>/ux/clarification-handler/changelog.json`          |
-| Summary            | `spor/runs/<run-id>/ux/clarification-handler/summary.md`              |
+| Updated artifacts  | `<run-dir>/ux/clarification-handler/<artifact>.json` (one per affected) |
+| Changelog          | `<run-dir>/ux/clarification-handler/changelog.json`          |
+| Summary            | `<run-dir>/ux/clarification-handler/summary.md`              |
 
 ## Error Handling
 

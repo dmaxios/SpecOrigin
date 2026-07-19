@@ -19,7 +19,9 @@ Do **not** use this skill to author code or sprint backlogs — the PRP is a *pl
 - `parameters.bucs_path` (optional) — `BUCSet`. Used to size acceptance-flow work units.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -58,8 +60,8 @@ The methodology body underwriting this skill is **the dev/ aggregate (WBS + Cone
 
 | Output                   | Path                                                              |
 | ------------------------ | ----------------------------------------------------------------- |
-| Project Resource Plan    | `spor/runs/<run-id>/dev/refine-prp/prp.json`                      |
-| Critical-path summary    | `spor/runs/<run-id>/dev/refine-prp/summary.md`                    |
+| Project Resource Plan    | `<run-dir>/dev/refine-prp/prp.json`                      |
+| Critical-path summary    | `<run-dir>/dev/refine-prp/summary.md`                    |
 
 `prp.json` shape: `{ run_id, generated_at, delivery_style, work_units: [WorkUnit...], dependency_cycles: [], critical_path: [WU-ids] }`. Agile-style PRPs add `decomposition_horizon: { current, deferred }` and `placeholder_work_units: [WU-ids]`. Classical-style PRPs add `baseline: { locked_at, approver }` once the PRP is approved.
 

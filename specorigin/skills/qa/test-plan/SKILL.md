@@ -72,8 +72,8 @@ The methodology body underwriting this skill is **ISTQB CTFL §5 (Managing test 
 
 | Output       | Path                                                              |
 | ------------ | ----------------------------------------------------------------- |
-| Test plan    | `spor/runs/<run-id>/qa/test-plan/test-plan.json`                  |
-| Summary      | `spor/runs/<run-id>/qa/test-plan/summary.md`                      |
+| Test plan    | `<run-dir>/qa/test-plan/test-plan.json`                  |
+| Summary      | `<run-dir>/qa/test-plan/summary.md`                      |
 
 `test-plan.json` shape: `{ run_id, generated_at, delivery_style, scope: {in, out}, levels: [...], environments: [...], entry_criteria: {level: [...]}, exit_criteria: {level: [...]}, risk_assessment: [...], schedule_phases: [...] }`. Agile-style plans add `definition_of_ready: {level: [...]}` and `definition_of_done: {increment: [...]}`. Classical-style plans add `phase_baseline: { locked_at, approver }` once the plan is approved.
 

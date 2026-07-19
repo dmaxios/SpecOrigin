@@ -34,7 +34,7 @@ A `PlannerOutput` per `../../../schemas/PlannerOutput.schema.yaml`: `planner: "a
 
 ### Greenfield: requirements set → architecture-spec
 
-When the goal is "design the architecture" and a validated `re/` set exists at `spor/artifacts/re/`:
+When the goal is "design the architecture" and a validated `re/` set exists at `<artifacts-dir>/re/`:
 
 1. `arch/component-design` — derive components and their responsibilities from the BUC + requirements set.
 2. `arch/data-architecture` — define the data model, ownership, and persistence boundaries.
@@ -50,7 +50,7 @@ Decisions worth recording (algorithm choices, async boundaries, technology selec
 
 ### Brownfield: refine an existing architecture
 
-When `spor/artifacts/arch/component-set.json` exists and the goal is "refine" / "address review feedback":
+When `<artifacts-dir>/arch/component-set.json` exists and the goal is "refine" / "address review feedback":
 
 1. `arch/clarification-handler` — resolve outstanding ambiguities flagged by prior governance.
 2. `arch/quality-attributes` — re-score against the same rubric.

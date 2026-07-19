@@ -46,9 +46,9 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Persona set      | `spor/runs/<run-id>/ux/personas/persona-set.json`                 |
-| Evidence map     | `spor/runs/<run-id>/ux/personas/evidence-map.json`                |
-| Summary          | `spor/runs/<run-id>/ux/personas/summary.md`                       |
+| Persona set      | `<run-dir>/ux/personas/persona-set.json`                 |
+| Evidence map     | `<run-dir>/ux/personas/evidence-map.json`                |
+| Summary          | `<run-dir>/ux/personas/summary.md`                       |
 
 `persona-set.json` shape: `{ run_id, generated_at, personas: [Persona...] }`.
 `evidence-map.json` shape: `{ persona_id: [research_finding_refs...] }`.

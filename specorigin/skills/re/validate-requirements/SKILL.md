@@ -17,7 +17,7 @@ Do **not** use this skill to score quality holistically — that is `re/quality-
 
 ## Prerequisites
 
-- `parameters.requirements_path` — path to a `RequirementsSet` artifact (typically `spor/runs/<run-id>/re/extract-requirements/requirements.json`).
+- `parameters.requirements_path` — path to a `RequirementsSet` artifact (typically `<run-dir>/re/extract-requirements/requirements.json`).
 - `parameters.run_id` — active run id.
 - The path exists and the file validates against the `RequirementsSet` schema (Phase 1+; until then, the shape is `{ run_id, generated_at, requirements: [] }` with the attribute set defined in `re/extract-requirements`).
 
@@ -53,8 +53,8 @@ For each defect, emit `{ id, requirement_id, rule, severity, description, sugges
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Defect list        | `spor/runs/<run-id>/re/validate-requirements/defects.json`        |
-| Validation summary | `spor/runs/<run-id>/re/validate-requirements/summary.md`         |
+| Defect list        | `<run-dir>/re/validate-requirements/defects.json`        |
+| Validation summary | `<run-dir>/re/validate-requirements/summary.md`         |
 
 `defects.json` shape:
 

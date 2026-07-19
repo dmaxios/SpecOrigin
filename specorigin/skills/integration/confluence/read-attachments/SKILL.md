@@ -1,6 +1,6 @@
 ---
 name: integration/confluence/read-attachments
-description: Pull Confluence page attachments (PDFs, Word docs, images, etc.) into the run dir. Read-only. Source specs often live as attached files rather than rendered pages — this skill brings them into spor/runs/ where re/extract-requirements can consume them.
+description: Pull Confluence page attachments (PDFs, Word docs, images, etc.) into the run dir. Read-only. Source specs often live as attached files rather than rendered pages — this skill brings them into `<run-dir>/` where re/extract-requirements can consume them.
 layer: integration
 target_system: confluence
 consumes: []
@@ -47,10 +47,10 @@ Position: typically after `confluence/read-pages` (which identifies which pages 
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/confluence/read-attachments/manifest.json` |
-| Human summary       | `spor/runs/<run-id>/integration/confluence/read-attachments/summary.md`   |
-| Attachment index    | `spor/runs/<run-id>/integration/confluence/read-attachments/data/attachments.json` |
-| Downloaded files    | `spor/runs/<run-id>/integration/confluence/read-attachments/data/files/<page-slug>/<filename>` |
+| Provenance manifest | `<run-dir>/integration/confluence/read-attachments/manifest.json` |
+| Human summary       | `<run-dir>/integration/confluence/read-attachments/summary.md`   |
+| Attachment index    | `<run-dir>/integration/confluence/read-attachments/data/attachments.json` |
+| Downloaded files    | `<run-dir>/integration/confluence/read-attachments/data/files/<page-slug>/<filename>` |
 
 Manifest records: source mode (page_ids / space), filter parameters, total attachments matched, downloaded count, skipped-too-large count, total bytes downloaded, rate-limit at end.
 

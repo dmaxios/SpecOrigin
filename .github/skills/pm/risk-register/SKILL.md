@@ -20,7 +20,9 @@ Do **not** use this skill for issue tracking (issues are realized risks; track t
 - `parameters.integrations_path` (optional) — `IntegrationDesigns`. Vendor lock-in and external-dependency outages are risks.
 - `parameters.risk_appetite` (optional) — `low | medium | high`. Default `medium`. Influences mitigation strategy selection.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -63,8 +65,8 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Risk register    | `spor/runs/<run-id>/pm/risk-register/register.json`               |
-| Summary          | `spor/runs/<run-id>/pm/risk-register/summary.md`                  |
+| Risk register    | `<run-dir>/pm/risk-register/register.json`               |
+| Summary          | `<run-dir>/pm/risk-register/summary.md`                  |
 
 `register.json` shape: `{ run_id, generated_at, risk_appetite, risks: [Risk...] }`. Each `Risk` carries `{ id, category, description, likelihood, impact, priority, mitigation_strategy, mitigation_actions, owner, trigger_signals, affected_surface, gate_effect? }` — `affected_surface` + `gate_effect` are the gate-coupling fields consumed by `pm/gate-policy`.
 

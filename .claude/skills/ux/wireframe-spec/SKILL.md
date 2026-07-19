@@ -23,7 +23,9 @@ Do **not** use this skill to:
 - `parameters.bucs_path` — `BUCSet`. Wireframes anchor on BUC primary flows.
 - `parameters.scope[]` (optional) — list of IA entry points to wireframe. Default: all primary-nav entries + any IA entry points referenced by `must`-priority BUC primary flows.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -57,9 +59,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Wireframe specs       | `spor/runs/<run-id>/ux/wireframe-spec/wireframes.json`            |
-| Coverage map (IA → WF)| `spor/runs/<run-id>/ux/wireframe-spec/coverage.json`              |
-| Summary               | `spor/runs/<run-id>/ux/wireframe-spec/summary.md`                 |
+| Wireframe specs       | `<run-dir>/ux/wireframe-spec/wireframes.json`            |
+| Coverage map (IA → WF)| `<run-dir>/ux/wireframe-spec/coverage.json`              |
+| Summary               | `<run-dir>/ux/wireframe-spec/summary.md`                 |
 
 `wireframes.json` shape: `{ run_id, generated_at, wireframes: [WireframeSpec...] }`.
 

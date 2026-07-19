@@ -52,8 +52,8 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Research plan    | `spor/runs/<run-id>/ux/research-plan/research-plan.json`          |
-| Summary          | `spor/runs/<run-id>/ux/research-plan/summary.md`                  |
+| Research plan    | `<run-dir>/ux/research-plan/research-plan.json`          |
+| Summary          | `<run-dir>/ux/research-plan/summary.md`                  |
 
 `research-plan.json` shape: `{ run_id, generated_at, research_questions: [...], methods: [...], sequence: [...] }`.
 

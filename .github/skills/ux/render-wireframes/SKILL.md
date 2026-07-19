@@ -33,7 +33,9 @@ Do **not** use this skill to make wireframe-design decisions. If the rendered pa
   - `sketch` — slightly more illustrative; rounded corners, dashed borders, sketch-style typography
   - `typed-skeleton` — uses real HTML5 form fields / buttons / lists for action regions (closest to a real page)
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -79,11 +81,11 @@ Procedure:
 
 | Output                | Path                                                                          |
 | --------------------- | ----------------------------------------------------------------------------- |
-| Wireframe pages       | `spor/runs/<run-id>/ux/render-wireframes/<WF-id>.html` (one per wireframe)    |
-| Shared stylesheet     | `spor/runs/<run-id>/ux/render-wireframes/wireframe.css`                       |
-| Index page            | `spor/runs/<run-id>/ux/render-wireframes/index.html`                          |
-| Bridge manifest       | `spor/runs/<run-id>/ux/render-wireframes/manifest.json`                       |
-| Summary               | `spor/runs/<run-id>/ux/render-wireframes/summary.md`                          |
+| Wireframe pages       | `<run-dir>/ux/render-wireframes/<WF-id>.html` (one per wireframe)    |
+| Shared stylesheet     | `<run-dir>/ux/render-wireframes/wireframe.css`                       |
+| Index page            | `<run-dir>/ux/render-wireframes/index.html`                          |
+| Bridge manifest       | `<run-dir>/ux/render-wireframes/manifest.json`                       |
+| Summary               | `<run-dir>/ux/render-wireframes/summary.md`                          |
 
 `index.html` is the entry point: open it in a browser and click through to individual wireframes.
 
@@ -97,9 +99,9 @@ Procedure:
   "skill": "ux/render-wireframes",
   "style": "boxes",
   "inputs": {
-    "wireframes": "spor/runs/.../wireframes.json",
-    "coverage": "spor/runs/.../coverage.json",
-    "accessibility": "spor/runs/.../accessibility-spec.json"
+    "wireframes": "<run-dir>/.../wireframes.json",
+    "coverage": "<run-dir>/.../coverage.json",
+    "accessibility": "<run-dir>/.../accessibility-spec.json"
   },
   "outputs": [
     { "path": "WF-0001.html", "format": "html5", "canonical": true, "wireframe_id": "WF-0001" },

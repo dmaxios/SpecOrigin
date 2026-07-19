@@ -58,9 +58,9 @@ Procedure:
 
 | Output       | Path                                                                |
 | ------------ | ------------------------------------------------------------------- |
-| State models | `spor/runs/<run-id>/arch/state-model/state-models.json`            |
-| Coverage map | `spor/runs/<run-id>/arch/state-model/coverage.json`                |
-| Summary      | `spor/runs/<run-id>/arch/state-model/summary.md`                   |
+| State models | `<run-dir>/arch/state-model/state-models.json`            |
+| Coverage map | `<run-dir>/arch/state-model/coverage.json`                |
+| Summary      | `<run-dir>/arch/state-model/summary.md`                   |
 
 `state-models.json` shape:
 

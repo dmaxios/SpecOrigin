@@ -64,8 +64,8 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Risk register    | `spor/runs/<run-id>/pm/risk-register/register.json`               |
-| Summary          | `spor/runs/<run-id>/pm/risk-register/summary.md`                  |
+| Risk register    | `<run-dir>/pm/risk-register/register.json`               |
+| Summary          | `<run-dir>/pm/risk-register/summary.md`                  |
 
 `register.json` shape: `{ run_id, generated_at, risk_appetite, risks: [Risk...] }`. Each `Risk` carries `{ id, category, description, likelihood, impact, priority, mitigation_strategy, mitigation_actions, owner, trigger_signals, affected_surface, gate_effect? }` — `affected_surface` + `gate_effect` are the gate-coupling fields consumed by `pm/gate-policy`.
 

@@ -9,7 +9,7 @@ metadata:
 
 ## When to Use
 
-Use this skill as the **final action** of an `arch/` plan, before the architecture artifacts are promoted from `spor/runs/<run-id>/arch/` to `spor/artifacts/arch/`. The check produces a pass/fail verdict and an architecture governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
+Use this skill as the **final action** of an `arch/` plan, before the architecture artifacts are promoted from `<run-dir>/arch/` to `<artifacts-dir>/arch/`. The check produces a pass/fail verdict and an architecture governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes the relevant earlier skill — `arch/clarification-handler` for ambiguities, or specific design skills for structural defects. `arch/governance-check` itself does not mutate artifacts.
 
@@ -25,7 +25,9 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.integrations_path` (optional) — integration designs (required if any boundary contracts exist).
 - `parameters.policy_path` (optional) — `configs/arch/governance.yaml`. Default policies (below) used otherwise.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -44,7 +46,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 | `GA-EXTERNAL-DESIGN`   | block    | Every interface with `boundary: external` has a corresponding `integration-design` entry.            |
 | `GA-DATA-OWNERSHIP`    | block    | Every persistent entity has exactly one owner component.                                             |
 | `GA-QUALITY-FLOOR`     | block    | `quality.overall_score ≥ 0.65`. Lower than `re/governance-check` because architecture LLM-judgment dimensions are noisier; calibrate with measurement. |
-| `GA-ADR-PRESENT`       | warn     | ≥ 1 ADR exists in `spor/artifacts/arch/decisions/` linked to this run, or run produced only mechanical choices. |
+| `GA-ADR-PRESENT`       | warn     | ≥ 1 ADR exists in `<artifacts-dir>/arch/decisions/` linked to this run, or run produced only mechanical choices. |
 | `GA-VENDOR-LOCK-FLAG`  | warn     | Every `vendor_specific: true` integration has a corresponding ADR documenting the lock-in.           |
 
 ### Verdict
@@ -60,8 +62,8 @@ The verdict is not a single boolean; the report enumerates every policy with `pa
 
 | Output             | Path                                                                |
 | ------------------ | ------------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/arch/governance-check/governance-report.json`  |
-| Summary            | `spor/runs/<run-id>/arch/governance-check/summary.md`              |
+| Governance report  | `<run-dir>/arch/governance-check/governance-report.json`  |
+| Summary            | `<run-dir>/arch/governance-check/summary.md`              |
 
 `governance-report.json` shape mirrors `re/governance-check` output: `verdict`, `policies[]` with per-policy `{id, severity, result, evidence}`, optional `warnings[]`.
 

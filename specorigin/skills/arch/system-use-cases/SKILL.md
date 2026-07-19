@@ -79,9 +79,9 @@ Procedure:
 
 | Output                 | Path                                                                  |
 | ---------------------- | --------------------------------------------------------------------- |
-| System use case set    | `spor/runs/<run-id>/arch/system-use-cases/system-use-cases.json`      |
-| Coverage map (BUC→SUC) | `spor/runs/<run-id>/arch/system-use-cases/coverage.json`              |
-| Summary                | `spor/runs/<run-id>/arch/system-use-cases/summary.md`                 |
+| System use case set    | `<run-dir>/arch/system-use-cases/system-use-cases.json`      |
+| Coverage map (BUC→SUC) | `<run-dir>/arch/system-use-cases/coverage.json`              |
+| Summary                | `<run-dir>/arch/system-use-cases/summary.md`                 |
 
 `system-use-cases.json` shape:
 

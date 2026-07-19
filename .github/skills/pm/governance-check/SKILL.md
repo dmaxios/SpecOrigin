@@ -9,7 +9,7 @@ metadata:
 
 ## When to Use
 
-Use this skill as the **final action** of a `pm/` plan, before PM artifacts are promoted from `spor/runs/<run-id>/pm/` to `spor/artifacts/pm/`. Produces pass/fail verdict and a project-management governance report.
+Use this skill as the **final action** of a `pm/` plan, before PM artifacts are promoted from `<run-dir>/pm/` to `<artifacts-dir>/pm/`. Produces pass/fail verdict and a project-management governance report.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier `pm/*` skills or surfaces clarifications.
 
@@ -26,7 +26,9 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.policy_path` (optional) — `configs/pm/governance.yaml`. v3 default policies (below) used otherwise.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary. Selects which gate variant applies (see Delivery-style sensitivity below).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -93,8 +95,8 @@ Apply the **classical phase-gate** policies (`GP-C-BASELINE-LOCKED`, `GP-C-STAGE
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/pm/governance-check/governance-report.json`  |
-| Summary            | `spor/runs/<run-id>/pm/governance-check/summary.md`              |
+| Governance report  | `<run-dir>/pm/governance-check/governance-report.json`  |
+| Summary            | `<run-dir>/pm/governance-check/summary.md`              |
 
 ## Error Handling
 

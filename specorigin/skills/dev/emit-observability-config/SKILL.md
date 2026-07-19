@@ -65,9 +65,9 @@ Position: after `dev/scaffold-project` (target tree exists) and `dev/observabili
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-observability-config/brief.md`                |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-observability-config/manifest.json`           |
-| Summary            | `spor/runs/<run-id>/dev/emit-observability-config/summary.md`              |
+| Canonical brief    | `<run-dir>/dev/emit-observability-config/brief.md`                |
+| Bridge manifest    | `<run-dir>/dev/emit-observability-config/manifest.json`           |
+| Summary            | `<run-dir>/dev/emit-observability-config/summary.md`              |
 | OTel SDK config    | `<scaffold-project>/.../telemetry.<ext>` (per language)                    |
 | Logger config      | `<scaffold-project>/.../logger.<ext>` (per language)                       |
 | Log-event schemas  | `<scaffold-project>/observability/log-events/*.schema.json`                |

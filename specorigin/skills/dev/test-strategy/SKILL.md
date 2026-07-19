@@ -67,8 +67,8 @@ The methodology body underwriting this skill is **the dev/ aggregate (ISTQB CTFL
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Test strategy    | `spor/runs/<run-id>/dev/test-strategy/strategy.json`              |
-| Summary          | `spor/runs/<run-id>/dev/test-strategy/summary.md`                 |
+| Test strategy    | `<run-dir>/dev/test-strategy/strategy.json`              |
+| Summary          | `<run-dir>/dev/test-strategy/summary.md`                 |
 
 `strategy.json` shape: `{ run_id, generated_at, delivery_style, levels: [{ level, tooling, coverage_target, rationale, applies_to_components: [] }], cross_language: { ... }, sequencing: "phase-bound" | "continuous" | "phase+sprint" }`.
 

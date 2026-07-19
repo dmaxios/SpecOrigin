@@ -48,9 +48,9 @@ Position: after `dev/scaffold-project` (target tree exists) and `arch/fitness-sp
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/arch/emit-fitness-tests/brief.md`             |
-| Bridge manifest    | `spor/runs/<run-id>/arch/emit-fitness-tests/manifest.json`        |
-| Summary            | `spor/runs/<run-id>/arch/emit-fitness-tests/summary.md`           |
+| Canonical brief    | `<run-dir>/arch/emit-fitness-tests/brief.md`             |
+| Bridge manifest    | `<run-dir>/arch/emit-fitness-tests/manifest.json`        |
+| Summary            | `<run-dir>/arch/emit-fitness-tests/summary.md`           |
 | Fitness tests      | `<scaffold-project>/...` (framework-conventional location)        |
 
 Manifest follows inline Wave B contract (`delegation: "inline"`, `brief_canonical: false`).

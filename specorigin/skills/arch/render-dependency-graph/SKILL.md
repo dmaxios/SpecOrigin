@@ -82,9 +82,9 @@ Procedure:
 
 | Output                | Path                                                                          |
 | --------------------- | ----------------------------------------------------------------------------- |
-| Dependency graph     | `spor/runs/<run-id>/arch/render-dependency-graph/dependencies.mmd`            |
-| Bridge manifest       | `spor/runs/<run-id>/arch/render-dependency-graph/manifest.json`               |
-| Summary               | `spor/runs/<run-id>/arch/render-dependency-graph/summary.md`                  |
+| Dependency graph     | `<run-dir>/arch/render-dependency-graph/dependencies.mmd`            |
+| Bridge manifest       | `<run-dir>/arch/render-dependency-graph/manifest.json`               |
+| Summary               | `<run-dir>/arch/render-dependency-graph/summary.md`                  |
 
 `dependencies.mmd` is the rendered Mermaid source.
 
@@ -98,8 +98,8 @@ Procedure:
   "skill": "arch/render-dependency-graph",
   "layout": "TB",
   "inputs": {
-    "graph": "spor/runs/.../graph.json",
-    "component_set": "spor/runs/.../component-set.json"
+    "graph": "<run-dir>/.../graph.json",
+    "component_set": "<run-dir>/.../component-set.json"
   },
   "outputs": [
     { "path": "dependencies.mmd", "format": "mermaid-flowchart", "canonical": true }

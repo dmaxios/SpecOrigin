@@ -87,9 +87,9 @@ The industry profile (when present) contributes via `principles[]` binding to `d
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Dependency policy  | `spor/runs/<run-id>/dev/dependency-policy/policy.json`            |
-| Allowlist seed     | `spor/runs/<run-id>/dev/dependency-policy/allowlist.json`         |
-| Summary            | `spor/runs/<run-id>/dev/dependency-policy/summary.md`             |
+| Dependency policy  | `<run-dir>/dev/dependency-policy/policy.json`            |
+| Allowlist seed     | `<run-dir>/dev/dependency-policy/allowlist.json`         |
+| Summary            | `<run-dir>/dev/dependency-policy/summary.md`             |
 
 `policy.json` shape: `{ run_id, generated_at, allowlist_policy, version_pinning, update_cadence, license_posture, cve_handling, lockfile_discipline }`.
 `allowlist.json` shape: `{ direct_dependencies: [{ ecosystem, name, version_range, justification, license, source_artifact_ref }] }` — seeded from integration designs and any project-specific deps the planner identified.

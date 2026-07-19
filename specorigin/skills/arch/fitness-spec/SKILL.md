@@ -48,9 +48,9 @@ Procedure:
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Fitness spec set  | `spor/runs/<run-id>/arch/fitness-spec/fitness-specs.json`           |
-| Coverage map      | `spor/runs/<run-id>/arch/fitness-spec/coverage.json`                |
-| Summary           | `spor/runs/<run-id>/arch/fitness-spec/summary.md`                   |
+| Fitness spec set  | `<run-dir>/arch/fitness-spec/fitness-specs.json`           |
+| Coverage map      | `<run-dir>/arch/fitness-spec/coverage.json`                |
+| Summary           | `<run-dir>/arch/fitness-spec/summary.md`                   |
 
 `fitness-specs.json` shape:
 

@@ -18,7 +18,9 @@ Inline (no subagent) because error-class emission is templated from `arch/error-
 
 Position: after `arch/error-catalog` + `dev/error-handling-policy`. Often runs alongside `dev/emit-lib` (which emits the typed error classes themselves); this skill emits the *templates* (middleware, serializers, retry helpers) that *use* those classes.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -49,9 +51,9 @@ Position: after `arch/error-catalog` + `dev/error-handling-policy`. Often runs a
 
 | Output              | Path                                                              |
 | ------------------- | ----------------------------------------------------------------- |
-| Canonical brief     | `spor/runs/<run-id>/dev/emit-error-templates/brief.md`            |
-| Bridge manifest     | `spor/runs/<run-id>/dev/emit-error-templates/manifest.json`       |
-| Summary             | `spor/runs/<run-id>/dev/emit-error-templates/summary.md`          |
+| Canonical brief     | `<run-dir>/dev/emit-error-templates/brief.md`            |
+| Bridge manifest     | `<run-dir>/dev/emit-error-templates/manifest.json`       |
+| Summary             | `<run-dir>/dev/emit-error-templates/summary.md`          |
 | HTTP middleware     | `<scaffold-project>/...` (per framework)                          |
 | RPC mappers         | `<scaffold-project>/...` (per protocol)                           |
 | Retry helper        | `<scaffold-project>/...` (per language)                           |

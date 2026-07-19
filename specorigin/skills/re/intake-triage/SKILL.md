@@ -20,7 +20,7 @@ This skill is the **triage** step; it does **not** extract requirements. Routing
 ## Prerequisites
 
 - `parameters.run_id` — active run id.
-- `parameters.sources[]` — list of source paths (under `spor/sources/re/` or another mounted source root). At least one required.
+- `parameters.sources[]` — list of source paths (under `<sources-dir>/re/` or another mounted source root). At least one required.
 - `parameters.readiness_thresholds` (optional) — override the default readiness bands. Phase 1 default: defined in §Methodology below.
 
 <!-- include: _shared/path-discipline.md -->
@@ -93,9 +93,9 @@ Plus a **set-level recommendation** for the planner:
 
 | Output                          | Path                                                                  |
 | ------------------------------- | --------------------------------------------------------------------- |
-| Per-document classification     | `spor/runs/<run-id>/re/intake-triage/classifications.json`            |
-| Set-level metrics + routing     | `spor/runs/<run-id>/re/intake-triage/set-summary.json`                |
-| Human-readable summary          | `spor/runs/<run-id>/re/intake-triage/summary.md`                      |
+| Per-document classification     | `<run-dir>/re/intake-triage/classifications.json`            |
+| Set-level metrics + routing     | `<run-dir>/re/intake-triage/set-summary.json`                |
+| Human-readable summary          | `<run-dir>/re/intake-triage/summary.md`                      |
 
 `classifications.json` shape:
 
@@ -106,7 +106,7 @@ Plus a **set-level recommendation** for the planner:
   "documents": [
     {
       "id": "DOC-0001",
-      "path": "spor/sources/re/rfp-v2.pdf",
+      "path": "<sources-dir>/re/rfp-v2.pdf",
       "type": "rfp",
       "complexity": {
         "business_complexity": "medium",

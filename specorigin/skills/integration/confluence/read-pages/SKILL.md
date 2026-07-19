@@ -50,9 +50,9 @@ Position: anytime; no upstream dependency. Pair with `confluence/read-attachment
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/confluence/read-pages/manifest.json`      |
-| Human summary       | `spor/runs/<run-id>/integration/confluence/read-pages/summary.md`         |
-| Pulled data         | `spor/runs/<run-id>/integration/confluence/read-pages/data/pages.json`    |
+| Provenance manifest | `<run-dir>/integration/confluence/read-pages/manifest.json`      |
+| Human summary       | `<run-dir>/integration/confluence/read-pages/summary.md`         |
+| Pulled data         | `<run-dir>/integration/confluence/read-pages/data/pages.json`    |
 
 Manifest records the input mode (cql / space / page_ids) + the resolved query + result counts + macro-downgrade warnings + rate-limit observations.
 

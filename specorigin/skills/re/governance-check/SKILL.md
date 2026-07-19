@@ -9,7 +9,7 @@ produces:
 
 ## When to Use
 
-Use this skill as the **final action** of an `re/` plan, before the requirements set is promoted from `spor/runs/<run-id>/re/` to `spor/artifacts/re/`. The check produces a pass/fail verdict and a human-readable governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
+Use this skill as the **final action** of an `re/` plan, before the requirements set is promoted from `<run-dir>/re/` to `<artifacts-dir>/re/`. The check produces a pass/fail verdict and a human-readable governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier skills (`re/clarification-handler`, `re/validate-requirements`) or surfaces a clarification — `re/governance-check` itself does not mutate the requirements set.
 
@@ -56,8 +56,8 @@ The verdict is not a single boolean; the report enumerates every policy with `pa
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/re/governance-check/governance-report.json`  |
-| Summary            | `spor/runs/<run-id>/re/governance-check/summary.md`              |
+| Governance report  | `<run-dir>/re/governance-check/governance-report.json`  |
+| Summary            | `<run-dir>/re/governance-check/summary.md`              |
 
 `governance-report.json` shape:
 

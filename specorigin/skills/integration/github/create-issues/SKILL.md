@@ -45,7 +45,7 @@ For every task in `tasks.json`:
    - **Title**: task summary (truncated to GitHub's 256-char cap if needed).
    - **Body**: structured markdown with sections:
      - `## Acceptance criteria` (from task's linked criteria ids, resolved against `qa/acceptance-criteria/criteria.json` when present)
-     - `## Source artifacts` (links back to `spor/runs/<run-id>/...` paths)
+     - `## Source artifacts` (links back to `<run-dir>/...` paths)
      - `## Definition of Done` (from task's `definition_of_done` field)
      - `<details><summary>Metadata</summary>` block with task id, target_type, estimate, source-run-id
    - **Labels**:
@@ -74,8 +74,8 @@ The skill continue on per-task failure; record `status: failed` with `error.reas
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Audit manifest     | `spor/runs/<run-id>/integration/github/create-issues/manifest.json`        |
-| Human summary      | `spor/runs/<run-id>/integration/github/create-issues/summary.md`           |
+| Audit manifest     | `<run-dir>/integration/github/create-issues/manifest.json`        |
+| Human summary      | `<run-dir>/integration/github/create-issues/summary.md`           |
 
 **Manifest shape**:
 
@@ -91,7 +91,7 @@ The skill continue on per-task failure; record `status: failed` with `error.reas
     {
       "type": "create_issue",
       "idempotency_key": "spor-task:T0001",
-      "source_artifact_ref": "spor/runs/<run-id>/dev/decompose-tasks/tasks.json#T0001",
+      "source_artifact_ref": "<run-dir>/dev/decompose-tasks/tasks.json#T0001",
       "params": { "title": "...", "labels": [...] },
       "result": { "status": "created", "id": "42", "url": "https://github.com/owner/repo/issues/42" }
     }

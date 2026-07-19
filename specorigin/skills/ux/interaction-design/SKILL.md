@@ -53,9 +53,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Interaction designs   | `spor/runs/<run-id>/ux/interaction-design/interactions.json`      |
-| State coverage map    | `spor/runs/<run-id>/ux/interaction-design/state-coverage.json`    |
-| Summary               | `spor/runs/<run-id>/ux/interaction-design/summary.md`             |
+| Interaction designs   | `<run-dir>/ux/interaction-design/interactions.json`      |
+| State coverage map    | `<run-dir>/ux/interaction-design/state-coverage.json`    |
+| Summary               | `<run-dir>/ux/interaction-design/summary.md`             |
 
 `interactions.json` shape: `{ run_id, generated_at, interactions: [Interaction...] }`.
 

@@ -23,7 +23,9 @@ Do **not** use this skill to select smoke / sanity tests for individual PRs (tha
 - `parameters.threat_model_path` (optional) — `sec/threat-model.json`. High-risk threats with mitigations get regression coverage.
 - `parameters.target_runtime` (optional) — `≤ 10min | ≤ 30min | ≤ 60min`. Default `≤ 30min`. The wall-time budget for the regression set's automated portion.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -56,9 +58,9 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Regression set   | `spor/runs/<run-id>/qa/regression-set/regression-set.json`        |
-| Selection report | `spor/runs/<run-id>/qa/regression-set/selection.md`               |
-| Summary          | `spor/runs/<run-id>/qa/regression-set/summary.md`                 |
+| Regression set   | `<run-dir>/qa/regression-set/regression-set.json`        |
+| Selection report | `<run-dir>/qa/regression-set/selection.md`               |
+| Summary          | `<run-dir>/qa/regression-set/summary.md`                 |
 
 `regression-set.json` shape: `{ run_id, generated_at, target_runtime, included: [{ test_case_id, reason: "mandatory|risk-score|coverage-gap-fill", risk_score? }], excluded_with_reason: [...], estimated_runtime, regression_coverage: { ... } }`.
 

@@ -56,9 +56,9 @@ Procedure:
 
 | Output                  | Path                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
-| Clickdummy specs        | `spor/runs/<run-id>/ux/clickdummy-spec/clickdummies.json`         |
-| Coverage map (J → CD)   | `spor/runs/<run-id>/ux/clickdummy-spec/coverage.json`             |
-| Summary                 | `spor/runs/<run-id>/ux/clickdummy-spec/summary.md`                |
+| Clickdummy specs        | `<run-dir>/ux/clickdummy-spec/clickdummies.json`         |
+| Coverage map (J → CD)   | `<run-dir>/ux/clickdummy-spec/coverage.json`             |
+| Summary                 | `<run-dir>/ux/clickdummy-spec/summary.md`                |
 
 `clickdummies.json` shape: `{ run_id, generated_at, clickdummies: [ClickdummySpec...] }`.
 

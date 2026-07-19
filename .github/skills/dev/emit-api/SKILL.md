@@ -48,7 +48,9 @@ Do **not** use this skill for:
 - `parameters.scaffold_project_path` — `dev/scaffold-project/manifest.json` (locate the project skeleton the emitted code lands in)
 - `parameters.target_dir` (optional) — where to emit code. Default: derived from scaffold-project's resolved language conventions.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -94,10 +96,10 @@ If bounds exceeded, the subagent returns whatever it has + a `partial_complete` 
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-api/<task-id>/brief.md`                       |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-api/<task-id>/manifest.json`                  |
-| Summary            | `spor/runs/<run-id>/dev/emit-api/<task-id>/summary.md`                     |
-| Subagent transcript | `spor/runs/<run-id>/dev/emit-api/<task-id>/subagent-transcript.jsonl`     |
+| Canonical brief    | `<run-dir>/dev/emit-api/<task-id>/brief.md`                       |
+| Bridge manifest    | `<run-dir>/dev/emit-api/<task-id>/manifest.json`                  |
+| Summary            | `<run-dir>/dev/emit-api/<task-id>/summary.md`                     |
+| Subagent transcript | `<run-dir>/dev/emit-api/<task-id>/subagent-transcript.jsonl`     |
 | Emitted source     | `<scaffold-project-target-dir>/<resolved-by-language>/...` (downstream)    |
 
 The emitted source files land in the scaffold-project tree (so they're directly runnable); the manifest records their paths + a `downstream_derived: true` flag.
@@ -115,15 +117,15 @@ The emitted source files land in the scaffold-project tree (so they're directly 
   "brief_canonical": true,
   "task_id": "TSK-0042",
   "inputs": {
-    "tasks": "spor/runs/.../tasks.json",
-    "api_specs_manifest": "spor/runs/.../arch/emit-api-specs/manifest.json",
-    "interfaces": "spor/runs/.../interfaces.json",
-    "system_use_cases": "spor/runs/.../system-use-cases.json",
-    "error_catalog": "spor/runs/.../error-catalog.json",
-    "access_control": "spor/runs/.../access-control.json",
-    "coding_standard": "spor/runs/.../standard.json",
-    "error_handling_policy": "spor/runs/.../policy.json",
-    "tech_profile_effective": "spor/runs/.../tech-profile-effective.json"
+    "tasks": "<run-dir>/.../tasks.json",
+    "api_specs_manifest": "<run-dir>/.../arch/emit-api-specs/manifest.json",
+    "interfaces": "<run-dir>/.../interfaces.json",
+    "system_use_cases": "<run-dir>/.../system-use-cases.json",
+    "error_catalog": "<run-dir>/.../error-catalog.json",
+    "access_control": "<run-dir>/.../access-control.json",
+    "coding_standard": "<run-dir>/.../standard.json",
+    "error_handling_policy": "<run-dir>/.../policy.json",
+    "tech_profile_effective": "<run-dir>/.../tech-profile-effective.json"
   },
   "outputs": [
     {

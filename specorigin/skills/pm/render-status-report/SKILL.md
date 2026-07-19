@@ -52,7 +52,7 @@ Position: after `pm/status-report` (one or both modes). When only `template.json
 7. **Decisions** — new decisions in period; link to `pm/decision-log` entries.
 8. **Action items** — table (action / owner / due date / status).
 9. **Metrics (optional)** — EVM (classical), velocity / burndown (agile), or both (hybrid).
-10. **Appendix** — provenance links to detailed artifacts in `spor/runs/<run-id>/`.
+10. **Appendix** — provenance links to detailed artifacts in `<run-dir>/`.
 
 ### Delivery-style overlay
 
@@ -64,11 +64,11 @@ Position: after `pm/status-report` (one or both modes). When only `template.json
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/pm/render-status-report/brief.md`             |
-| Bridge manifest    | `spor/runs/<run-id>/pm/render-status-report/manifest.json`        |
-| Summary            | `spor/runs/<run-id>/pm/render-status-report/summary.md`           |
-| Template (when present) | `spor/runs/<run-id>/pm/render-status-report/template.md`     |
-| Report (when present)   | `spor/runs/<run-id>/pm/render-status-report/report.md`       |
+| Canonical brief    | `<run-dir>/pm/render-status-report/brief.md`             |
+| Bridge manifest    | `<run-dir>/pm/render-status-report/manifest.json`        |
+| Summary            | `<run-dir>/pm/render-status-report/summary.md`           |
+| Template (when present) | `<run-dir>/pm/render-status-report/template.md`     |
+| Report (when present)   | `<run-dir>/pm/render-status-report/report.md`       |
 
 Manifest follows inline Wave A contract.
 
