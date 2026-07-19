@@ -115,10 +115,11 @@ async function main(): Promise<number> {
   for (const rel of plannerAgents) {
     const text = readFileSync(join(repoRoot, rel), "utf-8");
     const fm = parseFrontmatter(text);
+    const meta = (fm.metadata ?? {}) as Record<string, unknown>;
     check(
-      `copilot output: ${rel} carries user-invocable: false`,
-      fm["user-invocable"] === false,
-      `actual: ${JSON.stringify(fm["user-invocable"])}`,
+      `copilot output: ${rel} carries metadata.user-invocable: false`,
+      meta["user-invocable"] === false,
+      `actual: ${JSON.stringify(meta["user-invocable"])} (non-standard keys fold under metadata per the Agent Skills spec)`,
     );
   }
 

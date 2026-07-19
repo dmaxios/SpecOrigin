@@ -1,12 +1,13 @@
 ---
 name: ux/render-clickdummy
 description: Render a clickable static-site clickdummy from clickdummy-spec scenarios, with hash-route navigation through the rendered wireframes.
-layer: bridge
-consumes:
-- ux/clickdummy-spec/clickdummies.json
-- ux/clickdummy-spec/coverage.json
-- ux/wireframe-spec/wireframes.json
-- ux/render-wireframes/manifest.json
+metadata:
+  layer: bridge
+  consumes:
+  - ux/clickdummy-spec/clickdummies.json
+  - ux/clickdummy-spec/coverage.json
+  - ux/wireframe-spec/wireframes.json
+  - ux/render-wireframes/manifest.json
 ---
 # `ux/render-clickdummy`
 

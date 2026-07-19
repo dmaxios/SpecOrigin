@@ -1,15 +1,16 @@
 ---
 name: sec/plan
 description: Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-produces:
-- sec/plan/planner-output.json
+allowed-tools:
+- read_file
+- file_search
+- grep_search
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  produces:
+  - sec/plan/planner-output.json
 ---
 # `sec/plan` — security scope-planner
 

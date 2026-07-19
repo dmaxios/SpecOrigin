@@ -1,18 +1,19 @@
 ---
 name: dev/emit-ui
 description: Emit reusable UI component code (buttons, modals, cards, form fields) — the building blocks shared across views — from interactions + accessibility-spec + content-strategy. Subagent-delegated.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- ux/interaction-design/interactions.json
-- ux/accessibility-spec/spec.json
-- ux/content-strategy/content-strategy.json
-- ux/content-strategy/microcopy.json
-- dev/coding-standard/standard.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-ui/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - ux/interaction-design/interactions.json
+  - ux/accessibility-spec/spec.json
+  - ux/content-strategy/content-strategy.json
+  - ux/content-strategy/microcopy.json
+  - dev/coding-standard/standard.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-ui/<task-id>/brief.md
 ---
 # `dev/emit-ui`
 

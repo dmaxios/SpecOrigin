@@ -1,18 +1,19 @@
 ---
 name: integration/jira/create-tickets
 description: Create Jira epics (from pm/charter sections) + stories (from dev/decompose-tasks), with epic→story linkage. Phase A keystone.
-layer: integration
-target_system: jira
-consumes:
-- pm/charter/charter.json
-- dev/decompose-tasks/tasks.json
-- pm/schedule/schedule.json
-consumes_helper: jira/client
-emits_external: true
-idempotency: keyed-by-source-id
-audit_trail: required
-produces:
-- integration/jira/create-tickets/manifest.json
+metadata:
+  layer: integration
+  target_system: jira
+  consumes:
+  - pm/charter/charter.json
+  - dev/decompose-tasks/tasks.json
+  - pm/schedule/schedule.json
+  consumes_helper: jira/client
+  emits_external: true
+  idempotency: keyed-by-source-id
+  audit_trail: required
+  produces:
+  - integration/jira/create-tickets/manifest.json
 ---
 # `integration/jira/create-tickets`
 

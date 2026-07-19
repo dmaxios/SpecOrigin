@@ -1,15 +1,16 @@
 ---
 name: integration/github/read-prs
 description: Pull GitHub pull requests (filtered by state / base / head / since) including PR body + review comments. Read-only. PR descriptions + review threads carry decision rationale that's primary input for re/reverse-engineering on brownfield projects.
-layer: integration
-target_system: github
-consumes: []
-consumes_helper: github/client
-emits_external: false
-idempotency: read-only
-audit_trail: required
-produces:
-- integration/github/read-prs/data/prs.json
+metadata:
+  layer: integration
+  target_system: github
+  consumes: []
+  consumes_helper: github/client
+  emits_external: false
+  idempotency: read-only
+  audit_trail: required
+  produces:
+  - integration/github/read-prs/data/prs.json
 ---
 # `integration/github/read-prs`
 

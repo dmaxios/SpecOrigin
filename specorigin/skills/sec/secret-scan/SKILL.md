@@ -1,6 +1,9 @@
 ---
 name: sec/secret-scan
 description: Scan source trees for hardcoded credentials, tokens, and other secrets via wrapped tooling.
+kind: capability
+exec: deterministic
+standalone: true
 ---
 
 # `sec/secret-scan`
@@ -94,3 +97,7 @@ The full unredacted match is **never** written to the artifact. The raw tool out
 3. No full secret value is written to `findings.json`.
 4. `severity_rollup` reflects the highest-confidence findings tally.
 5. `summary.md` is ≤ 200 words and lists severity rollup, top findings (redacted), and the tool/version used.
+
+## Standalone
+
+Invoked without a plan: derive the scan root interactively (default: the workspace root), run the wrapped scanner, and report findings directly — governance gates downgrade to advisory (no pm-authored policy exists outside the envelope).

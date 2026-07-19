@@ -1,20 +1,21 @@
 ---
 name: dev/emit-api
 description: Emit API endpoint code (REST / gRPC / GraphQL) from arch/interface-contract + system-use-cases + error-catalog + access-control-model. Subagent-delegated; brief.md is the canonical artifact.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- arch/emit-api-specs/manifest.json
-- arch/interface-contract/interfaces.json
-- arch/system-use-cases/system-use-cases.json
-- arch/error-catalog/error-catalog.json
-- sec/access-control-model/access-control.json
-- dev/coding-standard/standard.json
-- dev/error-handling-policy/policy.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-api/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - arch/emit-api-specs/manifest.json
+  - arch/interface-contract/interfaces.json
+  - arch/system-use-cases/system-use-cases.json
+  - arch/error-catalog/error-catalog.json
+  - sec/access-control-model/access-control.json
+  - dev/coding-standard/standard.json
+  - dev/error-handling-policy/policy.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-api/<task-id>/brief.md
 ---
 # `dev/emit-api`
 

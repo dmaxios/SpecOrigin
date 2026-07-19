@@ -1,21 +1,22 @@
 ---
 name: dev/plan
 description: Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-- agent
-consults:
-- skill: arch/plan
-  when: architectural-precommit triggers
-- skill: sec/plan
-  when: security-design triggers
-produces:
-- dev/plan/planner-output.json
+allowed-tools:
+- Read
+- Glob
+- Grep
+- Agent
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  consults:
+  - skill: arch/plan
+    when: architectural-precommit triggers
+  - skill: sec/plan
+    when: security-design triggers
+  produces:
+  - dev/plan/planner-output.json
 ---
 # `dev/plan` — development scope-planner
 

@@ -1,20 +1,21 @@
 ---
 name: dev/emit-business-logic
 description: Emit domain logic / services / use-case orchestration code from system-use-cases + state-models + components. The "what the system does" implementation — orchestrations across data, integrations, and events. Subagent-delegated.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- arch/system-use-cases/system-use-cases.json
-- arch/state-model/state-models.json
-- arch/component-design/component-set.json
-- arch/integration-design/integrations.json
-- arch/error-catalog/error-catalog.json
-- dev/coding-standard/standard.json
-- dev/error-handling-policy/policy.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-business-logic/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - arch/system-use-cases/system-use-cases.json
+  - arch/state-model/state-models.json
+  - arch/component-design/component-set.json
+  - arch/integration-design/integrations.json
+  - arch/error-catalog/error-catalog.json
+  - dev/coding-standard/standard.json
+  - dev/error-handling-policy/policy.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-business-logic/<task-id>/brief.md
 ---
 # `dev/emit-business-logic`
 

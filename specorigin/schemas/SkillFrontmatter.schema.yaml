@@ -135,6 +135,16 @@ properties:
     minItems: 0
     uniqueItems: true
 
+  # ADR-010 D5 (sharpened 2026-07-18): standalone eligibility. true =
+  # the skill degrades gracefully without the envelope (derives parameters
+  # interactively, defaults its output root, downgrades governance to
+  # advisory) and may ship in the M3 plugin pack. Schema-enforced:
+  # standalone requires kind: capability; integration write skills
+  # (emits_external: true) can never be standalone — their safety contract
+  # IS the envelope (approval hashes, ledger, dry-run).
+  standalone:
+    type: boolean
+
   # ADR-010 D7: where this skill's accepted artifact lands in the
   # human-facing docs tree when promoted (relative dir under
   # docs/specorigin/). The per-scope-ness of promotion expressed as
@@ -257,6 +267,19 @@ properties:
 #   emits_external: true   ↔  idempotency ∈ {keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key}
 #   emits_external: false  ↔  idempotency = read-only
 allOf:
+  - if:
+      properties:
+        standalone:
+          const: true
+      required: [standalone]
+    then:
+      required: [kind]
+      properties:
+        kind:
+          const: capability
+        emits_external:
+          const: false
+
   - if:
       properties:
         layer:

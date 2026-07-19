@@ -1,10 +1,11 @@
 ---
 name: ux/render-ia-tree
 description: Render the information architecture as a Mermaid tree diagram + HTML sitemap with content-type annotations.
-layer: bridge
-consumes:
-- ux/information-architecture/ia.json
-- ux/information-architecture/content-model.json
+metadata:
+  layer: bridge
+  consumes:
+  - ux/information-architecture/ia.json
+  - ux/information-architecture/content-model.json
 ---
 # `ux/render-ia-tree`
 

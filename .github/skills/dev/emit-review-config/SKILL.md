@@ -1,11 +1,12 @@
 ---
 name: dev/emit-review-config
 description: Emit code-review automation (CODEOWNERS / PR templates / branch-protection / required-checks) from dev/code-review-policy. Inline.
-layer: bridge
-consumes:
-- dev/code-review-policy/policy.json
-- pm/stakeholder-map/raci.json
-- arch/component-design/components.json
+metadata:
+  layer: bridge
+  consumes:
+  - dev/code-review-policy/policy.json
+  - pm/stakeholder-map/raci.json
+  - arch/component-design/components.json
 ---
 # `dev/emit-review-config`
 

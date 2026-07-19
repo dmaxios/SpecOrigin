@@ -1,9 +1,10 @@
 ---
 name: arch/render-er-diagram
 description: Render an entity-relationship diagram (Mermaid erDiagram syntax) from the architecture data model.
-layer: bridge
-consumes:
-- arch/data-architecture/data-model.json
+metadata:
+  layer: bridge
+  consumes:
+  - arch/data-architecture/data-model.json
 ---
 # `arch/render-er-diagram`
 

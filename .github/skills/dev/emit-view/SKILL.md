@@ -1,21 +1,22 @@
 ---
 name: dev/emit-view
 description: Emit top-level view / screen / page code (web pages, mobile screens, desktop windows) from wireframes + IA + content-strategy + interactions. Subagent-delegated.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- ux/wireframe-spec/wireframes.json
-- ux/information-architecture/ia.json
-- ux/interaction-design/interactions.json
-- ux/accessibility-spec/spec.json
-- ux/content-strategy/content-strategy.json
-- ux/content-strategy/microcopy.json
-- ux/content-strategy/terminology.json
-- dev/coding-standard/standard.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-view/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - ux/wireframe-spec/wireframes.json
+  - ux/information-architecture/ia.json
+  - ux/interaction-design/interactions.json
+  - ux/accessibility-spec/spec.json
+  - ux/content-strategy/content-strategy.json
+  - ux/content-strategy/microcopy.json
+  - ux/content-strategy/terminology.json
+  - dev/coding-standard/standard.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-view/<task-id>/brief.md
 ---
 # `dev/emit-view`
 

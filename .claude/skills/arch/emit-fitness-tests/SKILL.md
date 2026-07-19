@@ -1,11 +1,12 @@
 ---
 name: arch/emit-fitness-tests
 description: Emit executable architecture-fitness-function tests (ArchUnit / NetArchTest / dependency-cruiser / custom) from arch/fitness-spec. Inline (templated emission).
-layer: bridge
-consumes:
-- arch/fitness-spec/fitness-specs.json
-- arch/component-design/components.json
-- arch/dependency-graph/graph.json
+metadata:
+  layer: bridge
+  consumes:
+  - arch/fitness-spec/fitness-specs.json
+  - arch/component-design/components.json
+  - arch/dependency-graph/graph.json
 ---
 # `arch/emit-fitness-tests`
 

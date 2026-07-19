@@ -1,23 +1,24 @@
 ---
 name: ux/plan
 description: Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/plan`, `arch/plan`, `qa/plan` on declared triggers.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-- agent
-consults:
-- skill: re/plan
-  when: requirements-impact triggers
-- skill: arch/plan
-  when: architectural-impact triggers
-- skill: qa/plan
-  when: usability-test integration triggers
-produces:
-- ux/plan/planner-output.json
+allowed-tools:
+- read_file
+- file_search
+- grep_search
+- run_subagent
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  consults:
+  - skill: re/plan
+    when: requirements-impact triggers
+  - skill: arch/plan
+    when: architectural-impact triggers
+  - skill: qa/plan
+    when: usability-test integration triggers
+  produces:
+  - ux/plan/planner-output.json
 ---
 # `ux/plan` — user-experience scope-planner
 

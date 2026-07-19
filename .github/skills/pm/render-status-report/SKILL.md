@@ -1,12 +1,13 @@
 ---
 name: pm/render-status-report
 description: Render human-readable status-report template + filled-in report (markdown) from pm/status-report/template.json + report.json. Inline. Supersedes the template.md / report.md previously emitted by pm/status-report.
-layer: bridge
-consumes:
-- pm/status-report/template.json
-- pm/status-report/report.json
-- pm/schedule/schedule.json
-- pm/risk-register/register.json
+metadata:
+  layer: bridge
+  consumes:
+  - pm/status-report/template.json
+  - pm/status-report/report.json
+  - pm/schedule/schedule.json
+  - pm/risk-register/register.json
 ---
 # `pm/render-status-report`
 

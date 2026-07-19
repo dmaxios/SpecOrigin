@@ -1,15 +1,16 @@
 ---
 name: integration/confluence/read-attachments
 description: Pull Confluence page attachments (PDFs, Word docs, images, etc.) into the run dir. Read-only. Source specs often live as attached files rather than rendered pages — this skill brings them into spor/runs/ where re/extract-requirements can consume them.
-layer: integration
-target_system: confluence
-consumes: []
-consumes_helper: confluence/client
-emits_external: false
-idempotency: read-only
-audit_trail: required
-produces:
-- integration/confluence/read-attachments/data/attachments.json
+metadata:
+  layer: integration
+  target_system: confluence
+  consumes: []
+  consumes_helper: confluence/client
+  emits_external: false
+  idempotency: read-only
+  audit_trail: required
+  produces:
+  - integration/confluence/read-attachments/data/attachments.json
 ---
 # `integration/confluence/read-attachments`
 

@@ -1,18 +1,19 @@
 ---
 name: integration/github/create-issues
 description: Create GitHub issues from dev/decompose-tasks (one issue per task; labels + milestone linkage). First integration-layer keystone.
-layer: integration
-target_system: github
-consumes:
-- dev/decompose-tasks/tasks.json
-- pm/schedule/schedule.json
-- dev/code-review-policy/policy.json
-consumes_helper: github/client
-emits_external: true
-idempotency: keyed-by-source-id
-audit_trail: required
-produces:
-- integration/github/create-issues/manifest.json
+metadata:
+  layer: integration
+  target_system: github
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - pm/schedule/schedule.json
+  - dev/code-review-policy/policy.json
+  consumes_helper: github/client
+  emits_external: true
+  idempotency: keyed-by-source-id
+  audit_trail: required
+  produces:
+  - integration/github/create-issues/manifest.json
 ---
 # `integration/github/create-issues`
 

@@ -1,13 +1,14 @@
 ---
 name: dev/scaffold-project
 description: Emit the project's skeleton — build config, source/test directory structure, lint + formatter + type-check config, package manifests — per the resolved tech profile + dev coding-standard + dependency-policy.
-layer: bridge
-consumes:
-- dev/refine-prp/prp.json
-- dev/coding-standard/standard.json
-- dev/dependency-policy/policy.json
-- dev/dependency-policy/allowlist.json
-- arch/component-design/component-set.json
+metadata:
+  layer: bridge
+  consumes:
+  - dev/refine-prp/prp.json
+  - dev/coding-standard/standard.json
+  - dev/dependency-policy/policy.json
+  - dev/dependency-policy/allowlist.json
+  - arch/component-design/component-set.json
 ---
 # `dev/scaffold-project`
 
