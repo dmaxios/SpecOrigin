@@ -1,6 +1,9 @@
 ---
 name: ux/usability-test-plan
 description: Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.
+produces:
+  - ux/usability-test-plan/tasks.json
+  - ux/usability-test-plan/test-plan.json
 ---
 
 # `ux/usability-test-plan`
@@ -53,9 +56,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Usability test plan   | `spor/runs/<run-id>/ux/usability-test-plan/test-plan.json`        |
-| Tasks                 | `spor/runs/<run-id>/ux/usability-test-plan/tasks.json`            |
-| Summary               | `spor/runs/<run-id>/ux/usability-test-plan/summary.md`            |
+| Usability test plan   | `<run-dir>/ux/usability-test-plan/test-plan.json`        |
+| Tasks                 | `<run-dir>/ux/usability-test-plan/tasks.json`            |
+| Summary               | `<run-dir>/ux/usability-test-plan/summary.md`            |
 
 `test-plan.json` shape: `{ run_id, generated_at, test_artifact, participants: { per_persona: {count, criteria} }, success_metrics, rejection_criteria, schedule_phases }`.
 `tasks.json` shape: `{ tasks: [Task...] }`.

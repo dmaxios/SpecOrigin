@@ -1,6 +1,11 @@
 ---
-name: arch/component-design
+name: arch-component-design
 description: Derive the system component set from a validated requirements set and BUCs.
+metadata:
+  canonical_name: arch/component-design
+  produces:
+  - arch/component-design/component-set.json
+  - arch/component-design/coverage.json
 ---
 # `arch/component-design`
 
@@ -12,12 +17,14 @@ Do **not** use this skill to refine an existing component set — that path is `
 
 ## Prerequisites
 
-- `parameters.requirements_path` — `RequirementsSet` (typically `spor/artifacts/re/requirements.json`).
-- `parameters.bucs_path` — `BUCSet` (typically `spor/artifacts/re/buc-set.json`).
+- `parameters.requirements_path` — `RequirementsSet` (typically `<artifacts-dir>/re/requirements.json`).
+- `parameters.bucs_path` — `BUCSet` (typically `<artifacts-dir>/re/buc-set.json`).
 - `parameters.run_id` — active run id.
 - `parameters.target_granularity` (optional) — `coarse | medium | fine`. Default `medium`. Coarse = ≤ 5 components for a 15–30-requirement set; fine = up to ~12. Anchors the skill against over-decomposition.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -44,9 +51,9 @@ Procedure:
 
 | Output         | Path                                                                 |
 | -------------- | -------------------------------------------------------------------- |
-| Component set  | `spor/runs/<run-id>/arch/component-design/component-set.json`       |
-| Coverage map   | `spor/runs/<run-id>/arch/component-design/coverage.json`            |
-| Summary        | `spor/runs/<run-id>/arch/component-design/summary.md`               |
+| Component set  | `<run-dir>/arch/component-design/component-set.json`       |
+| Coverage map   | `<run-dir>/arch/component-design/coverage.json`            |
+| Summary        | `<run-dir>/arch/component-design/summary.md`               |
 
 `component-set.json` shape:
 

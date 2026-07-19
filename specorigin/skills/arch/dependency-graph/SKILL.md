@@ -1,6 +1,9 @@
 ---
 name: arch/dependency-graph
 description: Assemble and validate the component dependency graph; detect cycles and orphan components.
+produces:
+  - arch/dependency-graph/defects.json
+  - arch/dependency-graph/graph.json
 ---
 
 # `arch/dependency-graph`
@@ -45,9 +48,9 @@ Procedure:
 
 | Output             | Path                                                                |
 | ------------------ | ------------------------------------------------------------------- |
-| Dependency graph   | `spor/runs/<run-id>/arch/dependency-graph/graph.json`              |
-| Graph defects      | `spor/runs/<run-id>/arch/dependency-graph/defects.json`            |
-| Summary + diagram  | `spor/runs/<run-id>/arch/dependency-graph/summary.md`              |
+| Dependency graph   | `<run-dir>/arch/dependency-graph/graph.json`              |
+| Graph defects      | `<run-dir>/arch/dependency-graph/defects.json`            |
+| Summary + diagram  | `<run-dir>/arch/dependency-graph/summary.md`              |
 
 `graph.json` shape:
 

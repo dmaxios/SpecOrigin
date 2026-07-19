@@ -1,0 +1,42 @@
+# SpecOrigin target gate — pinned CI action for TARGET repos (ADR-010 M4).
+#
+# Runs the deterministic validation subset against the calling repo's
+# SpecOrigin surfaces (anchor, run layout, promotion integrity, framework
+# pin compat). No LLM involved — fast, cheap, non-flaky.
+#
+# Usage in a target repo's workflow:
+#   - uses: dmaxios/pre-specorigin/actions/gate@v0.5.0   # pin a release tag
+#     with:
+#       strict: "false"
+name: SpecOrigin target gate
+description: Deterministic validation of SpecOrigin surfaces in a target repo (anchor, run layout, promotion integrity, framework pin).
+inputs:
+  strict:
+    description: Treat framework-pin mismatches as failures (default warnings).
+    required: false
+    default: "false"
+  framework-ref:
+    description: Framework ref to run the gate with. Defaults to the ref this action was pinned at.
+    required: false
+    default: ${{ github.action_ref }}
+runs:
+  using: composite
+  steps:
+    - name: Check out the framework
+      uses: actions/checkout@v4
+      with:
+        repository: dmaxios/pre-specorigin
+        ref: ${{ inputs.framework-ref }}
+        path: .specorigin-framework
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+    - name: Install framework toolchain
+      shell: bash
+      run: cd .specorigin-framework && npm ci --omit=optional
+    - name: Run the target gate
+      shell: bash
+      run: |
+        cd .specorigin-framework
+        npx tsx specorigin/scripts/target-gate.ts "$GITHUB_WORKSPACE" ${{ inputs.strict == 'true' && '--strict' || '' }}

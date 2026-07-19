@@ -6,6 +6,11 @@ consumes:
   - ux/personas/persona-set.json
   - re/business-use-cases/buc-set.json
   - ux/journey-map/journey-maps.json
+produces:
+  - ux/render-persona-cards/brief.md
+  - ux/render-persona-cards/index.html
+  - ux/render-persona-cards/manifest.json
+  - ux/render-persona-cards/styles.css
 ---
 
 # `ux/render-persona-cards`
@@ -38,12 +43,12 @@ Position: after `ux/personas` produces `persona-set.json`. Companion to `ux/rend
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/ux/render-persona-cards/brief.md`             |
-| Bridge manifest    | `spor/runs/<run-id>/ux/render-persona-cards/manifest.json`        |
-| Summary            | `spor/runs/<run-id>/ux/render-persona-cards/summary.md`           |
-| Per-persona pages  | `spor/runs/<run-id>/ux/render-persona-cards/<persona-slug>.html`  |
-| Index page         | `spor/runs/<run-id>/ux/render-persona-cards/index.html`           |
-| Stylesheet         | `spor/runs/<run-id>/ux/render-persona-cards/styles.css`           |
+| Canonical brief    | `<run-dir>/ux/render-persona-cards/brief.md`             |
+| Bridge manifest    | `<run-dir>/ux/render-persona-cards/manifest.json`        |
+| Summary            | `<run-dir>/ux/render-persona-cards/summary.md`           |
+| Per-persona pages  | `<run-dir>/ux/render-persona-cards/<persona-slug>.html`  |
+| Index page         | `<run-dir>/ux/render-persona-cards/index.html`           |
+| Stylesheet         | `<run-dir>/ux/render-persona-cards/styles.css`           |
 
 Manifest follows inline Wave A contract.
 

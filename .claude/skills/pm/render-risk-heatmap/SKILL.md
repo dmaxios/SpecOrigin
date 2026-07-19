@@ -1,10 +1,15 @@
 ---
-name: pm/render-risk-heatmap
+name: pm-render-risk-heatmap
 description: Render 5×5 risk heatmap (likelihood × impact) + per-cell risk listing from pm/risk-register/register.json. Inline. Supersedes the heatmap.md previously emitted by pm/risk-register.
 metadata:
+  canonical_name: pm/render-risk-heatmap
   layer: bridge
   consumes:
   - pm/risk-register/register.json
+  produces:
+  - pm/render-risk-heatmap/brief.md
+  - pm/render-risk-heatmap/heatmap.md
+  - pm/render-risk-heatmap/manifest.json
 ---
 # `pm/render-risk-heatmap`
 
@@ -16,7 +21,9 @@ This skill replaces the `heatmap.md` previously emitted by `pm/risk-register` it
 
 Position: after `pm/risk-register`. Composable with `pm/render-status-report` (status reports embed an excerpt of the heatmap).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -41,10 +48,10 @@ Position: after `pm/risk-register`. Composable with `pm/render-status-report` (s
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/pm/render-risk-heatmap/brief.md`              |
-| Bridge manifest    | `spor/runs/<run-id>/pm/render-risk-heatmap/manifest.json`         |
-| Summary            | `spor/runs/<run-id>/pm/render-risk-heatmap/summary.md`            |
-| Heatmap            | `spor/runs/<run-id>/pm/render-risk-heatmap/heatmap.md`            |
+| Canonical brief    | `<run-dir>/pm/render-risk-heatmap/brief.md`              |
+| Bridge manifest    | `<run-dir>/pm/render-risk-heatmap/manifest.json`         |
+| Summary            | `<run-dir>/pm/render-risk-heatmap/summary.md`            |
+| Heatmap            | `<run-dir>/pm/render-risk-heatmap/heatmap.md`            |
 
 Manifest follows inline Wave A contract.
 

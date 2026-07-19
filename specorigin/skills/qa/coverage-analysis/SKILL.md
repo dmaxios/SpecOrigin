@@ -1,6 +1,9 @@
 ---
 name: qa/coverage-analysis
 description: Analyze test-case coverage against requirements, BUCs, components, interfaces, fitness functions; surface gaps.
+produces:
+  - qa/coverage-analysis/coverage.json
+  - qa/coverage-analysis/gaps.md
 ---
 
 # `qa/coverage-analysis`
@@ -67,9 +70,9 @@ Compute an overall `coverage_score` as a weighted average: `requirement: 0.25, B
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Coverage report   | `spor/runs/<run-id>/qa/coverage-analysis/coverage.json`           |
-| Gap summary       | `spor/runs/<run-id>/qa/coverage-analysis/gaps.md`                 |
-| Summary           | `spor/runs/<run-id>/qa/coverage-analysis/summary.md`              |
+| Coverage report   | `<run-dir>/qa/coverage-analysis/coverage.json`           |
+| Gap summary       | `<run-dir>/qa/coverage-analysis/gaps.md`                 |
+| Summary           | `<run-dir>/qa/coverage-analysis/summary.md`              |
 
 `coverage.json` shape: `{ run_id, computed_at, views: { requirement, buc, component, interface, fitness, tag }, overall_score, gaps_summary }`.
 

@@ -6,6 +6,9 @@ consumes:
   - dev/test-strategy/strategy.json
   - dev/coding-standard/standard.json
   - qa/test-data-strategy/strategy.json
+produces:
+  - dev/emit-test-config/brief.md
+  - dev/emit-test-config/manifest.json
 ---
 
 # `dev/emit-test-config`
@@ -47,9 +50,9 @@ Position: after `dev/scaffold-project` + `dev/test-strategy`. Runs alongside `de
 
 | Output              | Path                                                              |
 | ------------------- | ----------------------------------------------------------------- |
-| Canonical brief     | `spor/runs/<run-id>/dev/emit-test-config/brief.md`                |
-| Bridge manifest     | `spor/runs/<run-id>/dev/emit-test-config/manifest.json`           |
-| Summary             | `spor/runs/<run-id>/dev/emit-test-config/summary.md`              |
+| Canonical brief     | `<run-dir>/dev/emit-test-config/brief.md`                |
+| Bridge manifest     | `<run-dir>/dev/emit-test-config/manifest.json`           |
+| Summary             | `<run-dir>/dev/emit-test-config/summary.md`              |
 | Runner config files | `<scaffold-project>/...` (per language)                           |
 
 Manifest follows inline Wave B contract.

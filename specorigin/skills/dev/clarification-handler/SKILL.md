@@ -1,6 +1,8 @@
 ---
 name: dev/clarification-handler
 description: Resolve outstanding development-scope clarifications; update affected dev/ artifacts with traceability.
+produces:
+  - dev/clarification-handler/changelog.json
 ---
 
 # `dev/clarification-handler`
@@ -49,9 +51,9 @@ Procedure:
 
 | Output             | Path                                                                  |
 | ------------------ | --------------------------------------------------------------------- |
-| Updated artifacts  | `spor/runs/<run-id>/dev/clarification-handler/<artifact>.json` (one per affected) |
-| Changelog          | `spor/runs/<run-id>/dev/clarification-handler/changelog.json`         |
-| Summary            | `spor/runs/<run-id>/dev/clarification-handler/summary.md`             |
+| Updated artifacts  | `<run-dir>/dev/clarification-handler/<artifact>.json` (one per affected) |
+| Changelog          | `<run-dir>/dev/clarification-handler/changelog.json`         |
+| Summary            | `<run-dir>/dev/clarification-handler/summary.md`             |
 
 ## Error Handling
 

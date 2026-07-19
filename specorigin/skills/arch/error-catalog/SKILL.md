@@ -1,6 +1,9 @@
 ---
 name: arch/error-catalog
 description: Produce the project's system-wide error catalog — a unified taxonomy of error codes, semantic categories, HTTP status mappings, user messages, and recovery hints derived from interfaces + SUCs + threat-model.
+produces:
+  - arch/error-catalog/coverage.json
+  - arch/error-catalog/error-catalog.json
 ---
 
 # `arch/error-catalog`
@@ -66,9 +69,9 @@ Procedure:
 
 | Output         | Path                                                              |
 | -------------- | ----------------------------------------------------------------- |
-| Error catalog  | `spor/runs/<run-id>/arch/error-catalog/error-catalog.json`        |
-| Coverage map   | `spor/runs/<run-id>/arch/error-catalog/coverage.json`             |
-| Summary        | `spor/runs/<run-id>/arch/error-catalog/summary.md`                |
+| Error catalog  | `<run-dir>/arch/error-catalog/error-catalog.json`        |
+| Coverage map   | `<run-dir>/arch/error-catalog/coverage.json`             |
+| Summary        | `<run-dir>/arch/error-catalog/summary.md`                |
 
 `error-catalog.json` shape:
 

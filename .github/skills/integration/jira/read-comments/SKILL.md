@@ -1,7 +1,8 @@
 ---
-name: integration/jira/read-comments
+name: integration-jira-read-comments
 description: Pull Jira comment threads for a set of ticket keys into the run dir. Read-only. Ticket bodies state what; comments state why — carries the unwritten context useful for re/extract-requirements on brownfield Jira-driven projects.
 metadata:
+  canonical_name: integration/jira/read-comments
   layer: integration
   target_system: jira
   consumes: []
@@ -28,7 +29,9 @@ Position: typically after `jira/read-tickets` (which produces the ticket-key lis
 - `parameters.since` (optional) — ISO timestamp; only return comments created/updated since this point. Useful for delta reads.
 - Config: `integrations.jira.base_url` in `specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Operations
 
@@ -43,9 +46,9 @@ Position: typically after `jira/read-tickets` (which produces the ticket-key lis
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/jira/read-comments/manifest.json`         |
-| Human summary       | `spor/runs/<run-id>/integration/jira/read-comments/summary.md`            |
-| Pulled data         | `spor/runs/<run-id>/integration/jira/read-comments/data/comments-by-ticket.json` |
+| Provenance manifest | `<run-dir>/integration/jira/read-comments/manifest.json`         |
+| Human summary       | `<run-dir>/integration/jira/read-comments/summary.md`            |
+| Pulled data         | `<run-dir>/integration/jira/read-comments/data/comments-by-ticket.json` |
 
 Manifest records per-ticket comment counts + total + rate-limit at end + any per-ticket fetch failures.
 

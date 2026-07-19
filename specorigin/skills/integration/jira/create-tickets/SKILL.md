@@ -95,8 +95,8 @@ Per the integration contract. The two-pass design means a Pass-1 failure (epic c
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Audit manifest     | `spor/runs/<run-id>/integration/jira/create-tickets/manifest.json`         |
-| Human summary      | `spor/runs/<run-id>/integration/jira/create-tickets/summary.md`            |
+| Audit manifest     | `<run-dir>/integration/jira/create-tickets/manifest.json`         |
+| Human summary      | `<run-dir>/integration/jira/create-tickets/summary.md`            |
 
 **Manifest shape**: per-operation `result.status` values: `created` | `exists` | `updated` | `created_partial` (story without parent) | `failed` | `skipped`.
 

@@ -4,6 +4,8 @@ description: Scan source trees for hardcoded credentials, tokens, and other secr
 kind: capability
 exec: deterministic
 standalone: true
+produces:
+  - sec/secret-scan/findings.json
 ---
 
 # `sec/secret-scan`
@@ -59,9 +61,9 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Findings         | `spor/runs/<run-id>/sec/secret-scan/findings.json`                |
-| Tool raw output  | `spor/runs/<run-id>/sec/secret-scan/raw-output.txt`              |
-| Summary          | `spor/runs/<run-id>/sec/secret-scan/summary.md`                  |
+| Findings         | `<run-dir>/sec/secret-scan/findings.json`                |
+| Tool raw output  | `<run-dir>/sec/secret-scan/raw-output.txt`              |
+| Summary          | `<run-dir>/sec/secret-scan/summary.md`                  |
 
 `findings.json` shape:
 
@@ -81,7 +83,7 @@ Procedure:
 }
 ```
 
-The full unredacted match is **never** written to the artifact. The raw tool output (which may contain full matches) is captured in `raw-output.txt` and that file is gitignored (`measurement/runs/` and `spor/runs/` patterns); contributors who want full detail consult their local tool output directly.
+The full unredacted match is **never** written to the artifact. The raw tool output (which may contain full matches) is captured in `raw-output.txt` and that file is gitignored (`measurement/runs/` and `<run-dir>/` patterns); contributors who want full detail consult their local tool output directly.
 
 ## Error Handling
 

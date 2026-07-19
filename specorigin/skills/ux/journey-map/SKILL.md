@@ -1,6 +1,9 @@
 ---
 name: ux/journey-map
 description: Map end-to-end user journeys derived from BUCs + personas, including pain points, opportunities, and emotional arc.
+produces:
+  - ux/journey-map/journey-maps.json
+  - ux/journey-map/opportunities.json
 ---
 
 # `ux/journey-map`
@@ -48,9 +51,9 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Journey maps     | `spor/runs/<run-id>/ux/journey-map/journey-maps.json`             |
-| Opportunity list | `spor/runs/<run-id>/ux/journey-map/opportunities.json`            |
-| Summary          | `spor/runs/<run-id>/ux/journey-map/summary.md`                    |
+| Journey maps     | `<run-dir>/ux/journey-map/journey-maps.json`             |
+| Opportunity list | `<run-dir>/ux/journey-map/opportunities.json`            |
+| Summary          | `<run-dir>/ux/journey-map/summary.md`                    |
 
 `journey-maps.json` shape: `{ run_id, generated_at, journey_maps: [JourneyMap...] }`.
 `opportunities.json` shape: `{ opportunities: [{ id, journey_id, phase, step_name, addressing_buc_or_ff?, severity }] }` — separate file because opportunities feed back into other scopes (re/, arch/) for traceability.

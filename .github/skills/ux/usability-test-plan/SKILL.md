@@ -1,6 +1,11 @@
 ---
-name: ux/usability-test-plan
+name: ux-usability-test-plan
 description: Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.
+metadata:
+  canonical_name: ux/usability-test-plan
+  produces:
+  - ux/usability-test-plan/tasks.json
+  - ux/usability-test-plan/test-plan.json
 ---
 # `ux/usability-test-plan`
 
@@ -19,7 +24,9 @@ Do **not** use this skill to actually conduct tests (operational), to write mode
 - `parameters.acceptance_criteria_path` (optional) — `qa/acceptance-criteria` to coordinate with `qa/test-plan`.
 - `parameters.test_artifact` — what's being tested: `wireframe | clickdummy | staging | production`. Determines participant tooling + task realism.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -52,9 +59,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Usability test plan   | `spor/runs/<run-id>/ux/usability-test-plan/test-plan.json`        |
-| Tasks                 | `spor/runs/<run-id>/ux/usability-test-plan/tasks.json`            |
-| Summary               | `spor/runs/<run-id>/ux/usability-test-plan/summary.md`            |
+| Usability test plan   | `<run-dir>/ux/usability-test-plan/test-plan.json`        |
+| Tasks                 | `<run-dir>/ux/usability-test-plan/tasks.json`            |
+| Summary               | `<run-dir>/ux/usability-test-plan/summary.md`            |
 
 `test-plan.json` shape: `{ run_id, generated_at, test_artifact, participants: { per_persona: {count, criteria} }, success_metrics, rejection_criteria, schedule_phases }`.
 `tasks.json` shape: `{ tasks: [Task...] }`.

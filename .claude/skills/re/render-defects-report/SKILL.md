@@ -1,11 +1,16 @@
 ---
-name: re/render-defects-report
+name: re-render-defects-report
 description: Render defect-list report (markdown) from re/validate-requirements/defects.json with summary counts, per-defect detail, and cross-references to the requirements they flag. Inline.
 metadata:
+  canonical_name: re/render-defects-report
   layer: bridge
   consumes:
   - re/validate-requirements/defects.json
   - re/extract-requirements/requirements.json
+  produces:
+  - re/render-defects-report/brief.md
+  - re/render-defects-report/defects-report.md
+  - re/render-defects-report/manifest.json
 ---
 # `re/render-defects-report`
 
@@ -15,7 +20,9 @@ Use this skill to render the **defects review report** — a human-readable list
 
 Position: after `re/validate-requirements`. Used when the defect list needs to be reviewed by stakeholders (not just consumed by `re/clarification-handler` for fix-up). Companion to `re/render-requirements-doc` — that skill annotates defects inline at the affected requirement; this skill aggregates them into a standalone review document.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -47,10 +54,10 @@ Position: after `re/validate-requirements`. Used when the defect list needs to b
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/re/render-defects-report/brief.md`            |
-| Bridge manifest       | `spor/runs/<run-id>/re/render-defects-report/manifest.json`       |
-| Summary               | `spor/runs/<run-id>/re/render-defects-report/summary.md`          |
-| Defects report        | `spor/runs/<run-id>/re/render-defects-report/defects-report.md`   |
+| Canonical brief       | `<run-dir>/re/render-defects-report/brief.md`            |
+| Bridge manifest       | `<run-dir>/re/render-defects-report/manifest.json`       |
+| Summary               | `<run-dir>/re/render-defects-report/summary.md`          |
+| Defects report        | `<run-dir>/re/render-defects-report/defects-report.md`   |
 
 Manifest follows inline Wave A contract.
 

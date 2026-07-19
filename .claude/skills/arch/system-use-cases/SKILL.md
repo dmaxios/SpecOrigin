@@ -1,6 +1,11 @@
 ---
-name: arch/system-use-cases
+name: arch-system-use-cases
 description: Derive OOSE-style System Use Cases (preconditions, primary flow, alternative + exception flows, postconditions) from BUCs + components + interfaces. The behavioral bridge between business intent (re/) and code generation (dev/).
+metadata:
+  canonical_name: arch/system-use-cases
+  produces:
+  - arch/system-use-cases/coverage.json
+  - arch/system-use-cases/system-use-cases.json
 ---
 # `arch/system-use-cases`
 
@@ -27,7 +32,9 @@ Do **not** use this skill to:
 - `parameters.data_model_path` — `DataModel` (from `arch/data-architecture`).
 - `parameters.scope[]` (optional) — BUC ids or names to derive SUCs for. Default: all primary BUC flows + critical alternative flows.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -78,9 +85,9 @@ Procedure:
 
 | Output                 | Path                                                                  |
 | ---------------------- | --------------------------------------------------------------------- |
-| System use case set    | `spor/runs/<run-id>/arch/system-use-cases/system-use-cases.json`      |
-| Coverage map (BUC→SUC) | `spor/runs/<run-id>/arch/system-use-cases/coverage.json`              |
-| Summary                | `spor/runs/<run-id>/arch/system-use-cases/summary.md`                 |
+| System use case set    | `<run-dir>/arch/system-use-cases/system-use-cases.json`      |
+| Coverage map (BUC→SUC) | `<run-dir>/arch/system-use-cases/coverage.json`              |
+| Summary                | `<run-dir>/arch/system-use-cases/summary.md`                 |
 
 `system-use-cases.json` shape:
 

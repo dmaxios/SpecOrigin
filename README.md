@@ -4,13 +4,13 @@ SpecOrigin operates the **end-to-end path from source documents to running softw
 
 Start with the project concept: [`docs/concept.md`](docs/concept.md).
 
-## Release status — `0.4.0`
+## Release status — `0.5.0`
 
 This is an **early pre-1.0 release**. Honest framing of what this version asserts and what it does not:
 
 | | Status |
 |---|---|
-| **Architecture** | Schema-validated; 12 schemas / 129 SKILL frontmatters / 171 producer-consumer DAG edges; 27 CI jobs / 20 doctrine-property tests; tamper-evident bootstrap lock + run-lock hash chain + append-only integration ledger; tri-surface build (Claude Code, Copilot Agent Mode, Copilot CLI via auto-generated `.github/copilot-instructions.md`) smoke-tested. |
+| **Architecture** | Schema-validated; 12 schemas / 132 SKILL frontmatters / 174 fully-declared producer-consumer DAG edges; 31 CI jobs / 24 doctrine-property tests; tamper-evident bootstrap lock + run-lock hash chain + append-only integration ledger; tri-surface build (Claude Code, Copilot Agent Mode, Copilot CLI via auto-generated `.github/copilot-instructions.md`) smoke-tested. |
 | **Provenance** | Independent original work in the AI-SDLC field; ADR-001 §Provenance is the binding source. MIT licensed. |
 | **Cost claim (≥30 % token savings, net of envelope)** | **Unverified.** Phase 1 measurement is deliberately deferred per ADR-005 — instrumentation is in place; the run has not yet fired against the demo fixture. |
 | **End-to-end demo run** | **Not yet recorded.** Demo fixture exists at [`spor/sources/re/demo-fixture/`](spor/sources/re/demo-fixture/); harness exists; a green E2E run on a fresh checkout is the next milestone. |

@@ -1,6 +1,8 @@
 ---
 name: sec/policy-check
 description: Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations.
+produces:
+  - sec/policy-check/violations.json
 ---
 
 # `sec/policy-check`
@@ -56,8 +58,8 @@ For each violation found:
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Policy violations  | `spor/runs/<run-id>/sec/policy-check/violations.json`             |
-| Summary            | `spor/runs/<run-id>/sec/policy-check/summary.md`                  |
+| Policy violations  | `<run-dir>/sec/policy-check/violations.json`             |
+| Summary            | `<run-dir>/sec/policy-check/summary.md`                  |
 
 `violations.json` shape:
 

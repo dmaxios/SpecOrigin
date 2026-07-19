@@ -1,6 +1,10 @@
 ---
-name: re/quality-scorer
+name: re-quality-scorer
 description: Score a RequirementsSet against the SpecOrigin RE quality rubric.
+metadata:
+  canonical_name: re/quality-scorer
+  produces:
+  - re/quality-scorer/quality.json
 ---
 # `re/quality-scorer`
 
@@ -10,7 +14,7 @@ Use this skill to compute an overall quality score and per-dimension breakdown f
 
 - After `re/validate-requirements` (using its defect counts as one input).
 - Standalone, when a user wants a snapshot of where a requirements set stands.
-- Before promotion to `spor/artifacts/re/`, as one of the inputs `re/governance-check` reads.
+- Before promotion to `<artifacts-dir>/re/`, as one of the inputs `re/governance-check` reads.
 
 Do **not** confuse this with validation. Validation is rule-based and produces defects; scoring is rubric-based and produces a number in [0, 1] plus a per-dimension breakdown.
 
@@ -21,7 +25,9 @@ Do **not** confuse this with validation. Validation is rule-based and produces d
 - `parameters.run_id` — active run id.
 - `parameters.rubric_version` (optional) — pin a specific rubric version. Default: latest.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -69,8 +75,8 @@ v1.0.0 stays the **default** to keep existing measurement runs comparable. Pin v
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Quality report    | `spor/runs/<run-id>/re/quality-scorer/quality.json`                |
-| Summary           | `spor/runs/<run-id>/re/quality-scorer/summary.md`                  |
+| Quality report    | `<run-dir>/re/quality-scorer/quality.json`                |
+| Summary           | `<run-dir>/re/quality-scorer/summary.md`                  |
 
 `quality.json` shape:
 

@@ -1,6 +1,9 @@
 ---
 name: dev/coding-standard
 description: Establish the project's coding standards (language conventions, formatting, lint rules) consistent with the architecture's quality attributes.
+produces:
+  - dev/coding-standard/standard.json
+  - dev/coding-standard/configs/
 ---
 
 # `dev/coding-standard`
@@ -70,9 +73,9 @@ If an unrecognized field appears under `defaults.dev.coding-standard.*`, emit a 
 
 | Output                  | Path                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
-| Coding standard         | `spor/runs/<run-id>/dev/coding-standard/standard.json`            |
-| Per-language config refs | `spor/runs/<run-id>/dev/coding-standard/configs/`                 |
-| Summary                 | `spor/runs/<run-id>/dev/coding-standard/summary.md`               |
+| Coding standard         | `<run-dir>/dev/coding-standard/standard.json`            |
+| Per-language config refs | `<run-dir>/dev/coding-standard/configs/`                 |
+| Summary                 | `<run-dir>/dev/coding-standard/summary.md`               |
 
 `standard.json` shape: `{ run_id, generated_at, languages: { <lang>: { base_standard, formatter, linter, severity_overrides, deviations } }, cross_language: { ... } }`.
 

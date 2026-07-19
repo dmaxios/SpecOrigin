@@ -1,6 +1,9 @@
 ---
 name: qa/acceptance-criteria
 description: Derive testable acceptance criteria for each BUC using Given-When-Then or rule-table patterns.
+produces:
+  - qa/acceptance-criteria/coverage.json
+  - qa/acceptance-criteria/criteria.json
 ---
 
 # `qa/acceptance-criteria`
@@ -52,9 +55,9 @@ Procedure:
 
 | Output                  | Path                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
-| Acceptance criteria     | `spor/runs/<run-id>/qa/acceptance-criteria/criteria.json`         |
-| Coverage map (BUC → AC) | `spor/runs/<run-id>/qa/acceptance-criteria/coverage.json`         |
-| Summary                 | `spor/runs/<run-id>/qa/acceptance-criteria/summary.md`            |
+| Acceptance criteria     | `<run-dir>/qa/acceptance-criteria/criteria.json`         |
+| Coverage map (BUC → AC) | `<run-dir>/qa/acceptance-criteria/coverage.json`         |
+| Summary                 | `<run-dir>/qa/acceptance-criteria/summary.md`            |
 
 `criteria.json` shape: `{ run_id, generated_at, criteria: [AcceptanceCriterion...] }`.
 `coverage.json` shape: `{ buc_id: [criterion_ids], orphan_buc_flows: [...], orphan_error_cases: [...] }`.

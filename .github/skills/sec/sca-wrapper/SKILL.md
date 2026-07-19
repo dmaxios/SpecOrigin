@@ -1,6 +1,11 @@
 ---
-name: sec/sca-wrapper
+name: sec-sca-wrapper
 description: Run software composition analysis (SCA) over a project's dependency manifests; normalize CVE findings to the SpecOrigin shape.
+metadata:
+  canonical_name: sec/sca-wrapper
+  produces:
+  - sec/sca-wrapper/findings.json
+  - sec/sca-wrapper/raw-output.json
 ---
 # `sec/sca-wrapper`
 
@@ -22,7 +27,9 @@ This skill is a **tool wrapper** for SCA tooling (Trivy, Snyk Open Source, OWASP
 - `parameters.severity_threshold` (optional, default `medium`) — discard findings below this severity.
 - `parameters.include_dev_dependencies` (optional, default `false`) — whether dev/test deps are in scope. Production-only by default.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -59,9 +66,9 @@ Procedure:
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Findings          | `spor/runs/<run-id>/sec/sca-wrapper/findings.json`                |
-| Tool raw output   | `spor/runs/<run-id>/sec/sca-wrapper/raw-output.json`              |
-| Summary           | `spor/runs/<run-id>/sec/sca-wrapper/summary.md`                   |
+| Findings          | `<run-dir>/sec/sca-wrapper/findings.json`                |
+| Tool raw output   | `<run-dir>/sec/sca-wrapper/raw-output.json`              |
+| Summary           | `<run-dir>/sec/sca-wrapper/summary.md`                   |
 
 ## Error Handling
 

@@ -1,6 +1,10 @@
 ---
-name: sec/threat-model
+name: sec-threat-model
 description: STRIDE-based threat model over the component graph and data flows.
+metadata:
+  canonical_name: sec/threat-model
+  produces:
+  - sec/threat-model/threat-model.json
 ---
 # `sec/threat-model`
 
@@ -21,7 +25,9 @@ Do **not** use this skill on a requirements set without an architecture — ther
 - `parameters.run_id` — active run id.
 - `parameters.scope[]` (optional) — component or interface ids to scope the threat model. Default: full system.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -61,8 +67,8 @@ Procedure:
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Threat model      | `spor/runs/<run-id>/sec/threat-model/threat-model.json`             |
-| Risk summary      | `spor/runs/<run-id>/sec/threat-model/summary.md`                    |
+| Threat model      | `<run-dir>/sec/threat-model/threat-model.json`             |
+| Risk summary      | `<run-dir>/sec/threat-model/summary.md`                    |
 
 `threat-model.json` shape:
 

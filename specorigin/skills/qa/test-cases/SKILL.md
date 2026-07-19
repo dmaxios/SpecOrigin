@@ -1,6 +1,9 @@
 ---
 name: qa/test-cases
 description: Author concrete test cases against the test plan and acceptance criteria; cover positive, alternative, exception, and negative paths.
+produces:
+  - qa/test-cases/coverage.json
+  - qa/test-cases/test-cases.json
 ---
 
 # `qa/test-cases`
@@ -60,9 +63,9 @@ Procedure:
 
 | Output         | Path                                                              |
 | -------------- | ----------------------------------------------------------------- |
-| Test cases     | `spor/runs/<run-id>/qa/test-cases/test-cases.json`                |
-| Coverage map   | `spor/runs/<run-id>/qa/test-cases/coverage.json` (criterion → cases) |
-| Summary        | `spor/runs/<run-id>/qa/test-cases/summary.md`                     |
+| Test cases     | `<run-dir>/qa/test-cases/test-cases.json`                |
+| Coverage map   | `<run-dir>/qa/test-cases/coverage.json` (criterion → cases) |
+| Summary        | `<run-dir>/qa/test-cases/summary.md`                     |
 
 `test-cases.json` shape: `{ run_id, generated_at, test_cases: [TestCase...] }`.
 

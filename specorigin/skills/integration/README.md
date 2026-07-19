@@ -64,7 +64,7 @@ Integration skills continue processing remaining operations after a single failu
 
 ## Authentication
 
-Per-target `client/` documents the auth pattern (PAT, OAuth2, GitHub App, etc.). **Secrets never appear in skill outputs** — not in manifest, not in summary, not anywhere under `spor/runs/<run-id>/`. The operator provides credentials via environment variables; the client reads them on demand.
+Per-target `client/` documents the auth pattern (PAT, OAuth2, GitHub App, etc.). **Secrets never appear in skill outputs** — not in manifest, not in summary, not anywhere under `<run-dir>/`. The operator provides credentials via environment variables; the client reads them on demand.
 
 ## Phase A status (2026-05-11)
 

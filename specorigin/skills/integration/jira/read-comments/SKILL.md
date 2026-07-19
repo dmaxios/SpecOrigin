@@ -43,9 +43,9 @@ Position: typically after `jira/read-tickets` (which produces the ticket-key lis
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/jira/read-comments/manifest.json`         |
-| Human summary       | `spor/runs/<run-id>/integration/jira/read-comments/summary.md`            |
-| Pulled data         | `spor/runs/<run-id>/integration/jira/read-comments/data/comments-by-ticket.json` |
+| Provenance manifest | `<run-dir>/integration/jira/read-comments/manifest.json`         |
+| Human summary       | `<run-dir>/integration/jira/read-comments/summary.md`            |
+| Pulled data         | `<run-dir>/integration/jira/read-comments/data/comments-by-ticket.json` |
 
 Manifest records per-ticket comment counts + total + rate-limit at end + any per-ticket fetch failures.
 

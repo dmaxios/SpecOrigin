@@ -279,7 +279,19 @@ function foldSkillFrontmatter(
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const extra: Record<string, unknown> = {};
+  // Agent Skills spec: name must be kebab-case (no slashes). The canonical
+  // identity <scope>/<name> is internal contract — it travels under
+  // metadata.canonical_name; the emitted name is its kebab form. Directory
+  // nesting is preserved for human browsing: the in-repo runtime trees are
+  // consumed by the orchestrator via file reads, not by the host skill
+  // registry (full flatten + spor- prefix happens only in the plugin
+  // build target, where a real registry is involved).
+  if (typeof fm.name === "string" && fm.name.includes("/")) {
+    out.name = fm.name.replace(/\//g, "-");
+    extra.canonical_name = fm.name;
+  }
   for (const [k, v] of Object.entries(fm)) {
+    if (k === "name" && typeof out.name === "string") continue;
     if (k === "metadata" && typeof v === "object" && v !== null) {
       Object.assign(extra, v as Record<string, unknown>);
       continue;

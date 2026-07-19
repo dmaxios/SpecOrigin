@@ -8,6 +8,9 @@ consumes:
   - arch/data-architecture/data-model.json
   - sec/access-control-model/access-control.json
   - dev/coding-standard/standard.json
+produces:
+  - qa/emit-fixtures/brief.md
+  - qa/emit-fixtures/manifest.json
 ---
 
 # `qa/emit-fixtures`
@@ -43,9 +46,9 @@ Position: after `qa/test-data-strategy` is complete and before/alongside `qa/emi
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/qa/emit-fixtures/brief.md`                             |
-| Bridge manifest    | `spor/runs/<run-id>/qa/emit-fixtures/manifest.json`                        |
-| Summary            | `spor/runs/<run-id>/qa/emit-fixtures/summary.md`                           |
+| Canonical brief    | `<run-dir>/qa/emit-fixtures/brief.md`                             |
+| Bridge manifest    | `<run-dir>/qa/emit-fixtures/manifest.json`                        |
+| Summary            | `<run-dir>/qa/emit-fixtures/summary.md`                           |
 | Fixture files      | `<scaffold-project>/<fixtures-dir>/...` (canonical, framework-emitted)     |
 
 Manifest follows the inline Wave B contract.

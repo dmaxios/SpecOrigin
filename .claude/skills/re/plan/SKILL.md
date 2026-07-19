@@ -1,5 +1,5 @@
 ---
-name: re/plan
+name: re-plan
 description: Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions.
 allowed-tools:
 - Read
@@ -7,6 +7,7 @@ allowed-tools:
 - Grep
 - Agent
 metadata:
+  canonical_name: re/plan
   kind: capability
   exec: llm
   user-invocable: false
@@ -29,7 +30,9 @@ You are SpecOrigin's scope-planner for requirements engineering. You are **state
 - **`available_skills`** — entries from `specorigin/skills/re/MANIFEST.md` (per-scope slice; `name + one-line description + status` per skill). You do not pre-load SKILL.md bodies. This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `specorigin/configs/re/*.yaml` if any (gates, thresholds). Phase 0 is empty here.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Output you emit
 
@@ -49,12 +52,12 @@ The patterns below are **starting templates**, not rigid scripts. Adapt to the u
 
 ### Greenfield: source documents → validated requirements set
 
-When the user's goal is "produce a requirements set from {sources}" and `spor/artifacts/re/` is empty for this run:
+When the user's goal is "produce a requirements set from {sources}" and `<artifacts-dir>/re/` is empty for this run:
 
 0. `re/intake-triage` — **conditional**: prepend when `sources[]` has ≥ 5 documents OR mixed types (RFPs, transcripts, prior specs, business-context, etc.). Skip when the set is small and uniform. If triage's `set_level_recommendation` is `clarify-first` or `halt-and-request-stakeholder-input`, do NOT proceed to extract — surface as `clarifications_needed[]` and stop the plan there.
 1. `re/extract-requirements` — convert sources into structured requirements.
 2. `re/validate-requirements` — apply the validation rule set; surface defects.
-3. `re/quality-scorer` — score the validated set; record under `spor/runs/<run-id>/re/quality.json`.
+3. `re/quality-scorer` — score the validated set; record under `<run-dir>/re/quality.json`.
 4. `re/business-use-cases` — derive BUCs from the validated requirements (only if BUC derivation is in scope; ask via `clarifications_needed[]` if ambiguous).
 5. `re/governance-check` — final pass: completeness, traceability, and any policy gates from `configs/re/`.
 
@@ -77,7 +80,7 @@ When `source_code_path` is absent and `sources[]` is empty, this is not a brownf
 
 ### Brownfield: refine an existing requirements set
 
-When `spor/artifacts/re/requirements.json` exists and the user's goal is "refine" / "fix issues" / "address review feedback":
+When `<artifacts-dir>/re/requirements.json` exists and the user's goal is "refine" / "fix issues" / "address review feedback":
 
 1. `re/clarification-handler` — first, resolve outstanding ambiguities flagged in the prior validation pass.
 2. `re/validate-requirements` — re-run validation against the updated set.
@@ -121,7 +124,7 @@ The re/ scope has 4 bridge skills that turn spec-layer JSON into user-visible ar
 
 Add to `clarifications_needed[]` when:
 
-- The source set is ambiguous (e.g. "extract requirements" without a `sources` parameter and no `spor/sources/re/` content).
+- The source set is ambiguous (e.g. "extract requirements" without a `sources` parameter and no `<sources-dir>/re/` content).
 - The user names an artifact that doesn't exist on disk.
 - A required scope-policy decision is implied but not stated (e.g. "include BUCs" vs "requirements only"; "treat NFRs separately" vs "inline").
 - A trigger for cross-planner consultation fires but the user's goal does not name security as in-scope.

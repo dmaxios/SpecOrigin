@@ -1,5 +1,5 @@
 ---
-name: pm/plan
+name: pm-plan
 description: Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers.
 allowed-tools:
 - Read
@@ -7,6 +7,7 @@ allowed-tools:
 - Grep
 - Agent
 metadata:
+  canonical_name: pm/plan
   kind: capability
   exec: llm
   user-invocable: false
@@ -42,7 +43,9 @@ PM is the most cross-cutting scope: a charter touches every other scope's stakeh
 - **`scope_config`** — `specorigin/configs/pm/*.yaml` if any.
 - **`delivery_style`** — `classical | agile | hybrid` from the orchestrator's resolution summary (sourced from `specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Output you emit
 

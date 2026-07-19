@@ -1,6 +1,10 @@
 ---
 name: re/reverse-engineering
 description: Extract implicit requirements from an existing source-code base — observed behaviors, contracts, and constraints that documentation does not capture.
+produces:
+  - re/reverse-engineering/coverage.json
+  - re/reverse-engineering/requirements.json
+  - re/reverse-engineering/signals.json
 ---
 
 # `re/reverse-engineering`
@@ -84,10 +88,10 @@ The LLM produces RequirementsSet entries with these specific fields:
 
 | Output                          | Path                                                                  |
 | ------------------------------- | --------------------------------------------------------------------- |
-| Reverse-engineered requirements | `spor/runs/<run-id>/re/reverse-engineering/requirements.json`         |
-| Structural signal map           | `spor/runs/<run-id>/re/reverse-engineering/signals.json`              |
-| Coverage report                 | `spor/runs/<run-id>/re/reverse-engineering/coverage.json`             |
-| Summary                         | `spor/runs/<run-id>/re/reverse-engineering/summary.md`                |
+| Reverse-engineered requirements | `<run-dir>/re/reverse-engineering/requirements.json`         |
+| Structural signal map           | `<run-dir>/re/reverse-engineering/signals.json`              |
+| Coverage report                 | `<run-dir>/re/reverse-engineering/coverage.json`             |
+| Summary                         | `<run-dir>/re/reverse-engineering/summary.md`                |
 
 `requirements.json` shape mirrors `re/extract-requirements/requirements.json` so downstream skills (`re/validate-requirements`, `re/business-use-cases`, `re/quality-scorer`) consume both transparently. Differentiation is via `source_origin`.
 

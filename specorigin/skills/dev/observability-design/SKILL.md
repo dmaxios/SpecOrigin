@@ -1,6 +1,9 @@
 ---
 name: dev/observability-design
 description: Define logging, metrics, and tracing requirements derived from fitness functions and component responsibilities.
+produces:
+  - dev/observability-design/design.json
+  - dev/observability-design/schema/
 ---
 
 # `dev/observability-design`
@@ -56,9 +59,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Observability design  | `spor/runs/<run-id>/dev/observability-design/design.json`         |
-| Metric / log schema   | `spor/runs/<run-id>/dev/observability-design/schema/`             |
-| Summary               | `spor/runs/<run-id>/dev/observability-design/summary.md`          |
+| Observability design  | `<run-dir>/dev/observability-design/design.json`         |
+| Metric / log schema   | `<run-dir>/dev/observability-design/schema/`             |
+| Summary               | `<run-dir>/dev/observability-design/summary.md`          |
 
 `design.json` shape: `{ run_id, generated_at, logging: {...}, metrics: [{name, type, dimensions, source_fitness_id?}], tracing: {...}, dashboards_alerts_seed: [...] }`.
 

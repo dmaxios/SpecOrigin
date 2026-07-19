@@ -8,6 +8,8 @@ consumes:
   - dev/dependency-policy/policy.json
   - dev/dependency-policy/allowlist.json
   - arch/component-design/component-set.json
+produces:
+  - dev/scaffold-project/manifest.json
 ---
 
 # `dev/scaffold-project`
@@ -31,7 +33,7 @@ Do **not** use this skill to emit application *logic*. That's the subagent-deleg
 - `parameters.dependency_allowlist_path` — `DependencyAllowlist`
 - `parameters.component_set_path` — `ComponentSet`
 - `parameters.tech_profile_effective_path` — effective tech profile (drives language / framework / build tool selection)
-- `parameters.target_dir` (optional) — where to emit. Default: `spor/runs/<run-id>/dev/scaffold-project/project/`.
+- `parameters.target_dir` (optional) — where to emit. Default: `<run-dir>/dev/scaffold-project/project/`.
 
 <!-- include: _shared/path-discipline.md -->
 
@@ -58,7 +60,7 @@ Procedure:
 4. **Lint / format / type-check config** wired into CI: emit `Makefile` (or `package.json` scripts / `taskfile.yml`) with `lint`, `format`, `typecheck`, `test` targets matching `effective-<lang>` fragment principles.
 5. **README + AGENTS.md placeholders:**
    - `README.md` — title, one-paragraph description (from `pm/charter` if available), build + test instructions per resolved tech profile
-   - `AGENTS.md` — minimal stub pointing at `specorigin/` (or `spor/runs/<run-id>/`) for AI agents using the project
+   - `AGENTS.md` — minimal stub pointing at `specorigin/` (or `<run-dir>/`) for AI agents using the project
 6. **Lockfile commit policy.** Per `effective-typescript` (and equivalents) — lockfile is committed; emit a placeholder lockfile + a note in the manifest that the operator should run `<package-manager> install` to populate it.
 7. **Dependency manifest seeding.** Read `dependency-allowlist.json` and seed the package manifest's dependencies block with the allowed (and version-pinned) deps from the allowlist. Do not install — the operator runs `install` post-scaffold.
 8. **Idempotency.** Re-runs produce identical output for unchanged inputs (per the Wave B `source_hash` convention from `arch/emit-api-specs`). Files with no source-input changes are preserved; files with changed inputs are overwritten with a `.bak` of the prior version.
@@ -70,9 +72,9 @@ Procedure:
 
 | Output                | Path                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| Project skeleton      | `spor/runs/<run-id>/dev/scaffold-project/project/...` (full directory tree) |
-| Bridge manifest       | `spor/runs/<run-id>/dev/scaffold-project/manifest.json`                    |
-| Summary               | `spor/runs/<run-id>/dev/scaffold-project/summary.md`                       |
+| Project skeleton      | `<run-dir>/dev/scaffold-project/project/...` (full directory tree) |
+| Bridge manifest       | `<run-dir>/dev/scaffold-project/manifest.json`                    |
+| Summary               | `<run-dir>/dev/scaffold-project/summary.md`                       |
 
 `manifest.json` shape (inherits Wave B contract from `arch/emit-api-specs`):
 
@@ -86,12 +88,12 @@ Procedure:
   "delegation": "inline",
   "brief_canonical": false,
   "inputs": {
-    "prp": "spor/runs/.../prp.json",
-    "coding_standard": "spor/runs/.../standard.json",
-    "dependency_policy": "spor/runs/.../policy.json",
-    "dependency_allowlist": "spor/runs/.../allowlist.json",
-    "component_set": "spor/runs/.../component-set.json",
-    "tech_profile_effective": "spor/runs/.../tech-profile-effective.json"
+    "prp": "<run-dir>/.../prp.json",
+    "coding_standard": "<run-dir>/.../standard.json",
+    "dependency_policy": "<run-dir>/.../policy.json",
+    "dependency_allowlist": "<run-dir>/.../allowlist.json",
+    "component_set": "<run-dir>/.../component-set.json",
+    "tech_profile_effective": "<run-dir>/.../tech-profile-effective.json"
   },
   "resolved": {
     "language": "typescript",

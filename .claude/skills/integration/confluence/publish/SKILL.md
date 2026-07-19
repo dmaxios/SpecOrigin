@@ -1,7 +1,8 @@
 ---
-name: integration/confluence/publish
+name: integration-confluence-publish
 description: Generic Confluence page publisher — takes a batched publish_set parameter and creates / updates pages by title with content-hash idempotency. Phase A keystone.
 metadata:
+  canonical_name: integration/confluence/publish
   layer: integration
   target_system: confluence
   consumes: []
@@ -16,7 +17,7 @@ metadata:
 
 ## When to Use
 
-Use this skill to **publish framework artifacts as Confluence pages**. It is intentionally **generic**: any markdown / HTML / json artifact under `spor/runs/<run-id>/` can be the source. The operator (or, in Phase B, the integration.planner) supplies a batched `publish_set` parameter — one entry per page to create or update.
+Use this skill to **publish framework artifacts as Confluence pages**. It is intentionally **generic**: any markdown / HTML / json artifact under `<run-dir>/` can be the source. The operator (or, in Phase B, the integration.planner) supplies a batched `publish_set` parameter — one entry per page to create or update.
 
 This is the third Phase A keystone. It exercises the `keyed-by-content-hash` idempotency strategy (vs `keyed-by-source-id` used by the GitHub + Jira keystones).
 
@@ -30,7 +31,7 @@ Position: anytime after the artifacts to publish exist. Composable by other skil
 - `parameters.publish_set[]` (**required**) — list of page descriptors. Each entry:
   ```json
   {
-    "source_path": "spor/runs/<run-id>/pm/charter/charter.md",
+    "source_path": "<run-dir>/pm/charter/charter.md",
     "space_key": "ENG",
     "page_title": "Project Charter — <project-name>",
     "parent_page_title": null,
@@ -41,7 +42,9 @@ Position: anytime after the artifacts to publish exist. Composable by other skil
 - `parameters.default_space_key` (optional; defaults to `integrations.confluence.default_space` from `specorigin/configs/project.yaml`) — fallback when an entry omits `space_key`.
 - Config: `integrations.confluence.{base_url, default_space, mermaid_macro?}` in `specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Operations
 
@@ -79,8 +82,8 @@ Per the integration contract. Per-entry failures are recorded; processing contin
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Audit manifest     | `spor/runs/<run-id>/integration/confluence/publish/manifest.json`          |
-| Human summary      | `spor/runs/<run-id>/integration/confluence/publish/summary.md`             |
+| Audit manifest     | `<run-dir>/integration/confluence/publish/manifest.json`          |
+| Human summary      | `<run-dir>/integration/confluence/publish/summary.md`             |
 
 **Manifest shape**. Per-operation `result.status` values: `created` | `exists` | `updated` | `created_warning` (parent missing) | `failed` | `skipped`. Each operation entry records the `source_path`, the `content_hash`, and the resolved page id + URL.
 

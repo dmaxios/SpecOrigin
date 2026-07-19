@@ -48,10 +48,10 @@ The brief assembled by this skill includes the 8 generic Wave B sections plus vi
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-view/<task-id>/brief.md`                      |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-view/<task-id>/manifest.json`                 |
-| Summary            | `spor/runs/<run-id>/dev/emit-view/<task-id>/summary.md`                    |
-| Subagent transcript | `spor/runs/<run-id>/dev/emit-view/<task-id>/subagent-transcript.jsonl`    |
+| Canonical brief    | `<run-dir>/dev/emit-view/<task-id>/brief.md`                      |
+| Bridge manifest    | `<run-dir>/dev/emit-view/<task-id>/manifest.json`                 |
+| Summary            | `<run-dir>/dev/emit-view/<task-id>/summary.md`                    |
+| Subagent transcript | `<run-dir>/dev/emit-view/<task-id>/subagent-transcript.jsonl`    |
 | Emitted source     | `<scaffold-project>/<framework-route-dir>/...` (downstream-derived)        |
 
 Manifest follows the Wave B subagent contract: `delegation: "subagent"`, `brief_canonical: true`.

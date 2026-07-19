@@ -5,6 +5,10 @@ layer: bridge
 consumes:
   - re/business-use-cases/buc-set.json
   - re/extract-requirements/requirements.json
+produces:
+  - re/render-buc-catalog/brief.md
+  - re/render-buc-catalog/buc-catalog.md
+  - re/render-buc-catalog/manifest.json
 ---
 
 # `re/render-buc-catalog`
@@ -54,11 +58,11 @@ Same content as the catalog's per-BUC section, in standalone files. Header inclu
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/re/render-buc-catalog/brief.md`               |
-| Bridge manifest       | `spor/runs/<run-id>/re/render-buc-catalog/manifest.json`          |
-| Summary               | `spor/runs/<run-id>/re/render-buc-catalog/summary.md`             |
-| Consolidated catalog  | `spor/runs/<run-id>/re/render-buc-catalog/buc-catalog.md`         |
-| Per-BUC pages         | `spor/runs/<run-id>/re/render-buc-catalog/buc-<id>-<slug>.md`     |
+| Canonical brief       | `<run-dir>/re/render-buc-catalog/brief.md`               |
+| Bridge manifest       | `<run-dir>/re/render-buc-catalog/manifest.json`          |
+| Summary               | `<run-dir>/re/render-buc-catalog/summary.md`             |
+| Consolidated catalog  | `<run-dir>/re/render-buc-catalog/buc-catalog.md`         |
+| Per-BUC pages         | `<run-dir>/re/render-buc-catalog/buc-<id>-<slug>.md`     |
 
 Manifest follows inline Wave A contract.
 

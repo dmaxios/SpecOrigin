@@ -1,6 +1,10 @@
 ---
-name: dev/code-review-policy
+name: dev-code-review-policy
 description: Establish review standards (mandatory checks, reviewer requirements, change-size policy) consistent with project quality attributes.
+metadata:
+  canonical_name: dev/code-review-policy
+  produces:
+  - dev/code-review-policy/policy.json
 ---
 # `dev/code-review-policy`
 
@@ -17,7 +21,9 @@ Do **not** use this skill to author CODEOWNERS or PR templates directly — thos
 - `parameters.quality_attributes_path` (optional) — `arch/quality.json`. High `security_envelope` weight ⇒ stricter review.
 - `parameters.team_size` (optional) — `solo | small (2-5) | mid (6-15) | large (16+)`. Default `small`. Influences mandatory-reviewer counts.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -56,8 +62,8 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Code-review policy    | `spor/runs/<run-id>/dev/code-review-policy/policy.json`           |
-| Summary               | `spor/runs/<run-id>/dev/code-review-policy/summary.md`            |
+| Code-review policy    | `<run-dir>/dev/code-review-policy/policy.json`           |
+| Summary               | `<run-dir>/dev/code-review-policy/summary.md`            |
 
 `policy.json` shape: `{ run_id, generated_at, team_size, reviewer_requirements_by_change_class, per_component_owners, change_size_caps, mandatory_checks, security_sensitive_paths, merge_readiness_criteria }`.
 

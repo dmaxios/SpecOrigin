@@ -1,6 +1,9 @@
 ---
 name: arch/interface-contract
 description: Define interface contracts (sync/async, schemas) for every cross-component edge in the dependency graph.
+produces:
+  - arch/interface-contract/coverage.json
+  - arch/interface-contract/interfaces.json
 ---
 
 # `arch/interface-contract`
@@ -57,9 +60,9 @@ Procedure:
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Interface contracts | `spor/runs/<run-id>/arch/interface-contract/interfaces.json`     |
-| Coverage map       | `spor/runs/<run-id>/arch/interface-contract/coverage.json`        |
-| Summary            | `spor/runs/<run-id>/arch/interface-contract/summary.md`           |
+| Interface contracts | `<run-dir>/arch/interface-contract/interfaces.json`     |
+| Coverage map       | `<run-dir>/arch/interface-contract/coverage.json`        |
+| Summary            | `<run-dir>/arch/interface-contract/summary.md`           |
 
 `interfaces.json` shape:
 

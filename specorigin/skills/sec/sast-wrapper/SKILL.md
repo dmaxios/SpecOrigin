@@ -1,6 +1,9 @@
 ---
 name: sec/sast-wrapper
 description: Run static application security testing (SAST) tools over a source tree; normalize findings to the SpecOrigin shape.
+produces:
+  - sec/sast-wrapper/findings.json
+  - sec/sast-wrapper/raw-output.json
 ---
 
 # `sec/sast-wrapper`
@@ -60,9 +63,9 @@ Procedure:
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Findings          | `spor/runs/<run-id>/sec/sast-wrapper/findings.json`               |
-| Tool raw output   | `spor/runs/<run-id>/sec/sast-wrapper/raw-output.json` (SARIF)     |
-| Summary           | `spor/runs/<run-id>/sec/sast-wrapper/summary.md`                  |
+| Findings          | `<run-dir>/sec/sast-wrapper/findings.json`               |
+| Tool raw output   | `<run-dir>/sec/sast-wrapper/raw-output.json` (SARIF)     |
+| Summary           | `<run-dir>/sec/sast-wrapper/summary.md`                  |
 
 `findings.json` shape mirrors `secret-scan` but with the SAST-specific fields: `cwe[]`, severity 5-level, line ranges instead of single lines.
 

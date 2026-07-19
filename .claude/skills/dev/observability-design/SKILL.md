@@ -1,6 +1,11 @@
 ---
-name: dev/observability-design
+name: dev-observability-design
 description: Define logging, metrics, and tracing requirements derived from fitness functions and component responsibilities.
+metadata:
+  canonical_name: dev/observability-design
+  produces:
+  - dev/observability-design/design.json
+  - dev/observability-design/schema/
 ---
 # `dev/observability-design`
 
@@ -17,7 +22,9 @@ Do **not** use this skill to author actual logging/metrics code — that's downs
 - `parameters.fitness_specs_path` — `FitnessSpecs`. Fitness functions with `measurement_method: runtime-monitor` map directly to metrics.
 - `parameters.interfaces_path` (optional) — `InterfaceContracts`. Async contracts often warrant span-on-emit and span-on-consume tracing.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -55,9 +62,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Observability design  | `spor/runs/<run-id>/dev/observability-design/design.json`         |
-| Metric / log schema   | `spor/runs/<run-id>/dev/observability-design/schema/`             |
-| Summary               | `spor/runs/<run-id>/dev/observability-design/summary.md`          |
+| Observability design  | `<run-dir>/dev/observability-design/design.json`         |
+| Metric / log schema   | `<run-dir>/dev/observability-design/schema/`             |
+| Summary               | `<run-dir>/dev/observability-design/summary.md`          |
 
 `design.json` shape: `{ run_id, generated_at, logging: {...}, metrics: [{name, type, dimensions, source_fitness_id?}], tracing: {...}, dashboards_alerts_seed: [...] }`.
 

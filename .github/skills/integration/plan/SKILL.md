@@ -1,11 +1,12 @@
 ---
-name: integration/plan
+name: integration-plan
 description: Stateless planner for the integration layer (cross-scope). Dispatches integration/<target>/<skill> actions from present bridge/spec artifacts, configured targets in project.yaml, and required order-of-operations.
 allowed-tools:
 - read_file
 - file_search
 - grep_search
 metadata:
+  canonical_name: integration/plan
   kind: capability
   exec: llm
   user-invocable: false
@@ -29,7 +30,9 @@ You are **cross-scope** (unlike the 7 scope-planners) — you reason about which
 - **`available_skills`** — entries from `specorigin/skills/integration/MANIFEST.md` (organized by target system).
 - **`integrations_config`** — the `integrations:` block from `specorigin/configs/project.yaml`. Declares which target systems are configured for this project + their connection metadata (auth method, base URL, project key, etc.). Secrets are NOT in this block — they live in env vars.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Output you emit
 
@@ -171,3 +174,7 @@ Rationale: each emitted action is independently safety-gated (dry-run + manifest
 ## Caps
 
 This planner is capped at **≤ 200 lines target**. Splitting candidates if the cap binds: `integration/plan-push` (write operations) + `integration/plan-read` (read-back / sync-burndown operations). Splitting per-target is NOT a useful split — cross-target chaining (Jira ↔ Confluence ↔ GitHub) is the planner's value-add.
+
+## Workspace-write target (`git`, ADR-010 D3)
+
+When `project.yaml integrations.git.enabled` and promoted artifacts exist in the target's `docs/specorigin/` tree, emit the governed chain — `integration/git/create-branch` → `integration/git/commit-artifacts` → `integration/git/open-pr` — with `dependencies[]` linear and `dry_run: true` on first dispatch. This is the only path that touches the target's code tree; direct file emission across the repo boundary is forbidden.

@@ -1,6 +1,9 @@
 ---
 name: qa/regression-set
 description: Select the regression test subset based on risk, change impact, and coverage criticality.
+produces:
+  - qa/regression-set/regression-set.json
+  - qa/regression-set/selection.md
 ---
 
 # `qa/regression-set`
@@ -57,9 +60,9 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Regression set   | `spor/runs/<run-id>/qa/regression-set/regression-set.json`        |
-| Selection report | `spor/runs/<run-id>/qa/regression-set/selection.md`               |
-| Summary          | `spor/runs/<run-id>/qa/regression-set/summary.md`                 |
+| Regression set   | `<run-dir>/qa/regression-set/regression-set.json`        |
+| Selection report | `<run-dir>/qa/regression-set/selection.md`               |
+| Summary          | `<run-dir>/qa/regression-set/summary.md`                 |
 
 `regression-set.json` shape: `{ run_id, generated_at, target_runtime, included: [{ test_case_id, reason: "mandatory|risk-score|coverage-gap-fill", risk_score? }], excluded_with_reason: [...], estimated_runtime, regression_coverage: { ... } }`.
 

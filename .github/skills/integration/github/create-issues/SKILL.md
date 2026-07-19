@@ -1,7 +1,8 @@
 ---
-name: integration/github/create-issues
+name: integration-github-create-issues
 description: Create GitHub issues from dev/decompose-tasks (one issue per task; labels + milestone linkage). First integration-layer keystone.
 metadata:
+  canonical_name: integration/github/create-issues
   layer: integration
   target_system: github
   consumes:
@@ -30,7 +31,9 @@ Position: after `dev/decompose-tasks` (the spec output) and optionally after `pm
 - `parameters.max_operations` (optional; default `200`) — safety cap on external writes per run. If `tasks.json` has more tasks than this cap, the skill processes the first N (sorted by task id) and records the rest as `skipped: cap_exceeded`.
 - Env: `GITHUB_REPOSITORY="owner/repo"` (auth is handled by the `gh` CLI after `gh auth login` — see `../client/README.md` for setup).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Operations
 
@@ -45,7 +48,7 @@ For every task in `tasks.json`:
    - **Title**: task summary (truncated to GitHub's 256-char cap if needed).
    - **Body**: structured markdown with sections:
      - `## Acceptance criteria` (from task's linked criteria ids, resolved against `qa/acceptance-criteria/criteria.json` when present)
-     - `## Source artifacts` (links back to `spor/runs/<run-id>/...` paths)
+     - `## Source artifacts` (links back to `<run-dir>/...` paths)
      - `## Definition of Done` (from task's `definition_of_done` field)
      - `<details><summary>Metadata</summary>` block with task id, target_type, estimate, source-run-id
    - **Labels**:
@@ -74,8 +77,8 @@ The skill continue on per-task failure; record `status: failed` with `error.reas
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Audit manifest     | `spor/runs/<run-id>/integration/github/create-issues/manifest.json`        |
-| Human summary      | `spor/runs/<run-id>/integration/github/create-issues/summary.md`           |
+| Audit manifest     | `<run-dir>/integration/github/create-issues/manifest.json`        |
+| Human summary      | `<run-dir>/integration/github/create-issues/summary.md`           |
 
 **Manifest shape**:
 
@@ -91,7 +94,7 @@ The skill continue on per-task failure; record `status: failed` with `error.reas
     {
       "type": "create_issue",
       "idempotency_key": "spor-task:T0001",
-      "source_artifact_ref": "spor/runs/<run-id>/dev/decompose-tasks/tasks.json#T0001",
+      "source_artifact_ref": "<run-dir>/dev/decompose-tasks/tasks.json#T0001",
       "params": { "title": "...", "labels": [...] },
       "result": { "status": "created", "id": "42", "url": "https://github.com/owner/repo/issues/42" }
     }

@@ -6,6 +6,10 @@ consumes:
   - ux/wireframe-spec/wireframes.json
   - ux/wireframe-spec/coverage.json
   - ux/accessibility-spec/spec.json
+produces:
+  - ux/render-wireframes/index.html
+  - ux/render-wireframes/manifest.json
+  - ux/render-wireframes/wireframe.css
 ---
 
 # `ux/render-wireframes`
@@ -79,11 +83,11 @@ Procedure:
 
 | Output                | Path                                                                          |
 | --------------------- | ----------------------------------------------------------------------------- |
-| Wireframe pages       | `spor/runs/<run-id>/ux/render-wireframes/<WF-id>.html` (one per wireframe)    |
-| Shared stylesheet     | `spor/runs/<run-id>/ux/render-wireframes/wireframe.css`                       |
-| Index page            | `spor/runs/<run-id>/ux/render-wireframes/index.html`                          |
-| Bridge manifest       | `spor/runs/<run-id>/ux/render-wireframes/manifest.json`                       |
-| Summary               | `spor/runs/<run-id>/ux/render-wireframes/summary.md`                          |
+| Wireframe pages       | `<run-dir>/ux/render-wireframes/<WF-id>.html` (one per wireframe)    |
+| Shared stylesheet     | `<run-dir>/ux/render-wireframes/wireframe.css`                       |
+| Index page            | `<run-dir>/ux/render-wireframes/index.html`                          |
+| Bridge manifest       | `<run-dir>/ux/render-wireframes/manifest.json`                       |
+| Summary               | `<run-dir>/ux/render-wireframes/summary.md`                          |
 
 `index.html` is the entry point: open it in a browser and click through to individual wireframes.
 
@@ -97,9 +101,9 @@ Procedure:
   "skill": "ux/render-wireframes",
   "style": "boxes",
   "inputs": {
-    "wireframes": "spor/runs/.../wireframes.json",
-    "coverage": "spor/runs/.../coverage.json",
-    "accessibility": "spor/runs/.../accessibility-spec.json"
+    "wireframes": "<run-dir>/.../wireframes.json",
+    "coverage": "<run-dir>/.../coverage.json",
+    "accessibility": "<run-dir>/.../accessibility-spec.json"
   },
   "outputs": [
     { "path": "WF-0001.html", "format": "html5", "canonical": true, "wireframe_id": "WF-0001" },

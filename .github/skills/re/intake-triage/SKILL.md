@@ -1,6 +1,11 @@
 ---
-name: re/intake-triage
+name: re-intake-triage
 description: Triage incoming source documents — classify by type, complexity, and extraction-readiness; emit routing recommendations.
+metadata:
+  canonical_name: re/intake-triage
+  produces:
+  - re/intake-triage/classifications.json
+  - re/intake-triage/set-summary.json
 ---
 # `re/intake-triage`
 
@@ -19,10 +24,12 @@ This skill is the **triage** step; it does **not** extract requirements. Routing
 ## Prerequisites
 
 - `parameters.run_id` — active run id.
-- `parameters.sources[]` — list of source paths (under `spor/sources/re/` or another mounted source root). At least one required.
+- `parameters.sources[]` — list of source paths (under `<sources-dir>/re/` or another mounted source root). At least one required.
 - `parameters.readiness_thresholds` (optional) — override the default readiness bands. Phase 1 default: defined in §Methodology below.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -92,9 +99,9 @@ Plus a **set-level recommendation** for the planner:
 
 | Output                          | Path                                                                  |
 | ------------------------------- | --------------------------------------------------------------------- |
-| Per-document classification     | `spor/runs/<run-id>/re/intake-triage/classifications.json`            |
-| Set-level metrics + routing     | `spor/runs/<run-id>/re/intake-triage/set-summary.json`                |
-| Human-readable summary          | `spor/runs/<run-id>/re/intake-triage/summary.md`                      |
+| Per-document classification     | `<run-dir>/re/intake-triage/classifications.json`            |
+| Set-level metrics + routing     | `<run-dir>/re/intake-triage/set-summary.json`                |
+| Human-readable summary          | `<run-dir>/re/intake-triage/summary.md`                      |
 
 `classifications.json` shape:
 
@@ -105,7 +112,7 @@ Plus a **set-level recommendation** for the planner:
   "documents": [
     {
       "id": "DOC-0001",
-      "path": "spor/sources/re/rfp-v2.pdf",
+      "path": "<sources-dir>/re/rfp-v2.pdf",
       "type": "rfp",
       "complexity": {
         "business_complexity": "medium",

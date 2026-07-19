@@ -1,6 +1,8 @@
 ---
 name: ux/research-plan
 description: Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors and research questions.
+produces:
+  - ux/research-plan/research-plan.json
 ---
 
 # `ux/research-plan`
@@ -52,8 +54,8 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Research plan    | `spor/runs/<run-id>/ux/research-plan/research-plan.json`          |
-| Summary          | `spor/runs/<run-id>/ux/research-plan/summary.md`                  |
+| Research plan    | `<run-dir>/ux/research-plan/research-plan.json`          |
+| Summary          | `<run-dir>/ux/research-plan/summary.md`                  |
 
 `research-plan.json` shape: `{ run_id, generated_at, research_questions: [...], methods: [...], sequence: [...] }`.
 

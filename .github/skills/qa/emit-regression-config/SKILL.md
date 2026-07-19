@@ -1,12 +1,16 @@
 ---
-name: qa/emit-regression-config
+name: qa-emit-regression-config
 description: Emit CI test-selection config (tags / globs / sharding hints / matrix) from qa/regression-set + qa/test-cases. Inline.
 metadata:
+  canonical_name: qa/emit-regression-config
   layer: bridge
   consumes:
   - qa/regression-set/regression-set.json
   - qa/test-cases/test-cases.json
   - dev/test-strategy/strategy.json
+  produces:
+  - qa/emit-regression-config/brief.md
+  - qa/emit-regression-config/manifest.json
 ---
 # `qa/emit-regression-config`
 
@@ -18,7 +22,9 @@ Inline (no subagent) because regression-config is a templated transformation fro
 
 Position: after `qa/regression-set` + `qa/test-cases` + `qa/emit-tests` (the emitted tests carry the tags this config selects).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -49,9 +55,9 @@ Position: after `qa/regression-set` + `qa/test-cases` + `qa/emit-tests` (the emi
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/qa/emit-regression-config/brief.md`           |
-| Bridge manifest       | `spor/runs/<run-id>/qa/emit-regression-config/manifest.json`      |
-| Summary               | `spor/runs/<run-id>/qa/emit-regression-config/summary.md`         |
+| Canonical brief       | `<run-dir>/qa/emit-regression-config/brief.md`           |
+| Bridge manifest       | `<run-dir>/qa/emit-regression-config/manifest.json`      |
+| Summary               | `<run-dir>/qa/emit-regression-config/summary.md`         |
 | CI workflow files     | `<scaffold-project>/.github/workflows/*.yml` (or platform equiv)  |
 | Runner filter configs | `<scaffold-project>/...` (per runner)                             |
 

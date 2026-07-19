@@ -1,6 +1,11 @@
 ---
-name: ux/accessibility-spec
+name: ux-accessibility-spec
 description: Specify WCAG-aligned accessibility requirements per component / interaction.
+metadata:
+  canonical_name: ux/accessibility-spec
+  produces:
+  - ux/accessibility-spec/spec.json
+  - ux/accessibility-spec/wcag-coverage.json
 ---
 # `ux/accessibility-spec`
 
@@ -18,7 +23,9 @@ Do **not** use this skill to audit a running system — that's an operational ac
 - `parameters.target_conformance_level` (optional) — `A | AA | AAA`. Default `AA`. AAA is rare; A is below most regulatory floors.
 - `parameters.regulatory_context[]` (optional) — `[adaa-section-508, en-301-549, gdpr-art-25, ...]`. Influences which WCAG criteria are mandatory.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -48,9 +55,9 @@ Procedure:
 
 | Output                    | Path                                                              |
 | ------------------------- | ----------------------------------------------------------------- |
-| Accessibility spec        | `spor/runs/<run-id>/ux/accessibility-spec/spec.json`              |
-| WCAG-criterion coverage   | `spor/runs/<run-id>/ux/accessibility-spec/wcag-coverage.json`     |
-| Summary                   | `spor/runs/<run-id>/ux/accessibility-spec/summary.md`             |
+| Accessibility spec        | `<run-dir>/ux/accessibility-spec/spec.json`              |
+| WCAG-criterion coverage   | `<run-dir>/ux/accessibility-spec/wcag-coverage.json`     |
+| Summary                   | `<run-dir>/ux/accessibility-spec/summary.md`             |
 
 `spec.json` shape: `{ run_id, generated_at, target_conformance_level, regulatory_context, requirements: [AccessibilityReq...] }`.
 

@@ -1,6 +1,11 @@
 ---
-name: pm/stakeholder-map
+name: pm-stakeholder-map
 description: Detailed stakeholder analysis — RACI assignments, power-interest grid, communication preferences.
+metadata:
+  canonical_name: pm/stakeholder-map
+  produces:
+  - pm/stakeholder-map/raci.json
+  - pm/stakeholder-map/stakeholder-map.json
 ---
 # `pm/stakeholder-map`
 
@@ -16,7 +21,9 @@ Do **not** use this skill to manage individual relationships (operational PM act
 - `parameters.charter_path` — `ProjectCharter` from `pm/charter`.
 - `parameters.deliverables[]` (optional) — list of major deliverables to RACI-assign. Default: the deliverables enumerated in the charter.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -57,9 +64,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Stakeholder map       | `spor/runs/<run-id>/pm/stakeholder-map/stakeholder-map.json`      |
-| RACI matrix           | `spor/runs/<run-id>/pm/stakeholder-map/raci.json`                 |
-| Summary               | `spor/runs/<run-id>/pm/stakeholder-map/summary.md`                |
+| Stakeholder map       | `<run-dir>/pm/stakeholder-map/stakeholder-map.json`      |
+| RACI matrix           | `<run-dir>/pm/stakeholder-map/raci.json`                 |
+| Summary               | `<run-dir>/pm/stakeholder-map/summary.md`                |
 
 `stakeholder-map.json` shape: `{ run_id, generated_at, stakeholders: [Stakeholder...] }`.
 `raci.json` shape: `{ matrix: [{ deliverable, stakeholder_id, role: "R|A|C|I|-" }] }`.

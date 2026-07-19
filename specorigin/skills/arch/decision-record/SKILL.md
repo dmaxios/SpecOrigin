@@ -35,7 +35,7 @@ Do **not** use this skill for:
 
 Procedure:
 
-1. **Allocate the next ADR id.** ADRs in `spor/artifacts/<scope>/decisions/` are numbered sequentially. `arch/` ADRs use the prefix `ADR-arch-<NNN>`. Read the existing directory; allocate the next integer.
+1. **Allocate the next ADR id.** ADRs in `<artifacts-dir>/<scope>/decisions/` are numbered sequentially. `arch/` ADRs use the prefix `ADR-arch-<NNN>`. Read the existing directory; allocate the next integer.
 2. **Render the ADR** in Nygard format with these sections:
    - **Title** — `# ADR-arch-<NNN>: <title>`.
    - **Status** — `Draft` (default for fresh ADRs from this skill). Status transitions to `Accepted` via `arch/governance-check` or by an explicit governance run.
@@ -53,10 +53,10 @@ Procedure:
 
 | Output           | Path                                                                                           |
 | ---------------- | ---------------------------------------------------------------------------------------------- |
-| ADR markdown     | `spor/artifacts/arch/decisions/ADR-arch-<NNN>-<slugified-title>.md`                            |
-| ADR registry     | `spor/artifacts/arch/decisions/registry.json` (updated; lists every ADR with status + summary) |
+| ADR markdown     | `<artifacts-dir>/arch/decisions/ADR-arch-<NNN>-<slugified-title>.md`                            |
+| ADR registry     | `<artifacts-dir>/arch/decisions/registry.json` (updated; lists every ADR with status + summary) |
 
-The ADR is written directly to `spor/artifacts/arch/decisions/`, not to a per-run output dir, because ADRs are project-scope artifacts that outlive any single run.
+The ADR is written directly to `<artifacts-dir>/arch/decisions/`, not to a per-run output dir, because ADRs are project-scope artifacts that outlive any single run.
 
 ## Error Handling
 

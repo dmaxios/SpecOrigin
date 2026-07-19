@@ -1,6 +1,10 @@
 ---
-name: dev/test-strategy
+name: dev-test-strategy
 description: Outline the project's test approach (levels, ratios, tooling) consistent with the architecture's quality attributes.
+metadata:
+  canonical_name: dev/test-strategy
+  produces:
+  - dev/test-strategy/strategy.json
 ---
 # `dev/test-strategy`
 
@@ -19,7 +23,9 @@ Do **not** use this skill to author actual tests — that's downstream tooling. 
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs` with `measurement_method: automated-test` entries map directly to test categories.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -66,8 +72,8 @@ The methodology body underwriting this skill is **the dev/ aggregate (ISTQB CTFL
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Test strategy    | `spor/runs/<run-id>/dev/test-strategy/strategy.json`              |
-| Summary          | `spor/runs/<run-id>/dev/test-strategy/summary.md`                 |
+| Test strategy    | `<run-dir>/dev/test-strategy/strategy.json`              |
+| Summary          | `<run-dir>/dev/test-strategy/summary.md`                 |
 
 `strategy.json` shape: `{ run_id, generated_at, delivery_style, levels: [{ level, tooling, coverage_target, rationale, applies_to_components: [] }], cross_language: { ... }, sequencing: "phase-bound" | "continuous" | "phase+sprint" }`.
 

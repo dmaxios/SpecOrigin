@@ -1,6 +1,11 @@
 ---
-name: ux/information-architecture
+name: ux-information-architecture
 description: Define the information architecture (taxonomy, navigation, content model) anchored on BUCs and personas.
+metadata:
+  canonical_name: ux/information-architecture
+  produces:
+  - ux/information-architecture/content-model.json
+  - ux/information-architecture/ia.json
 ---
 # `ux/information-architecture`
 
@@ -18,7 +23,9 @@ Do **not** use this skill to author specific screen layouts — IA is *structura
 - `parameters.journey_maps_path` (optional) — `JourneyMaps` informs which content types are accessed in which sequence.
 - `parameters.requirements_path` (optional) — `RequirementsSet` for entity-driven content modeling.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -52,9 +59,9 @@ Procedure:
 
 | Output                  | Path                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
-| Information architecture | `spor/runs/<run-id>/ux/information-architecture/ia.json`         |
-| Content model           | `spor/runs/<run-id>/ux/information-architecture/content-model.json` |
-| Summary + sitemap       | `spor/runs/<run-id>/ux/information-architecture/summary.md`       |
+| Information architecture | `<run-dir>/ux/information-architecture/ia.json`         |
+| Content model           | `<run-dir>/ux/information-architecture/content-model.json` |
+| Summary + sitemap       | `<run-dir>/ux/information-architecture/summary.md`       |
 
 `ia.json` shape: `{ run_id, generated_at, organization_scheme, primary_nav, secondary_nav, utility_nav, breadcrumbs, labeling_system }`.
 `content-model.json` shape: `{ content_types: [...], relationships: [...] }`.

@@ -1,6 +1,9 @@
 ---
 name: ux/accessibility-spec
 description: Specify WCAG-aligned accessibility requirements per component / interaction.
+produces:
+  - ux/accessibility-spec/spec.json
+  - ux/accessibility-spec/wcag-coverage.json
 ---
 
 # `ux/accessibility-spec`
@@ -49,9 +52,9 @@ Procedure:
 
 | Output                    | Path                                                              |
 | ------------------------- | ----------------------------------------------------------------- |
-| Accessibility spec        | `spor/runs/<run-id>/ux/accessibility-spec/spec.json`              |
-| WCAG-criterion coverage   | `spor/runs/<run-id>/ux/accessibility-spec/wcag-coverage.json`     |
-| Summary                   | `spor/runs/<run-id>/ux/accessibility-spec/summary.md`             |
+| Accessibility spec        | `<run-dir>/ux/accessibility-spec/spec.json`              |
+| WCAG-criterion coverage   | `<run-dir>/ux/accessibility-spec/wcag-coverage.json`     |
+| Summary                   | `<run-dir>/ux/accessibility-spec/summary.md`             |
 
 `spec.json` shape: `{ run_id, generated_at, target_conformance_level, regulatory_context, requirements: [AccessibilityReq...] }`.
 

@@ -1,6 +1,9 @@
 ---
 name: sec/access-control-model
 description: Specify the project's explicit access-control model — actors, roles, permissions, role-to-permission matrix, and per-resource access rules — derived from BUC actors + interfaces + SUC actor-action pairs + threat-model.
+produces:
+  - sec/access-control-model/access-control.json
+  - sec/access-control-model/coverage.json
 ---
 
 # `sec/access-control-model`
@@ -60,9 +63,9 @@ Procedure:
 
 | Output                | Path                                                                |
 | --------------------- | ------------------------------------------------------------------- |
-| Access-control model  | `spor/runs/<run-id>/sec/access-control-model/access-control.json`   |
-| Coverage map          | `spor/runs/<run-id>/sec/access-control-model/coverage.json`         |
-| Summary               | `spor/runs/<run-id>/sec/access-control-model/summary.md`            |
+| Access-control model  | `<run-dir>/sec/access-control-model/access-control.json`   |
+| Coverage map          | `<run-dir>/sec/access-control-model/coverage.json`         |
+| Summary               | `<run-dir>/sec/access-control-model/summary.md`            |
 
 `access-control.json` shape:
 

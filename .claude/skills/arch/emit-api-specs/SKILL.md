@@ -1,7 +1,8 @@
 ---
-name: arch/emit-api-specs
+name: arch-emit-api-specs
 description: Emit machine-readable API contract files (OpenAPI / AsyncAPI / Protobuf) from arch/interface-contract + system-use-cases + error-catalog + access-control-model.
 metadata:
+  canonical_name: arch/emit-api-specs
   layer: bridge
   consumes:
   - arch/interface-contract/interfaces.json
@@ -9,6 +10,9 @@ metadata:
   - arch/error-catalog/error-catalog.json
   - sec/access-control-model/access-control.json
   - arch/component-design/component-set.json
+  produces:
+  - arch/emit-api-specs/index.md
+  - arch/emit-api-specs/manifest.json
 ---
 # `arch/emit-api-specs`
 
@@ -40,7 +44,9 @@ Do **not** use this skill to **author** API contracts. Authoring happens in `arc
 - `parameters.openapi_version` (optional) — `3.0.3 | 3.1.0`. Default `3.1.0`.
 - `parameters.asyncapi_version` (optional) — `3.0.0`. Default `3.0.0`.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -88,12 +94,12 @@ Procedure:
 
 | Output                     | Path                                                                       |
 | -------------------------- | -------------------------------------------------------------------------- |
-| OpenAPI documents          | `spor/runs/<run-id>/arch/emit-api-specs/openapi/<component>.openapi.yaml`   |
-| AsyncAPI documents         | `spor/runs/<run-id>/arch/emit-api-specs/asyncapi/<component>.asyncapi.yaml` |
-| Protobuf files             | `spor/runs/<run-id>/arch/emit-api-specs/protobuf/<component>.proto`         |
-| Cross-protocol index       | `spor/runs/<run-id>/arch/emit-api-specs/index.md`                          |
-| Bridge manifest            | `spor/runs/<run-id>/arch/emit-api-specs/manifest.json`                     |
-| Summary                    | `spor/runs/<run-id>/arch/emit-api-specs/summary.md`                        |
+| OpenAPI documents          | `<run-dir>/arch/emit-api-specs/openapi/<component>.openapi.yaml`   |
+| AsyncAPI documents         | `<run-dir>/arch/emit-api-specs/asyncapi/<component>.asyncapi.yaml` |
+| Protobuf files             | `<run-dir>/arch/emit-api-specs/protobuf/<component>.proto`         |
+| Cross-protocol index       | `<run-dir>/arch/emit-api-specs/index.md`                          |
+| Bridge manifest            | `<run-dir>/arch/emit-api-specs/manifest.json`                     |
+| Summary                    | `<run-dir>/arch/emit-api-specs/summary.md`                        |
 
 `manifest.json` shape (establishes the Wave B contract):
 
@@ -107,11 +113,11 @@ Procedure:
   "delegation": "inline",
   "brief_canonical": false,
   "inputs": {
-    "interfaces": "spor/runs/.../interfaces.json",
-    "system_use_cases": "spor/runs/.../system-use-cases.json",
-    "error_catalog": "spor/runs/.../error-catalog.json",
-    "access_control": "spor/runs/.../access-control.json",
-    "component_set": "spor/runs/.../component-set.json"
+    "interfaces": "<run-dir>/.../interfaces.json",
+    "system_use_cases": "<run-dir>/.../system-use-cases.json",
+    "error_catalog": "<run-dir>/.../error-catalog.json",
+    "access_control": "<run-dir>/.../access-control.json",
+    "component_set": "<run-dir>/.../component-set.json"
   },
   "outputs": [{
     "path": "openapi/order-service.openapi.yaml",

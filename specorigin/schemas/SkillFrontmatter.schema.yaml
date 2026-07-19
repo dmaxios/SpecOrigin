@@ -227,7 +227,7 @@ properties:
   # Integration-layer mandatory fields (enforced via conditional below).
   target_system:
     type: string
-    enum: [github, gitlab, bitbucket, jira, confluence, linear, figma, slack, notion]
+    enum: [git, github, gitlab, bitbucket, jira, confluence, linear, figma, slack, notion]
     description: >
       External system this integration skill writes to. Catalog mirrors
       ADR-007 §Initial target-system catalog plus Phase B/C planned targets.

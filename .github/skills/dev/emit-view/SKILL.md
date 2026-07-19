@@ -1,7 +1,8 @@
 ---
-name: dev/emit-view
+name: dev-emit-view
 description: Emit top-level view / screen / page code (web pages, mobile screens, desktop windows) from wireframes + IA + content-strategy + interactions. Subagent-delegated.
 metadata:
+  canonical_name: dev/emit-view
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json
@@ -28,7 +29,9 @@ Distinct from `dev/emit-ui` (which emits reusable building-block components used
 
 Subagent-delegated. The Wave B subagent contract established by [`dev/emit-api`](../emit-api/SKILL.md#wave-b-subagent-contract-established) applies — `brief.md` is canonical, emitted source is downstream-derived, split quality gates.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections (view-specific)
 
@@ -48,10 +51,10 @@ The brief assembled by this skill includes the 8 generic Wave B sections plus vi
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-view/<task-id>/brief.md`                      |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-view/<task-id>/manifest.json`                 |
-| Summary            | `spor/runs/<run-id>/dev/emit-view/<task-id>/summary.md`                    |
-| Subagent transcript | `spor/runs/<run-id>/dev/emit-view/<task-id>/subagent-transcript.jsonl`    |
+| Canonical brief    | `<run-dir>/dev/emit-view/<task-id>/brief.md`                      |
+| Bridge manifest    | `<run-dir>/dev/emit-view/<task-id>/manifest.json`                 |
+| Summary            | `<run-dir>/dev/emit-view/<task-id>/summary.md`                    |
+| Subagent transcript | `<run-dir>/dev/emit-view/<task-id>/subagent-transcript.jsonl`    |
 | Emitted source     | `<scaffold-project>/<framework-route-dir>/...` (downstream-derived)        |
 
 Manifest follows the Wave B subagent contract: `delegation: "subagent"`, `brief_canonical: true`.

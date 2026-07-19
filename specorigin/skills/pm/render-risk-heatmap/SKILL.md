@@ -4,6 +4,10 @@ description: Render 5×5 risk heatmap (likelihood × impact) + per-cell risk lis
 layer: bridge
 consumes:
   - pm/risk-register/register.json
+produces:
+  - pm/render-risk-heatmap/brief.md
+  - pm/render-risk-heatmap/heatmap.md
+  - pm/render-risk-heatmap/manifest.json
 ---
 
 # `pm/render-risk-heatmap`
@@ -41,10 +45,10 @@ Position: after `pm/risk-register`. Composable with `pm/render-status-report` (s
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/pm/render-risk-heatmap/brief.md`              |
-| Bridge manifest    | `spor/runs/<run-id>/pm/render-risk-heatmap/manifest.json`         |
-| Summary            | `spor/runs/<run-id>/pm/render-risk-heatmap/summary.md`            |
-| Heatmap            | `spor/runs/<run-id>/pm/render-risk-heatmap/heatmap.md`            |
+| Canonical brief    | `<run-dir>/pm/render-risk-heatmap/brief.md`              |
+| Bridge manifest    | `<run-dir>/pm/render-risk-heatmap/manifest.json`         |
+| Summary            | `<run-dir>/pm/render-risk-heatmap/summary.md`            |
+| Heatmap            | `<run-dir>/pm/render-risk-heatmap/heatmap.md`            |
 
 Manifest follows inline Wave A contract.
 

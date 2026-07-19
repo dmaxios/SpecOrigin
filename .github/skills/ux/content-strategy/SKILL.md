@@ -1,6 +1,12 @@
 ---
-name: ux/content-strategy
+name: ux-content-strategy
 description: Specify the project's content strategy — voice, tone, terminology, microcopy patterns, error-message style, empty-state language — derived from personas + IA + accessibility constraints.
+metadata:
+  canonical_name: ux/content-strategy
+  produces:
+  - ux/content-strategy/content-strategy.json
+  - ux/content-strategy/microcopy.json
+  - ux/content-strategy/terminology.json
 ---
 # `ux/content-strategy`
 
@@ -22,7 +28,9 @@ Skip this skill (or emit a minimal strategy) for data-heavy / B2B-internal proje
 - `parameters.accessibility_path` — `AccessibilitySpec` (WCAG 2.1 plain-language requirements)
 - `parameters.error_catalog_path` (optional) — `ErrorCatalog` (provides default error messages that content strategy may refine for UX)
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -66,10 +74,10 @@ Procedure:
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Content strategy  | `spor/runs/<run-id>/ux/content-strategy/content-strategy.json`     |
-| Microcopy library | `spor/runs/<run-id>/ux/content-strategy/microcopy.json`            |
-| Terminology       | `spor/runs/<run-id>/ux/content-strategy/terminology.json`          |
-| Summary           | `spor/runs/<run-id>/ux/content-strategy/summary.md`                |
+| Content strategy  | `<run-dir>/ux/content-strategy/content-strategy.json`     |
+| Microcopy library | `<run-dir>/ux/content-strategy/microcopy.json`            |
+| Terminology       | `<run-dir>/ux/content-strategy/terminology.json`          |
+| Summary           | `<run-dir>/ux/content-strategy/summary.md`                |
 
 `content-strategy.json` shape:
 

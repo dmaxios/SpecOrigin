@@ -1,6 +1,10 @@
 ---
-name: re/validate-requirements
+name: re-validate-requirements
 description: Apply the SpecOrigin requirements-validation rule set to a RequirementsSet; emit a defect list.
+metadata:
+  canonical_name: re/validate-requirements
+  produces:
+  - re/validate-requirements/defects.json
 ---
 # `re/validate-requirements`
 
@@ -16,13 +20,15 @@ Do **not** use this skill to score quality holistically — that is `re/quality-
 
 ## Prerequisites
 
-- `parameters.requirements_path` — path to a `RequirementsSet` artifact (typically `spor/runs/<run-id>/re/extract-requirements/requirements.json`).
+- `parameters.requirements_path` — path to a `RequirementsSet` artifact (typically `<run-dir>/re/extract-requirements/requirements.json`).
 - `parameters.run_id` — active run id.
 - The path exists and the file validates against the `RequirementsSet` schema (Phase 1+; until then, the shape is `{ run_id, generated_at, requirements: [] }` with the attribute set defined in `re/extract-requirements`).
 
 This skill does not read external sources; it operates only on the structured set.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -52,8 +58,8 @@ For each defect, emit `{ id, requirement_id, rule, severity, description, sugges
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Defect list        | `spor/runs/<run-id>/re/validate-requirements/defects.json`        |
-| Validation summary | `spor/runs/<run-id>/re/validate-requirements/summary.md`         |
+| Defect list        | `<run-dir>/re/validate-requirements/defects.json`        |
+| Validation summary | `<run-dir>/re/validate-requirements/summary.md`         |
 
 `defects.json` shape:
 

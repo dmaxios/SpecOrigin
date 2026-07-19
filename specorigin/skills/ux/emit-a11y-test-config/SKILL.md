@@ -6,6 +6,9 @@ consumes:
   - ux/accessibility-spec/spec.json
   - ux/wireframe-spec/wireframes.json
   - dev/test-strategy/strategy.json
+produces:
+  - ux/emit-a11y-test-config/brief.md
+  - ux/emit-a11y-test-config/manifest.json
 ---
 
 # `ux/emit-a11y-test-config`
@@ -50,9 +53,9 @@ Position: after `ux/accessibility-spec` + `dev/scaffold-project` (target dir exi
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/ux/emit-a11y-test-config/brief.md`            |
-| Bridge manifest       | `spor/runs/<run-id>/ux/emit-a11y-test-config/manifest.json`       |
-| Summary               | `spor/runs/<run-id>/ux/emit-a11y-test-config/summary.md`          |
+| Canonical brief       | `<run-dir>/ux/emit-a11y-test-config/brief.md`            |
+| Bridge manifest       | `<run-dir>/ux/emit-a11y-test-config/manifest.json`       |
+| Summary               | `<run-dir>/ux/emit-a11y-test-config/summary.md`          |
 | A11y test files       | `<scaffold-project>/...` (per testing tool)                       |
 | Pa11y / Lighthouse config | `<scaffold-project>/.pa11yci.json` / `lighthouserc.json` (when applicable) |
 | CI workflow snippet   | `<scaffold-project>/.github/workflows/a11y.yml`                   |

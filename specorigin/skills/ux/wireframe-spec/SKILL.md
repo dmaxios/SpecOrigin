@@ -1,6 +1,9 @@
 ---
 name: ux/wireframe-spec
 description: Specify low-fidelity wireframes (page-level layout, content blocking, navigation placement) per IA entry point and interaction.
+produces:
+  - ux/wireframe-spec/coverage.json
+  - ux/wireframe-spec/wireframes.json
 ---
 
 # `ux/wireframe-spec`
@@ -58,9 +61,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Wireframe specs       | `spor/runs/<run-id>/ux/wireframe-spec/wireframes.json`            |
-| Coverage map (IA → WF)| `spor/runs/<run-id>/ux/wireframe-spec/coverage.json`              |
-| Summary               | `spor/runs/<run-id>/ux/wireframe-spec/summary.md`                 |
+| Wireframe specs       | `<run-dir>/ux/wireframe-spec/wireframes.json`            |
+| Coverage map (IA → WF)| `<run-dir>/ux/wireframe-spec/coverage.json`              |
+| Summary               | `<run-dir>/ux/wireframe-spec/summary.md`                 |
 
 `wireframes.json` shape: `{ run_id, generated_at, wireframes: [WireframeSpec...] }`.
 

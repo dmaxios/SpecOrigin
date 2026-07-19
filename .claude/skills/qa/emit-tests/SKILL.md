@@ -1,7 +1,8 @@
 ---
-name: qa/emit-tests
+name: qa-emit-tests
 description: Emit executable test code (unit / integration / e2e / contract) from test-cases + acceptance-criteria + SUCs + emitted code. Subagent-delegated; brief.md is canonical, downstream subagent generates + iterates.
 metadata:
+  canonical_name: qa/emit-tests
   layer: bridge
   consumes:
   - qa/test-cases/test-cases.json
@@ -29,7 +30,9 @@ Subagent-delegated (the second-largest subagent skill alongside `dev/emit-api`).
 
 Position: after `qa/test-cases` + `qa/emit-bdd-features` are complete + the dev/ emit-* family has emitted source code (the tests have to test something concrete).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections (test-specific)
 
@@ -51,10 +54,10 @@ The brief assembled here is the largest of any Wave B skill — testing requires
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/brief.md`                  |
-| Bridge manifest    | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/manifest.json`             |
-| Summary            | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/summary.md`                |
-| Subagent transcript | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/subagent-transcript.jsonl` |
+| Canonical brief    | `<run-dir>/qa/emit-tests/<test-set-id>/brief.md`                  |
+| Bridge manifest    | `<run-dir>/qa/emit-tests/<test-set-id>/manifest.json`             |
+| Summary            | `<run-dir>/qa/emit-tests/<test-set-id>/summary.md`                |
+| Subagent transcript | `<run-dir>/qa/emit-tests/<test-set-id>/subagent-transcript.jsonl` |
 | Emitted tests      | `<scaffold-project>/<test-dir>/...` (downstream-derived)                   |
 
 Per-test-set output: one or more test files + step-definitions (when BDD) + fixture loaders. Each test file maps to a set of test cases.

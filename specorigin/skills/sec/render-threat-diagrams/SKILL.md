@@ -4,8 +4,13 @@ description: Render data-flow-diagrams (STRIDE-style) and attack trees (Mermaid)
 layer: bridge
 consumes:
   - sec/threat-model/threat-model.json
-  - arch/component-design/components.json
+  - arch/component-design/component-set.json
   - arch/integration-design/integrations.json
+produces:
+  - sec/render-threat-diagrams/brief.md
+  - sec/render-threat-diagrams/dfd.mmd
+  - sec/render-threat-diagrams/manifest.json
+  - sec/render-threat-diagrams/threats.md
 ---
 
 # `sec/render-threat-diagrams`
@@ -43,13 +48,13 @@ Position: after `sec/threat-model` produces `threat-model.json`. Runs alongside 
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/sec/render-threat-diagrams/brief.md`          |
-| Bridge manifest    | `spor/runs/<run-id>/sec/render-threat-diagrams/manifest.json`     |
-| Summary            | `spor/runs/<run-id>/sec/render-threat-diagrams/summary.md`        |
-| System DFD         | `spor/runs/<run-id>/sec/render-threat-diagrams/dfd.mmd`           |
-| Per-component DFDs | `spor/runs/<run-id>/sec/render-threat-diagrams/dfd-*.mmd`         |
-| Attack trees       | `spor/runs/<run-id>/sec/render-threat-diagrams/attack-tree-*.mmd` |
-| Threat narrative   | `spor/runs/<run-id>/sec/render-threat-diagrams/threats.md`        |
+| Canonical brief    | `<run-dir>/sec/render-threat-diagrams/brief.md`          |
+| Bridge manifest    | `<run-dir>/sec/render-threat-diagrams/manifest.json`     |
+| Summary            | `<run-dir>/sec/render-threat-diagrams/summary.md`        |
+| System DFD         | `<run-dir>/sec/render-threat-diagrams/dfd.mmd`           |
+| Per-component DFDs | `<run-dir>/sec/render-threat-diagrams/dfd-*.mmd`         |
+| Attack trees       | `<run-dir>/sec/render-threat-diagrams/attack-tree-*.mmd` |
+| Threat narrative   | `<run-dir>/sec/render-threat-diagrams/threats.md`        |
 
 Manifest follows inline Wave A contract.
 

@@ -7,6 +7,11 @@ consumes:
   - ux/clickdummy-spec/coverage.json
   - ux/wireframe-spec/wireframes.json
   - ux/render-wireframes/manifest.json
+produces:
+  - ux/render-clickdummy/clickdummy.css
+  - ux/render-clickdummy/clickdummy.js
+  - ux/render-clickdummy/index.html
+  - ux/render-clickdummy/manifest.json
 ---
 
 # `ux/render-clickdummy`
@@ -76,12 +81,12 @@ Procedure:
 
 | Output                | Path                                                                          |
 | --------------------- | ----------------------------------------------------------------------------- |
-| Site entry            | `spor/runs/<run-id>/ux/render-clickdummy/index.html`                          |
-| Per-scenario pages    | `spor/runs/<run-id>/ux/render-clickdummy/scenario-<CD-id>.html` (one per CD)  |
-| Shared script         | `spor/runs/<run-id>/ux/render-clickdummy/clickdummy.js` (vanilla JS, no deps) |
-| Shared stylesheet     | `spor/runs/<run-id>/ux/render-clickdummy/clickdummy.css`                      |
-| Bridge manifest       | `spor/runs/<run-id>/ux/render-clickdummy/manifest.json`                       |
-| Summary               | `spor/runs/<run-id>/ux/render-clickdummy/summary.md`                          |
+| Site entry            | `<run-dir>/ux/render-clickdummy/index.html`                          |
+| Per-scenario pages    | `<run-dir>/ux/render-clickdummy/scenario-<CD-id>.html` (one per CD)  |
+| Shared script         | `<run-dir>/ux/render-clickdummy/clickdummy.js` (vanilla JS, no deps) |
+| Shared stylesheet     | `<run-dir>/ux/render-clickdummy/clickdummy.css`                      |
+| Bridge manifest       | `<run-dir>/ux/render-clickdummy/manifest.json`                       |
+| Summary               | `<run-dir>/ux/render-clickdummy/summary.md`                          |
 
 `index.html` is the entry point — open it in a browser, pick a scenario, walk through the path.
 
@@ -95,9 +100,9 @@ Procedure:
   "skill": "ux/render-clickdummy",
   "transitions": "css",
   "inputs": {
-    "clickdummies": "spor/runs/.../clickdummies.json",
-    "wireframes": "spor/runs/.../wireframes.json",
-    "render_wireframes_manifest": "spor/runs/.../render-wireframes/manifest.json"
+    "clickdummies": "<run-dir>/.../clickdummies.json",
+    "wireframes": "<run-dir>/.../wireframes.json",
+    "render_wireframes_manifest": "<run-dir>/.../render-wireframes/manifest.json"
   },
   "outputs": [
     { "path": "index.html", "format": "html5", "canonical": true },

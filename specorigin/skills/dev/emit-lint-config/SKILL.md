@@ -5,6 +5,9 @@ layer: bridge
 consumes:
   - dev/coding-standard/standard.json
   - dev/coding-standard/configs/
+produces:
+  - dev/emit-lint-config/brief.md
+  - dev/emit-lint-config/manifest.json
 ---
 
 # `dev/emit-lint-config`
@@ -13,7 +16,7 @@ consumes:
 
 Use this skill to emit **executable lint + formatter config files** — the `.eslintrc.json`, `prettier.config.js`, `pyproject.toml` lint section, `clippy.toml`, `.editorconfig`, etc. — that turn `dev/coding-standard` into something a CI runner can actually execute.
 
-Inline (no subagent) because lint config emission is a deterministic transformation from the standard. The `dev/coding-standard` skill already produces config *snippets* under `spor/runs/<run-id>/dev/coding-standard/configs/`; this skill promotes them to canonical, framework-emitted files written into the scaffolded project tree.
+Inline (no subagent) because lint config emission is a deterministic transformation from the standard. The `dev/coding-standard` skill already produces config *snippets* under `<run-dir>/dev/coding-standard/configs/`; this skill promotes them to canonical, framework-emitted files written into the scaffolded project tree.
 
 Position: after `dev/scaffold-project` (the target tree exists) and `dev/coding-standard` (the standard is authored). Typically runs alongside the other Wave C config emitters; ordering between Wave C skills doesn't matter.
 
@@ -45,9 +48,9 @@ Position: after `dev/scaffold-project` (the target tree exists) and `dev/coding-
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-lint-config/brief.md`                         |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-lint-config/manifest.json`                    |
-| Summary            | `spor/runs/<run-id>/dev/emit-lint-config/summary.md`                       |
+| Canonical brief    | `<run-dir>/dev/emit-lint-config/brief.md`                         |
+| Bridge manifest    | `<run-dir>/dev/emit-lint-config/manifest.json`                    |
+| Summary            | `<run-dir>/dev/emit-lint-config/summary.md`                       |
 | Lint config files  | `<scaffold-project>/...` (canonical, framework-emitted)                    |
 
 Manifest follows the inline Wave B contract (`delegation: "inline"`, `brief_canonical: false`). Each output entry records `path`, `format: "config-<tool>"`, `canonical: true`, `downstream_derived: false`, `source_inputs` (e.g. `standard.json#languages.typescript.linter`), and `source_hash` so CI can detect manual edits.

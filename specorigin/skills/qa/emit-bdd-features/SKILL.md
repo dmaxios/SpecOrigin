@@ -6,6 +6,9 @@ consumes:
   - qa/acceptance-criteria/criteria.json
   - arch/system-use-cases/system-use-cases.json
   - re/business-use-cases/buc-set.json
+produces:
+  - qa/emit-bdd-features/brief.md
+  - qa/emit-bdd-features/manifest.json
 ---
 
 # `qa/emit-bdd-features`
@@ -56,9 +59,9 @@ Even though inline, manifest records the brief assembly:
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/qa/emit-bdd-features/brief.md`                         |
-| Bridge manifest    | `spor/runs/<run-id>/qa/emit-bdd-features/manifest.json`                    |
-| Summary            | `spor/runs/<run-id>/qa/emit-bdd-features/summary.md`                       |
+| Canonical brief    | `<run-dir>/qa/emit-bdd-features/brief.md`                         |
+| Bridge manifest    | `<run-dir>/qa/emit-bdd-features/manifest.json`                    |
+| Summary            | `<run-dir>/qa/emit-bdd-features/summary.md`                       |
 | Feature files      | `<scaffold-project>/<features-dir>/*.feature` (canonical, framework-emitted) |
 
 Manifest follows the inline Wave B contract (`delegation: "inline"`, `brief_canonical: false`).

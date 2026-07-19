@@ -1,12 +1,17 @@
 ---
-name: ux/render-journey-maps
+name: ux-render-journey-maps
 description: Render journey maps as visual swim-lane diagrams (Mermaid journey + HTML emotion timeline) showing phases, steps, pain points, opportunities, and emotional arc per persona.
 metadata:
+  canonical_name: ux/render-journey-maps
   layer: bridge
   consumes:
   - ux/journey-map/journey-maps.json
   - ux/journey-map/opportunities.json
   - ux/personas/persona-set.json
+  produces:
+  - ux/render-journey-maps/index.html
+  - ux/render-journey-maps/journey.css
+  - ux/render-journey-maps/manifest.json
 ---
 # `ux/render-journey-maps`
 
@@ -30,7 +35,9 @@ Do **not** use this skill to make journey-design decisions. If a rendered journe
 - `parameters.run_id` — active run id.
 - `parameters.format` (optional) — `mermaid-only | html-only | both`. Default `both`. Mermaid is sufficient for quick review; HTML adds richer annotation.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -75,12 +82,12 @@ Procedure:
 
 | Output                | Path                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| Journey diagrams      | `spor/runs/<run-id>/ux/render-journey-maps/journey-<JM-id>.mmd` (per journey) |
-| Journey HTML views    | `spor/runs/<run-id>/ux/render-journey-maps/journey-<JM-id>.html` (per journey) |
-| Shared stylesheet     | `spor/runs/<run-id>/ux/render-journey-maps/journey.css`                    |
-| Index                 | `spor/runs/<run-id>/ux/render-journey-maps/index.html`                     |
-| Bridge manifest       | `spor/runs/<run-id>/ux/render-journey-maps/manifest.json`                  |
-| Summary               | `spor/runs/<run-id>/ux/render-journey-maps/summary.md`                     |
+| Journey diagrams      | `<run-dir>/ux/render-journey-maps/journey-<JM-id>.mmd` (per journey) |
+| Journey HTML views    | `<run-dir>/ux/render-journey-maps/journey-<JM-id>.html` (per journey) |
+| Shared stylesheet     | `<run-dir>/ux/render-journey-maps/journey.css`                    |
+| Index                 | `<run-dir>/ux/render-journey-maps/index.html`                     |
+| Bridge manifest       | `<run-dir>/ux/render-journey-maps/manifest.json`                  |
+| Summary               | `<run-dir>/ux/render-journey-maps/summary.md`                     |
 
 `manifest.json` shape:
 
@@ -92,9 +99,9 @@ Procedure:
   "skill": "ux/render-journey-maps",
   "format": "both",
   "inputs": {
-    "journey_maps": "spor/runs/.../journey-maps.json",
-    "opportunities": "spor/runs/.../opportunities.json",
-    "personas": "spor/runs/.../persona-set.json"
+    "journey_maps": "<run-dir>/.../journey-maps.json",
+    "opportunities": "<run-dir>/.../opportunities.json",
+    "personas": "<run-dir>/.../persona-set.json"
   },
   "outputs": [
     { "path": "journey-JM-0001.mmd", "format": "mermaid-journey", "canonical": true, "journey_id": "JM-0001" },

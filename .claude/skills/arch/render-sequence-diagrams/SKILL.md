@@ -1,12 +1,16 @@
 ---
-name: arch/render-sequence-diagrams
+name: arch-render-sequence-diagrams
 description: Render sequence diagrams (Mermaid sequenceDiagram) per integration flow from integration design + interface contracts.
 metadata:
+  canonical_name: arch/render-sequence-diagrams
   layer: bridge
   consumes:
   - arch/integration-design/integrations.json
   - arch/interface-contract/interfaces.json
   - arch/component-design/component-set.json
+  produces:
+  - arch/render-sequence-diagrams/index.md
+  - arch/render-sequence-diagrams/manifest.json
 ---
 # `arch/render-sequence-diagrams`
 
@@ -34,7 +38,9 @@ Do **not** use this skill to design integration semantics. If the diagram reveal
   - `with-failures` *(default)* — adds timeout / retry / circuit-breaker / failure paths
   - `full` — adds compensation, replay-protection, full vendor-specific notes
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -89,10 +95,10 @@ Procedure for each integration:
 
 | Output                | Path                                                                          |
 | --------------------- | ----------------------------------------------------------------------------- |
-| Sequence diagrams     | `spor/runs/<run-id>/arch/render-sequence-diagrams/integration-<ID>.mmd` (one per integration) |
-| Diagram index         | `spor/runs/<run-id>/arch/render-sequence-diagrams/index.md`                   |
-| Bridge manifest       | `spor/runs/<run-id>/arch/render-sequence-diagrams/manifest.json`              |
-| Summary               | `spor/runs/<run-id>/arch/render-sequence-diagrams/summary.md`                 |
+| Sequence diagrams     | `<run-dir>/arch/render-sequence-diagrams/integration-<ID>.mmd` (one per integration) |
+| Diagram index         | `<run-dir>/arch/render-sequence-diagrams/index.md`                   |
+| Bridge manifest       | `<run-dir>/arch/render-sequence-diagrams/manifest.json`              |
+| Summary               | `<run-dir>/arch/render-sequence-diagrams/summary.md`                 |
 
 `manifest.json` shape:
 
@@ -104,9 +110,9 @@ Procedure for each integration:
   "skill": "arch/render-sequence-diagrams",
   "detail_level": "with-failures",
   "inputs": {
-    "integrations": "spor/runs/.../integrations.json",
-    "interfaces": "spor/runs/.../interfaces.json",
-    "component_set": "spor/runs/.../component-set.json"
+    "integrations": "<run-dir>/.../integrations.json",
+    "interfaces": "<run-dir>/.../interfaces.json",
+    "component_set": "<run-dir>/.../component-set.json"
   },
   "outputs": [
     { "path": "integration-INT-0001.mmd", "format": "mermaid-sequenceDiagram", "canonical": true, "integration_id": "INT-0001" },

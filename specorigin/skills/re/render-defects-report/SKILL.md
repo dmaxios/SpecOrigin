@@ -5,6 +5,10 @@ layer: bridge
 consumes:
   - re/validate-requirements/defects.json
   - re/extract-requirements/requirements.json
+produces:
+  - re/render-defects-report/brief.md
+  - re/render-defects-report/defects-report.md
+  - re/render-defects-report/manifest.json
 ---
 
 # `re/render-defects-report`
@@ -47,10 +51,10 @@ Position: after `re/validate-requirements`. Used when the defect list needs to b
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/re/render-defects-report/brief.md`            |
-| Bridge manifest       | `spor/runs/<run-id>/re/render-defects-report/manifest.json`       |
-| Summary               | `spor/runs/<run-id>/re/render-defects-report/summary.md`          |
-| Defects report        | `spor/runs/<run-id>/re/render-defects-report/defects-report.md`   |
+| Canonical brief       | `<run-dir>/re/render-defects-report/brief.md`            |
+| Bridge manifest       | `<run-dir>/re/render-defects-report/manifest.json`       |
+| Summary               | `<run-dir>/re/render-defects-report/summary.md`          |
+| Defects report        | `<run-dir>/re/render-defects-report/defects-report.md`   |
 
 Manifest follows inline Wave A contract.
 

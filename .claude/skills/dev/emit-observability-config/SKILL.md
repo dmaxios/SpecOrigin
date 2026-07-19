@@ -1,13 +1,17 @@
 ---
-name: dev/emit-observability-config
+name: dev-emit-observability-config
 description: Emit OpenTelemetry SDK config + structured logger config + dashboard-as-code from dev/observability-design. Inline (templated transformation; no subagent).
 metadata:
+  canonical_name: dev/emit-observability-config
   layer: bridge
   consumes:
   - dev/observability-design/design.json
   - dev/observability-design/schema/
-  - arch/component-design/components.json
+  - arch/component-design/component-set.json
   - arch/fitness-spec/fitness-specs.json
+  produces:
+  - dev/emit-observability-config/brief.md
+  - dev/emit-observability-config/manifest.json
 ---
 # `dev/emit-observability-config`
 
@@ -19,13 +23,15 @@ Inline (no subagent) because observability-config emission is a deterministic tr
 
 Position: after `dev/scaffold-project` (target tree exists) and `dev/observability-design` (the design is authored). Often runs in parallel with `dev/emit-lint-config` and `dev/emit-dependency-config`.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
 1. **Source design** — `dev/observability-design/design.json` declares logging, metrics, tracing, dashboards/alerts seed
 2. **Source schemas** — `dev/observability-design/schema/` per-event JSON Schemas drive structured logger validation config
-3. **Source components** — `arch/component-design/components.json` enumerates components; one logger / tracer / metric scope per component
+3. **Source components** — `arch/component-design/component-set.json` enumerates components; one logger / tracer / metric scope per component
 4. **Source fitness specs** — `arch/fitness-spec/fitness-specs.json` declares which fitness functions have `measurement_method: runtime-monitor`; these map directly to emitted metric definitions + alert rules
 5. **Tech-stack context** — per-language OpenTelemetry SDK: `@opentelemetry/sdk-node` (Node), `opentelemetry-api` + `opentelemetry-sdk` (Python), `opentelemetry-otlp` (Rust), `io.opentelemetry:opentelemetry-sdk` (Java), `OpenTelemetry.SDK` (.NET); per-language structured logger: `pino` (Node), `structlog` (Python), `tracing` (Rust), `slf4j` + `logback` (Java), `Serilog` (.NET)
 6. **Dashboard / alert tooling** — Grafana JSON dashboard schema (default); Datadog monitors-as-code (when tech profile pins Datadog); CloudWatch (when AWS); Azure Monitor (when Azure); etc.
@@ -65,9 +71,9 @@ Position: after `dev/scaffold-project` (target tree exists) and `dev/observabili
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-observability-config/brief.md`                |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-observability-config/manifest.json`           |
-| Summary            | `spor/runs/<run-id>/dev/emit-observability-config/summary.md`              |
+| Canonical brief    | `<run-dir>/dev/emit-observability-config/brief.md`                |
+| Bridge manifest    | `<run-dir>/dev/emit-observability-config/manifest.json`           |
+| Summary            | `<run-dir>/dev/emit-observability-config/summary.md`              |
 | OTel SDK config    | `<scaffold-project>/.../telemetry.<ext>` (per language)                    |
 | Logger config      | `<scaffold-project>/.../logger.<ext>` (per language)                       |
 | Log-event schemas  | `<scaffold-project>/observability/log-events/*.schema.json`                |

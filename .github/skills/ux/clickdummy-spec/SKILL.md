@@ -1,6 +1,11 @@
 ---
-name: ux/clickdummy-spec
+name: ux-clickdummy-spec
 description: Specify clickable prototype scenarios (click paths, transitions, state changes) per journey for usability testing.
+metadata:
+  canonical_name: ux/clickdummy-spec
+  produces:
+  - ux/clickdummy-spec/clickdummies.json
+  - ux/clickdummy-spec/coverage.json
 ---
 # `ux/clickdummy-spec`
 
@@ -23,7 +28,9 @@ Do **not** use this skill to:
 - `parameters.journey_maps_path` — `JourneyMaps`.
 - `parameters.scope_journeys[]` (optional) — journey ids to clickdummy. Default: critical-path journeys (those with `must`-priority linked acceptance criteria).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -55,9 +62,9 @@ Procedure:
 
 | Output                  | Path                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
-| Clickdummy specs        | `spor/runs/<run-id>/ux/clickdummy-spec/clickdummies.json`         |
-| Coverage map (J → CD)   | `spor/runs/<run-id>/ux/clickdummy-spec/coverage.json`             |
-| Summary                 | `spor/runs/<run-id>/ux/clickdummy-spec/summary.md`                |
+| Clickdummy specs        | `<run-dir>/ux/clickdummy-spec/clickdummies.json`         |
+| Coverage map (J → CD)   | `<run-dir>/ux/clickdummy-spec/coverage.json`             |
+| Summary                 | `<run-dir>/ux/clickdummy-spec/summary.md`                |
 
 `clickdummies.json` shape: `{ run_id, generated_at, clickdummies: [ClickdummySpec...] }`.
 

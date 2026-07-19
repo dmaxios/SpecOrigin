@@ -1,6 +1,11 @@
 ---
-name: qa/test-data-strategy
+name: qa-test-data-strategy
 description: Define test-data approach (fixtures, generation, masking, lifecycle) consistent with privacy and security policies.
+metadata:
+  canonical_name: qa/test-data-strategy
+  produces:
+  - qa/test-data-strategy/per-entity.json
+  - qa/test-data-strategy/strategy.json
 ---
 # `qa/test-data-strategy`
 
@@ -18,7 +23,9 @@ Do **not** use this skill to author actual fixture data — that's downstream to
 - `parameters.compliance_path` (optional) — `sec/compliance.json`. GDPR / HIPAA controls influence masking strictness.
 - `parameters.languages[]` — primary language(s); influences fixture format choices.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -53,9 +60,9 @@ Procedure:
 
 | Output                    | Path                                                              |
 | ------------------------- | ----------------------------------------------------------------- |
-| Test-data strategy        | `spor/runs/<run-id>/qa/test-data-strategy/strategy.json`          |
-| Per-entity sourcing rules | `spor/runs/<run-id>/qa/test-data-strategy/per-entity.json`        |
-| Summary                   | `spor/runs/<run-id>/qa/test-data-strategy/summary.md`             |
+| Test-data strategy        | `<run-dir>/qa/test-data-strategy/strategy.json`          |
+| Per-entity sourcing rules | `<run-dir>/qa/test-data-strategy/per-entity.json`        |
+| Summary                   | `<run-dir>/qa/test-data-strategy/summary.md`             |
 
 `strategy.json` shape: `{ run_id, generated_at, sourcing_rules, masking_rules, fixture_formats, lifecycle, environments }`.
 `per-entity.json` shape: `{ entity_id: { sourcing, masking, fixture_format, lifecycle_strategy } }`.

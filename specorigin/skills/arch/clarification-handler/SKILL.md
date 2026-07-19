@@ -1,6 +1,8 @@
 ---
 name: arch/clarification-handler
 description: Resolve outstanding architecture clarifications; update affected artifacts (component set, contracts, data model, fitness specs).
+produces:
+  - arch/clarification-handler/changelog.json
 ---
 
 # `arch/clarification-handler`
@@ -55,9 +57,9 @@ Procedure:
 
 | Output             | Path                                                                  |
 | ------------------ | --------------------------------------------------------------------- |
-| Updated artifacts  | `spor/runs/<run-id>/arch/clarification-handler/<artifact-name>.json` (one per affected artifact) |
-| Changelog          | `spor/runs/<run-id>/arch/clarification-handler/changelog.json`        |
-| Summary            | `spor/runs/<run-id>/arch/clarification-handler/summary.md`            |
+| Updated artifacts  | `<run-dir>/arch/clarification-handler/<artifact-name>.json` (one per affected artifact) |
+| Changelog          | `<run-dir>/arch/clarification-handler/changelog.json`        |
+| Summary            | `<run-dir>/arch/clarification-handler/summary.md`            |
 
 `changelog.json` shape:
 

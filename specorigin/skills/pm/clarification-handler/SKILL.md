@@ -1,6 +1,8 @@
 ---
 name: pm/clarification-handler
 description: Resolve outstanding PM-scope clarifications; update affected pm/ artifacts with traceability.
+produces:
+  - pm/clarification-handler/changelog.json
 ---
 
 # `pm/clarification-handler`
@@ -52,9 +54,9 @@ Procedure:
 
 | Output             | Path                                                                  |
 | ------------------ | --------------------------------------------------------------------- |
-| Updated artifacts  | `spor/runs/<run-id>/pm/clarification-handler/<artifact>.json` (one per affected) |
-| Changelog          | `spor/runs/<run-id>/pm/clarification-handler/changelog.json`          |
-| Summary            | `spor/runs/<run-id>/pm/clarification-handler/summary.md`              |
+| Updated artifacts  | `<run-dir>/pm/clarification-handler/<artifact>.json` (one per affected) |
+| Changelog          | `<run-dir>/pm/clarification-handler/changelog.json`          |
+| Summary            | `<run-dir>/pm/clarification-handler/summary.md`              |
 
 ## Error Handling
 

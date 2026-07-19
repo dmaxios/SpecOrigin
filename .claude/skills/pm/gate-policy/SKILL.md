@@ -1,7 +1,8 @@
 ---
-name: pm/gate-policy
+name: pm-gate-policy
 description: Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the orchestrator enforces.
 metadata:
+  canonical_name: pm/gate-policy
   produces:
   - pm/gate-policy/governance-envelope.json
   consumes:
@@ -30,7 +31,9 @@ Do **not** use this skill to *enforce* gates — enforcement is the meta's job (
 - `parameters.stakeholder_map_path` (optional) — `pm/stakeholder-map/stakeholder-map.json`. Source of approver roles.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Shapes default pause cadence (see Delivery-style sensitivity).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -62,8 +65,8 @@ When `delivery_style` conflicts with a requested cadence, surface the conflict i
 
 | Output | Path |
 | ------ | ---- |
-| Governance envelope | `spor/runs/<run-id>/pm/gate-policy/governance-envelope.json` |
-| Summary | `spor/runs/<run-id>/pm/gate-policy/summary.md` |
+| Governance envelope | `<run-dir>/pm/gate-policy/governance-envelope.json` |
+| Summary | `<run-dir>/pm/gate-policy/summary.md` |
 
 `governance-envelope.json` validates against [`GovernanceEnvelope.schema.yaml`](../../../schemas/GovernanceEnvelope.schema.yaml). The JSON is canonical and is consumed by the orchestrator as a policy overlay over its default inline gates (default-floor + overlay model, ADR-008 §Decision). There is no bridge/render form — this artifact is policy for the runtime, not a human deliverable, though `summary.md` narrates it for review.
 

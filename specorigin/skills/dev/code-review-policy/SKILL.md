@@ -1,6 +1,8 @@
 ---
 name: dev/code-review-policy
 description: Establish review standards (mandatory checks, reviewer requirements, change-size policy) consistent with project quality attributes.
+produces:
+  - dev/code-review-policy/policy.json
 ---
 
 # `dev/code-review-policy`
@@ -57,8 +59,8 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Code-review policy    | `spor/runs/<run-id>/dev/code-review-policy/policy.json`           |
-| Summary               | `spor/runs/<run-id>/dev/code-review-policy/summary.md`            |
+| Code-review policy    | `<run-dir>/dev/code-review-policy/policy.json`           |
+| Summary               | `<run-dir>/dev/code-review-policy/summary.md`            |
 
 `policy.json` shape: `{ run_id, generated_at, team_size, reviewer_requirements_by_change_class, per_component_owners, change_size_caps, mandatory_checks, security_sensitive_paths, merge_readiness_criteria }`.
 

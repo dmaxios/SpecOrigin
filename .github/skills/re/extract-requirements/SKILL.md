@@ -1,6 +1,11 @@
 ---
-name: re/extract-requirements
+name: re-extract-requirements
 description: Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).
+metadata:
+  canonical_name: re/extract-requirements
+  produces:
+  - re/extract-requirements/provenance.json
+  - re/extract-requirements/requirements.json
 ---
 # `re/extract-requirements`
 
@@ -8,21 +13,23 @@ description: Extract structured requirements from source documents (PDFs, transc
 
 Use this skill when the user provides one or more source documents and the goal is to produce a structured `RequirementsSet` artifact. Source forms supported in v1:
 
-- Plain-text or Markdown source documents under `spor/sources/re/`.
-- Excerpted transcripts (e.g. interview notes) under `spor/sources/re/transcripts/`.
+- Plain-text or Markdown source documents under `<sources-dir>/re/`.
+- Excerpted transcripts (e.g. interview notes) under `<sources-dir>/re/transcripts/`.
 - Existing requirements artifacts from a brownfield baseline (the skill normalizes them into the SpecOrigin shape).
 
 Do **not** use this skill to refine an already-extracted set — that is `re/clarification-handler` plus `re/validate-requirements`.
 
 ## Prerequisites
 
-- `parameters.sources[]` — list of source paths under `spor/sources/re/`. At least one required.
+- `parameters.sources[]` — list of source paths under `<sources-dir>/re/`. At least one required.
 - `parameters.run_id` — the active run id (provided by the orchestrator at dispatch time).
 - The source paths exist and are readable. The skill fails fast if any path is missing.
 
 This skill does **not** depend on any prior `re/*` artifact. It is the typical first action in a greenfield `re/` plan.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -56,7 +63,7 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
 
    **Default to bundling.** Over-splitting fragments traceability, inflates the set without adding information, and skews MoSCoW distribution. When in doubt, keep clauses together with multiple facets in `notes`. A reader who needs to know about a facet can find it; a fragmented requirement set is harder to repair.
 5. **Cross-reference detection** — when a requirement references another by id or by paraphrase, populate `related_ids[]` (best-effort; surface uncertainty in `notes`).
-6. **Emit** the `RequirementsSet` to `spor/runs/<run-id>/re/extract-requirements/requirements.json`. The shape is defined in `schemas/re/RequirementsSet.schema.yaml` (Phase 1+ deliverable; until then, the shape is the attribute set above wrapped in `{ run_id, generated_at, requirements: [] }`).
+6. **Emit** the `RequirementsSet` to `<run-dir>/re/extract-requirements/requirements.json`. The shape is defined in `schemas/re/RequirementsSet.schema.yaml` (Phase 1+ deliverable; until then, the shape is the attribute set above wrapped in `{ run_id, generated_at, requirements: [] }`).
 
 **Dispatch mode hint:** *heavy*. The orchestrator should run this as a single-shot subagent, or as N parallel replicas when `sources[]` has N independent units.
 
@@ -64,9 +71,9 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
 
 | Output                                | Path                                                                |
 | ------------------------------------- | ------------------------------------------------------------------- |
-| `RequirementsSet`                     | `spor/runs/<run-id>/re/extract-requirements/requirements.json`     |
-| Extraction summary (one-paragraph)    | `spor/runs/<run-id>/re/extract-requirements/summary.md`            |
-| Per-source provenance map              | `spor/runs/<run-id>/re/extract-requirements/provenance.json`       |
+| `RequirementsSet`                     | `<run-dir>/re/extract-requirements/requirements.json`     |
+| Extraction summary (one-paragraph)    | `<run-dir>/re/extract-requirements/summary.md`            |
+| Per-source provenance map              | `<run-dir>/re/extract-requirements/provenance.json`       |
 
 The summary is what the orchestrator surfaces back into its working context (artifact path + summary, not the body). The full set is read by downstream `re/*` skills directly.
 

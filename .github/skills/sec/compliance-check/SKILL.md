@@ -1,6 +1,11 @@
 ---
-name: sec/compliance-check
+name: sec-compliance-check
 description: Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO27001) are addressed by the upstream artifacts; emit gap report.
+metadata:
+  canonical_name: sec/compliance-check
+  produces:
+  - sec/compliance-check/compliance.json
+  - sec/compliance-check/gaps.json
 ---
 # `sec/compliance-check`
 
@@ -19,7 +24,9 @@ This skill checks **regulatory** compliance (externally mandated). Internal/orga
 - `parameters.frameworks[]` — list of framework identifiers from a closed enum: `gdpr | hipaa | pci-dss | soc2 | iso27001`. At least one. Adding a framework requires extending the skill's framework registry under `configs/sec/compliance/<framework>.yaml` (Phase 2+; defaults bundled below).
 - `parameters.target_artifact_paths[]` — paths to artifacts to check (typically: requirements, components, contracts, data model).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -59,9 +66,9 @@ The defaults are intentionally **partial** — they cover the controls most comm
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Compliance report  | `spor/runs/<run-id>/sec/compliance-check/compliance.json`         |
-| Gap list           | `spor/runs/<run-id>/sec/compliance-check/gaps.json`               |
-| Summary            | `spor/runs/<run-id>/sec/compliance-check/summary.md`              |
+| Compliance report  | `<run-dir>/sec/compliance-check/compliance.json`         |
+| Gap list           | `<run-dir>/sec/compliance-check/gaps.json`               |
+| Summary            | `<run-dir>/sec/compliance-check/summary.md`              |
 
 `compliance.json` shape:
 

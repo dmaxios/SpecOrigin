@@ -1,6 +1,10 @@
 ---
-name: pm/decision-log
+name: pm-decision-log
 description: Record project-management decisions (process changes, scope adjustments, vendor selections, escalation outcomes) with rationale and outcome traceability.
+metadata:
+  canonical_name: pm/decision-log
+  produces:
+  - pm/decision-log/decisions-delta.json
 ---
 # `pm/decision-log`
 
@@ -24,7 +28,9 @@ Do **not** use this skill for architectural decisions (those are `arch/decision-
   - `rationale` — paragraph.
 - `parameters.scope` — `bootstrap | append | review`. `bootstrap` initializes from charter foundational decisions; `append` adds new entries; `review` audits existing log for stale / unfollowed-up decisions.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -58,7 +64,7 @@ For the new decision in `decision_input`:
    - `follow_ups[]` — actions that need to happen as a result; each has owner + due-date placeholder.
    - `related_decisions[]` — other PMD entries this depends on or supersedes.
    - `status` — `active | superseded | reverted`.
-4. Append to the project-level log file (`spor/artifacts/pm/decision-log.json`); the per-run output is the new entry plus a delta of any superseded entries.
+4. Append to the project-level log file (`<artifacts-dir>/pm/decision-log.json`); the per-run output is the new entry plus a delta of any superseded entries.
 
 ### Review mode
 
@@ -74,9 +80,9 @@ Audit the existing log:
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Decision delta    | `spor/runs/<run-id>/pm/decision-log/decisions-delta.json`         |
-| Updated registry  | `spor/artifacts/pm/decision-log.json` (project-level; appended)   |
-| Summary           | `spor/runs/<run-id>/pm/decision-log/summary.md`                   |
+| Decision delta    | `<run-dir>/pm/decision-log/decisions-delta.json`         |
+| Updated registry  | `<artifacts-dir>/pm/decision-log.json` (project-level; appended)   |
+| Summary           | `<run-dir>/pm/decision-log/summary.md`                   |
 
 `decisions-delta.json` shape: `{ run_id, generated_at, scope, new_entries: [...], superseded_entries: [...], review_findings?: [...] }`.
 

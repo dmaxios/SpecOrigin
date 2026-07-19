@@ -1,11 +1,16 @@
 ---
-name: re/render-buc-catalog
+name: re-render-buc-catalog
 description: Render Cockburn-style Business Use Case narrative catalog (markdown) from re/business-use-cases/buc-set.json. Inline. Companion to re/render-use-case-diagrams (diagrams) — this skill emits the prose narrative form.
 metadata:
+  canonical_name: re/render-buc-catalog
   layer: bridge
   consumes:
   - re/business-use-cases/buc-set.json
   - re/extract-requirements/requirements.json
+  produces:
+  - re/render-buc-catalog/brief.md
+  - re/render-buc-catalog/buc-catalog.md
+  - re/render-buc-catalog/manifest.json
 ---
 # `re/render-buc-catalog`
 
@@ -17,7 +22,9 @@ This is the **complement** to [`re/render-use-case-diagrams`](../render-use-case
 
 Position: after `re/business-use-cases`. Optionally after `re/extract-requirements` for inline requirement-id back-references.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -54,11 +61,11 @@ Same content as the catalog's per-BUC section, in standalone files. Header inclu
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/re/render-buc-catalog/brief.md`               |
-| Bridge manifest       | `spor/runs/<run-id>/re/render-buc-catalog/manifest.json`          |
-| Summary               | `spor/runs/<run-id>/re/render-buc-catalog/summary.md`             |
-| Consolidated catalog  | `spor/runs/<run-id>/re/render-buc-catalog/buc-catalog.md`         |
-| Per-BUC pages         | `spor/runs/<run-id>/re/render-buc-catalog/buc-<id>-<slug>.md`     |
+| Canonical brief       | `<run-dir>/re/render-buc-catalog/brief.md`               |
+| Bridge manifest       | `<run-dir>/re/render-buc-catalog/manifest.json`          |
+| Summary               | `<run-dir>/re/render-buc-catalog/summary.md`             |
+| Consolidated catalog  | `<run-dir>/re/render-buc-catalog/buc-catalog.md`         |
+| Per-BUC pages         | `<run-dir>/re/render-buc-catalog/buc-<id>-<slug>.md`     |
 
 Manifest follows inline Wave A contract.
 

@@ -8,6 +8,9 @@ consumes:
   - arch/error-catalog/error-catalog.json
   - sec/access-control-model/access-control.json
   - arch/component-design/component-set.json
+produces:
+  - arch/emit-api-specs/index.md
+  - arch/emit-api-specs/manifest.json
 ---
 
 # `arch/emit-api-specs`
@@ -88,12 +91,12 @@ Procedure:
 
 | Output                     | Path                                                                       |
 | -------------------------- | -------------------------------------------------------------------------- |
-| OpenAPI documents          | `spor/runs/<run-id>/arch/emit-api-specs/openapi/<component>.openapi.yaml`   |
-| AsyncAPI documents         | `spor/runs/<run-id>/arch/emit-api-specs/asyncapi/<component>.asyncapi.yaml` |
-| Protobuf files             | `spor/runs/<run-id>/arch/emit-api-specs/protobuf/<component>.proto`         |
-| Cross-protocol index       | `spor/runs/<run-id>/arch/emit-api-specs/index.md`                          |
-| Bridge manifest            | `spor/runs/<run-id>/arch/emit-api-specs/manifest.json`                     |
-| Summary                    | `spor/runs/<run-id>/arch/emit-api-specs/summary.md`                        |
+| OpenAPI documents          | `<run-dir>/arch/emit-api-specs/openapi/<component>.openapi.yaml`   |
+| AsyncAPI documents         | `<run-dir>/arch/emit-api-specs/asyncapi/<component>.asyncapi.yaml` |
+| Protobuf files             | `<run-dir>/arch/emit-api-specs/protobuf/<component>.proto`         |
+| Cross-protocol index       | `<run-dir>/arch/emit-api-specs/index.md`                          |
+| Bridge manifest            | `<run-dir>/arch/emit-api-specs/manifest.json`                     |
+| Summary                    | `<run-dir>/arch/emit-api-specs/summary.md`                        |
 
 `manifest.json` shape (establishes the Wave B contract):
 
@@ -107,11 +110,11 @@ Procedure:
   "delegation": "inline",
   "brief_canonical": false,
   "inputs": {
-    "interfaces": "spor/runs/.../interfaces.json",
-    "system_use_cases": "spor/runs/.../system-use-cases.json",
-    "error_catalog": "spor/runs/.../error-catalog.json",
-    "access_control": "spor/runs/.../access-control.json",
-    "component_set": "spor/runs/.../component-set.json"
+    "interfaces": "<run-dir>/.../interfaces.json",
+    "system_use_cases": "<run-dir>/.../system-use-cases.json",
+    "error_catalog": "<run-dir>/.../error-catalog.json",
+    "access_control": "<run-dir>/.../access-control.json",
+    "component_set": "<run-dir>/.../component-set.json"
   },
   "outputs": [{
     "path": "openapi/order-service.openapi.yaml",

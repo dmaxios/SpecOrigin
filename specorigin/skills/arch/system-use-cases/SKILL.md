@@ -1,6 +1,9 @@
 ---
 name: arch/system-use-cases
 description: Derive OOSE-style System Use Cases (preconditions, primary flow, alternative + exception flows, postconditions) from BUCs + components + interfaces. The behavioral bridge between business intent (re/) and code generation (dev/).
+produces:
+  - arch/system-use-cases/coverage.json
+  - arch/system-use-cases/system-use-cases.json
 ---
 
 # `arch/system-use-cases`
@@ -79,9 +82,9 @@ Procedure:
 
 | Output                 | Path                                                                  |
 | ---------------------- | --------------------------------------------------------------------- |
-| System use case set    | `spor/runs/<run-id>/arch/system-use-cases/system-use-cases.json`      |
-| Coverage map (BUC→SUC) | `spor/runs/<run-id>/arch/system-use-cases/coverage.json`              |
-| Summary                | `spor/runs/<run-id>/arch/system-use-cases/summary.md`                 |
+| System use case set    | `<run-dir>/arch/system-use-cases/system-use-cases.json`      |
+| Coverage map (BUC→SUC) | `<run-dir>/arch/system-use-cases/coverage.json`              |
+| Summary                | `<run-dir>/arch/system-use-cases/summary.md`                 |
 
 `system-use-cases.json` shape:
 

@@ -1,6 +1,11 @@
 ---
-name: arch/fitness-spec
+name: arch-fitness-spec
 description: Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements.
+metadata:
+  canonical_name: arch/fitness-spec
+  produces:
+  - arch/fitness-spec/coverage.json
+  - arch/fitness-spec/fitness-specs.json
 ---
 # `arch/fitness-spec`
 
@@ -16,7 +21,9 @@ Do **not** use this skill to define functional requirements as fitness functions
 - `parameters.component_set_path` (optional) — `ComponentSet`. If provided, fitness functions are scoped to specific components where applicable.
 - `parameters.run_id` — active run id.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -47,9 +54,9 @@ Procedure:
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Fitness spec set  | `spor/runs/<run-id>/arch/fitness-spec/fitness-specs.json`           |
-| Coverage map      | `spor/runs/<run-id>/arch/fitness-spec/coverage.json`                |
-| Summary           | `spor/runs/<run-id>/arch/fitness-spec/summary.md`                   |
+| Fitness spec set  | `<run-dir>/arch/fitness-spec/fitness-specs.json`           |
+| Coverage map      | `<run-dir>/arch/fitness-spec/coverage.json`                |
+| Summary           | `<run-dir>/arch/fitness-spec/summary.md`                   |
 
 `fitness-specs.json` shape:
 

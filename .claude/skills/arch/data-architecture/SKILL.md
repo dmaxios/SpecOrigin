@@ -1,6 +1,11 @@
 ---
-name: arch/data-architecture
+name: arch-data-architecture
 description: Define the data model, ownership boundaries, persistence model, and consistency guarantees per component.
+metadata:
+  canonical_name: arch/data-architecture
+  produces:
+  - arch/data-architecture/data-flow.json
+  - arch/data-architecture/data-model.json
 ---
 # `arch/data-architecture`
 
@@ -17,7 +22,9 @@ Do **not** use this skill for entity-level field-list bikeshedding — derive th
 - `parameters.bucs_path` (optional) — `BUCSet`. BUC postconditions reveal data side effects.
 - `parameters.run_id` — active run id.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -49,9 +56,9 @@ Procedure:
 
 | Output           | Path                                                                 |
 | ---------------- | -------------------------------------------------------------------- |
-| Data model       | `spor/runs/<run-id>/arch/data-architecture/data-model.json`         |
-| Data flow map    | `spor/runs/<run-id>/arch/data-architecture/data-flow.json`          |
-| Summary          | `spor/runs/<run-id>/arch/data-architecture/summary.md`              |
+| Data model       | `<run-dir>/arch/data-architecture/data-model.json`         |
+| Data flow map    | `<run-dir>/arch/data-architecture/data-flow.json`          |
+| Summary          | `<run-dir>/arch/data-architecture/summary.md`              |
 
 `data-model.json` shape:
 

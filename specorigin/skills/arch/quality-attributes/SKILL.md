@@ -1,6 +1,8 @@
 ---
 name: arch/quality-attributes
 description: Score the proposed architecture against the SpecOrigin architecture quality rubric.
+produces:
+  - arch/quality-attributes/quality.json
 ---
 
 # `arch/quality-attributes`
@@ -51,8 +53,8 @@ Six of eight are structural (script-computable from inputs); two (modifiability,
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Quality report    | `spor/runs/<run-id>/arch/quality-attributes/quality.json`           |
-| Summary           | `spor/runs/<run-id>/arch/quality-attributes/summary.md`             |
+| Quality report    | `<run-dir>/arch/quality-attributes/quality.json`           |
+| Summary           | `<run-dir>/arch/quality-attributes/summary.md`             |
 
 `quality.json` shape mirrors `re/quality-scorer` output: `dimensions{}` with per-attribute `{score, weight, method, evidence}`, plus `overall_score` and `confidence`.
 

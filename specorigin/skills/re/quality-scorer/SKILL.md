@@ -1,6 +1,8 @@
 ---
 name: re/quality-scorer
 description: Score a RequirementsSet against the SpecOrigin RE quality rubric.
+produces:
+  - re/quality-scorer/quality.json
 ---
 
 # `re/quality-scorer`
@@ -11,7 +13,7 @@ Use this skill to compute an overall quality score and per-dimension breakdown f
 
 - After `re/validate-requirements` (using its defect counts as one input).
 - Standalone, when a user wants a snapshot of where a requirements set stands.
-- Before promotion to `spor/artifacts/re/`, as one of the inputs `re/governance-check` reads.
+- Before promotion to `<artifacts-dir>/re/`, as one of the inputs `re/governance-check` reads.
 
 Do **not** confuse this with validation. Validation is rule-based and produces defects; scoring is rubric-based and produces a number in [0, 1] plus a per-dimension breakdown.
 
@@ -70,8 +72,8 @@ v1.0.0 stays the **default** to keep existing measurement runs comparable. Pin v
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Quality report    | `spor/runs/<run-id>/re/quality-scorer/quality.json`                |
-| Summary           | `spor/runs/<run-id>/re/quality-scorer/summary.md`                  |
+| Quality report    | `<run-dir>/re/quality-scorer/quality.json`                |
+| Summary           | `<run-dir>/re/quality-scorer/summary.md`                  |
 
 `quality.json` shape:
 

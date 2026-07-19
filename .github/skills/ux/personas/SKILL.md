@@ -1,6 +1,11 @@
 ---
-name: ux/personas
+name: ux-personas
 description: Synthesize personas from research findings + requirements; ground each persona in evidence, not stereotypes.
+metadata:
+  canonical_name: ux/personas
+  produces:
+  - ux/personas/evidence-map.json
+  - ux/personas/persona-set.json
 ---
 # `ux/personas`
 
@@ -17,7 +22,9 @@ Do **not** use this skill to invent demographic profiles ("Sarah, age 34, mother
 - `parameters.bucs_path` — `BUCSet`. BUC primary actors are the persona scaffolding.
 - `parameters.requirements_path` (optional) — `RequirementsSet`. Cross-referenced for actor-specific constraints.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -45,9 +52,9 @@ Procedure:
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Persona set      | `spor/runs/<run-id>/ux/personas/persona-set.json`                 |
-| Evidence map     | `spor/runs/<run-id>/ux/personas/evidence-map.json`                |
-| Summary          | `spor/runs/<run-id>/ux/personas/summary.md`                       |
+| Persona set      | `<run-dir>/ux/personas/persona-set.json`                 |
+| Evidence map     | `<run-dir>/ux/personas/evidence-map.json`                |
+| Summary          | `<run-dir>/ux/personas/summary.md`                       |
 
 `persona-set.json` shape: `{ run_id, generated_at, personas: [Persona...] }`.
 `evidence-map.json` shape: `{ persona_id: [research_finding_refs...] }`.

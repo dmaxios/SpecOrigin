@@ -1,6 +1,9 @@
 ---
 name: sec/sca-wrapper
 description: Run software composition analysis (SCA) over a project's dependency manifests; normalize CVE findings to the SpecOrigin shape.
+produces:
+  - sec/sca-wrapper/findings.json
+  - sec/sca-wrapper/raw-output.json
 ---
 
 # `sec/sca-wrapper`
@@ -60,9 +63,9 @@ Procedure:
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Findings          | `spor/runs/<run-id>/sec/sca-wrapper/findings.json`                |
-| Tool raw output   | `spor/runs/<run-id>/sec/sca-wrapper/raw-output.json`              |
-| Summary           | `spor/runs/<run-id>/sec/sca-wrapper/summary.md`                   |
+| Findings          | `<run-dir>/sec/sca-wrapper/findings.json`                |
+| Tool raw output   | `<run-dir>/sec/sca-wrapper/raw-output.json`              |
+| Summary           | `<run-dir>/sec/sca-wrapper/summary.md`                   |
 
 ## Error Handling
 

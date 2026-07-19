@@ -1,6 +1,8 @@
 ---
 name: dev/decompose-tasks
 description: Decompose work units from the PRP into implementable tasks (≤ 1-day granularity).
+produces:
+  - dev/decompose-tasks/tasks.json
 ---
 
 # `dev/decompose-tasks`
@@ -63,8 +65,8 @@ The methodology body underwriting this skill is **the dev/ aggregate (INVEST + s
 
 | Output         | Path                                                          |
 | -------------- | ------------------------------------------------------------- |
-| Task list      | `spor/runs/<run-id>/dev/decompose-tasks/tasks.json`           |
-| Summary        | `spor/runs/<run-id>/dev/decompose-tasks/summary.md`           |
+| Task list      | `<run-dir>/dev/decompose-tasks/tasks.json`           |
+| Summary        | `<run-dir>/dev/decompose-tasks/summary.md`           |
 
 `tasks.json` shape: `{ run_id, generated_at, delivery_style, tasks: [Task...], unbalanced_work_units: [WU-ids that exceeded fine-granularity threshold] }`. Agile-style outputs add `story_point_scale: [...]` (e.g. modified Fibonacci: 1, 2, 3, 5, 8, 13) when story-point estimation is used.
 

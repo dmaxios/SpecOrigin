@@ -1,6 +1,8 @@
 ---
 name: pm/charter
 description: Author the project charter (purpose, scope, stakeholders, communication plan, high-level objectives).
+produces:
+  - pm/charter/charter.json
 ---
 
 # `pm/charter`
@@ -67,8 +69,8 @@ When `delivery_style` is unset (legacy or pre-config runs), default to `hybrid` 
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Project charter  | `spor/runs/<run-id>/pm/charter/charter.json`                      |
-| Summary          | `spor/runs/<run-id>/pm/charter/summary.md`                        |
+| Project charter  | `<run-dir>/pm/charter/charter.json`                      |
+| Summary          | `<run-dir>/pm/charter/summary.md`                        |
 
 `charter.json` shape: `{ run_id, generated_at, delivery_style, purpose, scope: {in, out, future}, objectives, stakeholders_initial, deliverables, success_criteria, constraints, assumptions, communication_plan, decision_authority }`.
 

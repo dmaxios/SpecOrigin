@@ -1,12 +1,16 @@
 ---
-name: qa/emit-bdd-features
+name: qa-emit-bdd-features
 description: Emit Gherkin .feature files from qa/acceptance-criteria Given-When-Then patterns. Inline (templated transformation).
 metadata:
+  canonical_name: qa/emit-bdd-features
   layer: bridge
   consumes:
   - qa/acceptance-criteria/criteria.json
   - arch/system-use-cases/system-use-cases.json
   - re/business-use-cases/buc-set.json
+  produces:
+  - qa/emit-bdd-features/brief.md
+  - qa/emit-bdd-features/manifest.json
 ---
 # `qa/emit-bdd-features`
 
@@ -16,7 +20,9 @@ Use this skill to emit **Gherkin `.feature` files** — BDD-style behavior speci
 
 Position: after `qa/acceptance-criteria` has produced `criteria.json`. Often the first qa/ bridge skill to run; its output feeds `qa/emit-tests` (which emits step-definition implementations).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -56,9 +62,9 @@ Even though inline, manifest records the brief assembly:
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/qa/emit-bdd-features/brief.md`                         |
-| Bridge manifest    | `spor/runs/<run-id>/qa/emit-bdd-features/manifest.json`                    |
-| Summary            | `spor/runs/<run-id>/qa/emit-bdd-features/summary.md`                       |
+| Canonical brief    | `<run-dir>/qa/emit-bdd-features/brief.md`                         |
+| Bridge manifest    | `<run-dir>/qa/emit-bdd-features/manifest.json`                    |
+| Summary            | `<run-dir>/qa/emit-bdd-features/summary.md`                       |
 | Feature files      | `<scaffold-project>/<features-dir>/*.feature` (canonical, framework-emitted) |
 
 Manifest follows the inline Wave B contract (`delegation: "inline"`, `brief_canonical: false`).

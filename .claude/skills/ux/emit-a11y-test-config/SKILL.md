@@ -1,12 +1,16 @@
 ---
-name: ux/emit-a11y-test-config
+name: ux-emit-a11y-test-config
 description: Emit accessibility-test config (axe-core / pa11y / lighthouse-a11y / Playwright-a11y) per WCAG level from ux/accessibility-spec. Inline.
 metadata:
+  canonical_name: ux/emit-a11y-test-config
   layer: bridge
   consumes:
   - ux/accessibility-spec/spec.json
   - ux/wireframe-spec/wireframes.json
   - dev/test-strategy/strategy.json
+  produces:
+  - ux/emit-a11y-test-config/brief.md
+  - ux/emit-a11y-test-config/manifest.json
 ---
 # `ux/emit-a11y-test-config`
 
@@ -18,7 +22,9 @@ Inline (no subagent) because a11y test config is a templated transformation from
 
 Position: after `ux/accessibility-spec` + `dev/scaffold-project` (target dir exists). Often runs alongside other Wave D config emitters.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -50,9 +56,9 @@ Position: after `ux/accessibility-spec` + `dev/scaffold-project` (target dir exi
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/ux/emit-a11y-test-config/brief.md`            |
-| Bridge manifest       | `spor/runs/<run-id>/ux/emit-a11y-test-config/manifest.json`       |
-| Summary               | `spor/runs/<run-id>/ux/emit-a11y-test-config/summary.md`          |
+| Canonical brief       | `<run-dir>/ux/emit-a11y-test-config/brief.md`            |
+| Bridge manifest       | `<run-dir>/ux/emit-a11y-test-config/manifest.json`       |
+| Summary               | `<run-dir>/ux/emit-a11y-test-config/summary.md`          |
 | A11y test files       | `<scaffold-project>/...` (per testing tool)                       |
 | Pa11y / Lighthouse config | `<scaffold-project>/.pa11yci.json` / `lighthouserc.json` (when applicable) |
 | CI workflow snippet   | `<scaffold-project>/.github/workflows/a11y.yml`                   |

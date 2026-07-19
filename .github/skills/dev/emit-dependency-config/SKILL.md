@@ -1,12 +1,16 @@
 ---
-name: dev/emit-dependency-config
+name: dev-emit-dependency-config
 description: Emit framework-specific dependency manifests + lockfile policy + auto-update config from dev/dependency-policy. Inline (templated transformation; no subagent).
 metadata:
+  canonical_name: dev/emit-dependency-config
   layer: bridge
   consumes:
   - dev/dependency-policy/policy.json
   - dev/dependency-policy/allowlist.json
   - arch/integration-design/integrations.json
+  produces:
+  - dev/emit-dependency-config/brief.md
+  - dev/emit-dependency-config/manifest.json
 ---
 # `dev/emit-dependency-config`
 
@@ -18,7 +22,9 @@ Inline (no subagent) because dependency-config emission is a deterministic trans
 
 Position: after `dev/scaffold-project` (the manifest files exist as skeletons) and `dev/dependency-policy` (the policy is authored). Often runs before `dev/emit-lib` and the rest of Wave B emit-* so that the scaffold's manifest pulls the right deps when downstream subagents install.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -59,9 +65,9 @@ Position: after `dev/scaffold-project` (the manifest files exist as skeletons) a
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-dependency-config/brief.md`                   |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-dependency-config/manifest.json`              |
-| Summary            | `spor/runs/<run-id>/dev/emit-dependency-config/summary.md`                 |
+| Canonical brief    | `<run-dir>/dev/emit-dependency-config/brief.md`                   |
+| Bridge manifest    | `<run-dir>/dev/emit-dependency-config/manifest.json`              |
+| Summary            | `<run-dir>/dev/emit-dependency-config/summary.md`                 |
 | Manifest files     | `<scaffold-project>/package.json`, `pyproject.toml`, `Cargo.toml`, etc.   |
 | Auto-update config | `<scaffold-project>/.github/dependabot.yml` or `renovate.json`             |
 | License-check config | `<scaffold-project>/...` (per ecosystem)                                 |

@@ -1,6 +1,10 @@
 ---
-name: dev/error-handling-policy
+name: dev-error-handling-policy
 description: Codify structured error patterns aligned to interface contracts and observability design.
+metadata:
+  canonical_name: dev/error-handling-policy
+  produces:
+  - dev/error-handling-policy/policy.json
 ---
 # `dev/error-handling-policy`
 
@@ -17,7 +21,9 @@ Do **not** use this skill to author actual error-handling code or middleware —
 - `parameters.interfaces_path` — `InterfaceContracts`. Contract `errors[]` arrays anchor the user-visible error surface.
 - `parameters.integrations_path` (optional) — `IntegrationDesigns` for retry/circuit-breaker context.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -56,9 +62,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Error-handling policy | `spor/runs/<run-id>/dev/error-handling-policy/policy.json`        |
-| Code-shape examples   | `spor/runs/<run-id>/dev/error-handling-policy/examples/`          |
-| Summary               | `spor/runs/<run-id>/dev/error-handling-policy/summary.md`         |
+| Error-handling policy | `<run-dir>/dev/error-handling-policy/policy.json`        |
+| Code-shape examples   | `<run-dir>/dev/error-handling-policy/examples/`          |
+| Summary               | `<run-dir>/dev/error-handling-policy/summary.md`         |
 
 `policy.json` shape: `{ run_id, generated_at, structured_error_shape, throw_vs_return, retry_placement, error_to_log_mapping, user_visible_semantics, cross_cutting }`.
 

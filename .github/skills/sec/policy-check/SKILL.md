@@ -1,6 +1,10 @@
 ---
-name: sec/policy-check
+name: sec-policy-check
 description: Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations.
+metadata:
+  canonical_name: sec/policy-check
+  produces:
+  - sec/policy-check/violations.json
 ---
 # `sec/policy-check`
 
@@ -19,7 +23,9 @@ The check is **policy compliance**, not regulatory compliance — that's `sec/co
 - `parameters.target_artifact_paths[]` — paths to artifacts to check. At least one required.
 - `parameters.policy_path` (optional) — `configs/sec/policies.yaml` (when authored). Phase 2 default policies (below) used otherwise.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -55,8 +61,8 @@ For each violation found:
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Policy violations  | `spor/runs/<run-id>/sec/policy-check/violations.json`             |
-| Summary            | `spor/runs/<run-id>/sec/policy-check/summary.md`                  |
+| Policy violations  | `<run-dir>/sec/policy-check/violations.json`             |
+| Summary            | `<run-dir>/sec/policy-check/summary.md`                  |
 
 `violations.json` shape:
 

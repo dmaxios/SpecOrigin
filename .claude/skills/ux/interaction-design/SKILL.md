@@ -1,6 +1,11 @@
 ---
-name: ux/interaction-design
+name: ux-interaction-design
 description: Specify interaction patterns and component states for user-facing components.
+metadata:
+  canonical_name: ux/interaction-design
+  produces:
+  - ux/interaction-design/interactions.json
+  - ux/interaction-design/state-coverage.json
 ---
 # `ux/interaction-design`
 
@@ -19,7 +24,9 @@ Do **not** use this skill to author visual designs (colors, typography, exact sp
 - `parameters.interfaces_path` (optional) — `InterfaceContracts`. Each user-facing interface has at least one interaction.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs` related to performance / response-time anchor interaction-design feedback timings.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -52,9 +59,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Interaction designs   | `spor/runs/<run-id>/ux/interaction-design/interactions.json`      |
-| State coverage map    | `spor/runs/<run-id>/ux/interaction-design/state-coverage.json`    |
-| Summary               | `spor/runs/<run-id>/ux/interaction-design/summary.md`             |
+| Interaction designs   | `<run-dir>/ux/interaction-design/interactions.json`      |
+| State coverage map    | `<run-dir>/ux/interaction-design/state-coverage.json`    |
+| Summary               | `<run-dir>/ux/interaction-design/summary.md`             |
 
 `interactions.json` shape: `{ run_id, generated_at, interactions: [Interaction...] }`.
 

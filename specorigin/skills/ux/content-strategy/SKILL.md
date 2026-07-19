@@ -1,6 +1,10 @@
 ---
 name: ux/content-strategy
 description: Specify the project's content strategy — voice, tone, terminology, microcopy patterns, error-message style, empty-state language — derived from personas + IA + accessibility constraints.
+produces:
+  - ux/content-strategy/content-strategy.json
+  - ux/content-strategy/microcopy.json
+  - ux/content-strategy/terminology.json
 ---
 
 # `ux/content-strategy`
@@ -67,10 +71,10 @@ Procedure:
 
 | Output            | Path                                                                |
 | ----------------- | ------------------------------------------------------------------- |
-| Content strategy  | `spor/runs/<run-id>/ux/content-strategy/content-strategy.json`     |
-| Microcopy library | `spor/runs/<run-id>/ux/content-strategy/microcopy.json`            |
-| Terminology       | `spor/runs/<run-id>/ux/content-strategy/terminology.json`          |
-| Summary           | `spor/runs/<run-id>/ux/content-strategy/summary.md`                |
+| Content strategy  | `<run-dir>/ux/content-strategy/content-strategy.json`     |
+| Microcopy library | `<run-dir>/ux/content-strategy/microcopy.json`            |
+| Terminology       | `<run-dir>/ux/content-strategy/terminology.json`          |
+| Summary           | `<run-dir>/ux/content-strategy/summary.md`                |
 
 `content-strategy.json` shape:
 

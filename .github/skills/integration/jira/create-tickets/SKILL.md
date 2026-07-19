@@ -1,7 +1,8 @@
 ---
-name: integration/jira/create-tickets
+name: integration-jira-create-tickets
 description: Create Jira epics (from pm/charter sections) + stories (from dev/decompose-tasks), with epic→story linkage. Phase A keystone.
 metadata:
+  canonical_name: integration/jira/create-tickets
   layer: integration
   target_system: jira
   consumes:
@@ -31,7 +32,9 @@ Position: after `pm/charter` + `dev/decompose-tasks` (mandatory) and optionally 
 - `parameters.project_key` (optional; defaults to `integrations.jira.project_key` from `specorigin/configs/project.yaml`) — target Jira project.
 - Config: `integrations.jira.{base_url, project_key, source_id_field}` in `specorigin/configs/project.yaml`. Auth handled by the Atlassian Remote MCP Server (one-time OAuth; see `../client/README.md`).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Operations
 
@@ -95,8 +98,8 @@ Per the integration contract. The two-pass design means a Pass-1 failure (epic c
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Audit manifest     | `spor/runs/<run-id>/integration/jira/create-tickets/manifest.json`         |
-| Human summary      | `spor/runs/<run-id>/integration/jira/create-tickets/summary.md`            |
+| Audit manifest     | `<run-dir>/integration/jira/create-tickets/manifest.json`         |
+| Human summary      | `<run-dir>/integration/jira/create-tickets/summary.md`            |
 
 **Manifest shape**: per-operation `result.status` values: `created` | `exists` | `updated` | `created_partial` (story without parent) | `failed` | `skipped`.
 

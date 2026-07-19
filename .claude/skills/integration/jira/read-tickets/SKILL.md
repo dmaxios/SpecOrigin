@@ -1,7 +1,8 @@
 ---
-name: integration/jira/read-tickets
+name: integration-jira-read-tickets
 description: Pull Jira tickets matching a JQL query into the run dir. Read-only. Returns full ticket bodies (description converted from ADF to markdown) + status + labels + custom fields + linked-issue refs. Counterpart to integration/jira/create-tickets.
 metadata:
+  canonical_name: integration/jira/read-tickets
   layer: integration
   target_system: jira
   consumes: []
@@ -32,7 +33,9 @@ Position: anytime; no upstream artifact dependency. Typically a first-pass read 
 - `parameters.include_attachments_index` (optional; default `false`) — when `true`, include each ticket's attachment metadata (filename, size, mediaType, url) but NOT the attachment bodies. Use `confluence/read-attachments` analog (TBD) or direct download for bodies.
 - Config: `integrations.jira.{base_url, project_key, source_id_field?}` in `specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Operations
 
@@ -47,9 +50,9 @@ Position: anytime; no upstream artifact dependency. Typically a first-pass read 
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/jira/read-tickets/manifest.json`          |
-| Human summary       | `spor/runs/<run-id>/integration/jira/read-tickets/summary.md`             |
-| Pulled data         | `spor/runs/<run-id>/integration/jira/read-tickets/data/tickets.json`      |
+| Provenance manifest | `<run-dir>/integration/jira/read-tickets/manifest.json`          |
+| Human summary       | `<run-dir>/integration/jira/read-tickets/summary.md`             |
+| Pulled data         | `<run-dir>/integration/jira/read-tickets/data/tickets.json`      |
 
 Manifest records `query.jql`, `result.total`, `result.pages_fetched`, `result.truncated_at_max_results`, `result.adf_conversion_warnings` (count of tickets whose description had advanced ADF nodes downgraded).
 

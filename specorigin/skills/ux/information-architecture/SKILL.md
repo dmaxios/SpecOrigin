@@ -1,6 +1,9 @@
 ---
 name: ux/information-architecture
 description: Define the information architecture (taxonomy, navigation, content model) anchored on BUCs and personas.
+produces:
+  - ux/information-architecture/content-model.json
+  - ux/information-architecture/ia.json
 ---
 
 # `ux/information-architecture`
@@ -53,9 +56,9 @@ Procedure:
 
 | Output                  | Path                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
-| Information architecture | `spor/runs/<run-id>/ux/information-architecture/ia.json`         |
-| Content model           | `spor/runs/<run-id>/ux/information-architecture/content-model.json` |
-| Summary + sitemap       | `spor/runs/<run-id>/ux/information-architecture/summary.md`       |
+| Information architecture | `<run-dir>/ux/information-architecture/ia.json`         |
+| Content model           | `<run-dir>/ux/information-architecture/content-model.json` |
+| Summary + sitemap       | `<run-dir>/ux/information-architecture/summary.md`       |
 
 `ia.json` shape: `{ run_id, generated_at, organization_scheme, primary_nav, secondary_nav, utility_nav, breadcrumbs, labeling_system }`.
 `content-model.json` shape: `{ content_types: [...], relationships: [...] }`.

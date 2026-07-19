@@ -1,6 +1,11 @@
 ---
-name: qa/acceptance-criteria
+name: qa-acceptance-criteria
 description: Derive testable acceptance criteria for each BUC using Given-When-Then or rule-table patterns.
+metadata:
+  canonical_name: qa/acceptance-criteria
+  produces:
+  - qa/acceptance-criteria/coverage.json
+  - qa/acceptance-criteria/criteria.json
 ---
 # `qa/acceptance-criteria`
 
@@ -17,7 +22,9 @@ Do **not** use this skill on requirements that lack BUCs — the BUC's primary +
 - `parameters.requirements_path` — `RequirementsSet`. Used to cross-reference acceptance criteria back to underlying requirements.
 - `parameters.fitness_specs_path` (optional) — non-functional acceptance is anchored on fitness functions.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -51,9 +58,9 @@ Procedure:
 
 | Output                  | Path                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
-| Acceptance criteria     | `spor/runs/<run-id>/qa/acceptance-criteria/criteria.json`         |
-| Coverage map (BUC → AC) | `spor/runs/<run-id>/qa/acceptance-criteria/coverage.json`         |
-| Summary                 | `spor/runs/<run-id>/qa/acceptance-criteria/summary.md`            |
+| Acceptance criteria     | `<run-dir>/qa/acceptance-criteria/criteria.json`         |
+| Coverage map (BUC → AC) | `<run-dir>/qa/acceptance-criteria/coverage.json`         |
+| Summary                 | `<run-dir>/qa/acceptance-criteria/summary.md`            |
 
 `criteria.json` shape: `{ run_id, generated_at, criteria: [AcceptanceCriterion...] }`.
 `coverage.json` shape: `{ buc_id: [criterion_ids], orphan_buc_flows: [...], orphan_error_cases: [...] }`.

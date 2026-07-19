@@ -1,11 +1,15 @@
 ---
-name: ux/render-state-diagrams
+name: ux-render-state-diagrams
 description: Render Mermaid stateDiagram from ux/interaction-design (UI states + transitions + guards). Inline.
 metadata:
+  canonical_name: ux/render-state-diagrams
   layer: bridge
   consumes:
   - ux/interaction-design/interactions.json
   - ux/wireframe-spec/wireframes.json
+  produces:
+  - ux/render-state-diagrams/brief.md
+  - ux/render-state-diagrams/manifest.json
 ---
 # `ux/render-state-diagrams`
 
@@ -17,7 +21,9 @@ Distinct from `arch/render-state-diagrams` (when authored — entity lifecycle s
 
 Position: after `ux/interaction-design`. Companion to `ux/render-wireframes` (the wireframes show snapshots; this skill shows the transitions between them).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -39,11 +45,11 @@ Position: after `ux/interaction-design`. Companion to `ux/render-wireframes` (th
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/ux/render-state-diagrams/brief.md`            |
-| Bridge manifest    | `spor/runs/<run-id>/ux/render-state-diagrams/manifest.json`       |
-| Summary            | `spor/runs/<run-id>/ux/render-state-diagrams/summary.md`          |
-| Mermaid diagrams   | `spor/runs/<run-id>/ux/render-state-diagrams/*.mmd`               |
-| Markdown narratives | `spor/runs/<run-id>/ux/render-state-diagrams/*.md`               |
+| Canonical brief    | `<run-dir>/ux/render-state-diagrams/brief.md`            |
+| Bridge manifest    | `<run-dir>/ux/render-state-diagrams/manifest.json`       |
+| Summary            | `<run-dir>/ux/render-state-diagrams/summary.md`          |
+| Mermaid diagrams   | `<run-dir>/ux/render-state-diagrams/*.mmd`               |
+| Markdown narratives | `<run-dir>/ux/render-state-diagrams/*.md`               |
 
 Manifest follows inline Wave A contract.
 

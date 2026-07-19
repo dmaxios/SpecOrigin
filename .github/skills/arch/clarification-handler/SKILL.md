@@ -1,6 +1,10 @@
 ---
-name: arch/clarification-handler
+name: arch-clarification-handler
 description: Resolve outstanding architecture clarifications; update affected artifacts (component set, contracts, data model, fitness specs).
+metadata:
+  canonical_name: arch/clarification-handler
+  produces:
+  - arch/clarification-handler/changelog.json
 ---
 # `arch/clarification-handler`
 
@@ -24,7 +28,9 @@ This skill applies the user's answers; it does **not** rerun structural skills (
 - `parameters.run_id` — active run id.
 - `parameters.affected_artifacts` — paths to artifacts that will be updated. The skill refuses to operate on artifacts outside this list.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -54,9 +60,9 @@ Procedure:
 
 | Output             | Path                                                                  |
 | ------------------ | --------------------------------------------------------------------- |
-| Updated artifacts  | `spor/runs/<run-id>/arch/clarification-handler/<artifact-name>.json` (one per affected artifact) |
-| Changelog          | `spor/runs/<run-id>/arch/clarification-handler/changelog.json`        |
-| Summary            | `spor/runs/<run-id>/arch/clarification-handler/summary.md`            |
+| Updated artifacts  | `<run-dir>/arch/clarification-handler/<artifact-name>.json` (one per affected artifact) |
+| Changelog          | `<run-dir>/arch/clarification-handler/changelog.json`        |
+| Summary            | `<run-dir>/arch/clarification-handler/summary.md`            |
 
 `changelog.json` shape:
 

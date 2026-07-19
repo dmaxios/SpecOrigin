@@ -1,6 +1,10 @@
 ---
-name: pm/charter
+name: pm-charter
 description: Author the project charter (purpose, scope, stakeholders, communication plan, high-level objectives).
+metadata:
+  canonical_name: pm/charter
+  produces:
+  - pm/charter/charter.json
 ---
 # `pm/charter`
 
@@ -19,7 +23,9 @@ Do **not** use this skill mid-project for routine status updates — that's `pm/
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; can be overridden per-run. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 - `parameters.target_release_date` (optional) — informs schedule narrative.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -66,8 +72,8 @@ When `delivery_style` is unset (legacy or pre-config runs), default to `hybrid` 
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Project charter  | `spor/runs/<run-id>/pm/charter/charter.json`                      |
-| Summary          | `spor/runs/<run-id>/pm/charter/summary.md`                        |
+| Project charter  | `<run-dir>/pm/charter/charter.json`                      |
+| Summary          | `<run-dir>/pm/charter/summary.md`                        |
 
 `charter.json` shape: `{ run_id, generated_at, delivery_style, purpose, scope: {in, out, future}, objectives, stakeholders_initial, deliverables, success_criteria, constraints, assumptions, communication_plan, decision_authority }`.
 

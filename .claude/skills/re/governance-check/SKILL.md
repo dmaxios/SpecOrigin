@@ -1,7 +1,8 @@
 ---
-name: re/governance-check
+name: re-governance-check
 description: Final gate for the re/ scope. Completeness, traceability, and policy gates from configs/re/.
 metadata:
+  canonical_name: re/governance-check
   produces:
   - re/governance-check/governance-report.json
 ---
@@ -9,7 +10,7 @@ metadata:
 
 ## When to Use
 
-Use this skill as the **final action** of an `re/` plan, before the requirements set is promoted from `spor/runs/<run-id>/re/` to `spor/artifacts/re/`. The check produces a pass/fail verdict and a human-readable governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
+Use this skill as the **final action** of an `re/` plan, before the requirements set is promoted from `<run-dir>/re/` to `<artifacts-dir>/re/`. The check produces a pass/fail verdict and a human-readable governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier skills (`re/clarification-handler`, `re/validate-requirements`) or surfaces a clarification — `re/governance-check` itself does not mutate the requirements set.
 
@@ -22,7 +23,9 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.bucs_path` (optional) — `buc-set.json` if BUCs are in scope.
 - `parameters.policy_path` (optional) — path to `configs/re/governance.yaml`. If absent, the skill uses Phase 1 default policies (below).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -56,8 +59,8 @@ The verdict is not a single boolean; the report enumerates every policy with `pa
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/re/governance-check/governance-report.json`  |
-| Summary            | `spor/runs/<run-id>/re/governance-check/summary.md`              |
+| Governance report  | `<run-dir>/re/governance-check/governance-report.json`  |
+| Summary            | `<run-dir>/re/governance-check/summary.md`              |
 
 `governance-report.json` shape:
 

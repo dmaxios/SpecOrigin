@@ -1,12 +1,18 @@
 ---
-name: sec/render-threat-diagrams
+name: sec-render-threat-diagrams
 description: Render data-flow-diagrams (STRIDE-style) and attack trees (Mermaid) from sec/threat-model. Inline.
 metadata:
+  canonical_name: sec/render-threat-diagrams
   layer: bridge
   consumes:
   - sec/threat-model/threat-model.json
-  - arch/component-design/components.json
+  - arch/component-design/component-set.json
   - arch/integration-design/integrations.json
+  produces:
+  - sec/render-threat-diagrams/brief.md
+  - sec/render-threat-diagrams/dfd.mmd
+  - sec/render-threat-diagrams/manifest.json
+  - sec/render-threat-diagrams/threats.md
 ---
 # `sec/render-threat-diagrams`
 
@@ -16,7 +22,9 @@ Use this skill to render **threat-model visualizations** — Data-Flow Diagrams 
 
 Position: after `sec/threat-model` produces `threat-model.json`. Runs alongside `arch/render-*` for visual coverage.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -43,13 +51,13 @@ Position: after `sec/threat-model` produces `threat-model.json`. Runs alongside 
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/sec/render-threat-diagrams/brief.md`          |
-| Bridge manifest    | `spor/runs/<run-id>/sec/render-threat-diagrams/manifest.json`     |
-| Summary            | `spor/runs/<run-id>/sec/render-threat-diagrams/summary.md`        |
-| System DFD         | `spor/runs/<run-id>/sec/render-threat-diagrams/dfd.mmd`           |
-| Per-component DFDs | `spor/runs/<run-id>/sec/render-threat-diagrams/dfd-*.mmd`         |
-| Attack trees       | `spor/runs/<run-id>/sec/render-threat-diagrams/attack-tree-*.mmd` |
-| Threat narrative   | `spor/runs/<run-id>/sec/render-threat-diagrams/threats.md`        |
+| Canonical brief    | `<run-dir>/sec/render-threat-diagrams/brief.md`          |
+| Bridge manifest    | `<run-dir>/sec/render-threat-diagrams/manifest.json`     |
+| Summary            | `<run-dir>/sec/render-threat-diagrams/summary.md`        |
+| System DFD         | `<run-dir>/sec/render-threat-diagrams/dfd.mmd`           |
+| Per-component DFDs | `<run-dir>/sec/render-threat-diagrams/dfd-*.mmd`         |
+| Attack trees       | `<run-dir>/sec/render-threat-diagrams/attack-tree-*.mmd` |
+| Threat narrative   | `<run-dir>/sec/render-threat-diagrams/threats.md`        |
 
 Manifest follows inline Wave A contract.
 

@@ -123,6 +123,12 @@ async function collectEntries(): Promise<BootstrapEntry[]> {
     const abs = join(scriptsRoot, rel);
     entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "script" });
   }
+  // Integration client helpers are framework scripts too (they perform the
+  // external writes) — same tamper-target class as build.ts.
+  for (const rel of (await glob("skills/integration/*/client/*.ts", { cwd: SPECORIGIN_ROOT })).sort()) {
+    const abs = join(SPECORIGIN_ROOT, rel);
+    entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "script" });
+  }
 
   return entries;
 }
