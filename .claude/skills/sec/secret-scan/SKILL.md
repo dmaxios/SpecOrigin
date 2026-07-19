@@ -1,7 +1,8 @@
 ---
-name: sec/secret-scan
+name: sec-secret-scan
 description: Scan source trees for hardcoded credentials, tokens, and other secrets via wrapped tooling.
 metadata:
+  canonical_name: sec/secret-scan
   kind: capability
   exec: deterministic
   standalone: true

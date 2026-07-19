@@ -1,6 +1,8 @@
 ---
-name: ux/wireframe-spec
+name: ux-wireframe-spec
 description: Specify low-fidelity wireframes (page-level layout, content blocking, navigation placement) per IA entry point and interaction.
+metadata:
+  canonical_name: ux/wireframe-spec
 ---
 # `ux/wireframe-spec`
 

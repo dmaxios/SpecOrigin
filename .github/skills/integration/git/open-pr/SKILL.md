@@ -1,7 +1,8 @@
 ---
-name: integration/git/open-pr
+name: integration-git-open-pr
 description: Open the pull request from the run's spor/ branch to the base branch via gh. The human merge decision stays in the target repo's review flow.
 metadata:
+  canonical_name: integration/git/open-pr
   layer: integration
   target_system: git
   consumes: []

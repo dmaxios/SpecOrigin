@@ -1,7 +1,8 @@
 ---
-name: integration/confluence/read-attachments
+name: integration-confluence-read-attachments
 description: Pull Confluence page attachments (PDFs, Word docs, images, etc.) into the run dir. Read-only. Source specs often live as attached files rather than rendered pages — this skill brings them into `<run-dir>/` where re/extract-requirements can consume them.
 metadata:
+  canonical_name: integration/confluence/read-attachments
   layer: integration
   target_system: confluence
   consumes: []

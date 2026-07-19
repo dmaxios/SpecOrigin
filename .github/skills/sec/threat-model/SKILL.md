@@ -1,6 +1,8 @@
 ---
-name: sec/threat-model
+name: sec-threat-model
 description: STRIDE-based threat model over the component graph and data flows.
+metadata:
+  canonical_name: sec/threat-model
 ---
 # `sec/threat-model`
 

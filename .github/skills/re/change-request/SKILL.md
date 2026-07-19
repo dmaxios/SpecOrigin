@@ -1,6 +1,8 @@
 ---
-name: re/change-request
+name: re-change-request
 description: Process a change request against an existing RequirementsSet; emit a proposed delta with traceability and a previewed post-CR set.
+metadata:
+  canonical_name: re/change-request
 ---
 # `re/change-request`
 

@@ -1,7 +1,8 @@
 ---
-name: qa/emit-fixtures
+name: qa-emit-fixtures
 description: Emit test fixtures / factories / seed data from qa/test-data-strategy + data-model + access-control roles. Inline (templated emission).
 metadata:
+  canonical_name: qa/emit-fixtures
   layer: bridge
   consumes:
   - qa/test-data-strategy/strategy.json

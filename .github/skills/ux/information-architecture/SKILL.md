@@ -1,6 +1,8 @@
 ---
-name: ux/information-architecture
+name: ux-information-architecture
 description: Define the information architecture (taxonomy, navigation, content model) anchored on BUCs and personas.
+metadata:
+  canonical_name: ux/information-architecture
 ---
 # `ux/information-architecture`
 

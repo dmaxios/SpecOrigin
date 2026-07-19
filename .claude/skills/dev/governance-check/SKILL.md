@@ -1,7 +1,8 @@
 ---
-name: dev/governance-check
+name: dev-governance-check
 description: Final gate for the dev/ scope. PRP coverage, task traceability, policy completeness, and configured policy gates from configs/dev/.
 metadata:
+  canonical_name: dev/governance-check
   produces:
   - dev/governance-check/governance-report.json
 ---

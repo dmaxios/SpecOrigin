@@ -1,6 +1,8 @@
 ---
-name: arch/clarification-handler
+name: arch-clarification-handler
 description: Resolve outstanding architecture clarifications; update affected artifacts (component set, contracts, data model, fitness specs).
+metadata:
+  canonical_name: arch/clarification-handler
 ---
 # `arch/clarification-handler`
 

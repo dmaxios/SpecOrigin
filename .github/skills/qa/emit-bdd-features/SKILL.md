@@ -1,7 +1,8 @@
 ---
-name: qa/emit-bdd-features
+name: qa-emit-bdd-features
 description: Emit Gherkin .feature files from qa/acceptance-criteria Given-When-Then patterns. Inline (templated transformation).
 metadata:
+  canonical_name: qa/emit-bdd-features
   layer: bridge
   consumes:
   - qa/acceptance-criteria/criteria.json

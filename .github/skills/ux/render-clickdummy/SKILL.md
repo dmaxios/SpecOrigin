@@ -1,7 +1,8 @@
 ---
-name: ux/render-clickdummy
+name: ux-render-clickdummy
 description: Render a clickable static-site clickdummy from clickdummy-spec scenarios, with hash-route navigation through the rendered wireframes.
 metadata:
+  canonical_name: ux/render-clickdummy
   layer: bridge
   consumes:
   - ux/clickdummy-spec/clickdummies.json

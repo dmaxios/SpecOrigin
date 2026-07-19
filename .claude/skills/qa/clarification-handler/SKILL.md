@@ -1,6 +1,8 @@
 ---
-name: qa/clarification-handler
+name: qa-clarification-handler
 description: Resolve outstanding QA-scope clarifications; update affected qa/ artifacts with traceability.
+metadata:
+  canonical_name: qa/clarification-handler
 ---
 # `qa/clarification-handler`
 

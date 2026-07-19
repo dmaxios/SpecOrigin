@@ -1,7 +1,8 @@
 ---
-name: dev/emit-lib
+name: dev-emit-lib
 description: Emit cross-side shared library code — types / DTOs / validation schemas / enums / shared utilities consumed by both FE and BE. Inline (templated emission; no subagent).
 metadata:
+  canonical_name: dev/emit-lib
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json

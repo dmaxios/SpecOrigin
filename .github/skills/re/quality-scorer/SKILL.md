@@ -1,6 +1,8 @@
 ---
-name: re/quality-scorer
+name: re-quality-scorer
 description: Score a RequirementsSet against the SpecOrigin RE quality rubric.
+metadata:
+  canonical_name: re/quality-scorer
 ---
 # `re/quality-scorer`
 

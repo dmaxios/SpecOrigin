@@ -1,7 +1,8 @@
 ---
-name: re/render-use-case-diagrams
+name: re-render-use-case-diagrams
 description: Render UML Business Use Case diagrams (Mermaid flowchart per actor) from re/business-use-cases. Inline.
 metadata:
+  canonical_name: re/render-use-case-diagrams
   layer: bridge
   consumes:
   - re/business-use-cases/buc-set.json

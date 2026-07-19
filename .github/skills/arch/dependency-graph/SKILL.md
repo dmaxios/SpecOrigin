@@ -1,6 +1,8 @@
 ---
-name: arch/dependency-graph
+name: arch-dependency-graph
 description: Assemble and validate the component dependency graph; detect cycles and orphan components.
+metadata:
+  canonical_name: arch/dependency-graph
 ---
 # `arch/dependency-graph`
 

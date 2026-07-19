@@ -1,6 +1,8 @@
 ---
-name: dev/code-review-policy
+name: dev-code-review-policy
 description: Establish review standards (mandatory checks, reviewer requirements, change-size policy) consistent with project quality attributes.
+metadata:
+  canonical_name: dev/code-review-policy
 ---
 # `dev/code-review-policy`
 

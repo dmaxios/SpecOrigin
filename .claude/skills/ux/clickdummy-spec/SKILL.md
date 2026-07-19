@@ -1,6 +1,8 @@
 ---
-name: ux/clickdummy-spec
+name: ux-clickdummy-spec
 description: Specify clickable prototype scenarios (click paths, transitions, state changes) per journey for usability testing.
+metadata:
+  canonical_name: ux/clickdummy-spec
 ---
 # `ux/clickdummy-spec`
 

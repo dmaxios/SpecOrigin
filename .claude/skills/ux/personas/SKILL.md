@@ -1,6 +1,8 @@
 ---
-name: ux/personas
+name: ux-personas
 description: Synthesize personas from research findings + requirements; ground each persona in evidence, not stereotypes.
+metadata:
+  canonical_name: ux/personas
 ---
 # `ux/personas`
 

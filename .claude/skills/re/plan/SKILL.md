@@ -1,5 +1,5 @@
 ---
-name: re/plan
+name: re-plan
 description: Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions.
 allowed-tools:
 - Read
@@ -7,6 +7,7 @@ allowed-tools:
 - Grep
 - Agent
 metadata:
+  canonical_name: re/plan
   kind: capability
   exec: llm
   user-invocable: false

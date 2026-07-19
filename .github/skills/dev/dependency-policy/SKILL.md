@@ -1,6 +1,8 @@
 ---
-name: dev/dependency-policy
+name: dev-dependency-policy
 description: Codify dependency management — allowlist, version pinning, update cadence, license guard.
+metadata:
+  canonical_name: dev/dependency-policy
 ---
 # `dev/dependency-policy`
 

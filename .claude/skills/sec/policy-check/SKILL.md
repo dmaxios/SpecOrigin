@@ -1,6 +1,8 @@
 ---
-name: sec/policy-check
+name: sec-policy-check
 description: Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations.
+metadata:
+  canonical_name: sec/policy-check
 ---
 # `sec/policy-check`
 

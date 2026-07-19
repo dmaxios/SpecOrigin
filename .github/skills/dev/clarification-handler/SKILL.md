@@ -1,6 +1,8 @@
 ---
-name: dev/clarification-handler
+name: dev-clarification-handler
 description: Resolve outstanding development-scope clarifications; update affected dev/ artifacts with traceability.
+metadata:
+  canonical_name: dev/clarification-handler
 ---
 # `dev/clarification-handler`
 

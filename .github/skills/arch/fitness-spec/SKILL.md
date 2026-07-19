@@ -1,6 +1,8 @@
 ---
-name: arch/fitness-spec
+name: arch-fitness-spec
 description: Define fitness functions — measurable thresholds for architecture characteristics — derived from non-functional requirements.
+metadata:
+  canonical_name: arch/fitness-spec
 ---
 # `arch/fitness-spec`
 

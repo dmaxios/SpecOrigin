@@ -1,7 +1,8 @@
 ---
-name: ux/render-wireframes
+name: ux-render-wireframes
 description: Render low-fidelity HTML+CSS wireframe pages from the wireframe specifications, one viewable page per wireframe spec, with responsive breakpoints honored.
 metadata:
+  canonical_name: ux/render-wireframes
   layer: bridge
   consumes:
   - ux/wireframe-spec/wireframes.json

@@ -1,6 +1,8 @@
 ---
-name: qa/coverage-analysis
+name: qa-coverage-analysis
 description: Analyze test-case coverage against requirements, BUCs, components, interfaces, fitness functions; surface gaps.
+metadata:
+  canonical_name: qa/coverage-analysis
 ---
 # `qa/coverage-analysis`
 

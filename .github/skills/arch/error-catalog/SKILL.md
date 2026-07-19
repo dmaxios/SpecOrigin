@@ -1,6 +1,8 @@
 ---
-name: arch/error-catalog
+name: arch-error-catalog
 description: Produce the project's system-wide error catalog — a unified taxonomy of error codes, semantic categories, HTTP status mappings, user messages, and recovery hints derived from interfaces + SUCs + threat-model.
+metadata:
+  canonical_name: arch/error-catalog
 ---
 # `arch/error-catalog`
 

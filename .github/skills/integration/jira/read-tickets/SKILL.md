@@ -1,7 +1,8 @@
 ---
-name: integration/jira/read-tickets
+name: integration-jira-read-tickets
 description: Pull Jira tickets matching a JQL query into the run dir. Read-only. Returns full ticket bodies (description converted from ADF to markdown) + status + labels + custom fields + linked-issue refs. Counterpart to integration/jira/create-tickets.
 metadata:
+  canonical_name: integration/jira/read-tickets
   layer: integration
   target_system: jira
   consumes: []

@@ -1,6 +1,8 @@
 ---
-name: ux/clarification-handler
+name: ux-clarification-handler
 description: Resolve outstanding UX-scope clarifications; update affected ux/ artifacts with traceability.
+metadata:
+  canonical_name: ux/clarification-handler
 ---
 # `ux/clarification-handler`
 

@@ -1,11 +1,12 @@
 ---
-name: sec/plan
+name: sec-plan
 description: Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions.
 allowed-tools:
 - Read
 - Glob
 - Grep
 metadata:
+  canonical_name: sec/plan
   kind: capability
   exec: llm
   user-invocable: false

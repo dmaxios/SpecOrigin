@@ -1,7 +1,8 @@
 ---
-name: pm/render-stakeholder-map
+name: pm-render-stakeholder-map
 description: Render power-interest grid + RACI matrix (markdown / Mermaid) from pm/stakeholder-map. Inline. Supersedes the power-interest.md previously emitted by pm/stakeholder-map.
 metadata:
+  canonical_name: pm/render-stakeholder-map
   layer: bridge
   consumes:
   - pm/stakeholder-map/stakeholder-map.json

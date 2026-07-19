@@ -1,7 +1,8 @@
 ---
-name: pm/render-charter
+name: pm-render-charter
 description: Render human-readable charter document (markdown) from pm/charter/charter.json. Inline (templated). Supersedes the markdown render previously emitted by pm/charter.
 metadata:
+  canonical_name: pm/render-charter
   layer: bridge
   consumes:
   - pm/charter/charter.json

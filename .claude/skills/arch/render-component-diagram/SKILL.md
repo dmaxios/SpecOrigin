@@ -1,7 +1,8 @@
 ---
-name: arch/render-component-diagram
+name: arch-render-component-diagram
 description: Render a component diagram (Mermaid flowchart, with optional C4 view) from the architecture component set + dependency graph + interface contracts.
 metadata:
+  canonical_name: arch/render-component-diagram
   layer: bridge
   consumes:
   - arch/component-design/component-set.json

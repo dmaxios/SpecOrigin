@@ -1,7 +1,8 @@
 ---
-name: dev/scaffold-project
+name: dev-scaffold-project
 description: Emit the project's skeleton — build config, source/test directory structure, lint + formatter + type-check config, package manifests — per the resolved tech profile + dev coding-standard + dependency-policy.
 metadata:
+  canonical_name: dev/scaffold-project
   layer: bridge
   consumes:
   - dev/refine-prp/prp.json

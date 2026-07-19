@@ -1,5 +1,5 @@
 ---
-name: dev/plan
+name: dev-plan
 description: Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers.
 allowed-tools:
 - read_file
@@ -7,6 +7,7 @@ allowed-tools:
 - grep_search
 - run_subagent
 metadata:
+  canonical_name: dev/plan
   kind: capability
   exec: llm
   user-invocable: false

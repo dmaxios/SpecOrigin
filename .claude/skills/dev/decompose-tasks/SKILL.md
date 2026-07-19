@@ -1,6 +1,8 @@
 ---
-name: dev/decompose-tasks
+name: dev-decompose-tasks
 description: Decompose work units from the PRP into implementable tasks (≤ 1-day granularity).
+metadata:
+  canonical_name: dev/decompose-tasks
 ---
 # `dev/decompose-tasks`
 

@@ -1,6 +1,8 @@
 ---
-name: re/clarification-handler
+name: re-clarification-handler
 description: Resolve outstanding ambiguities flagged by validation; update the RequirementsSet.
+metadata:
+  canonical_name: re/clarification-handler
 ---
 # `re/clarification-handler`
 

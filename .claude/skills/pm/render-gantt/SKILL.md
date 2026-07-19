@@ -1,7 +1,8 @@
 ---
-name: pm/render-gantt
+name: pm-render-gantt
 description: Render Mermaid gantt chart (with milestones + dependencies + critical path) from pm/schedule. Inline.
 metadata:
+  canonical_name: pm/render-gantt
   layer: bridge
   consumes:
   - pm/schedule/schedule.json

@@ -1,6 +1,8 @@
 ---
-name: re/extract-requirements
+name: re-extract-requirements
 description: Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).
+metadata:
+  canonical_name: re/extract-requirements
 ---
 # `re/extract-requirements`
 

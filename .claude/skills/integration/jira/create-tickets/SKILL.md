@@ -1,7 +1,8 @@
 ---
-name: integration/jira/create-tickets
+name: integration-jira-create-tickets
 description: Create Jira epics (from pm/charter sections) + stories (from dev/decompose-tasks), with epic→story linkage. Phase A keystone.
 metadata:
+  canonical_name: integration/jira/create-tickets
   layer: integration
   target_system: jira
   consumes:

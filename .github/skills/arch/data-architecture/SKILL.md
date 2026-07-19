@@ -1,6 +1,8 @@
 ---
-name: arch/data-architecture
+name: arch-data-architecture
 description: Define the data model, ownership boundaries, persistence model, and consistency guarantees per component.
+metadata:
+  canonical_name: arch/data-architecture
 ---
 # `arch/data-architecture`
 

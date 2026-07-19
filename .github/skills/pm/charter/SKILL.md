@@ -1,6 +1,8 @@
 ---
-name: pm/charter
+name: pm-charter
 description: Author the project charter (purpose, scope, stakeholders, communication plan, high-level objectives).
+metadata:
+  canonical_name: pm/charter
 ---
 # `pm/charter`
 
