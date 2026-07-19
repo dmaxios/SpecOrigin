@@ -11,6 +11,8 @@ metadata:
   produces:
   - qa/emit-bdd-features/brief.md
   - qa/emit-bdd-features/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `qa/emit-bdd-features`
 

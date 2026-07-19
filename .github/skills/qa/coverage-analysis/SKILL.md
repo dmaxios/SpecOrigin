@@ -6,6 +6,8 @@ metadata:
   produces:
   - qa/coverage-analysis/coverage.json
   - qa/coverage-analysis/gaps.md
+  kind: capability
+  exec: llm
 ---
 # `qa/coverage-analysis`
 

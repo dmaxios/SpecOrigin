@@ -17,6 +17,8 @@ delegation: subagent
 max_iterations: 5
 produces:
   - qa/emit-tests/<task-id>/brief.md
+kind: capability
+exec: llm
 ---
 
 # `qa/emit-tests`

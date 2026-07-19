@@ -11,6 +11,8 @@ metadata:
   produces:
   - arch/emit-fitness-tests/brief.md
   - arch/emit-fitness-tests/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `arch/emit-fitness-tests`
 

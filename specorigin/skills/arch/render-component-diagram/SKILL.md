@@ -9,6 +9,8 @@ consumes:
 produces:
   - arch/render-component-diagram/components.mmd
   - arch/render-component-diagram/manifest.json
+kind: capability
+exec: llm
 ---
 
 # `arch/render-component-diagram`

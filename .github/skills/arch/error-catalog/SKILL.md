@@ -6,6 +6,8 @@ metadata:
   produces:
   - arch/error-catalog/coverage.json
   - arch/error-catalog/error-catalog.json
+  kind: capability
+  exec: llm
 ---
 # `arch/error-catalog`
 

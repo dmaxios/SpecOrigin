@@ -13,6 +13,8 @@ metadata:
   - re/render-requirements-doc/brief.md
   - re/render-requirements-doc/manifest.json
   - re/render-requirements-doc/requirements.md
+  kind: capability
+  exec: llm
 ---
 # `re/render-requirements-doc`
 

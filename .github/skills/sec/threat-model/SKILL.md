@@ -5,6 +5,8 @@ metadata:
   canonical_name: sec/threat-model
   produces:
   - sec/threat-model/threat-model.json
+  kind: capability
+  exec: llm
 ---
 # `sec/threat-model`
 

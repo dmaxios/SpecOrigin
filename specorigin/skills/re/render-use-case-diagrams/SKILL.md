@@ -7,6 +7,8 @@ consumes:
 produces:
   - re/render-use-case-diagrams/brief.md
   - re/render-use-case-diagrams/manifest.json
+kind: capability
+exec: llm
 ---
 
 # `re/render-use-case-diagrams`

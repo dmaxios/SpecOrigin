@@ -15,6 +15,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/jira/create-tickets/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `integration/jira/create-tickets`
 

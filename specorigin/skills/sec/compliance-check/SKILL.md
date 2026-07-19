@@ -4,6 +4,8 @@ description: Verify named regulatory frameworks (GDPR, HIPAA, PCI-DSS, SOC2, ISO
 produces:
   - sec/compliance-check/compliance.json
   - sec/compliance-check/gaps.json
+kind: capability
+exec: llm
 ---
 
 # `sec/compliance-check`

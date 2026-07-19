@@ -5,6 +5,8 @@ metadata:
   canonical_name: arch/governance-check
   produces:
   - arch/governance-check/governance-report.json
+  kind: capability
+  exec: llm
 ---
 # `arch/governance-check`
 

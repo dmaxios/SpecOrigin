@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/confluence/read-pages/data/pages.json
+  kind: capability
+  exec: llm
 ---
 # `integration/confluence/read-pages`
 

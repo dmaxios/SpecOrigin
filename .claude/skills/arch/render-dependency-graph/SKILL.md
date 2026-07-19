@@ -10,6 +10,8 @@ metadata:
   produces:
   - arch/render-dependency-graph/dependencies.mmd
   - arch/render-dependency-graph/manifest.json
+  kind: capability
+  exec: deterministic
 ---
 # `arch/render-dependency-graph`
 

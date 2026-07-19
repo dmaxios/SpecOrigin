@@ -5,6 +5,8 @@ metadata:
   canonical_name: ux/clarification-handler
   produces:
   - ux/clarification-handler/changelog.json
+  kind: capability
+  exec: llm
 ---
 # `ux/clarification-handler`
 

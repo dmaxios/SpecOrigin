@@ -5,6 +5,8 @@ metadata:
   canonical_name: pm/governance-check
   produces:
   - pm/governance-check/governance-report.json
+  kind: capability
+  exec: llm
 ---
 # `pm/governance-check`
 

@@ -10,6 +10,8 @@ metadata:
   produces:
   - dev/emit-lint-config/brief.md
   - dev/emit-lint-config/manifest.json
+  kind: capability
+  exec: deterministic
 ---
 # `dev/emit-lint-config`
 

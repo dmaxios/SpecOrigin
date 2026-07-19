@@ -5,6 +5,8 @@ metadata:
   canonical_name: pm/risk-register
   produces:
   - pm/risk-register/register.json
+  kind: capability
+  exec: llm
 ---
 # `pm/risk-register`
 

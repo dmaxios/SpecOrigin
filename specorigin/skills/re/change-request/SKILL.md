@@ -5,6 +5,8 @@ produces:
   - re/change-request/post-cr-requirements.json
   - re/change-request/proposed-delta.json
   - re/change-request/traceability.json
+kind: capability
+exec: llm
 ---
 
 # `re/change-request`

@@ -4,6 +4,8 @@ description: Author concrete test cases against the test plan and acceptance cri
 produces:
   - qa/test-cases/coverage.json
   - qa/test-cases/test-cases.json
+kind: capability
+exec: llm
 ---
 
 # `qa/test-cases`

@@ -9,6 +9,8 @@ consumes:
 produces:
   - dev/emit-test-config/brief.md
   - dev/emit-test-config/manifest.json
+kind: capability
+exec: deterministic
 ---
 
 # `dev/emit-test-config`

@@ -6,6 +6,8 @@ metadata:
   produces:
   - qa/test-data-strategy/per-entity.json
   - qa/test-data-strategy/strategy.json
+  kind: capability
+  exec: llm
 ---
 # `qa/test-data-strategy`
 

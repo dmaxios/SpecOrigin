@@ -5,6 +5,8 @@ metadata:
   canonical_name: qa/test-plan
   produces:
   - qa/test-plan/test-plan.json
+  kind: capability
+  exec: llm
 ---
 # `qa/test-plan`
 

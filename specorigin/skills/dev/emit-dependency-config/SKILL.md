@@ -9,6 +9,8 @@ consumes:
 produces:
   - dev/emit-dependency-config/brief.md
   - dev/emit-dependency-config/manifest.json
+kind: capability
+exec: deterministic
 ---
 
 # `dev/emit-dependency-config`

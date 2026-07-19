@@ -10,6 +10,8 @@ consumes:
 produces:
   - dev/emit-observability-config/brief.md
   - dev/emit-observability-config/manifest.json
+kind: capability
+exec: deterministic
 ---
 
 # `dev/emit-observability-config`

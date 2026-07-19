@@ -13,6 +13,8 @@ metadata:
   - ux/render-persona-cards/index.html
   - ux/render-persona-cards/manifest.json
   - ux/render-persona-cards/styles.css
+  kind: capability
+  exec: llm
 ---
 # `ux/render-persona-cards`
 

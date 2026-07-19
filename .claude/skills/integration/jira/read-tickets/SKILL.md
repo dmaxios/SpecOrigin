@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/jira/read-tickets/data/tickets.json
+  kind: capability
+  exec: llm
 ---
 # `integration/jira/read-tickets`
 

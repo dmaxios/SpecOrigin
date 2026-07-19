@@ -4,6 +4,8 @@ description: Codify dependency management — allowlist, version pinning, update
 produces:
   - dev/dependency-policy/allowlist.json
   - dev/dependency-policy/policy.json
+kind: capability
+exec: llm
 ---
 
 # `dev/dependency-policy`

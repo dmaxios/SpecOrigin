@@ -5,6 +5,8 @@ metadata:
   canonical_name: dev/test-strategy
   produces:
   - dev/test-strategy/strategy.json
+  kind: capability
+  exec: llm
 ---
 # `dev/test-strategy`
 

@@ -7,6 +7,8 @@ metadata:
   - ux/content-strategy/content-strategy.json
   - ux/content-strategy/microcopy.json
   - ux/content-strategy/terminology.json
+  kind: capability
+  exec: llm
 ---
 # `ux/content-strategy`
 

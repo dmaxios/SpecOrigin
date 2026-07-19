@@ -6,6 +6,8 @@ metadata:
   produces:
   - arch/component-design/component-set.json
   - arch/component-design/coverage.json
+  kind: capability
+  exec: llm
 ---
 # `arch/component-design`
 

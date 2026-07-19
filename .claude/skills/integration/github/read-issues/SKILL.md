@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/github/read-issues/data/issues.json
+  kind: capability
+  exec: llm
 ---
 # `integration/github/read-issues`
 

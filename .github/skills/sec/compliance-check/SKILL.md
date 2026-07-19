@@ -6,6 +6,8 @@ metadata:
   produces:
   - sec/compliance-check/compliance.json
   - sec/compliance-check/gaps.json
+  kind: capability
+  exec: llm
 ---
 # `sec/compliance-check`
 

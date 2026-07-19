@@ -1,6 +1,6 @@
 # ADR-009: Skill taxonomy — two orthogonal axes (`kind` × `exec`)
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-06-25
 - **Deciders:** Project author
 - **Supersedes:** —

@@ -10,6 +10,8 @@ idempotency: keyed-by-content-hash
 audit_trail: required
 produces:
   - integration/confluence/publish/manifest.json
+kind: capability
+exec: llm
 ---
 
 # `integration/confluence/publish`

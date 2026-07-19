@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/github/read-prs/data/prs.json
+  kind: capability
+  exec: llm
 ---
 # `integration/github/read-prs`
 

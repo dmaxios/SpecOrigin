@@ -3,6 +3,8 @@ name: pm/decision-log
 description: Record project-management decisions (process changes, scope adjustments, vendor selections, escalation outcomes) with rationale and outcome traceability.
 produces:
   - pm/decision-log/decisions-delta.json
+kind: capability
+exec: llm
 ---
 
 # `pm/decision-log`

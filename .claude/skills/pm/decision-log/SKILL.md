@@ -5,6 +5,8 @@ metadata:
   canonical_name: pm/decision-log
   produces:
   - pm/decision-log/decisions-delta.json
+  kind: capability
+  exec: llm
 ---
 # `pm/decision-log`
 

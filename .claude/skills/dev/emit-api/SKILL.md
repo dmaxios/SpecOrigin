@@ -17,6 +17,8 @@ metadata:
   max_iterations: 5
   produces:
   - dev/emit-api/<task-id>/brief.md
+  kind: capability
+  exec: llm
 ---
 # `dev/emit-api`
 

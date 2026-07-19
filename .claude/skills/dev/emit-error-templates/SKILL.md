@@ -11,6 +11,8 @@ metadata:
   produces:
   - dev/emit-error-templates/brief.md
   - dev/emit-error-templates/manifest.json
+  kind: capability
+  exec: deterministic
 ---
 # `dev/emit-error-templates`
 

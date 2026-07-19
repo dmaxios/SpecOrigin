@@ -5,6 +5,8 @@ metadata:
   canonical_name: arch/integration-design
   produces:
   - arch/integration-design/integrations.json
+  kind: capability
+  exec: llm
 ---
 # `arch/integration-design`
 

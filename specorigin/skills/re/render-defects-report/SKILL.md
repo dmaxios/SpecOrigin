@@ -9,6 +9,8 @@ produces:
   - re/render-defects-report/brief.md
   - re/render-defects-report/defects-report.md
   - re/render-defects-report/manifest.json
+kind: capability
+exec: llm
 ---
 
 # `re/render-defects-report`

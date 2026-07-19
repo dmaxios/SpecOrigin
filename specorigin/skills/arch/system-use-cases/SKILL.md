@@ -4,6 +4,8 @@ description: Derive OOSE-style System Use Cases (preconditions, primary flow, al
 produces:
   - arch/system-use-cases/coverage.json
   - arch/system-use-cases/system-use-cases.json
+kind: capability
+exec: llm
 ---
 
 # `arch/system-use-cases`

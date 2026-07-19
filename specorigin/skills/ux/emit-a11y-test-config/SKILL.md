@@ -9,6 +9,8 @@ consumes:
 produces:
   - ux/emit-a11y-test-config/brief.md
   - ux/emit-a11y-test-config/manifest.json
+kind: capability
+exec: deterministic
 ---
 
 # `ux/emit-a11y-test-config`

@@ -4,6 +4,8 @@ description: Extract structured requirements from source documents (PDFs, transc
 produces:
   - re/extract-requirements/provenance.json
   - re/extract-requirements/requirements.json
+kind: capability
+exec: llm
 ---
 
 # `re/extract-requirements`

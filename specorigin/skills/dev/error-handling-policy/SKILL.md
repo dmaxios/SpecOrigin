@@ -3,6 +3,8 @@ name: dev/error-handling-policy
 description: Codify structured error patterns aligned to interface contracts and observability design.
 produces:
   - dev/error-handling-policy/policy.json
+kind: capability
+exec: llm
 ---
 
 # `dev/error-handling-policy`

@@ -10,6 +10,8 @@ idempotency: read-only
 audit_trail: required
 produces:
   - integration/jira/read-comments/data/comments-by-ticket.json
+kind: capability
+exec: llm
 ---
 
 # `integration/jira/read-comments`

@@ -4,6 +4,8 @@ description: Specify interaction patterns and component states for user-facing c
 produces:
   - ux/interaction-design/interactions.json
   - ux/interaction-design/state-coverage.json
+kind: capability
+exec: llm
 ---
 
 # `ux/interaction-design`

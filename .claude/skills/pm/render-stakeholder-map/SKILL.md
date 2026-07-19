@@ -12,6 +12,8 @@ metadata:
   - pm/render-stakeholder-map/manifest.json
   - pm/render-stakeholder-map/power-interest.md
   - pm/render-stakeholder-map/raci-matrix.md
+  kind: capability
+  exec: llm
 ---
 # `pm/render-stakeholder-map`
 

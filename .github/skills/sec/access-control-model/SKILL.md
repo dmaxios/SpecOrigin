@@ -6,6 +6,8 @@ metadata:
   produces:
   - sec/access-control-model/access-control.json
   - sec/access-control-model/coverage.json
+  kind: capability
+  exec: llm
 ---
 # `sec/access-control-model`
 

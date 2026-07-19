@@ -4,6 +4,8 @@ description: Derive Business Use Cases from a validated RequirementsSet.
 produces:
   - re/business-use-cases/buc-set.json
   - re/business-use-cases/coverage.json
+kind: capability
+exec: llm
 ---
 
 # `re/business-use-cases`

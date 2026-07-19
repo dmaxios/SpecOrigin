@@ -6,6 +6,8 @@ metadata:
   produces:
   - qa/regression-set/regression-set.json
   - qa/regression-set/selection.md
+  kind: capability
+  exec: llm
 ---
 # `qa/regression-set`
 

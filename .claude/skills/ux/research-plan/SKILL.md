@@ -5,6 +5,8 @@ metadata:
   canonical_name: ux/research-plan
   produces:
   - ux/research-plan/research-plan.json
+  kind: capability
+  exec: llm
 ---
 # `ux/research-plan`
 

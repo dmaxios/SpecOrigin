@@ -9,6 +9,8 @@ metadata:
   produces:
   - arch/render-er-diagram/entities.mmd
   - arch/render-er-diagram/manifest.json
+  kind: capability
+  exec: deterministic
 ---
 # `arch/render-er-diagram`
 

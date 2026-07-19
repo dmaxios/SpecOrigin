@@ -5,6 +5,8 @@ metadata:
   canonical_name: pm/clarification-handler
   produces:
   - pm/clarification-handler/changelog.json
+  kind: capability
+  exec: llm
 ---
 # `pm/clarification-handler`
 

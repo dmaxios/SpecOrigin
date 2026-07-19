@@ -4,6 +4,8 @@ description: Run software composition analysis (SCA) over a project's dependency
 produces:
   - sec/sca-wrapper/findings.json
   - sec/sca-wrapper/raw-output.json
+kind: capability
+exec: deterministic
 ---
 
 # `sec/sca-wrapper`

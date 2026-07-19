@@ -11,6 +11,8 @@ metadata:
   - arch/render-system-use-cases/index.html
   - arch/render-system-use-cases/manifest.json
   - arch/render-system-use-cases/suc.css
+  kind: capability
+  exec: llm
 ---
 # `arch/render-system-use-cases`
 

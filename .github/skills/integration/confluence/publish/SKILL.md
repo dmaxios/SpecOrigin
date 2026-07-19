@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/confluence/publish/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `integration/confluence/publish`
 

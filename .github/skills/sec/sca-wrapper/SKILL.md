@@ -6,6 +6,8 @@ metadata:
   produces:
   - sec/sca-wrapper/findings.json
   - sec/sca-wrapper/raw-output.json
+  kind: capability
+  exec: deterministic
 ---
 # `sec/sca-wrapper`
 

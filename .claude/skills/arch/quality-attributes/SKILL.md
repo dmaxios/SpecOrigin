@@ -5,6 +5,8 @@ metadata:
   canonical_name: arch/quality-attributes
   produces:
   - arch/quality-attributes/quality.json
+  kind: capability
+  exec: llm
 ---
 # `arch/quality-attributes`
 

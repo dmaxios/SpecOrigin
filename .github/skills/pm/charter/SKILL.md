@@ -5,6 +5,8 @@ metadata:
   canonical_name: pm/charter
   produces:
   - pm/charter/charter.json
+  kind: capability
+  exec: llm
 ---
 # `pm/charter`
 

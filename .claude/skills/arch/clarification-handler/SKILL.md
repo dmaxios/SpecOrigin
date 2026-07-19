@@ -5,6 +5,8 @@ metadata:
   canonical_name: arch/clarification-handler
   produces:
   - arch/clarification-handler/changelog.json
+  kind: capability
+  exec: llm
 ---
 # `arch/clarification-handler`
 

@@ -6,6 +6,8 @@ metadata:
   produces:
   - qa/acceptance-criteria/coverage.json
   - qa/acceptance-criteria/criteria.json
+  kind: capability
+  exec: llm
 ---
 # `qa/acceptance-criteria`
 

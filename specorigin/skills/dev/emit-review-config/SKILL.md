@@ -9,6 +9,8 @@ consumes:
 produces:
   - dev/emit-review-config/brief.md
   - dev/emit-review-config/manifest.json
+kind: capability
+exec: deterministic
 ---
 
 # `dev/emit-review-config`

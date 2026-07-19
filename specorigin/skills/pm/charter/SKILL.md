@@ -3,6 +3,8 @@ name: pm/charter
 description: Author the project charter (purpose, scope, stakeholders, communication plan, high-level objectives).
 produces:
   - pm/charter/charter.json
+kind: capability
+exec: llm
 ---
 
 # `pm/charter`

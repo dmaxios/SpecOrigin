@@ -15,6 +15,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/github/create-issues/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `integration/github/create-issues`
 

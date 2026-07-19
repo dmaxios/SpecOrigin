@@ -4,6 +4,8 @@ description: Triage incoming source documents — classify by type, complexity, 
 produces:
   - re/intake-triage/classifications.json
   - re/intake-triage/set-summary.json
+kind: capability
+exec: llm
 ---
 
 # `re/intake-triage`

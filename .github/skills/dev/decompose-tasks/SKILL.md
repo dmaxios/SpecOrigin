@@ -5,6 +5,8 @@ metadata:
   canonical_name: dev/decompose-tasks
   produces:
   - dev/decompose-tasks/tasks.json
+  kind: capability
+  exec: llm
 ---
 # `dev/decompose-tasks`
 

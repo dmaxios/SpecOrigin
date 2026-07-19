@@ -6,6 +6,8 @@ metadata:
   produces:
   - ux/clickdummy-spec/clickdummies.json
   - ux/clickdummy-spec/coverage.json
+  kind: capability
+  exec: llm
 ---
 # `ux/clickdummy-spec`
 
