@@ -45,9 +45,12 @@ Consequence of D1: the framework repo keeps no committed per-target state — ea
 
   | Class | Default location | Nature |
   | --- | --- | --- |
-  | declaration | `.specorigin/` — `project.yaml`, framework pin, `profiles/` overlays | committed |
-  | operational state | `.specorigin/runs/` (gitignored by default), `.specorigin/audit/` (committed WORM), `.specorigin/archive/` | machine-facing evidence |
+  | declaration | `.specorigin/` root — `project.yaml`, framework pin, `profiles/` overlays | committed, hand-edited |
+  | evidence | `.specorigin/audit/` — append-only WORM ledgers | committed, machine-appended; never wiped |
+  | working state | `.specorigin/state/` — `runs/` (gitignored), `archive/` | machine-managed; safe-to-wipe semantics |
   | human-facing artifacts | `docs/specorigin/` — promoted specs, rendered diagrams; `docs/specorigin/sources/` | the target's own documentation |
+
+  All variable content nests under one `state/` subdir so the anchor's root stays a one-glance surface (declaration + evidence only), cleanup is a single command, and the gitignore is one line. `audit/` deliberately sits **outside** `state/`: it is evidence, not state, and must never inherit safe-to-wipe semantics. Precedent for config + growing machine content in one anchor dir: `.git/`, DVC's `.dvc/` (committed `config` + gitignored `cache`).
 
   The split follows the ecosystem trend (`docs/<framework>/` as practiced by OpenSpec, Superpowers) for what it fits — promoted artifacts *are* the target's documentation — while keeping run state and ledgers out of the docs tree, which the peers can afford only because they carry no evidence machinery. A separated target's root gains exactly one hidden directory; everything visible lands inside `docs/`.
 - **Naming.** The dot-prefix is deliberate and consistent with the framework-repo rename, not a reversal of it: visible = the product (in the framework repo, `specorigin/` *is* the product), dotted = tool-facing metadata (in a target repo, SpecOrigin config is tooling). One brand, two anchors: `.specorigin/` (machine-facing) and `docs/specorigin/` (human-facing). `spor` remains the command namespace only.
@@ -149,4 +152,5 @@ Work-bound phases per [PROMOTION.md](PROMOTION.md); each independently shippable
 - **2026-07-17** — Initial draft.
 - **2026-07-17 (author review)** — M2 state placement inverted: data root lives **inside the target**, the framework repo holds zero project state and is read-only (multi-client confidentiality; evidence co-versioned with code; framework tag-pinnable). Registry replaced by target self-description; `target_ref` replaced by `framework_ref`; session-CWD guidance added.
 - **2026-07-17 (author review 2)** — D2 rebuilt around the **`.specorigin/` target anchor**: walk-up discovery, consent-gated bootstrap on absence, and a placement map splitting machine-facing state (`.specorigin/`) from human-facing artifacts (`docs/specorigin/`, following the `docs/<framework>/` ecosystem trend). Framework pin added to the anchor as the declaration-side counterpart of `framework_ref`.
+- **2026-07-19 (author review 4)** — D2 placement map refined: variable content nests under **`.specorigin/state/`** (`runs/`, `archive/`) so the anchor root holds only declaration + evidence; `audit/` stays outside `state/` (WORM evidence must not inherit wipe semantics). Addresses the config-vs-growing-content conflation concern; precedent `.git/` / `.dvc/`.
 - **2026-07-17 (author review 3)** — D7 added: **promotion mechanism** operating the placement map — one deterministic, scope-parameterized capability (`spor:promote` + `promote-artifacts.ts` + `promotes_to:` frontmatter), explicitly not a per-scope skill; zero content transformation to preserve the attestation chain. Added to Phase A.
