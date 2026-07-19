@@ -10,6 +10,17 @@ tools:
 
 Bootstrap SpecOrigin in the current repository.
 
+
+## Separated targets (workbench mode, ADR-010)
+
+When initializing a target that is NOT this framework repo, do not materialize the framework — create only the **target anchor**, and only with explicit user consent:
+
+```bash
+npx tsx specorigin/scripts/bootstrap-anchor.ts <target-dir> --yes
+```
+
+Creates `.specorigin/` (declaration + framework pin + `audit/` + `state/{runs,archive}/`) and `docs/specorigin/sources/`. Without `--yes` the script refuses and creates nothing — never bootstrap as a silent side effect of being pointed at a repo.
+
 ## Procedure
 
 1. Confirm the working directory is a git repository (or offer to `git init` if not).
