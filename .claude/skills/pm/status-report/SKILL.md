@@ -16,7 +16,7 @@ Do **not** use this skill for stand-alone executive summaries (those have differ
 - `parameters.scope` — `template | report`.
 - `parameters.charter_path` — `ProjectCharter`.
 - `parameters.stakeholder_map_path` — for audience targeting.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 For `scope: report`:
 - `parameters.schedule_path` — `pm/schedule.json` (milestones to report against).

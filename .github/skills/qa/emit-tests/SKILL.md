@@ -1,22 +1,23 @@
 ---
 name: qa/emit-tests
 description: Emit executable test code (unit / integration / e2e / contract) from test-cases + acceptance-criteria + SUCs + emitted code. Subagent-delegated; brief.md is canonical, downstream subagent generates + iterates.
-layer: bridge
-consumes:
-- qa/test-cases/test-cases.json
-- qa/acceptance-criteria/criteria.json
-- qa/emit-bdd-features/manifest.json
-- qa/test-data-strategy/strategy.json
-- qa/test-data-strategy/per-entity.json
-- arch/system-use-cases/system-use-cases.json
-- arch/error-catalog/error-catalog.json
-- sec/access-control-model/access-control.json
-- dev/test-strategy/strategy.json
-- dev/coding-standard/standard.json
-delegation: subagent
-max_iterations: 5
-produces:
-- qa/emit-tests/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - qa/test-cases/test-cases.json
+  - qa/acceptance-criteria/criteria.json
+  - qa/emit-bdd-features/manifest.json
+  - qa/test-data-strategy/strategy.json
+  - qa/test-data-strategy/per-entity.json
+  - arch/system-use-cases/system-use-cases.json
+  - arch/error-catalog/error-catalog.json
+  - sec/access-control-model/access-control.json
+  - dev/test-strategy/strategy.json
+  - dev/coding-standard/standard.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - qa/emit-tests/<task-id>/brief.md
 ---
 # `qa/emit-tests`
 

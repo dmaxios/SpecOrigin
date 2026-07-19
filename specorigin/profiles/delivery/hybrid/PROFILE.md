@@ -26,7 +26,7 @@ The profile sets `delivery_style: hybrid`, propagated as `parameters.delivery_st
 | `pm/schedule` | Phase-level Gantt with rolling-wave sprint-roadmap inside each phase |
 | `pm/status-report` | Two-tier cadence: phase-end summary for sponsors + per-sprint review for team; metrics layered |
 | `pm/governance-check` | Adds 4 layered policy overlays: 2 stage-gate (classical) + 2 sprint/DoD (agile) |
-| `pm/planner` | Bootstrap unchanged; recommended re-run cadence at phase boundaries + sprint events |
+| `pm/plan` | Bootstrap unchanged; recommended re-run cadence at phase boundaries + sprint events |
 | `dev/refine-prp` | Layered decomposition: full-upfront WBS at phase level + rolling-wave inside phases |
 | `dev/decompose-tasks` | Phase tasks (deliverable-shaped) + sprint stories (INVEST-shaped) layered |
 | `dev/test-strategy` | Phase-end E2E + acceptance testing + per-sprint TDD/CI; full pyramid with phase-end emphasis |

@@ -17,7 +17,7 @@ Do **not** use this skill to author build/CI configs (separate concern) or to en
 - `parameters.languages[]` — primary language(s) of the project (e.g. `["typescript"]`, `["python", "rust"]`). Required when no `tech_profile_path` is supplied; profile-derived if a tech profile pins the language.
 - `parameters.component_set_path` (optional) — `ComponentSet` (per-component language hints if components diverge).
 - `parameters.quality_attributes_path` (optional) — `arch/quality.json` (modifiability emphasis ⇒ stricter linting on cyclomatic complexity, etc.).
-- `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the meta-orchestrator's profile-resolution bootstrap). Profile defaults populate language(s), formatter, linter, severity overrides, and cross-language fields when not explicitly provided.
+- `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the orchestrator's profile-resolution bootstrap). Profile defaults populate language(s), formatter, linter, severity overrides, and cross-language fields when not explicitly provided.
 - `parameters.industry_profile_path` (optional) — path to an industry profile. Influences severity overrides only when an industry profile asserts coding-standard-relevant principles (e.g. medical-device coding-rule strictness).
 
 <!-- include: _shared/path-discipline.md -->
@@ -42,7 +42,7 @@ Procedure:
 
 ### Profile sensitivity
 
-This skill is profile-sensitive. The meta-orchestrator pre-merges the project's effective profiles (resolving `includes` and project-description-driven composition) and provides them as **single merged paths** via `parameters.industry_profile_path` and `parameters.tech_profile_path`. Skills do **not** load raw profile YAML or perform merging.
+This skill is profile-sensitive. The orchestrator pre-merges the project's effective profiles (resolving `includes` and project-description-driven composition) and provides them as **single merged paths** via `parameters.industry_profile_path` and `parameters.tech_profile_path`. Skills do **not** load raw profile YAML or perform merging.
 
 The tech profile (when present) drives language choice, formatter, linter, severity overrides, and cross-language conventions. Read `defaults.dev.coding-standard.*` from the merged tech-profile document:
 

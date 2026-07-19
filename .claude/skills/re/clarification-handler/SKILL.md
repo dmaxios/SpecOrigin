@@ -9,7 +9,7 @@ description: Resolve outstanding ambiguities flagged by validation; update the R
 Use this skill when:
 
 - `re/validate-requirements` produced defects with `severity: error` whose `suggested_fix` requires user judgment (typically `R-CLARITY`, `R-TESTABLE`, ambiguous priority).
-- The user has provided answers to those clarifications via the meta-orchestrator's PLAN & APPROVE flow.
+- The user has provided answers to those clarifications via the orchestrator's PLAN & APPROVE flow.
 - The plan requires a regression `re/validate-requirements` after the fixes are applied.
 
 Do **not** use this skill for fully-deterministic fixes (e.g. populating a missing `source_ref`) — those should be handled by re-running `re/extract-requirements` over the source. The clarification handler is for human-judgment edits.
@@ -44,7 +44,7 @@ Procedure:
      - `dismiss` → no mutation; record `{ defect_id, dismissed_at, reason, policy_exception_ref? }` in the changelog.
 4. **Re-allocate ids** when atomicity splits a requirement: the original keeps its `id`; new requirements get fresh `RE-<NNNN>` ids appended sequentially. Track the parent in `notes` of each child.
 5. **Update `related_ids[]`** — when an id changes or splits, fix references from other requirements' `related_ids[]`.
-6. **Record the changelog** — every mutation is logged with before/after, the defect that motivated it, and the action taken. The changelog is the audit trail; the meta-orchestrator's run summary references it.
+6. **Record the changelog** — every mutation is logged with before/after, the defect that motivated it, and the action taken. The changelog is the audit trail; the orchestrator's run summary references it.
 7. **Emit the updated RequirementsSet.** The skill does not re-validate — that is `re/validate-requirements`'s job; the planner is expected to chain the two.
 
 **Dispatch mode hint:** *light* in the typical case (a handful of clarifications). *heavy* only when the clarifications batch is > ~30 items with judgment edits. Inline dispatch is the default.

@@ -1,18 +1,19 @@
 ---
 name: dev/emit-data-access
 description: Emit repository / ORM / query code from data-model + state-models. The "how data is stored and retrieved" tier. Subagent-delegated.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- arch/data-architecture/data-model.json
-- arch/state-model/state-models.json
-- arch/component-design/component-set.json
-- dev/coding-standard/standard.json
-- dev/error-handling-policy/policy.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-data-access/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - arch/data-architecture/data-model.json
+  - arch/state-model/state-models.json
+  - arch/component-design/component-set.json
+  - dev/coding-standard/standard.json
+  - dev/error-handling-policy/policy.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-data-access/<task-id>/brief.md
 ---
 # `dev/emit-data-access`
 

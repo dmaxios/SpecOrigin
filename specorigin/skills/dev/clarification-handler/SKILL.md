@@ -7,7 +7,7 @@ description: Resolve outstanding development-scope clarifications; update affect
 
 ## When to Use
 
-Use this skill when an earlier `dev/*` skill emitted `clarifications_needed[]` and the user has provided answers via the meta-orchestrator's PLAN & APPROVE flow. The skill applies the user's answers to the affected artifacts; it does not re-run validation, scoring, or governance — those are explicit downstream actions.
+Use this skill when an earlier `dev/*` skill emitted `clarifications_needed[]` and the user has provided answers via the orchestrator's PLAN & APPROVE flow. The skill applies the user's answers to the affected artifacts; it does not re-run validation, scoring, or governance — those are explicit downstream actions.
 
 Do **not** use this skill for fully-deterministic fixes (e.g. populating a missing required field from upstream artifacts). That belongs in re-running the originating skill against complete inputs.
 

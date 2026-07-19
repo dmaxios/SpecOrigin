@@ -128,7 +128,7 @@ The LLM produces RequirementsSet entries with these specific fields:
 - **Input cap exceeded** — fail with `{ error: "input_cap_exceeded", scanned_files }` and recommend partition via `scope_filter`. Do not silently truncate.
 - **Generated / vendored code in scope** — auto-skip directories matching `node_modules/`, `vendor/`, `target/`, `dist/`, `build/`, `.git/`. Record skipped paths in `coverage.json`.
 
-The meta-orchestrator's uniform retry policy (max 2 attempts) applies.
+The orchestrator's uniform retry policy (max 2 attempts) applies.
 
 ## Definition of Done
 

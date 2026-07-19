@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Pin the integration-layer safety defaults declared in
- * `specorigin/meta/meta-orchestrator.md` §Integration-layer dispatch.
+ * `specorigin/orchestrator/orchestrator.md` §Integration-layer dispatch.
  *
- * The meta-orchestrator names five defaults the integration layer must
+ * The orchestrator names five defaults the integration layer must
  * enforce on every push:
  *   1. dry_run: true on first push
  *   2. Manifest summary surfaced before live re-run
@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
-const ORCHESTRATOR_PATH = resolve(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md");
+const ORCHESTRATOR_PATH = resolve(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md");
 const failures: string[] = [];
 
 function fail(msg: string): void {
@@ -61,7 +61,7 @@ const sectionHeader = "**Safety defaults you enforce:**";
 const headerIdx = body.indexOf(sectionHeader);
 assertTrue(
   headerIdx !== -1,
-  `meta-orchestrator.md contains the "${sectionHeader}" header`,
+  `orchestrator.md contains the "${sectionHeader}" header`,
 );
 if (headerIdx === -1) {
   process.stderr.write("\nFAIL — cannot proceed without the section header.\n");
@@ -169,7 +169,7 @@ assertTrue(
 const chainBudgetMarker = body.indexOf("**Chain-budget enforcement.**");
 assertTrue(
   chainBudgetMarker !== -1,
-  "meta-orchestrator.md declares the **Chain-budget enforcement.** paragraph",
+  "orchestrator.md declares the **Chain-budget enforcement.** paragraph",
 );
 if (chainBudgetMarker !== -1) {
   const chainBudgetSection = body.slice(chainBudgetMarker, chainBudgetMarker + 600);
@@ -200,8 +200,8 @@ assertTrue(
 // ----------------------------------------------------------------------
 // Pin the per-planner consultation-timeout override doctrine. Per the
 // security assessment §3, a global "default to warning" creates a latency
-// oracle: a slow/hung sec/planner silently degrades a STOP to a PROCEED.
-// The override map MUST raise sec/planner and integration/planner timeouts
+// oracle: a slow/hung sec/plan silently degrades a STOP to a PROCEED.
+// The override map MUST raise sec/plan and integration/plan timeouts
 // to `block` so the consultation cannot be suppressed by stalling.
 // ----------------------------------------------------------------------
 
@@ -221,26 +221,26 @@ assertTrue(
 );
 if (override) {
   assertEq(
-    override["sec/planner"],
+    override["sec/plan"],
     "block",
-    "sec/planner consultation timeout MUST default to 'block' (not warning) — closes latency-oracle attack surface",
+    "sec/plan consultation timeout MUST default to 'block' (not warning) — closes latency-oracle attack surface",
   );
   assertEq(
-    override["integration/planner"],
+    override["integration/plan"],
     "block",
-    "integration/planner consultation timeout MUST default to 'block' — writes are irreversible",
+    "integration/plan consultation timeout MUST default to 'block' — writes are irreversible",
   );
 }
 
-// Pin the meta-orchestrator wording so the override doctrine cannot be removed
+// Pin the orchestrator wording so the override doctrine cannot be removed
 // from the meta body without also tripping this test.
 assertTrue(
   body.includes("Consultation timeout = block for high-consequence planners"),
-  "meta-orchestrator.md surfaces the consultation-timeout = block doctrine under Backward signals",
+  "orchestrator.md surfaces the consultation-timeout = block doctrine under Backward signals",
 );
 assertTrue(
   body.includes("per_planner_timeout_verdict"),
-  "meta-orchestrator.md cites the per_planner_timeout_verdict override map by name",
+  "orchestrator.md cites the per_planner_timeout_verdict override map by name",
 );
 
 // ----------------------------------------------------------------------
@@ -288,14 +288,14 @@ if (integrationWrite) {
   );
 }
 
-// Meta-orchestrator must explain the per-layer policy.
+// Orchestrator must explain the per-layer policy.
 assertTrue(
   body.includes("Retry policy is per-layer"),
-  "meta-orchestrator.md surfaces the per-layer retry doctrine in Dispatch rules",
+  "orchestrator.md surfaces the per-layer retry doctrine in Dispatch rules",
 );
 assertTrue(
   body.includes("safe_retry"),
-  "meta-orchestrator.md cites the safe_retry frontmatter opt-in",
+  "orchestrator.md cites the safe_retry frontmatter opt-in",
 );
 
 // ----------------------------------------------------------------------
@@ -326,15 +326,15 @@ if (breaker) {
 
 assertTrue(
   body.includes("Circuit breaker on planner-output validity"),
-  "meta-orchestrator.md declares the Circuit breaker doctrine in Backward signals",
+  "orchestrator.md declares the Circuit breaker doctrine in Backward signals",
 );
 assertTrue(
   body.includes("max_invalid_outputs"),
-  "meta-orchestrator.md cites the max_invalid_outputs cap",
+  "orchestrator.md cites the max_invalid_outputs cap",
 );
 assertTrue(
   /counter resets/i.test(body) && /first valid `?PlannerOutput`?/i.test(body),
-  "meta-orchestrator.md specifies counter-reset semantics (resets on first valid PlannerOutput)",
+  "orchestrator.md specifies counter-reset semantics (resets on first valid PlannerOutput)",
 );
 
 // ----------------------------------------------------------------------
@@ -345,19 +345,19 @@ assertTrue(
 
 assertTrue(
   body.includes("Append-only audit ledger"),
-  "meta-orchestrator.md declares the Append-only audit ledger doctrine",
+  "orchestrator.md declares the Append-only audit ledger doctrine",
 );
 assertTrue(
   body.includes("integration-ledger.jsonl"),
-  "meta-orchestrator.md names the ledger file integration-ledger.jsonl",
+  "orchestrator.md names the ledger file integration-ledger.jsonl",
 );
 assertTrue(
   body.includes("prev_entry_hash"),
-  "meta-orchestrator.md cites the hash-chain field prev_entry_hash",
+  "orchestrator.md cites the hash-chain field prev_entry_hash",
 );
 assertTrue(
   body.includes("approved_plan_hash"),
-  "meta-orchestrator.md requires the approval block (approved_plan_hash) on live writes",
+  "orchestrator.md requires the approval block (approved_plan_hash) on live writes",
 );
 
 // project.yaml must allocate the audit subdir.

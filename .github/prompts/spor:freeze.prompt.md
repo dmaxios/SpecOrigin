@@ -34,4 +34,4 @@ Promote the result of a PLAN & APPROVE round to a reusable workflow file under `
 ## Notes
 
 - A frozen workflow can be re-thawed for editing by re-invoking the originating planners against the same scope; freeze is one-way through the file boundary, not a one-way decision.
-- Declarative gates and conditional `when:` expressions in actions are preserved verbatim — the meta-orchestrator dispatches against a frozen workflow with the same uniform retry / error handling as a live `PlannerOutput`.
+- Declarative gates and conditional `when:` expressions in actions are preserved verbatim — the orchestrator dispatches against a frozen workflow with the same uniform retry / error handling as a live `PlannerOutput`.

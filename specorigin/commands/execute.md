@@ -35,5 +35,5 @@ Dispatch the skills in an approved `PlannerOutput` against the project. Honours 
 
 ## Notes
 
-- The meta-orchestrator never carries scope-specific reasoning during execution. If a skill asks for a decision the action did not parameterize, the meta requests a planner re-invocation rather than improvising.
+- The orchestrator never carries scope-specific reasoning during execution. If a skill asks for a decision the action did not parameterize, the meta requests a planner re-invocation rather than improvising.
 - `--dry-run` flag (not yet wired) will simulate dispatch without invoking skills, for plan inspection.

@@ -7,7 +7,7 @@
  *
  *   1. SkillFrontmatter.schema.yaml declares the optional `consumes_extra:`
  *      field (the declarative complement of the path-discipline doctrine).
- *   2. The meta-orchestrator §Inline gates section cites the runtime audit
+ *   2. The orchestrator §Inline gates section cites the runtime audit
  *      script and the allowed-read-set definition.
  *   3. The audit script's allowed-set construction is correct: declared
  *      reads + the skill's own output dir + _context are allowed; anything
@@ -28,7 +28,7 @@ import yaml from "js-yaml";
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const SCRIPT = join(REPO_ROOT, "specorigin", "scripts", "audit-read-set.ts");
 const SKILL_SCHEMA = join(REPO_ROOT, "specorigin", "schemas", "SkillFrontmatter.schema.yaml");
-const META = join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md");
+const META = join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -64,7 +64,7 @@ if (!ce || ce.type !== "array" || ce.items?.type !== "string" || ce.uniqueItems 
 }
 
 // ----------------------------------------------------------------------
-// 2. Meta-orchestrator cites the runtime audit + allowed-read-set.
+// 2. Orchestrator cites the runtime audit + allowed-read-set.
 // ----------------------------------------------------------------------
 
 const meta = readFileSync(META, "utf-8");
@@ -75,9 +75,9 @@ for (const token of [
   "consumes_extra",
 ]) {
   if (meta.includes(token)) {
-    ok(`meta-orchestrator.md cites '${token}'`);
+    ok(`orchestrator.md cites '${token}'`);
   } else {
-    fail(`meta-orchestrator.md does not cite '${token}'`);
+    fail(`orchestrator.md does not cite '${token}'`);
   }
 }
 

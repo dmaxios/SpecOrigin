@@ -9,7 +9,7 @@ description: Resolve outstanding architecture clarifications; update affected ar
 Use this skill when:
 
 - An earlier `arch/*` skill emitted `clarifications_needed[]` (granularity blow-out, vague threshold, ambiguous ownership, etc.).
-- The user has provided answers via the meta-orchestrator's PLAN & APPROVE flow.
+- The user has provided answers via the orchestrator's PLAN & APPROVE flow.
 - The plan requires re-running downstream skills against the updated artifacts.
 
 This skill applies the user's answers; it does **not** rerun structural skills (cycle detection, governance checks). Those are separate actions in the planner's revised plan.

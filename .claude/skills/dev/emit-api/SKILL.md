@@ -1,20 +1,21 @@
 ---
 name: dev/emit-api
 description: Emit API endpoint code (REST / gRPC / GraphQL) from arch/interface-contract + system-use-cases + error-catalog + access-control-model. Subagent-delegated; brief.md is the canonical artifact.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- arch/emit-api-specs/manifest.json
-- arch/interface-contract/interfaces.json
-- arch/system-use-cases/system-use-cases.json
-- arch/error-catalog/error-catalog.json
-- sec/access-control-model/access-control.json
-- dev/coding-standard/standard.json
-- dev/error-handling-policy/policy.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-api/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - arch/emit-api-specs/manifest.json
+  - arch/interface-contract/interfaces.json
+  - arch/system-use-cases/system-use-cases.json
+  - arch/error-catalog/error-catalog.json
+  - sec/access-control-model/access-control.json
+  - dev/coding-standard/standard.json
+  - dev/error-handling-policy/policy.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-api/<task-id>/brief.md
 ---
 # `dev/emit-api`
 
@@ -24,7 +25,7 @@ Use this skill to emit **API endpoint code** — controller / route-handler / gR
 
 This is the **first subagent-delegated Wave B skill** — (brief-as-canonical-artifact), the skill emits a `brief.md` plus dispatches a downstream code-gen agent (Claude Agent SDK subagent, or analogous) to generate the actual source files. The brief is the framework's canonical deliverable; the emitted source code is captured but flagged as downstream-derived. Quality gates split into two checks: brief completeness (framework's responsibility) and code consistency with brief (subagent's responsibility).
 
-Position: after all upstream specs are complete + `arch/emit-api-specs` has emitted the OpenAPI/AsyncAPI/Protobuf documents. Dispatched per task by `dev/planner` once `dev/decompose-tasks` has assigned `target_type: api` to a task.
+Position: after all upstream specs are complete + `arch/emit-api-specs` has emitted the OpenAPI/AsyncAPI/Protobuf documents. Dispatched per task by `dev/plan` once `dev/decompose-tasks` has assigned `target_type: api` to a task.
 
 Do **not** use this skill for:
 - Tasks with `target_type` other than `api` (those route to sibling `dev/emit-*` skills)

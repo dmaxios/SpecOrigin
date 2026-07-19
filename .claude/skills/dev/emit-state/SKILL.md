@@ -1,18 +1,19 @@
 ---
 name: dev/emit-state
 description: Emit FE state-management code (Redux / Zustand / Pinia / Signals / Compose state holders / SwiftUI ObservableObjects) from state-models + interactions + IA. Subagent-delegated.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- arch/state-model/state-models.json
-- ux/interaction-design/interactions.json
-- ux/information-architecture/ia.json
-- arch/error-catalog/error-catalog.json
-- dev/coding-standard/standard.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-state/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - arch/state-model/state-models.json
+  - ux/interaction-design/interactions.json
+  - ux/information-architecture/ia.json
+  - arch/error-catalog/error-catalog.json
+  - dev/coding-standard/standard.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-state/<task-id>/brief.md
 ---
 # `dev/emit-state`
 

@@ -2,7 +2,7 @@
 # (spor/runs/<run-id>/pm/gate-policy/governance-envelope.json).
 #
 # Per ADR-008 (PM as the governance envelope): PM authors the gate *policy*
-# (cognition); the meta-orchestrator *enforces* it (mechanism). This artifact
+# (cognition); the orchestrator *enforces* it (mechanism). This artifact
 # is the policy. The meta reads it at run-start and applies it as an overlay
 # over its built-in default inline gates (the "default-floor + overlay" model):
 # when no envelope artifact is present, the default floor governs unchanged.
@@ -21,7 +21,7 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "urn:specorigin:schemas:GovernanceEnvelope:1"
 title: GovernanceEnvelope
 description: >
-  PM-authored governance policy the meta-orchestrator enforces: where the flow
+  PM-authored governance policy the orchestrator enforces: where the flow
   pauses for a human (HITL), what "accepted" means per artifact class, how risk
   tightens gates, and who arbitrates a conflict. Produced by pm/gate-policy.
 type: object

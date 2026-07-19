@@ -1,10 +1,11 @@
 ---
 name: arch/render-system-use-cases
 description: Render System Use Cases as Mermaid sequence diagrams + HTML tabular views (Cockburn-style use-case templates), one per SUC.
-layer: bridge
-consumes:
-- arch/system-use-cases/system-use-cases.json
-- arch/component-design/component-set.json
+metadata:
+  layer: bridge
+  consumes:
+  - arch/system-use-cases/system-use-cases.json
+  - arch/component-design/component-set.json
 ---
 # `arch/render-system-use-cases`
 

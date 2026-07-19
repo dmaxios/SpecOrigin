@@ -41,7 +41,7 @@ Shared helper: `integration/confluence/client/` (shares Atlassian auth with Jira
 - Mandatory idempotency strategy (source-id / content-hash / natural-key).
 - `dry_run: true` default on first invocation.
 - Manifest records every external operation's outcome (`created` / `exists` / `updated` / `failed`).
-- 5 meta-enforced safety defaults on top of skill-side safety (see meta-orchestrator §Integration-layer dispatch).
+- 5 meta-enforced safety defaults on top of skill-side safety (see orchestrator §Integration-layer dispatch).
 
 **Read skills** (`emits_external: false`, `idempotency: read-only`):
 - No external side effects; no `dry_run` needed.

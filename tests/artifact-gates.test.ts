@@ -10,7 +10,7 @@
  *      and declares at least one block-severity gate per check-type the
  *      framework supports.
  *   3. SkillFrontmatter declares the optional `security_gates:` field.
- *   4. The meta-orchestrator §Inline gates section cites the runner and
+ *   4. The orchestrator §Inline gates section cites the runner and
  *      the rule-table path.
  *   5. End-to-end: synthetic artifacts trigger the right gate outcomes
  *      across all four check-types (jsonpath-required, jsonpath-forbidden,
@@ -33,7 +33,7 @@ const RUNNER = join(REPO_ROOT, "specorigin", "scripts", "per-artifact-security-g
 const GATES_CONFIG = join(REPO_ROOT, "specorigin", "configs", "sec", "artifact-gates.yaml");
 const GATES_SCHEMA = join(REPO_ROOT, "specorigin", "schemas", "ArtifactGatesConfig.schema.yaml");
 const SKILL_SCHEMA = join(REPO_ROOT, "specorigin", "schemas", "SkillFrontmatter.schema.yaml");
-const META = join(REPO_ROOT, "specorigin", "meta", "meta-orchestrator.md");
+const META = join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -120,7 +120,7 @@ if (!sg || sg.type !== "array" || sg.items?.type !== "string" || !sg.items.patte
 }
 
 // ----------------------------------------------------------------------
-// 4. Meta-orchestrator cites the runner and rule table.
+// 4. Orchestrator cites the runner and rule table.
 // ----------------------------------------------------------------------
 
 const meta = readFileSync(META, "utf-8");
@@ -130,8 +130,8 @@ for (const token of [
   "block-severity gate failure",
   "security_gates",
 ]) {
-  if (meta.includes(token)) ok(`meta-orchestrator.md cites '${token}'`);
-  else fail(`meta-orchestrator.md does not cite '${token}'`);
+  if (meta.includes(token)) ok(`orchestrator.md cites '${token}'`);
+  else fail(`orchestrator.md does not cite '${token}'`);
 }
 
 // ----------------------------------------------------------------------

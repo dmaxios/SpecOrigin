@@ -1,14 +1,15 @@
 ---
 name: arch/governance-check
 description: Final gate for the arch/ scope. Coverage, ADR completeness, dependency-graph health, fitness coverage, and policy gates from configs/arch/.
-produces:
-- arch/governance-check/governance-report.json
+metadata:
+  produces:
+  - arch/governance-check/governance-report.json
 ---
 # `arch/governance-check`
 
 ## When to Use
 
-Use this skill as the **final action** of an `arch/` plan, before the architecture artifacts are promoted from `spor/runs/<run-id>/arch/` to `spor/artifacts/arch/`. The check produces a pass/fail verdict and an architecture governance report. A failure blocks promotion; a pass allows the meta-orchestrator to copy artifacts forward.
+Use this skill as the **final action** of an `arch/` plan, before the architecture artifacts are promoted from `spor/runs/<run-id>/arch/` to `spor/artifacts/arch/`. The check produces a pass/fail verdict and an architecture governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes the relevant earlier skill — `arch/clarification-handler` for ambiguities, or specific design skills for structural defects. `arch/governance-check` itself does not mutate artifacts.
 

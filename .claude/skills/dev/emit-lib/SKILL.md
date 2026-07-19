@@ -1,17 +1,18 @@
 ---
 name: dev/emit-lib
 description: Emit cross-side shared library code — types / DTOs / validation schemas / enums / shared utilities consumed by both FE and BE. Inline (templated emission; no subagent).
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- arch/data-architecture/data-model.json
-- arch/interface-contract/interfaces.json
-- arch/error-catalog/error-catalog.json
-- arch/state-model/state-models.json
-- sec/access-control-model/access-control.json
-- dev/coding-standard/standard.json
-produces:
-- dev/emit-lib/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - arch/data-architecture/data-model.json
+  - arch/interface-contract/interfaces.json
+  - arch/error-catalog/error-catalog.json
+  - arch/state-model/state-models.json
+  - sec/access-control-model/access-control.json
+  - dev/coding-standard/standard.json
+  produces:
+  - dev/emit-lib/<task-id>/brief.md
 ---
 # `dev/emit-lib`
 

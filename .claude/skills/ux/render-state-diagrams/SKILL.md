@@ -1,10 +1,11 @@
 ---
 name: ux/render-state-diagrams
 description: Render Mermaid stateDiagram from ux/interaction-design (UI states + transitions + guards). Inline.
-layer: bridge
-consumes:
-- ux/interaction-design/interactions.json
-- ux/wireframe-spec/wireframes.json
+metadata:
+  layer: bridge
+  consumes:
+  - ux/interaction-design/interactions.json
+  - ux/wireframe-spec/wireframes.json
 ---
 # `ux/render-state-diagrams`
 

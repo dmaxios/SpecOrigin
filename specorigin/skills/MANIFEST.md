@@ -1,6 +1,6 @@
 # SpecOrigin cross-scope manifest
 
-The meta-orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.
+The orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.
 
 The manifest is the lightweight discovery surface; chaining logic lives in planners, not here.
 
@@ -10,15 +10,15 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 
 ## Planners
 
-| Planner        | Description                                                                                                                                                                                                               | Status |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `re/planner`   | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/planner` on declared trigger conditions.                                         | v1     |
-| `arch/planner` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/planner` on declared trigger conditions.                                                   | v1     |
-| `sec/planner`  | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions.                                                                   | v1     |
-| `dev/planner`  | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/planner` on architectural-precommit triggers and `sec/planner` on security-design triggers. | v2     |
-| `qa/planner`   | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/planner` for implementation surface and `sec/planner` for security-test triggers.       | v2     |
-| `ux/planner`   | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/planner`, `arch/planner`, `qa/planner` on declared triggers.                               | v3     |
-| `pm/planner`   | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers.                                               | v3     |
+| Planner     | Description                                                                                                                                                                                                         | Status |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `re/plan`   | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions.                                      | v1     |
+| `arch/plan` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/plan` on declared trigger conditions.                                                | v1     |
+| `sec/plan`  | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions.                                                             | v1     |
+| `dev/plan`  | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers. | v2     |
+| `qa/plan`   | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers.       | v2     |
+| `ux/plan`   | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/plan`, `arch/plan`, `qa/plan` on declared triggers.                                  | v3     |
+| `pm/plan`   | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers.                                         | v3     |
 
 ## Skills
 
@@ -157,7 +157,7 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `pm/charter`                | Author the project charter (purpose, scope, stakeholders, communication plan, high-level objectives).                                                                                                                | v3          |
 | `pm/clarification-handler`  | Resolve outstanding PM-scope clarifications; update affected pm/ artifacts with traceability.                                                                                                                        | v3          |
 | `pm/decision-log`           | Record project-management decisions (process changes, scope adjustments, vendor selections, escalation outcomes) with rationale and outcome traceability.                                                            | v3          |
-| `pm/gate-policy`            | Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the meta-orchestrator enforces.                                            | v3.1        |
+| `pm/gate-policy`            | Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the orchestrator enforces.                                                 | v3.1        |
 | `pm/governance-check`       | Final gate for the pm/ scope. Charter completeness, RACI sanity, risk coverage, schedule viability, configured policy gates from configs/pm/.                                                                        | v3          |
 | `pm/render-charter`         | Render human-readable charter document (markdown) from pm/charter/charter.json. Inline (templated). Supersedes the markdown render previously emitted by pm/charter.                                                 | v4 (bridge) |
 | `pm/render-gantt`           | Render Mermaid gantt chart (with milestones + dependencies + critical path) from pm/schedule. Inline.                                                                                                                | v4 (bridge) |

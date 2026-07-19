@@ -1,11 +1,12 @@
 ---
 name: arch/render-sequence-diagrams
 description: Render sequence diagrams (Mermaid sequenceDiagram) per integration flow from integration design + interface contracts.
-layer: bridge
-consumes:
-- arch/integration-design/integrations.json
-- arch/interface-contract/interfaces.json
-- arch/component-design/component-set.json
+metadata:
+  layer: bridge
+  consumes:
+  - arch/integration-design/integrations.json
+  - arch/interface-contract/interfaces.json
+  - arch/component-design/component-set.json
 ---
 # `arch/render-sequence-diagrams`
 

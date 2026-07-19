@@ -11,7 +11,7 @@ the project-wide system prompt for any spec-driven SDLC task.
 ## What this repository is
 
 **SpecOrigin** is a runtime-neutral, spec-driven SDLC framework. It coordinates a
-meta-orchestrator, eight scope-planners (`re/`, `arch/`, `sec/`, `dev/`, `qa/`, `ux/`, `pm/`,
+orchestrator, eight scope-planners (`re/`, `arch/`, `sec/`, `dev/`, `qa/`, `ux/`, `pm/`,
 `integration/`), and ~120 skills to take a project from sources → requirements → architecture →
 implementation → tests → integration — under an explicit **PLAN & APPROVE** gate, with
 tamper-evident run audit logs.
@@ -24,10 +24,10 @@ for the full architecture.
 
 When the user gives you a **spec-driven SDLC task** — for example "extract requirements from
 these sources," "design the architecture," "do a security review," "plan dev work," "build test
-cases" — follow the **meta-orchestrator doctrine**.
+cases" — follow the **orchestrator doctrine**.
 
-The full doctrine lives at [`.github/agents/meta-orchestrator.agent.md`](agents/meta-orchestrator.agent.md).
-In VS Code Agent Mode you can invoke it directly with `@meta-orchestrator`. In Copilot CLI the
+The full doctrine lives at [`.github/agents/orchestrator.agent.md`](agents/orchestrator.agent.md).
+In VS Code Agent Mode you can invoke it directly with `@orchestrator`. In Copilot CLI the
 agent system is not auto-discovered, so you must **read that file** when a SpecOrigin task
 arrives and follow its loop yourself.
 
@@ -58,8 +58,8 @@ The doctrine in summary:
 - **Path-discipline.** Each skill declares its inputs via `consumes:` in frontmatter. **Read
   only those paths.** Do not browse for "relevant" context, even if other paths exist and seem
   related — that risks short-circuiting the skill's job and invalidating measurement runs.
-- **Single user-facing agent.** Only `@meta-orchestrator` is user-invocable; scope-planners carry
-  `user-invocable: false` and are dispatched by it. Route SDLC requests through `@meta-orchestrator`.
+- **Single user-facing agent.** Only `@orchestrator` is user-invocable; scope-planners carry
+  `user-invocable: false` and are dispatched by it. Route SDLC requests through `@orchestrator`.
 - **Build sync.** `.github/` and `.claude/` are generated. Edit the canonical source under
   `specorigin/` and run `npm run build`. CI fails if generated artifacts drift from source
   (`npm run build:check`).
@@ -72,7 +72,7 @@ The doctrine in summary:
 |---|---|
 | `specorigin/` | Canonical source (planners, skills, meta, schemas, configs, scripts) |
 | `specorigin/skills/MANIFEST.md` | Cross-scope discovery surface — name + 1-line description per planner/skill |
-| `specorigin/meta/meta-orchestrator.md` | Full meta-orchestrator doctrine (canonical) |
+| `specorigin/orchestrator/orchestrator.md` | Full orchestrator doctrine (canonical) |
 | `.github/agents/` | Generated planner + meta agents (`*.agent.md`) — auto-discovered in VS Code |
 | `.github/skills/<scope>/<name>/SKILL.md` | Generated skill bodies — referenced by planners |
 | `.github/prompts/` | Generated slash commands (`*.prompt.md`) — `/spor:plan`, `/spor:execute`, etc. |
@@ -84,14 +84,14 @@ The doctrine in summary:
 
 | Planner | Description | Agent file |
 | --- | --- | --- |
-| `arch/planner` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/planner` on declared trigger conditions. | [`agents/arch-planner.agent.md`](agents/arch-planner.agent.md) |
-| `dev/planner` | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/planner` on architectural-precommit triggers and `sec/planner` on security-design triggers. | [`agents/dev-planner.agent.md`](agents/dev-planner.agent.md) |
-| `integration/planner` | Stateless planner for the integration layer. Cross-scope. Dispatches integration/<target>/<skill> actions based on which bridge / spec artifacts are present, which targets are configured in project.yaml's integrations block, and the required order-of-operations (e.g. epics before stories that reference them). | [`agents/integration-planner.agent.md`](agents/integration-planner.agent.md) |
-| `pm/planner` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | [`agents/pm-planner.agent.md`](agents/pm-planner.agent.md) |
-| `qa/planner` | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/planner` for implementation surface and `sec/planner` for security-test triggers. | [`agents/qa-planner.agent.md`](agents/qa-planner.agent.md) |
-| `re/planner` | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/planner` on declared trigger conditions. | [`agents/re-planner.agent.md`](agents/re-planner.agent.md) |
-| `sec/planner` | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions. | [`agents/sec-planner.agent.md`](agents/sec-planner.agent.md) |
-| `ux/planner` | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/planner`, `arch/planner`, `qa/planner` on declared triggers. | [`agents/ux-planner.agent.md`](agents/ux-planner.agent.md) |
+| `arch/plan` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`agents/arch-plan.agent.md`](agents/arch-plan.agent.md) |
+| `dev/plan` | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers. | [`agents/dev-plan.agent.md`](agents/dev-plan.agent.md) |
+| `integration/plan` | Stateless planner for the integration layer (cross-scope). Dispatches integration/<target>/<skill> actions from present bridge/spec artifacts, configured targets in project.yaml, and required order-of-operations. | [`agents/integration-plan.agent.md`](agents/integration-plan.agent.md) |
+| `pm/plan` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | [`agents/pm-plan.agent.md`](agents/pm-plan.agent.md) |
+| `qa/plan` | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers. | [`agents/qa-plan.agent.md`](agents/qa-plan.agent.md) |
+| `re/plan` | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`agents/re-plan.agent.md`](agents/re-plan.agent.md) |
+| `sec/plan` | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions. | [`agents/sec-plan.agent.md`](agents/sec-plan.agent.md) |
+| `ux/plan` | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/plan`, `arch/plan`, `qa/plan` on declared triggers. | [`agents/ux-plan.agent.md`](agents/ux-plan.agent.md) |
 
 ## Slash commands
 
@@ -112,6 +112,7 @@ execute its steps." See the *Notes for Copilot CLI users* section below.
 | `/spor:init` | Bootstrap SpecOrigin layout in a project (creates specorigin/, docs/, spor/, default config). | [`prompts/spor:init.prompt.md`](prompts/spor:init.prompt.md) |
 | `/spor:list` | Browse changes, specs, plans, runs, and frozen workflows. | [`prompts/spor:list.prompt.md`](prompts/spor:list.prompt.md) |
 | `/spor:plan` | Invoke planner(s) and compose an action list for user approval (PLAN & APPROVE). | [`prompts/spor:plan.prompt.md`](prompts/spor:plan.prompt.md) |
+| `/spor:promote` | Promote accepted run artifacts into the human-facing docs tree (JUDGE act, ADR-010 D7). | [`prompts/spor:promote.prompt.md`](prompts/spor:promote.prompt.md) |
 | `/spor:show` | Show details of a single run, plan, artifact, or workflow. | [`prompts/spor:show.prompt.md`](prompts/spor:show.prompt.md) |
 | `/spor:status` | Progress on a change, plan, or run. | [`prompts/spor:status.prompt.md`](prompts/spor:status.prompt.md) |
 | `/spor:validate` | Schema and content validation for SpecOrigin sources and artifacts. | [`prompts/spor:validate.prompt.md`](prompts/spor:validate.prompt.md) |
@@ -125,14 +126,14 @@ Skill bodies (read on demand when a planner references them) live at
 
 | Scope | Skills | Purpose |
 | --- | ---: | --- |
-| `arch/` | 20 | Architecture — components, contracts, data model, ADRs, fitness specs |
-| `dev/` | 25 | Development — task decomposition, coding policies, code emission |
-| `integration/` | 9 | Integration layer — push artifacts to GitHub / Jira / Confluence |
-| `pm/` | 14 | Project management — charter, schedule, risk register, status reports |
-| `qa/` | 12 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
-| `re/` | 13 | Requirements engineering — extract, validate, score, derive BUCs |
-| `sec/` | 9 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
-| `ux/` | 19 | User experience — personas, journeys, wireframes, a11y review |
+| `arch/` | 21 | Architecture — components, contracts, data model, ADRs, fitness specs |
+| `dev/` | 26 | Development — task decomposition, coding policies, code emission |
+| `integration/` | 10 | Integration layer — push artifacts to GitHub / Jira / Confluence |
+| `pm/` | 15 | Project management — charter, schedule, risk register, status reports |
+| `qa/` | 13 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
+| `re/` | 14 | Requirements engineering — extract, validate, score, derive BUCs |
+| `sec/` | 10 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
+| `ux/` | 20 | User experience — personas, journeys, wireframes, a11y review |
 
 ## Notes for VS Code Agent Mode users
 
@@ -141,7 +142,7 @@ Custom agents live at `.github/agents/*.agent.md` and are auto-discovered. Slash
 `.github/skills/<scope>/<name>/SKILL.md` are referenced by agents as they dispatch — read them on
 demand, not eagerly.
 
-Invoke the meta-orchestrator with `@meta-orchestrator` when starting a SpecOrigin task. For
+Invoke the orchestrator with `@orchestrator` when starting a SpecOrigin task. For
 quick operations, use the slash commands listed above.
 
 ## Notes for Copilot CLI users
@@ -177,7 +178,7 @@ frontmatter maps to Copilot's native tool names (`read_file`, `replace_string_in
 
 When a SpecOrigin task arrives:
 
-1. Read [`.github/agents/meta-orchestrator.agent.md`](agents/meta-orchestrator.agent.md) as your
+1. Read [`.github/agents/orchestrator.agent.md`](agents/orchestrator.agent.md) as your
    conductor doctrine.
 2. Read [`specorigin/skills/MANIFEST.md`](../specorigin/skills/MANIFEST.md) to discover what
    skills exist.

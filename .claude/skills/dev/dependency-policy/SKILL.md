@@ -16,7 +16,7 @@ Do **not** use this skill to scan for vulnerabilities — that's `sec/sca-wrappe
 - `parameters.languages[]` — primary language(s); influences ecosystem (npm / PyPI / crates.io / Maven Central). Required when no `tech_profile_path` is supplied; profile-derived otherwise.
 - `parameters.integrations_path` (optional) — `IntegrationDesigns` from `arch/integration-design`. Vendor-specific SDKs surfaced here form the allowlisted external dependencies.
 - `parameters.compliance_frameworks[]` (optional) — `[gdpr, hipaa, ...]`. Compliance frameworks influence license posture (e.g. GPL-licensed deps require legal review for closed-source projects).
-- `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the meta-orchestrator's profile-resolution bootstrap). Profile defaults populate package manager, pinning rules, license posture, and CVE thresholds when not explicitly provided.
+- `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the orchestrator's profile-resolution bootstrap). Profile defaults populate package manager, pinning rules, license posture, and CVE thresholds when not explicitly provided.
 - `parameters.industry_profile_path` (optional) — path to an industry profile. Influences license posture (e.g. medical / defense profiles tighten denied-list) and CVE-handling SLAs.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
@@ -56,7 +56,7 @@ Procedure:
 
 ### Profile sensitivity
 
-This skill is profile-sensitive. The meta-orchestrator pre-merges the project's effective profiles and provides them as **single merged paths** via `parameters.industry_profile_path` and `parameters.tech_profile_path`. Skills do **not** load raw profile YAML or perform merging.
+This skill is profile-sensitive. The orchestrator pre-merges the project's effective profiles and provides them as **single merged paths** via `parameters.industry_profile_path` and `parameters.tech_profile_path`. Skills do **not** load raw profile YAML or perform merging.
 
 The tech profile (when present) drives package manager, pinning rules, license posture, and CVE thresholds. Read `defaults.dev.dependency-policy.*` from the merged tech-profile document:
 

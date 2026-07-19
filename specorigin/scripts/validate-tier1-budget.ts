@@ -3,7 +3,7 @@
  * Assert the Tier 1 cache prefix stays within a size budget.
  *
  * The Tier 1 prefix (per ADR-005) is the run-stable concatenation of:
- *   meta-orchestrator.md
+ *   orchestrator.md
  *   cross-scope skills/MANIFEST.md
  *   configs/project.yaml + configs/specorigin.yaml
  *   the 4 effective profile JSONs (industry + tech + delivery + audience)

@@ -12,26 +12,22 @@ targets:
   copilot:
     root: .github
     paths:
-      meta: agents                # specorigin/meta/<x>.md → .github/agents/<x>.agent.md
-      planners: agents
+      orchestrator: agents        # specorigin/orchestrator/<x>.md → .github/agents/<x>.agent.md
       skills: skills              # specorigin/skills/<scope>/<name>/SKILL.md → .github/skills/<scope>/<name>/SKILL.md
       commands: prompts           # specorigin/commands/.../<name>.md → .github/prompts/<name>.prompt.md
       instructions: instructions
     file_extensions:
-      meta: .agent.md
-      planners: .agent.md
+      orchestrator: .agent.md
       skills: SKILL.md
       commands: .prompt.md
   claude:
     root: .claude
     paths:
-      meta: agents                # specorigin/meta/<x>.md → .claude/agents/<x>.md
-      planners: agents
+      orchestrator: agents        # specorigin/orchestrator/<x>.md → .claude/agents/<x>.md
       skills: skills
       commands: commands
     file_extensions:
-      meta: .md
-      planners: .md
+      orchestrator: .md
       skills: SKILL.md
       commands: .md
 

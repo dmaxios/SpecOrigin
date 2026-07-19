@@ -9,7 +9,7 @@ description: Run static application security testing (SAST) tools over a source 
 Use this skill when a source tree is in scope for a security review and a SAST profile is configured (or a Phase 2 default is acceptable). Typical positions:
 
 - In a standalone `sec/`-primary review when code is the audit subject.
-- Recommended via consultation from `arch/planner` when a component has notable input-handling surface (public API, file uploads, user-controlled command construction).
+- Recommended via consultation from `arch/plan` when a component has notable input-handling surface (public API, file uploads, user-controlled command construction).
 
 This skill is a **tool wrapper**, not a from-scratch analyzer. Defer to established SAST tools (Semgrep, CodeQL, language-specific linters with security rules) rather than re-implementing detection.
 

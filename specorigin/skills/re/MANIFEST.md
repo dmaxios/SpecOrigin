@@ -2,12 +2,6 @@
 
 This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/scripts/build-manifest.ts`. The `re/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
-## Planner
-
-| Planner      | Description                                                                                                                                                                       | Status |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `re/planner` | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/planner` on declared trigger conditions. | v1     |
-
 ## `re/` skills
 
 | Skill                         | Description                                                                                                                                                                                                            | Status      |

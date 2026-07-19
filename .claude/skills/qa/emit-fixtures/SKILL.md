@@ -1,13 +1,14 @@
 ---
 name: qa/emit-fixtures
 description: Emit test fixtures / factories / seed data from qa/test-data-strategy + data-model + access-control roles. Inline (templated emission).
-layer: bridge
-consumes:
-- qa/test-data-strategy/strategy.json
-- qa/test-data-strategy/per-entity.json
-- arch/data-architecture/data-model.json
-- sec/access-control-model/access-control.json
-- dev/coding-standard/standard.json
+metadata:
+  layer: bridge
+  consumes:
+  - qa/test-data-strategy/strategy.json
+  - qa/test-data-strategy/per-entity.json
+  - arch/data-architecture/data-model.json
+  - sec/access-control-model/access-control.json
+  - dev/coding-standard/standard.json
 ---
 # `qa/emit-fixtures`
 

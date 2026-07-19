@@ -132,6 +132,22 @@ properties:
           One or both. The resolver includes the corresponding deploy-cloud / deploy-onprem
           fragment for each value declared.
 
+  # ADR-010 D2: framework pin — which framework bootstrapped this anchor.
+  # Written by bootstrap-anchor.ts; consumed by upgrade / CI-gate compat
+  # checks. Declaration-side counterpart of RunLock.framework_ref.
+  framework:
+    type: object
+    additionalProperties: false
+    properties:
+      version:
+        type: [string, "null"]
+      ref:
+        type: [string, "null"]
+        description: Framework repo git SHA or tag at bootstrap time.
+      root_hash:
+        type: [string, "null"]
+        pattern: "^[0-9a-f]{64}$"
+
   fixture:
     type: string
     description: >

@@ -27,7 +27,7 @@ import yaml from "js-yaml";
 // Models
 // --------------------------------------------------------------------------
 
-type ArtifactKind = "meta" | "planner" | "skill" | "command";
+type ArtifactKind = "orchestrator" | "skill" | "command";
 
 interface Artifact {
   kind: ArtifactKind;
@@ -94,8 +94,7 @@ function renderFrontmatter(fm: Record<string, unknown>, body: string): string {
 async function discoverArtifacts(source: string): Promise<Artifact[]> {
   const artifacts: Artifact[] = [];
   const groups: { kind: ArtifactKind; root: string; pattern: string }[] = [
-    { kind: "meta", root: join(source, "meta"), pattern: "**/*.md" },
-    { kind: "planner", root: join(source, "planners"), pattern: "**/*.planner.md" },
+    { kind: "orchestrator", root: join(source, "orchestrator"), pattern: "**/*.md" },
     { kind: "skill", root: join(source, "skills"), pattern: "**/SKILL.md" },
     { kind: "command", root: join(source, "commands"), pattern: "**/*.md" },
   ];
@@ -180,7 +179,7 @@ function transformCommand(art: Artifact, cfg: BuildConfig, _repoRoot: string): O
 function transformAgent(
   art: Artifact,
   cfg: BuildConfig,
-  artifactKind: "meta" | "planner",
+  artifactKind: "orchestrator",
 ): OutputFile[] {
   const fm = { ...art.frontmatter };
   const rawName = (fm.name as string | undefined) ?? art.relPath;
@@ -193,7 +192,7 @@ function transformAgent(
   // https://docs.github.com/en/copilot/reference/custom-agents-configuration):
   // when false, the agent cannot be manually selected by the user and can
   // only be accessed programmatically. Used to mark scope-planners as
-  // dispatchable-only-by-meta-orchestrator. Claude Code subagent
+  // dispatchable-only-by-orchestrator. Claude Code subagent
   // frontmatter does not have an equivalent field; the discipline lives in
   // body prose for that runtime.
   const userInvocable = fm["user-invocable"] as boolean | undefined;
@@ -211,8 +210,8 @@ function transformAgent(
   if (copilotTools.length > 0) copilotFm.tools = copilotTools;
   const copilotPath = join(
     cfg.targets.copilot.root,
-    cfg.targets.copilot.paths[artifactKind === "meta" ? "meta" : "planners"],
-    `${name}${cfg.targets.copilot.file_extensions[artifactKind === "meta" ? "meta" : "planners"]}`,
+    cfg.targets.copilot.paths.orchestrator,
+    `${name}${cfg.targets.copilot.file_extensions.orchestrator}`,
   );
   outputs.push({
     runtime: "copilot",
@@ -227,8 +226,8 @@ function transformAgent(
   if (claudeTools.length > 0) claudeFm.tools = claudeTools;
   const claudePath = join(
     cfg.targets.claude.root,
-    cfg.targets.claude.paths[artifactKind === "meta" ? "meta" : "planners"],
-    `${name}${cfg.targets.claude.file_extensions[artifactKind === "meta" ? "meta" : "planners"]}`,
+    cfg.targets.claude.paths.orchestrator,
+    `${name}${cfg.targets.claude.file_extensions.orchestrator}`,
   );
   outputs.push({
     runtime: "claude",
@@ -240,11 +239,7 @@ function transformAgent(
 }
 
 function transformMeta(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
-  return transformAgent(art, cfg, "meta");
-}
-
-function transformPlanner(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
-  return transformAgent(art, cfg, "planner");
+  return transformAgent(art, cfg, "orchestrator");
 }
 
 /**
@@ -271,15 +266,41 @@ function expandIncludes(body: string, repoRoot: string): string {
   });
 }
 
+// Agent Skills spec standard frontmatter keys. Everything else is
+// SpecOrigin-specific and folds under `metadata:` in runtime emissions —
+// canonical sources stay flat (SpecOrigin's own contract, better authoring
+// ergonomics); the fold is a build-step transform like tool vocabulary.
+const SKILL_STANDARD_KEYS = new Set(["name", "description", "license", "allowed-tools", "compatibility"]);
+
+function foldSkillFrontmatter(
+  fm: Record<string, unknown>,
+  runtime: "copilot" | "claude",
+  cfg: BuildConfig,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(fm)) {
+    if (k === "metadata" && typeof v === "object" && v !== null) {
+      Object.assign(extra, v as Record<string, unknown>);
+      continue;
+    }
+    if (k === "tools" && Array.isArray(v)) {
+      // Generic verbs → runtime tool names, surfaced as the standard allowed-tools key.
+      out["allowed-tools"] = v.map(verb => cfg.tool_vocabulary[String(verb)]?.[runtime] ?? String(verb));
+      continue;
+    }
+    if (SKILL_STANDARD_KEYS.has(k)) out[k] = v;
+    else extra[k] = v;
+  }
+  if (Object.keys(extra).length > 0) out.metadata = extra;
+  return out;
+}
+
 function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
-  // Skills are runtime-neutral per ADR-001 §Roles-and-contracts. Mirror the
-  // canonical SKILL.md to both runtime trees with no frontmatter rewrite.
-  // Path: specorigin/skills/<scope>/<name>/SKILL.md →
-  //       <runtime-root>/skills/<scope>/<name>/SKILL.md
-  // Include directives are expanded against specorigin/templates/_shared/
-  // — runtime artifacts contain the full expanded text, no include syntax.
+  // Skills mirror to both runtime trees; include directives are expanded
+  // against specorigin/templates/_shared/ and non-standard frontmatter is
+  // folded under metadata (Agent Skills spec).
   const expandedBody = expandIncludes(art.body, repoRoot);
-  const original = renderFrontmatter(art.frontmatter, expandedBody);
   // art.relPath looks like "skills/re/extract-requirements/SKILL.md".
   // Drop the leading "skills/" since the runtime path config provides the dest dir.
   const skillSubpath = art.relPath.split(sep).slice(1).join(sep); // "re/extract-requirements/SKILL.md"
@@ -287,12 +308,12 @@ function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): Outp
     {
       runtime: "copilot",
       relPath: join(cfg.targets.copilot.root, cfg.targets.copilot.paths.skills, skillSubpath),
-      content: original,
+      content: renderFrontmatter(foldSkillFrontmatter(art.frontmatter, "copilot", cfg), expandedBody),
     },
     {
       runtime: "claude",
       relPath: join(cfg.targets.claude.root, cfg.targets.claude.paths.skills, skillSubpath),
-      content: original,
+      content: renderFrontmatter(foldSkillFrontmatter(art.frontmatter, "claude", cfg), expandedBody),
     },
   ];
 }
@@ -300,8 +321,7 @@ function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): Outp
 type TransformFn = (art: Artifact, cfg: BuildConfig, repoRoot: string) => OutputFile[];
 const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
   command: transformCommand,
-  meta: transformMeta,
-  planner: transformPlanner,
+  orchestrator: transformMeta,
   skill: transformSkill,
 };
 
@@ -317,7 +337,7 @@ const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
  * so this file is the *only* entry point through which Copilot CLI sees
  * SpecOrigin's framework. In VS Code Agent Mode, `.github/agents/` is
  * auto-discovered but there's still no top-level orientation telling the user
- * (or Copilot) that meta-orchestrator is the entry point — this file fills
+ * (or Copilot) that orchestrator is the entry point — this file fills
  * that gap.
  *
  * Prose template lives at `specorigin/templates/_shared/copilot-instructions-preamble.md`
@@ -342,7 +362,7 @@ function synthesizeCopilotInstructions(
 
   // ---- Planners table ----
   const planners = artifacts
-    .filter(a => a.kind === "planner")
+    .filter(a => a.kind === "skill" && /^skills\/[a-z]+\/plan\/SKILL\.md$/.test(a.relPath.split(sep).join("/")))
     .map(a => {
       const name = (a.frontmatter.name as string | undefined) ?? a.relPath;
       const description = (a.frontmatter.description as string | undefined) ?? "";

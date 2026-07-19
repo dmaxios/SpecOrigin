@@ -1,11 +1,13 @@
 ---
 name: re/render-requirements-doc
 description: Render IREB / IEEE 29148-flavored requirements document (markdown) from re/extract-requirements/requirements.json. Inline.
-layer: bridge
-consumes:
-- re/extract-requirements/requirements.json
-- re/business-use-cases/buc-set.json
-- re/validate-requirements/defects.json
+metadata:
+  layer: bridge
+  consumes:
+  - re/extract-requirements/requirements.json
+  - re/business-use-cases/buc-set.json
+  - re/validate-requirements/defects.json
+  promotes_to: requirements
 ---
 # `re/render-requirements-doc`
 

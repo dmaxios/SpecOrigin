@@ -17,7 +17,7 @@ Do **not** use this skill to author actual tests — that's downstream tooling. 
 - `parameters.component_set_path` — `ComponentSet`. Per-component test depth follows responsibility complexity.
 - `parameters.interfaces_path` — `InterfaceContracts`. Contract tests anchor on these.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs` with `measurement_method: automated-test` entries map directly to test categories.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 

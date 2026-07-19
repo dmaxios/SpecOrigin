@@ -17,7 +17,7 @@ Do **not** use this skill to author code or sprint backlogs — the PRP is a *pl
 - `parameters.interfaces_path` — `InterfaceContracts` from `arch/interface-contract`.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs`. Used to size NFR-driven work units (e.g. observability, performance).
 - `parameters.bucs_path` (optional) — `BUCSet`. Used to size acceptance-flow work units.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the meta-orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 

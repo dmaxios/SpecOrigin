@@ -12,7 +12,7 @@ title: PlannerOutput
 description: >
   Common output shape that all scope-planners emit at PLAN time. Carries the ordered
   action list, any open clarifications, the planner's self-assessed confidence, and
-  emission metadata. Composed cross-scope by the meta-orchestrator before PLAN & APPROVE.
+  emission metadata. Composed cross-scope by the orchestrator before PLAN & APPROVE.
 type: object
 required: [planner, actions, confidence, metadata]
 additionalProperties: false
@@ -101,9 +101,9 @@ $defs:
   PlannerId:
     type: string
     description: >
-      Planner identifier in `<scope>/planner` form, optionally with a sub-specialist
-      suffix (e.g., `re/planner`, `arch/planner-greenfield`).
-    pattern: "^[a-z]+/planner(-[a-z][a-z0-9-]*)?$"
+      Planner identifier in `<scope>/plan` form (legacy runs: `<scope>/planner`), optionally with a sub-specialist
+      suffix (e.g., `re/plan`, `arch/plan-greenfield`).
+    pattern: "^[a-z]+/plan(ner)?(-[a-z][a-z0-9-]*)?$"
 
   ActionId:
     type: string

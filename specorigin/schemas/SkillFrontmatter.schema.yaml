@@ -39,6 +39,58 @@ properties:
       One-line description used in the cross-scope manifest. The planner reads
       these to plan against; keep terse and information-dense.
 
+  # ADR-009 orthogonal axes. Optional during catalog migration; planning
+  # skills (ADR-011) declare both.
+  kind:
+    type: string
+    enum: [capability, pattern]
+    description: >
+      Architectural axis (ADR-009): capability does a unit of work itself;
+      pattern composes/governs other skills' work.
+
+  exec:
+    type: string
+    enum: [deterministic, llm]
+    description: >
+      Implementation axis (ADR-009): deterministic = pure function of inputs
+      (code engine); llm = requires model judgment.
+
+  # ADR-011 planning-skill fields.
+  user-invocable:
+    type: boolean
+    description: >
+      false = dispatched only by the orchestrator (single-conductor
+      discipline); never invoked directly by users in envelope mode.
+
+  tools:
+    type: array
+    items:
+      type: string
+      enum: [read, edit, bash, agent, glob, grep, write]
+    description: >
+      Generic tool verbs (build-step vocabulary) this skill needs when
+      dispatched as a subagent.
+
+  consults:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [skill, when]
+      additionalProperties: false
+      properties:
+        skill:
+          type: string
+          pattern: "^(re|arch|sec|dev|qa|ux|pm|integration)/plan$"
+        when:
+          type: string
+          minLength: 5
+    description: >
+      Cross-planner consultation triggers (ADR-011 D5): which peer planning
+      skills this one consults and on what trigger conditions. Consultations
+      are ALWAYS isolated dispatches (ADR-011 D3). Detailed trigger conditions
+      and response-integration rules live in the body's consultation section.
+
   layer:
     type: string
     enum: [spec, bridge, integration]
@@ -82,6 +134,28 @@ properties:
         the entire skill set is enforced by validate-consumes-dag.ts.
     minItems: 0
     uniqueItems: true
+
+  # ADR-010 D5 (sharpened 2026-07-18): standalone eligibility. true =
+  # the skill degrades gracefully without the envelope (derives parameters
+  # interactively, defaults its output root, downgrades governance to
+  # advisory) and may ship in the M3 plugin pack. Schema-enforced:
+  # standalone requires kind: capability; integration write skills
+  # (emits_external: true) can never be standalone — their safety contract
+  # IS the envelope (approval hashes, ledger, dry-run).
+  standalone:
+    type: boolean
+
+  # ADR-010 D7: where this skill's accepted artifact lands in the
+  # human-facing docs tree when promoted (relative dir under
+  # docs/specorigin/). The per-scope-ness of promotion expressed as
+  # declaration — promotion itself is one deterministic capability
+  # (spor:promote), never a per-scope skill.
+  promotes_to:
+    type: string
+    pattern: "^[a-z][a-z0-9/_-]*$"
+    description: >
+      Destination directory (relative to the docs artifact root) for this
+      skill's promoted artifact, e.g. "requirements" or "architecture/diagrams".
 
   # Adjacent files the skill MAY read in addition to its declared consumes
   # set — typically framework-level configs or context files (project.yaml,
@@ -193,6 +267,19 @@ properties:
 #   emits_external: true   ↔  idempotency ∈ {keyed-by-source-id, keyed-by-content-hash, upsert-by-natural-key}
 #   emits_external: false  ↔  idempotency = read-only
 allOf:
+  - if:
+      properties:
+        standalone:
+          const: true
+      required: [standalone]
+    then:
+      required: [kind]
+      properties:
+        kind:
+          const: capability
+        emits_external:
+          const: false
+
   - if:
       properties:
         layer:

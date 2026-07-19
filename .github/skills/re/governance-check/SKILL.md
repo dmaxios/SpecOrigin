@@ -1,14 +1,15 @@
 ---
 name: re/governance-check
 description: Final gate for the re/ scope. Completeness, traceability, and policy gates from configs/re/.
-produces:
-- re/governance-check/governance-report.json
+metadata:
+  produces:
+  - re/governance-check/governance-report.json
 ---
 # `re/governance-check`
 
 ## When to Use
 
-Use this skill as the **final action** of an `re/` plan, before the requirements set is promoted from `spor/runs/<run-id>/re/` to `spor/artifacts/re/`. The check produces a pass/fail verdict and a human-readable governance report. A failure blocks promotion; a pass allows the meta-orchestrator to copy artifacts forward.
+Use this skill as the **final action** of an `re/` plan, before the requirements set is promoted from `spor/runs/<run-id>/re/` to `spor/artifacts/re/`. The check produces a pass/fail verdict and a human-readable governance report. A failure blocks promotion; a pass allows the orchestrator to copy artifacts forward.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier skills (`re/clarification-handler`, `re/validate-requirements`) or surfaces a clarification — `re/governance-check` itself does not mutate the requirements set.
 

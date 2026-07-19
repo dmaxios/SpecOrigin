@@ -16,7 +16,7 @@
  *   3. The emitted file diverges from what's actually under `specorigin/` —
  *      e.g., the planners table is missing a planner or lists a stale one.
  *   4. The Copilot CLI orientation section is removed by accident, leaving
- *      CLI users with no guidance about meta-orchestrator dispatch.
+ *      CLI users with no guidance about orchestrator dispatch.
  */
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
@@ -52,7 +52,7 @@ async function main(): Promise<number> {
 
   // ---- Static prose section markers ----
   check("has top-level title", /^# SpecOrigin — GitHub Copilot integration/m.test(content));
-  check("references meta-orchestrator doctrine", /meta-orchestrator/i.test(content));
+  check("references orchestrator doctrine", /orchestrator/i.test(content));
   check(
     "carries PLAN & APPROVE gate language",
     /PLAN\s*&\s*APPROVE/i.test(content),
@@ -81,8 +81,8 @@ async function main(): Promise<number> {
     leftover ? `found: ${leftover[0]}` : undefined,
   );
 
-  // ---- Planners table parity with specorigin/planners/ ----
-  const plannerFiles = await glob("planners/**/*.planner.md", { cwd: join(repoRoot, "specorigin") });
+  // ---- Planners table parity with planning skills (ADR-011) ----
+  const plannerFiles = await glob("skills/*/plan/SKILL.md", { cwd: join(repoRoot, "specorigin") });
   const expectedPlanners = new Set<string>();
   for (const rel of plannerFiles) {
     const text = readFileSync(join(repoRoot, "specorigin", rel), "utf-8");
@@ -91,7 +91,7 @@ async function main(): Promise<number> {
     const fm = yaml.load(fmMatch[1]) as Record<string, unknown>;
     if (typeof fm?.name === "string") expectedPlanners.add(fm.name);
   }
-  check("found planner artifacts under specorigin/", expectedPlanners.size > 0);
+  check("found planning-skill artifacts under specorigin/", expectedPlanners.size === 8);
   for (const name of expectedPlanners) {
     check(
       `instructions list planner: ${name}`,

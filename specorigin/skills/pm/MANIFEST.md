@@ -2,12 +2,6 @@
 
 This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/scripts/build-manifest.ts`. The `pm/planner` reads this slice rather than the full cross-scope MANIFEST so its prompt-cache prefix stays compact and stable across consultations.
 
-## Planner
-
-| Planner      | Description                                                                                                                                                                 | Status |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `pm/planner` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | v3     |
-
 ## `pm/` skills
 
 | Skill                       | Description                                                                                                                                                                                                          | Status      |
@@ -15,7 +9,7 @@ This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/
 | `pm/charter`                | Author the project charter (purpose, scope, stakeholders, communication plan, high-level objectives).                                                                                                                | v3          |
 | `pm/clarification-handler`  | Resolve outstanding PM-scope clarifications; update affected pm/ artifacts with traceability.                                                                                                                        | v3          |
 | `pm/decision-log`           | Record project-management decisions (process changes, scope adjustments, vendor selections, escalation outcomes) with rationale and outcome traceability.                                                            | v3          |
-| `pm/gate-policy`            | Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the meta-orchestrator enforces.                                            | v3.1        |
+| `pm/gate-policy`            | Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the orchestrator enforces.                                                 | v3.1        |
 | `pm/governance-check`       | Final gate for the pm/ scope. Charter completeness, RACI sanity, risk coverage, schedule viability, configured policy gates from configs/pm/.                                                                        | v3          |
 | `pm/render-charter`         | Render human-readable charter document (markdown) from pm/charter/charter.json. Inline (templated). Supersedes the markdown render previously emitted by pm/charter.                                                 | v4 (bridge) |
 | `pm/render-gantt`           | Render Mermaid gantt chart (with milestones + dependencies + critical path) from pm/schedule. Inline.                                                                                                                | v4 (bridge) |

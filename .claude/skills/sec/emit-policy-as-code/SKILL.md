@@ -1,11 +1,12 @@
 ---
 name: sec/emit-policy-as-code
 description: Emit policy-as-code rules (OPA Rego / Cedar / Casbin) from sec/policy-check + sec/access-control-model. Inline (templated emission).
-layer: bridge
-consumes:
-- sec/policy-check/violations.json
-- sec/access-control-model/access-control.json
-- arch/component-design/components.json
+metadata:
+  layer: bridge
+  consumes:
+  - sec/policy-check/violations.json
+  - sec/access-control-model/access-control.json
+  - arch/component-design/components.json
 ---
 # `sec/emit-policy-as-code`
 

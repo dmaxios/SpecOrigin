@@ -1,8 +1,9 @@
 ---
 name: qa/governance-check
 description: Final gate for the qa/ scope. Coverage thresholds, criterion completeness, regression-set health, configured policy gates from configs/qa/.
-produces:
-- qa/governance-check/governance-report.json
+metadata:
+  produces:
+  - qa/governance-check/governance-report.json
 ---
 # `qa/governance-check`
 
