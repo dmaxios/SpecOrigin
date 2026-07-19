@@ -6,6 +6,8 @@ metadata:
   produces:
   - dev/observability-design/design.json
   - dev/observability-design/schema/
+  kind: capability
+  exec: llm
 ---
 # `dev/observability-design`
 

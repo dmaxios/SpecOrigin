@@ -10,6 +10,8 @@ consumes:
 consumes_extra:
   - specorigin/configs/project.yaml
   - spor/runs/<run-id>/_context/*.json
+kind: capability
+exec: llm
 ---
 
 # `pm/gate-policy`

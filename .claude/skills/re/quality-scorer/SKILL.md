@@ -5,6 +5,8 @@ metadata:
   canonical_name: re/quality-scorer
   produces:
   - re/quality-scorer/quality.json
+  kind: capability
+  exec: llm
 ---
 # `re/quality-scorer`
 

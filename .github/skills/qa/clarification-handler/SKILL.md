@@ -5,6 +5,8 @@ metadata:
   canonical_name: qa/clarification-handler
   produces:
   - qa/clarification-handler/changelog.json
+  kind: capability
+  exec: llm
 ---
 # `qa/clarification-handler`
 

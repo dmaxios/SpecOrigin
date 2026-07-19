@@ -5,6 +5,8 @@ metadata:
   canonical_name: sec/policy-check
   produces:
   - sec/policy-check/violations.json
+  kind: capability
+  exec: llm
 ---
 # `sec/policy-check`
 

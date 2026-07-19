@@ -14,6 +14,8 @@ metadata:
   - dev/coding-standard/standard.json
   produces:
   - dev/emit-lib/<task-id>/brief.md
+  kind: capability
+  exec: llm
 ---
 # `dev/emit-lib`
 

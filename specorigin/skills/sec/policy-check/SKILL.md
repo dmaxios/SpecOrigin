@@ -3,6 +3,8 @@ name: sec/policy-check
 description: Apply organizational and security policies (encryption, secrets-handling, deployment) to upstream artifacts; emit policy violations.
 produces:
   - sec/policy-check/violations.json
+kind: capability
+exec: llm
 ---
 
 # `sec/policy-check`

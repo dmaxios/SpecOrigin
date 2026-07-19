@@ -4,6 +4,8 @@ description: Specify state machines for entities with non-trivial lifecycle — 
 produces:
   - arch/state-model/coverage.json
   - arch/state-model/state-models.json
+kind: capability
+exec: llm
 ---
 
 # `arch/state-model`

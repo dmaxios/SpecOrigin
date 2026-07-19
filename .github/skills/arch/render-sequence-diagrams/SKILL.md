@@ -11,6 +11,8 @@ metadata:
   produces:
   - arch/render-sequence-diagrams/index.md
   - arch/render-sequence-diagrams/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `arch/render-sequence-diagrams`
 

@@ -4,6 +4,8 @@ description: Define interface contracts (sync/async, schemas) for every cross-co
 produces:
   - arch/interface-contract/coverage.json
   - arch/interface-contract/interfaces.json
+kind: capability
+exec: llm
 ---
 
 # `arch/interface-contract`

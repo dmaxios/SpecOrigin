@@ -6,6 +6,8 @@ metadata:
   produces:
   - qa/test-cases/coverage.json
   - qa/test-cases/test-cases.json
+  kind: capability
+  exec: llm
 ---
 # `qa/test-cases`
 

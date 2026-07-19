@@ -4,6 +4,8 @@ description: Author status report template + cadence; produce a single status re
 produces:
   - pm/status-report/report.json
   - pm/status-report/template.json
+kind: capability
+exec: llm
 ---
 
 # `pm/status-report`

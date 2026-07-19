@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/confluence/read-attachments/data/attachments.json
+  kind: capability
+  exec: llm
 ---
 # `integration/confluence/read-attachments`
 

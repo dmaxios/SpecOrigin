@@ -13,6 +13,8 @@ metadata:
   produces:
   - qa/emit-fixtures/brief.md
   - qa/emit-fixtures/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `qa/emit-fixtures`
 

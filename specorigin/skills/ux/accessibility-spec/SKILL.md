@@ -4,6 +4,8 @@ description: Specify WCAG-aligned accessibility requirements per component / int
 produces:
   - ux/accessibility-spec/spec.json
   - ux/accessibility-spec/wcag-coverage.json
+kind: capability
+exec: llm
 ---
 
 # `ux/accessibility-spec`

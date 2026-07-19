@@ -5,6 +5,8 @@ metadata:
   canonical_name: dev/refine-prp
   produces:
   - dev/refine-prp/prp.json
+  kind: capability
+  exec: llm
 ---
 # `dev/refine-prp`
 

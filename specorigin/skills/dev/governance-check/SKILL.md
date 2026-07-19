@@ -3,6 +3,8 @@ name: dev/governance-check
 description: Final gate for the dev/ scope. PRP coverage, task traceability, policy completeness, and configured policy gates from configs/dev/.
 produces:
   - dev/governance-check/governance-report.json
+kind: capability
+exec: llm
 ---
 
 # `dev/governance-check`

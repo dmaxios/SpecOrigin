@@ -6,6 +6,8 @@ metadata:
   produces:
   - ux/wireframe-spec/coverage.json
   - ux/wireframe-spec/wireframes.json
+  kind: capability
+  exec: llm
 ---
 # `ux/wireframe-spec`
 

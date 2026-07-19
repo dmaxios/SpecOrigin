@@ -6,6 +6,8 @@ metadata:
   produces:
   - arch/data-architecture/data-flow.json
   - arch/data-architecture/data-model.json
+  kind: capability
+  exec: llm
 ---
 # `arch/data-architecture`
 

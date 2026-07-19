@@ -6,6 +6,8 @@ metadata:
   produces:
   - ux/journey-map/journey-maps.json
   - ux/journey-map/opportunities.json
+  kind: capability
+  exec: llm
 ---
 # `ux/journey-map`
 

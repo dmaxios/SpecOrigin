@@ -3,6 +3,8 @@ name: ux/clarification-handler
 description: Resolve outstanding UX-scope clarifications; update affected ux/ artifacts with traceability.
 produces:
   - ux/clarification-handler/changelog.json
+kind: capability
+exec: llm
 ---
 
 # `ux/clarification-handler`

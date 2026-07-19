@@ -9,6 +9,8 @@ consumes:
 produces:
   - sec/emit-policy-as-code/brief.md
   - sec/emit-policy-as-code/manifest.json
+kind: capability
+exec: deterministic
 ---
 
 # `sec/emit-policy-as-code`

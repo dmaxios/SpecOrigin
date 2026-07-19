@@ -3,6 +3,8 @@ name: re/validate-requirements
 description: Apply the SpecOrigin requirements-validation rule set to a RequirementsSet; emit a defect list.
 produces:
   - re/validate-requirements/defects.json
+kind: capability
+exec: llm
 ---
 
 # `re/validate-requirements`

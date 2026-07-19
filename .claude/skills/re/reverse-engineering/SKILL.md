@@ -7,6 +7,8 @@ metadata:
   - re/reverse-engineering/coverage.json
   - re/reverse-engineering/requirements.json
   - re/reverse-engineering/signals.json
+  kind: capability
+  exec: llm
 ---
 # `re/reverse-engineering`
 

@@ -4,6 +4,8 @@ description: Derive the system component set from a validated requirements set a
 produces:
   - arch/component-design/component-set.json
   - arch/component-design/coverage.json
+kind: capability
+exec: llm
 ---
 
 # `arch/component-design`

@@ -12,6 +12,8 @@ metadata:
   - ux/render-journey-maps/index.html
   - ux/render-journey-maps/journey.css
   - ux/render-journey-maps/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `ux/render-journey-maps`
 

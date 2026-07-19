@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/git/commit-artifacts/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `integration/git/commit-artifacts`
 

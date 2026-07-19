@@ -11,6 +11,8 @@ metadata:
   produces:
   - qa/emit-regression-config/brief.md
   - qa/emit-regression-config/manifest.json
+  kind: capability
+  exec: deterministic
 ---
 # `qa/emit-regression-config`
 

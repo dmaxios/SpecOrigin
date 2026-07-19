@@ -6,6 +6,8 @@ metadata:
   produces:
   - arch/dependency-graph/defects.json
   - arch/dependency-graph/graph.json
+  kind: capability
+  exec: llm
 ---
 # `arch/dependency-graph`
 

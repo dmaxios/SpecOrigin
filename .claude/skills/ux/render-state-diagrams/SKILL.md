@@ -10,6 +10,8 @@ metadata:
   produces:
   - ux/render-state-diagrams/brief.md
   - ux/render-state-diagrams/manifest.json
+  kind: capability
+  exec: deterministic
 ---
 # `ux/render-state-diagrams`
 

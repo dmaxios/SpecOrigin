@@ -11,6 +11,8 @@ metadata:
   - pm/render-charter/brief.md
   - pm/render-charter/charter.md
   - pm/render-charter/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `pm/render-charter`
 

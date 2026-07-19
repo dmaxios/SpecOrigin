@@ -5,6 +5,8 @@ metadata:
   canonical_name: dev/code-review-policy
   produces:
   - dev/code-review-policy/policy.json
+  kind: capability
+  exec: llm
 ---
 # `dev/code-review-policy`
 

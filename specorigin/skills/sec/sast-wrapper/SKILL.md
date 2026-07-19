@@ -4,6 +4,8 @@ description: Run static application security testing (SAST) tools over a source 
 produces:
   - sec/sast-wrapper/findings.json
   - sec/sast-wrapper/raw-output.json
+kind: capability
+exec: deterministic
 ---
 
 # `sec/sast-wrapper`

@@ -6,6 +6,8 @@ metadata:
   produces:
   - re/clarification-handler/changelog.json
   - re/clarification-handler/requirements.json
+  kind: capability
+  exec: llm
 ---
 # `re/clarification-handler`
 

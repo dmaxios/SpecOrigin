@@ -6,6 +6,8 @@ metadata:
   produces:
   - ux/usability-test-plan/tasks.json
   - ux/usability-test-plan/test-plan.json
+  kind: capability
+  exec: llm
 ---
 # `ux/usability-test-plan`
 

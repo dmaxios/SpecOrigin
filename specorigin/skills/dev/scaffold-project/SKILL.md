@@ -10,6 +10,8 @@ consumes:
   - arch/component-design/component-set.json
 produces:
   - dev/scaffold-project/manifest.json
+kind: capability
+exec: llm
 ---
 
 # `dev/scaffold-project`

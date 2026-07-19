@@ -6,6 +6,8 @@ metadata:
   produces:
   - pm/stakeholder-map/raci.json
   - pm/stakeholder-map/stakeholder-map.json
+  kind: capability
+  exec: llm
 ---
 # `pm/stakeholder-map`
 

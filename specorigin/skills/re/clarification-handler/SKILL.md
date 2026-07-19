@@ -4,6 +4,8 @@ description: Resolve outstanding ambiguities flagged by validation; update the R
 produces:
   - re/clarification-handler/changelog.json
   - re/clarification-handler/requirements.json
+kind: capability
+exec: llm
 ---
 
 # `re/clarification-handler`

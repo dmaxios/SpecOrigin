@@ -5,6 +5,8 @@ metadata:
   canonical_name: re/validate-requirements
   produces:
   - re/validate-requirements/defects.json
+  kind: capability
+  exec: llm
 ---
 # `re/validate-requirements`
 

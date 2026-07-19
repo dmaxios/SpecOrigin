@@ -6,6 +6,8 @@ metadata:
   produces:
   - ux/personas/evidence-map.json
   - ux/personas/persona-set.json
+  kind: capability
+  exec: llm
 ---
 # `ux/personas`
 

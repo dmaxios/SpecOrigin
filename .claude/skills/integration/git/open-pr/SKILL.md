@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/git/open-pr/manifest.json
+  kind: capability
+  exec: llm
 ---
 # `integration/git/open-pr`
 
