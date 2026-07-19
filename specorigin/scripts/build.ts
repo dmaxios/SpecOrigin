@@ -266,15 +266,41 @@ function expandIncludes(body: string, repoRoot: string): string {
   });
 }
 
+// Agent Skills spec standard frontmatter keys. Everything else is
+// SpecOrigin-specific and folds under `metadata:` in runtime emissions —
+// canonical sources stay flat (SpecOrigin's own contract, better authoring
+// ergonomics); the fold is a build-step transform like tool vocabulary.
+const SKILL_STANDARD_KEYS = new Set(["name", "description", "license", "allowed-tools", "compatibility"]);
+
+function foldSkillFrontmatter(
+  fm: Record<string, unknown>,
+  runtime: "copilot" | "claude",
+  cfg: BuildConfig,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(fm)) {
+    if (k === "metadata" && typeof v === "object" && v !== null) {
+      Object.assign(extra, v as Record<string, unknown>);
+      continue;
+    }
+    if (k === "tools" && Array.isArray(v)) {
+      // Generic verbs → runtime tool names, surfaced as the standard allowed-tools key.
+      out["allowed-tools"] = v.map(verb => cfg.tool_vocabulary[String(verb)]?.[runtime] ?? String(verb));
+      continue;
+    }
+    if (SKILL_STANDARD_KEYS.has(k)) out[k] = v;
+    else extra[k] = v;
+  }
+  if (Object.keys(extra).length > 0) out.metadata = extra;
+  return out;
+}
+
 function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
-  // Skills are runtime-neutral per ADR-001 §Roles-and-contracts. Mirror the
-  // canonical SKILL.md to both runtime trees with no frontmatter rewrite.
-  // Path: specorigin/skills/<scope>/<name>/SKILL.md →
-  //       <runtime-root>/skills/<scope>/<name>/SKILL.md
-  // Include directives are expanded against specorigin/templates/_shared/
-  // — runtime artifacts contain the full expanded text, no include syntax.
+  // Skills mirror to both runtime trees; include directives are expanded
+  // against specorigin/templates/_shared/ and non-standard frontmatter is
+  // folded under metadata (Agent Skills spec).
   const expandedBody = expandIncludes(art.body, repoRoot);
-  const original = renderFrontmatter(art.frontmatter, expandedBody);
   // art.relPath looks like "skills/re/extract-requirements/SKILL.md".
   // Drop the leading "skills/" since the runtime path config provides the dest dir.
   const skillSubpath = art.relPath.split(sep).slice(1).join(sep); // "re/extract-requirements/SKILL.md"
@@ -282,12 +308,12 @@ function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): Outp
     {
       runtime: "copilot",
       relPath: join(cfg.targets.copilot.root, cfg.targets.copilot.paths.skills, skillSubpath),
-      content: original,
+      content: renderFrontmatter(foldSkillFrontmatter(art.frontmatter, "copilot", cfg), expandedBody),
     },
     {
       runtime: "claude",
       relPath: join(cfg.targets.claude.root, cfg.targets.claude.paths.skills, skillSubpath),
-      content: original,
+      content: renderFrontmatter(foldSkillFrontmatter(art.frontmatter, "claude", cfg), expandedBody),
     },
   ];
 }

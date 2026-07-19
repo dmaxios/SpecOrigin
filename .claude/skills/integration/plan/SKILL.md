@@ -1,15 +1,16 @@
 ---
 name: integration/plan
 description: Stateless planner for the integration layer (cross-scope). Dispatches integration/<target>/<skill> actions from present bridge/spec artifacts, configured targets in project.yaml, and required order-of-operations.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-produces:
-- integration/plan/planner-output.json
+allowed-tools:
+- Read
+- Glob
+- Grep
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  produces:
+  - integration/plan/planner-output.json
 ---
 # `integration/plan` — integration-layer cross-scope planner
 

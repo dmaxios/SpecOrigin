@@ -1,21 +1,22 @@
 ---
 name: qa/plan
 description: Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-- agent
-consults:
-- skill: dev/plan
-  when: implementation-surface input for test planning
-- skill: sec/plan
-  when: security-test triggers
-produces:
-- qa/plan/planner-output.json
+allowed-tools:
+- read_file
+- file_search
+- grep_search
+- run_subagent
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  consults:
+  - skill: dev/plan
+    when: implementation-surface input for test planning
+  - skill: sec/plan
+    when: security-test triggers
+  produces:
+  - qa/plan/planner-output.json
 ---
 # `qa/plan` — quality-assurance scope-planner
 

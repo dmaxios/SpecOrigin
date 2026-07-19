@@ -1,19 +1,20 @@
 ---
 name: arch/plan
 description: Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/plan` on declared trigger conditions.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-- agent
-consults:
-- skill: sec/plan
-  when: security-relevant architectural decisions (trust boundaries, authN/Z components, data flows, external exposure)
-produces:
-- arch/plan/planner-output.json
+allowed-tools:
+- Read
+- Glob
+- Grep
+- Agent
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  consults:
+  - skill: sec/plan
+    when: security-relevant architectural decisions (trust boundaries, authN/Z components, data flows, external exposure)
+  produces:
+  - arch/plan/planner-output.json
 ---
 # `arch/plan` — architecture scope-planner
 

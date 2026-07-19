@@ -1,27 +1,28 @@
 ---
 name: pm/plan
 description: Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-- agent
-consults:
-- skill: re/plan
-  when: cross-cutting triggers
-- skill: arch/plan
-  when: cross-cutting triggers
-- skill: sec/plan
-  when: cross-cutting triggers
-- skill: dev/plan
-  when: cross-cutting triggers
-- skill: qa/plan
-  when: cross-cutting triggers
-produces:
-- pm/plan/planner-output.json
+allowed-tools:
+- Read
+- Glob
+- Grep
+- Agent
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  consults:
+  - skill: re/plan
+    when: cross-cutting triggers
+  - skill: arch/plan
+    when: cross-cutting triggers
+  - skill: sec/plan
+    when: cross-cutting triggers
+  - skill: dev/plan
+    when: cross-cutting triggers
+  - skill: qa/plan
+    when: cross-cutting triggers
+  produces:
+  - pm/plan/planner-output.json
 ---
 # `pm/plan` — project-management scope-planner
 

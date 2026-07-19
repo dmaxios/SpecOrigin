@@ -1,15 +1,16 @@
 ---
 name: integration/confluence/publish
 description: Generic Confluence page publisher — takes a batched publish_set parameter and creates / updates pages by title with content-hash idempotency. Phase A keystone.
-layer: integration
-target_system: confluence
-consumes: []
-consumes_helper: confluence/client
-emits_external: true
-idempotency: keyed-by-content-hash
-audit_trail: required
-produces:
-- integration/confluence/publish/manifest.json
+metadata:
+  layer: integration
+  target_system: confluence
+  consumes: []
+  consumes_helper: confluence/client
+  emits_external: true
+  idempotency: keyed-by-content-hash
+  audit_trail: required
+  produces:
+  - integration/confluence/publish/manifest.json
 ---
 # `integration/confluence/publish`
 

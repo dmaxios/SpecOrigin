@@ -1,6 +1,10 @@
 ---
 name: arch/decision-record
 description: Author or update an Architecture Decision Record (ADR) for a non-trivial architectural choice.
+metadata:
+  kind: capability
+  exec: llm
+  standalone: true
 ---
 # `arch/decision-record`
 
@@ -68,3 +72,7 @@ The ADR is written directly to `spor/artifacts/arch/decisions/`, not to a per-ru
 3. Any superseded ADR has its status updated and references the new one.
 4. The Consequences section lists at least one negative consequence.
 5. The Alternatives Considered section names the *specific decision driver* that rejected each non-chosen option.
+
+## Standalone
+
+Invoked without a plan: elicit the decision context interactively (title, options, drivers), default the output root sensibly, and emit the ADR directly — cross-scope consistency checks downgrade to advisory outside the envelope.

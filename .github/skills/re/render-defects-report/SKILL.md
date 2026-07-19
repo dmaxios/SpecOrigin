@@ -1,10 +1,11 @@
 ---
 name: re/render-defects-report
 description: Render defect-list report (markdown) from re/validate-requirements/defects.json with summary counts, per-defect detail, and cross-references to the requirements they flag. Inline.
-layer: bridge
-consumes:
-- re/validate-requirements/defects.json
-- re/extract-requirements/requirements.json
+metadata:
+  layer: bridge
+  consumes:
+  - re/validate-requirements/defects.json
+  - re/extract-requirements/requirements.json
 ---
 # `re/render-defects-report`
 

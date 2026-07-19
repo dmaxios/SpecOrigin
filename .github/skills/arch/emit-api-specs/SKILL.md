@@ -1,13 +1,14 @@
 ---
 name: arch/emit-api-specs
 description: Emit machine-readable API contract files (OpenAPI / AsyncAPI / Protobuf) from arch/interface-contract + system-use-cases + error-catalog + access-control-model.
-layer: bridge
-consumes:
-- arch/interface-contract/interfaces.json
-- arch/system-use-cases/system-use-cases.json
-- arch/error-catalog/error-catalog.json
-- sec/access-control-model/access-control.json
-- arch/component-design/component-set.json
+metadata:
+  layer: bridge
+  consumes:
+  - arch/interface-contract/interfaces.json
+  - arch/system-use-cases/system-use-cases.json
+  - arch/error-catalog/error-catalog.json
+  - sec/access-control-model/access-control.json
+  - arch/component-design/component-set.json
 ---
 # `arch/emit-api-specs`
 

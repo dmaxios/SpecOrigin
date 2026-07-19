@@ -1,19 +1,20 @@
 ---
 name: dev/emit-worker
 description: Emit background-job / async-consumer / scheduled-task code from integrations + system-use-cases + state-models + error-catalog. Subagent-delegated.
-layer: bridge
-consumes:
-- dev/decompose-tasks/tasks.json
-- arch/integration-design/integrations.json
-- arch/system-use-cases/system-use-cases.json
-- arch/state-model/state-models.json
-- arch/error-catalog/error-catalog.json
-- dev/coding-standard/standard.json
-- dev/error-handling-policy/policy.json
-delegation: subagent
-max_iterations: 5
-produces:
-- dev/emit-worker/<task-id>/brief.md
+metadata:
+  layer: bridge
+  consumes:
+  - dev/decompose-tasks/tasks.json
+  - arch/integration-design/integrations.json
+  - arch/system-use-cases/system-use-cases.json
+  - arch/state-model/state-models.json
+  - arch/error-catalog/error-catalog.json
+  - dev/coding-standard/standard.json
+  - dev/error-handling-policy/policy.json
+  delegation: subagent
+  max_iterations: 5
+  produces:
+  - dev/emit-worker/<task-id>/brief.md
 ---
 # `dev/emit-worker`
 

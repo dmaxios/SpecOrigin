@@ -1,19 +1,20 @@
 ---
 name: re/plan
 description: Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions.
-kind: capability
-exec: llm
-user-invocable: false
-tools:
-- read
-- glob
-- grep
-- agent
-consults:
-- skill: sec/plan
-  when: data-sensitivity, regulatory, authN/Z, external-integration, or trust-boundary signals
-produces:
-- re/plan/planner-output.json
+allowed-tools:
+- Read
+- Glob
+- Grep
+- Agent
+metadata:
+  kind: capability
+  exec: llm
+  user-invocable: false
+  consults:
+  - skill: sec/plan
+    when: data-sensitivity, regulatory, authN/Z, external-integration, or trust-boundary signals
+  produces:
+  - re/plan/planner-output.json
 ---
 # `re/plan` — requirements-engineering scope-planner
 
