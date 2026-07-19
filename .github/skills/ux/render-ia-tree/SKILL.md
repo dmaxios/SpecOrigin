@@ -7,6 +7,10 @@ metadata:
   consumes:
   - ux/information-architecture/ia.json
   - ux/information-architecture/content-model.json
+  produces:
+  - ux/render-ia-tree/ia-tree.mmd
+  - ux/render-ia-tree/manifest.json
+  - ux/render-ia-tree/sitemap.html
 ---
 # `ux/render-ia-tree`
 

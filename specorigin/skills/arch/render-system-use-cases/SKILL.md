@@ -5,6 +5,10 @@ layer: bridge
 consumes:
   - arch/system-use-cases/system-use-cases.json
   - arch/component-design/component-set.json
+produces:
+  - arch/render-system-use-cases/index.html
+  - arch/render-system-use-cases/manifest.json
+  - arch/render-system-use-cases/suc.css
 ---
 
 # `arch/render-system-use-cases`

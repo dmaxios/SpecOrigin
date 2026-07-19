@@ -8,6 +8,9 @@ metadata:
   - dev/test-strategy/strategy.json
   - dev/coding-standard/standard.json
   - qa/test-data-strategy/strategy.json
+  produces:
+  - dev/emit-test-config/brief.md
+  - dev/emit-test-config/manifest.json
 ---
 # `dev/emit-test-config`
 

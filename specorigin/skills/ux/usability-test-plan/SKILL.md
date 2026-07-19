@@ -1,6 +1,9 @@
 ---
 name: ux/usability-test-plan
 description: Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.
+produces:
+  - ux/usability-test-plan/tasks.json
+  - ux/usability-test-plan/test-plan.json
 ---
 
 # `ux/usability-test-plan`

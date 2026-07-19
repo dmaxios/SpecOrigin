@@ -6,6 +6,9 @@ consumes:
   - dev/error-handling-policy/policy.json
   - arch/error-catalog/error-catalog.json
   - arch/interface-contract/interfaces.json
+produces:
+  - dev/emit-error-templates/brief.md
+  - dev/emit-error-templates/manifest.json
 ---
 
 # `dev/emit-error-templates`

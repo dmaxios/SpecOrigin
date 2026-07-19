@@ -3,6 +3,9 @@ name: ux-journey-map
 description: Map end-to-end user journeys derived from BUCs + personas, including pain points, opportunities, and emotional arc.
 metadata:
   canonical_name: ux/journey-map
+  produces:
+  - ux/journey-map/journey-maps.json
+  - ux/journey-map/opportunities.json
 ---
 # `ux/journey-map`
 

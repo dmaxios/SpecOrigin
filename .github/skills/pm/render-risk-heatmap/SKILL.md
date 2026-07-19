@@ -6,6 +6,10 @@ metadata:
   layer: bridge
   consumes:
   - pm/risk-register/register.json
+  produces:
+  - pm/render-risk-heatmap/brief.md
+  - pm/render-risk-heatmap/heatmap.md
+  - pm/render-risk-heatmap/manifest.json
 ---
 # `pm/render-risk-heatmap`
 

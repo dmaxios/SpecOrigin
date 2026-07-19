@@ -8,6 +8,9 @@ metadata:
   - arch/integration-design/integrations.json
   - arch/interface-contract/interfaces.json
   - arch/component-design/component-set.json
+  produces:
+  - arch/render-sequence-diagrams/index.md
+  - arch/render-sequence-diagrams/manifest.json
 ---
 # `arch/render-sequence-diagrams`
 

@@ -3,6 +3,9 @@ name: qa-acceptance-criteria
 description: Derive testable acceptance criteria for each BUC using Given-When-Then or rule-table patterns.
 metadata:
   canonical_name: qa/acceptance-criteria
+  produces:
+  - qa/acceptance-criteria/coverage.json
+  - qa/acceptance-criteria/criteria.json
 ---
 # `qa/acceptance-criteria`
 

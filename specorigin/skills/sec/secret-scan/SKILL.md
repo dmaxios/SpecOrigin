@@ -4,6 +4,8 @@ description: Scan source trees for hardcoded credentials, tokens, and other secr
 kind: capability
 exec: deterministic
 standalone: true
+produces:
+  - sec/secret-scan/findings.json
 ---
 
 # `sec/secret-scan`

@@ -3,6 +3,8 @@ name: arch-quality-attributes
 description: Score the proposed architecture against the SpecOrigin architecture quality rubric.
 metadata:
   canonical_name: arch/quality-attributes
+  produces:
+  - arch/quality-attributes/quality.json
 ---
 # `arch/quality-attributes`
 

@@ -10,6 +10,9 @@ metadata:
   - arch/data-architecture/data-model.json
   - sec/access-control-model/access-control.json
   - dev/coding-standard/standard.json
+  produces:
+  - qa/emit-fixtures/brief.md
+  - qa/emit-fixtures/manifest.json
 ---
 # `qa/emit-fixtures`
 

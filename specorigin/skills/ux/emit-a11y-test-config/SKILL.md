@@ -6,6 +6,9 @@ consumes:
   - ux/accessibility-spec/spec.json
   - ux/wireframe-spec/wireframes.json
   - dev/test-strategy/strategy.json
+produces:
+  - ux/emit-a11y-test-config/brief.md
+  - ux/emit-a11y-test-config/manifest.json
 ---
 
 # `ux/emit-a11y-test-config`

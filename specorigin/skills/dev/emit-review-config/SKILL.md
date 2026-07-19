@@ -5,7 +5,10 @@ layer: bridge
 consumes:
   - dev/code-review-policy/policy.json
   - pm/stakeholder-map/raci.json
-  - arch/component-design/components.json
+  - arch/component-design/component-set.json
+produces:
+  - dev/emit-review-config/brief.md
+  - dev/emit-review-config/manifest.json
 ---
 
 # `dev/emit-review-config`

@@ -1,6 +1,9 @@
 ---
 name: arch/dependency-graph
 description: Assemble and validate the component dependency graph; detect cycles and orphan components.
+produces:
+  - arch/dependency-graph/defects.json
+  - arch/dependency-graph/graph.json
 ---
 
 # `arch/dependency-graph`

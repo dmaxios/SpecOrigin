@@ -5,6 +5,9 @@ layer: bridge
 consumes:
   - dev/coding-standard/standard.json
   - dev/coding-standard/configs/
+produces:
+  - dev/emit-lint-config/brief.md
+  - dev/emit-lint-config/manifest.json
 ---
 
 # `dev/emit-lint-config`

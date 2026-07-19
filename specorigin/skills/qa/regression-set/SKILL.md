@@ -1,6 +1,9 @@
 ---
 name: qa/regression-set
 description: Select the regression test subset based on risk, change impact, and coverage criticality.
+produces:
+  - qa/regression-set/regression-set.json
+  - qa/regression-set/selection.md
 ---
 
 # `qa/regression-set`

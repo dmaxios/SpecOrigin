@@ -1,6 +1,8 @@
 ---
 name: dev/code-review-policy
 description: Establish review standards (mandatory checks, reviewer requirements, change-size policy) consistent with project quality attributes.
+produces:
+  - dev/code-review-policy/policy.json
 ---
 
 # `dev/code-review-policy`

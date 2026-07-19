@@ -1,6 +1,8 @@
 ---
 name: pm/clarification-handler
 description: Resolve outstanding PM-scope clarifications; update affected pm/ artifacts with traceability.
+produces:
+  - pm/clarification-handler/changelog.json
 ---
 
 # `pm/clarification-handler`

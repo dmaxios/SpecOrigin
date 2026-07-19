@@ -3,6 +3,9 @@ name: arch-interface-contract
 description: Define interface contracts (sync/async, schemas) for every cross-component edge in the dependency graph.
 metadata:
   canonical_name: arch/interface-contract
+  produces:
+  - arch/interface-contract/coverage.json
+  - arch/interface-contract/interfaces.json
 ---
 # `arch/interface-contract`
 

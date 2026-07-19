@@ -1,6 +1,8 @@
 ---
 name: dev/clarification-handler
 description: Resolve outstanding development-scope clarifications; update affected dev/ artifacts with traceability.
+produces:
+  - dev/clarification-handler/changelog.json
 ---
 
 # `dev/clarification-handler`

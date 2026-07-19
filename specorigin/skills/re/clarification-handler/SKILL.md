@@ -1,6 +1,9 @@
 ---
 name: re/clarification-handler
 description: Resolve outstanding ambiguities flagged by validation; update the RequirementsSet.
+produces:
+  - re/clarification-handler/changelog.json
+  - re/clarification-handler/requirements.json
 ---
 
 # `re/clarification-handler`

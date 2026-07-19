@@ -5,6 +5,11 @@ layer: bridge
 consumes:
   - pm/stakeholder-map/stakeholder-map.json
   - pm/stakeholder-map/raci.json
+produces:
+  - pm/render-stakeholder-map/brief.md
+  - pm/render-stakeholder-map/manifest.json
+  - pm/render-stakeholder-map/power-interest.md
+  - pm/render-stakeholder-map/raci-matrix.md
 ---
 
 # `pm/render-stakeholder-map`

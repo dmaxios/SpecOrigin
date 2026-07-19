@@ -7,6 +7,10 @@ metadata:
   consumes:
   - re/validate-requirements/defects.json
   - re/extract-requirements/requirements.json
+  produces:
+  - re/render-defects-report/brief.md
+  - re/render-defects-report/defects-report.md
+  - re/render-defects-report/manifest.json
 ---
 # `re/render-defects-report`
 

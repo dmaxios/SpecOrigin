@@ -1,6 +1,9 @@
 ---
 name: qa/test-cases
 description: Author concrete test cases against the test plan and acceptance criteria; cover positive, alternative, exception, and negative paths.
+produces:
+  - qa/test-cases/coverage.json
+  - qa/test-cases/test-cases.json
 ---
 
 # `qa/test-cases`

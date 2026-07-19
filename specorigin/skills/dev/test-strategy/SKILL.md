@@ -1,6 +1,8 @@
 ---
 name: dev/test-strategy
 description: Outline the project's test approach (levels, ratios, tooling) consistent with the architecture's quality attributes.
+produces:
+  - dev/test-strategy/strategy.json
 ---
 
 # `dev/test-strategy`

@@ -3,6 +3,9 @@ name: sec-access-control-model
 description: Specify the project's explicit access-control model — actors, roles, permissions, role-to-permission matrix, and per-resource access rules — derived from BUC actors + interfaces + SUC actor-action pairs + threat-model.
 metadata:
   canonical_name: sec/access-control-model
+  produces:
+  - sec/access-control-model/access-control.json
+  - sec/access-control-model/coverage.json
 ---
 # `sec/access-control-model`
 

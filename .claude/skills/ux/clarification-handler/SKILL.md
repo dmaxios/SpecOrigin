@@ -3,6 +3,8 @@ name: ux-clarification-handler
 description: Resolve outstanding UX-scope clarifications; update affected ux/ artifacts with traceability.
 metadata:
   canonical_name: ux/clarification-handler
+  produces:
+  - ux/clarification-handler/changelog.json
 ---
 # `ux/clarification-handler`
 

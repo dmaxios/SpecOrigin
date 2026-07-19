@@ -3,6 +3,9 @@ name: dev-observability-design
 description: Define logging, metrics, and tracing requirements derived from fitness functions and component responsibilities.
 metadata:
   canonical_name: dev/observability-design
+  produces:
+  - dev/observability-design/design.json
+  - dev/observability-design/schema/
 ---
 # `dev/observability-design`
 

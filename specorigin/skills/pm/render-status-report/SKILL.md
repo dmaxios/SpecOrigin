@@ -7,6 +7,11 @@ consumes:
   - pm/status-report/report.json
   - pm/schedule/schedule.json
   - pm/risk-register/register.json
+produces:
+  - pm/render-status-report/brief.md
+  - pm/render-status-report/manifest.json
+  - pm/render-status-report/report.md
+  - pm/render-status-report/template.md
 ---
 
 # `pm/render-status-report`

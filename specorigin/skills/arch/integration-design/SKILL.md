@@ -1,6 +1,8 @@
 ---
 name: arch/integration-design
 description: Design external integration patterns — sync/async, retry, idempotency, error semantics — for boundary interfaces.
+produces:
+  - arch/integration-design/integrations.json
 ---
 
 # `arch/integration-design`

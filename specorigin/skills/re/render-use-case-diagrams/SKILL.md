@@ -4,6 +4,9 @@ description: Render UML Business Use Case diagrams (Mermaid flowchart per actor)
 layer: bridge
 consumes:
   - re/business-use-cases/buc-set.json
+produces:
+  - re/render-use-case-diagrams/brief.md
+  - re/render-use-case-diagrams/manifest.json
 ---
 
 # `re/render-use-case-diagrams`

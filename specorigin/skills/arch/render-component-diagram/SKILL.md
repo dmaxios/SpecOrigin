@@ -6,6 +6,9 @@ consumes:
   - arch/component-design/component-set.json
   - arch/dependency-graph/graph.json
   - arch/interface-contract/interfaces.json
+produces:
+  - arch/render-component-diagram/components.mmd
+  - arch/render-component-diagram/manifest.json
 ---
 
 # `arch/render-component-diagram`

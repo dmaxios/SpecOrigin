@@ -3,6 +3,9 @@ name: pm-status-report
 description: Author status report template + cadence; produce a single status report when invoked with current state.
 metadata:
   canonical_name: pm/status-report
+  produces:
+  - pm/status-report/report.json
+  - pm/status-report/template.json
 ---
 # `pm/status-report`
 
