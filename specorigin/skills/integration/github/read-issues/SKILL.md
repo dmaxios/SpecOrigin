@@ -55,9 +55,9 @@ Position: anytime; no upstream artifact dependency. Operator-invoked manually, o
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/github/read-issues/manifest.json`         |
-| Human summary       | `spor/runs/<run-id>/integration/github/read-issues/summary.md`            |
-| Pulled data         | `spor/runs/<run-id>/integration/github/read-issues/data/issues.json`      |
+| Provenance manifest | `<run-dir>/integration/github/read-issues/manifest.json`         |
+| Human summary       | `<run-dir>/integration/github/read-issues/summary.md`            |
+| Pulled data         | `<run-dir>/integration/github/read-issues/data/issues.json`      |
 
 **Manifest shape**:
 
@@ -74,7 +74,7 @@ Position: anytime; no upstream artifact dependency. Operator-invoked manually, o
   "result": {
     "total_count": 42,
     "pages_fetched": 1,
-    "data_path": "spor/runs/<run-id>/integration/github/read-issues/data/issues.json",
+    "data_path": "<run-dir>/integration/github/read-issues/data/issues.json",
     "rate_limit_remaining_at_end": 4998,
     "truncated_at_max_results": false
   },

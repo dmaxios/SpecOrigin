@@ -87,7 +87,7 @@ else fail("ProjectConfig.schema.yaml conventions block missing artifact_dir_nami
 //    A bare id placeholder directly under <scope>/ is the defect this
 //    convention exists to prevent.
 // ----------------------------------------------------------------------
-const RUN_PATH = /spor\/runs\/<run-id>\/([a-z]+)\/([^/`\s]+)/g;
+const RUN_PATH = /<run-dir>\/([a-z]+)\/([^/`\s.]+)/g;
 let pathCount = 0;
 let badPaths = 0;
 for (const p of walk(join(SPECORIGIN, "skills"))) {
@@ -105,6 +105,27 @@ for (const p of walk(join(SPECORIGIN, "skills"))) {
   }
 }
 if (badPaths === 0) ok(`all ${pathCount} SKILL.md run-dir paths put the skill name under the scope segment`);
+
+// ----------------------------------------------------------------------
+// 4b. Root-agnosticism (ADR-010 D1, WP3.5): no skill BODY hardcodes the
+//     data root — placement tokens (<run-dir>, <sources-dir>, …) only.
+//     Frontmatter is exempt: consumes_extra patterns are the declarative
+//     read-set contract consumed by audit-read-set.ts (migrates with the
+//     audit layer, not with prose).
+// ----------------------------------------------------------------------
+{
+  let literalRoots = 0;
+  for (const p of walk(join(SPECORIGIN, "skills")).filter(f => f.endsWith("SKILL.md"))) {
+    const text = readFileSync(p, "utf-8");
+    const fmEnd = /^---\n[\s\S]*?\n---/.exec(text)?.[0].length ?? 0;
+    const body = text.slice(fmEnd);
+    if (body.includes("spor/")) {
+      literalRoots += 1;
+      fail(`${p.replace(REPO_ROOT + "/", "")}: literal data root in skill body — use placement tokens`);
+    }
+  }
+  if (literalRoots === 0) ok("no skill body hardcodes the data root (placement tokens only)");
+}
 
 // ----------------------------------------------------------------------
 // 5. Structural enforcement: the executor passes output_dir explicitly —

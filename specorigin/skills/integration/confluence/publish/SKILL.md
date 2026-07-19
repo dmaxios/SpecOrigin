@@ -16,7 +16,7 @@ produces:
 
 ## When to Use
 
-Use this skill to **publish framework artifacts as Confluence pages**. It is intentionally **generic**: any markdown / HTML / json artifact under `spor/runs/<run-id>/` can be the source. The operator (or, in Phase B, the integration.planner) supplies a batched `publish_set` parameter — one entry per page to create or update.
+Use this skill to **publish framework artifacts as Confluence pages**. It is intentionally **generic**: any markdown / HTML / json artifact under `<run-dir>/` can be the source. The operator (or, in Phase B, the integration.planner) supplies a batched `publish_set` parameter — one entry per page to create or update.
 
 This is the third Phase A keystone. It exercises the `keyed-by-content-hash` idempotency strategy (vs `keyed-by-source-id` used by the GitHub + Jira keystones).
 
@@ -30,7 +30,7 @@ Position: anytime after the artifacts to publish exist. Composable by other skil
 - `parameters.publish_set[]` (**required**) — list of page descriptors. Each entry:
   ```json
   {
-    "source_path": "spor/runs/<run-id>/pm/charter/charter.md",
+    "source_path": "<run-dir>/pm/charter/charter.md",
     "space_key": "ENG",
     "page_title": "Project Charter — <project-name>",
     "parent_page_title": null,
@@ -79,8 +79,8 @@ Per the integration contract. Per-entry failures are recorded; processing contin
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Audit manifest     | `spor/runs/<run-id>/integration/confluence/publish/manifest.json`          |
-| Human summary      | `spor/runs/<run-id>/integration/confluence/publish/summary.md`             |
+| Audit manifest     | `<run-dir>/integration/confluence/publish/manifest.json`          |
+| Human summary      | `<run-dir>/integration/confluence/publish/summary.md`             |
 
 **Manifest shape**. Per-operation `result.status` values: `created` | `exists` | `updated` | `created_warning` (parent missing) | `failed` | `skipped`. Each operation entry records the `source_path`, the `content_hash`, and the resolved page id + URL.
 

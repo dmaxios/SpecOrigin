@@ -57,9 +57,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Error-handling policy | `spor/runs/<run-id>/dev/error-handling-policy/policy.json`        |
-| Code-shape examples   | `spor/runs/<run-id>/dev/error-handling-policy/examples/`          |
-| Summary               | `spor/runs/<run-id>/dev/error-handling-policy/summary.md`         |
+| Error-handling policy | `<run-dir>/dev/error-handling-policy/policy.json`        |
+| Code-shape examples   | `<run-dir>/dev/error-handling-policy/examples/`          |
+| Summary               | `<run-dir>/dev/error-handling-policy/summary.md`         |
 
 `policy.json` shape: `{ run_id, generated_at, structured_error_shape, throw_vs_return, retry_placement, error_to_log_mapping, user_visible_semantics, cross_cutting }`.
 

@@ -6,7 +6,7 @@ description: Process a change request against an existing RequirementsSet; emit 
 
 ## When to Use
 
-Use this skill when the user references a **change request** (CR ticket, RFC document, change-control entry) and a baseline `RequirementsSet` already exists under `spor/artifacts/re/`. Typical position: first action of a brownfield CR pipeline, before validation/scoring/governance re-run.
+Use this skill when the user references a **change request** (CR ticket, RFC document, change-control entry) and a baseline `RequirementsSet` already exists under `<artifacts-dir>/re/`. Typical position: first action of a brownfield CR pipeline, before validation/scoring/governance re-run.
 
 **CR vs. clarification — distinguishing tells:**
 
@@ -22,10 +22,12 @@ Do **not** use this skill when the baseline doesn't exist — that's `re/extract
 - `parameters.run_id` — active run id.
 - `parameters.cr_path` — path to the change-request document. Plain text or markdown; structured CR formats (JIRA/Linear/GitHub issue exports) parse fine.
 - `parameters.cr_id` — external identifier (ticket id, RFC number, change-control number) for traceability. **Required** — every CR-driven change must trace back.
-- `parameters.baseline_path` — current `RequirementsSet`, typically `spor/artifacts/re/requirements.json`.
+- `parameters.baseline_path` — current `RequirementsSet`, typically `<artifacts-dir>/re/requirements.json`.
 - `parameters.baseline_version` (optional) — semver of the baseline set when versioning is in use.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -53,10 +55,10 @@ Procedure:
 
 | Output                       | Path                                                                |
 | ---------------------------- | ------------------------------------------------------------------- |
-| Proposed delta               | `spor/runs/<run-id>/re/change-request/proposed-delta.json`         |
-| Previewed post-CR set        | `spor/runs/<run-id>/re/change-request/post-cr-requirements.json`   |
-| Traceability map             | `spor/runs/<run-id>/re/change-request/traceability.json`           |
-| Summary                      | `spor/runs/<run-id>/re/change-request/summary.md`                  |
+| Proposed delta               | `<run-dir>/re/change-request/proposed-delta.json`         |
+| Previewed post-CR set        | `<run-dir>/re/change-request/post-cr-requirements.json`   |
+| Traceability map             | `<run-dir>/re/change-request/traceability.json`           |
+| Summary                      | `<run-dir>/re/change-request/summary.md`                  |
 
 `proposed-delta.json` shape:
 
@@ -100,6 +102,6 @@ Procedure:
 
 ## What this skill does NOT do
 
-- **Does not apply the change to `spor/artifacts/re/`.** That promotion is the orchestrator's job after PLAN & APPROVE.
+- **Does not apply the change to `<artifacts-dir>/re/`.** That promotion is the orchestrator's job after PLAN & APPROVE.
 - **Does not re-run validation, scoring, or governance.** Those are explicit downstream actions in the planner's revised plan.
-- **Does not version-bump `spor/artifacts/re/requirements.json`.** Versioning is a separate concern (Phase 4+) — for v1.1, the post-CR set replaces the baseline on promotion; the change history lives on each requirement.
+- **Does not version-bump `<artifacts-dir>/re/requirements.json`.** Versioning is a separate concern (Phase 4+) — for v1.1, the post-CR set replaces the baseline on promotion; the change history lives on each requirement.

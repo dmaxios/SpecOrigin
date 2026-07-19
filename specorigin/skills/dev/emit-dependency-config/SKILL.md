@@ -59,9 +59,9 @@ Position: after `dev/scaffold-project` (the manifest files exist as skeletons) a
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-dependency-config/brief.md`                   |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-dependency-config/manifest.json`              |
-| Summary            | `spor/runs/<run-id>/dev/emit-dependency-config/summary.md`                 |
+| Canonical brief    | `<run-dir>/dev/emit-dependency-config/brief.md`                   |
+| Bridge manifest    | `<run-dir>/dev/emit-dependency-config/manifest.json`              |
+| Summary            | `<run-dir>/dev/emit-dependency-config/summary.md`                 |
 | Manifest files     | `<scaffold-project>/package.json`, `pyproject.toml`, `Cargo.toml`, etc.   |
 | Auto-update config | `<scaffold-project>/.github/dependabot.yml` or `renovate.json`             |
 | License-check config | `<scaffold-project>/...` (per ecosystem)                                 |

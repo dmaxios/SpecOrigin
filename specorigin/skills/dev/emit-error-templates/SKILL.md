@@ -49,9 +49,9 @@ Position: after `arch/error-catalog` + `dev/error-handling-policy`. Often runs a
 
 | Output              | Path                                                              |
 | ------------------- | ----------------------------------------------------------------- |
-| Canonical brief     | `spor/runs/<run-id>/dev/emit-error-templates/brief.md`            |
-| Bridge manifest     | `spor/runs/<run-id>/dev/emit-error-templates/manifest.json`       |
-| Summary             | `spor/runs/<run-id>/dev/emit-error-templates/summary.md`          |
+| Canonical brief     | `<run-dir>/dev/emit-error-templates/brief.md`            |
+| Bridge manifest     | `<run-dir>/dev/emit-error-templates/manifest.json`       |
+| Summary             | `<run-dir>/dev/emit-error-templates/summary.md`          |
 | HTTP middleware     | `<scaffold-project>/...` (per framework)                          |
 | RPC mappers         | `<scaffold-project>/...` (per protocol)                           |
 | Retry helper        | `<scaffold-project>/...` (per language)                           |

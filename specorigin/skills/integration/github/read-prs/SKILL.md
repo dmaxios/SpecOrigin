@@ -59,9 +59,9 @@ Position: anytime; no upstream artifact dependency. Typically followed by `re/re
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Provenance manifest | `spor/runs/<run-id>/integration/github/read-prs/manifest.json`            |
-| Human summary       | `spor/runs/<run-id>/integration/github/read-prs/summary.md`               |
-| Pulled data         | `spor/runs/<run-id>/integration/github/read-prs/data/prs.json`            |
+| Provenance manifest | `<run-dir>/integration/github/read-prs/manifest.json`            |
+| Human summary       | `<run-dir>/integration/github/read-prs/summary.md`               |
+| Pulled data         | `<run-dir>/integration/github/read-prs/data/prs.json`            |
 
 Manifest shape parallels `github/read-issues` with `target_system: github` + `operation: "read"`. Each entry records the PR number, title, head/base refs, merge state, plus aggregated counts (`reviews_count`, `review_comments_count`, `issue_comments_count`).
 

@@ -36,11 +36,11 @@ Position: after `re/business-use-cases` produces `buc-set.json`. Reads optional 
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Canonical brief  | `spor/runs/<run-id>/re/render-use-case-diagrams/brief.md`         |
-| Bridge manifest  | `spor/runs/<run-id>/re/render-use-case-diagrams/manifest.json`    |
-| Summary          | `spor/runs/<run-id>/re/render-use-case-diagrams/summary.md`       |
-| Mermaid diagrams | `spor/runs/<run-id>/re/render-use-case-diagrams/*.mmd`            |
-| Markdown narratives | `spor/runs/<run-id>/re/render-use-case-diagrams/*.md`          |
+| Canonical brief  | `<run-dir>/re/render-use-case-diagrams/brief.md`         |
+| Bridge manifest  | `<run-dir>/re/render-use-case-diagrams/manifest.json`    |
+| Summary          | `<run-dir>/re/render-use-case-diagrams/summary.md`       |
+| Mermaid diagrams | `<run-dir>/re/render-use-case-diagrams/*.mmd`            |
+| Markdown narratives | `<run-dir>/re/render-use-case-diagrams/*.md`          |
 
 Manifest follows inline Wave A contract (`delegation: "inline"`, `brief_canonical: false`).
 

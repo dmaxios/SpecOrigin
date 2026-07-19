@@ -94,9 +94,9 @@ For `template` mode, `delivery_style` records which section variants the project
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Template (template mode) | `spor/runs/<run-id>/pm/status-report/template.json`         |
-| Report (report mode)     | `spor/runs/<run-id>/pm/status-report/report.json`           |
-| Summary                  | `spor/runs/<run-id>/pm/status-report/summary.md`            |
+| Template (template mode) | `<run-dir>/pm/status-report/template.json`         |
+| Report (report mode)     | `<run-dir>/pm/status-report/report.json`           |
+| Summary                  | `<run-dir>/pm/status-report/summary.md`            |
 
 The JSON forms are canonical. The human-readable markdown (`template.md` / `report.md`) is produced by the bridge skill [`pm/render-status-report`](../render-status-report/SKILL.md) downstream — this spec skill emits only the structured artifacts.
 

@@ -18,7 +18,9 @@ Inline (no subagent) because test-runner config schemas are stable; emission is 
 
 Position: after `dev/scaffold-project` + `dev/test-strategy`. Runs alongside `dev/emit-lint-config` / `dev/emit-dependency-config` (Wave C) — these 4 config emitters often complete together.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -47,9 +49,9 @@ Position: after `dev/scaffold-project` + `dev/test-strategy`. Runs alongside `de
 
 | Output              | Path                                                              |
 | ------------------- | ----------------------------------------------------------------- |
-| Canonical brief     | `spor/runs/<run-id>/dev/emit-test-config/brief.md`                |
-| Bridge manifest     | `spor/runs/<run-id>/dev/emit-test-config/manifest.json`           |
-| Summary             | `spor/runs/<run-id>/dev/emit-test-config/summary.md`              |
+| Canonical brief     | `<run-dir>/dev/emit-test-config/brief.md`                |
+| Bridge manifest     | `<run-dir>/dev/emit-test-config/manifest.json`           |
+| Summary             | `<run-dir>/dev/emit-test-config/summary.md`              |
 | Runner config files | `<scaffold-project>/...` (per language)                           |
 
 Manifest follows inline Wave B contract.

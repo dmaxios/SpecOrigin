@@ -43,10 +43,10 @@ Position: after `re/extract-requirements` (canonical input). Optionally after `r
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/re/render-requirements-doc/brief.md`          |
-| Bridge manifest       | `spor/runs/<run-id>/re/render-requirements-doc/manifest.json`     |
-| Summary               | `spor/runs/<run-id>/re/render-requirements-doc/summary.md`        |
-| Requirements doc      | `spor/runs/<run-id>/re/render-requirements-doc/requirements.md`   |
+| Canonical brief       | `<run-dir>/re/render-requirements-doc/brief.md`          |
+| Bridge manifest       | `<run-dir>/re/render-requirements-doc/manifest.json`     |
+| Summary               | `<run-dir>/re/render-requirements-doc/summary.md`        |
+| Requirements doc      | `<run-dir>/re/render-requirements-doc/requirements.md`   |
 
 Manifest follows inline Wave A contract (`delegation: "inline"`, `brief_canonical: false`).
 

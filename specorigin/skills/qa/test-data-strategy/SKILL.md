@@ -54,9 +54,9 @@ Procedure:
 
 | Output                    | Path                                                              |
 | ------------------------- | ----------------------------------------------------------------- |
-| Test-data strategy        | `spor/runs/<run-id>/qa/test-data-strategy/strategy.json`          |
-| Per-entity sourcing rules | `spor/runs/<run-id>/qa/test-data-strategy/per-entity.json`        |
-| Summary                   | `spor/runs/<run-id>/qa/test-data-strategy/summary.md`             |
+| Test-data strategy        | `<run-dir>/qa/test-data-strategy/strategy.json`          |
+| Per-entity sourcing rules | `<run-dir>/qa/test-data-strategy/per-entity.json`        |
+| Summary                   | `<run-dir>/qa/test-data-strategy/summary.md`             |
 
 `strategy.json` shape: `{ run_id, generated_at, sourcing_rules, masking_rules, fixture_formats, lifecycle, environments }`.
 `per-entity.json` shape: `{ entity_id: { sourcing, masking, fixture_format, lifecycle_strategy } }`.

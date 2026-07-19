@@ -19,7 +19,9 @@ Inline (no subagent) because observability-config emission is a deterministic tr
 
 Position: after `dev/scaffold-project` (target tree exists) and `dev/observability-design` (the design is authored). Often runs in parallel with `dev/emit-lint-config` and `dev/emit-dependency-config`.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -65,9 +67,9 @@ Position: after `dev/scaffold-project` (target tree exists) and `dev/observabili
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-observability-config/brief.md`                |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-observability-config/manifest.json`           |
-| Summary            | `spor/runs/<run-id>/dev/emit-observability-config/summary.md`              |
+| Canonical brief    | `<run-dir>/dev/emit-observability-config/brief.md`                |
+| Bridge manifest    | `<run-dir>/dev/emit-observability-config/manifest.json`           |
+| Summary            | `<run-dir>/dev/emit-observability-config/summary.md`              |
 | OTel SDK config    | `<scaffold-project>/.../telemetry.<ext>` (per language)                    |
 | Logger config      | `<scaffold-project>/.../logger.<ext>` (per language)                       |
 | Log-event schemas  | `<scaffold-project>/observability/log-events/*.schema.json`                |

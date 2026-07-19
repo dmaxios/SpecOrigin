@@ -19,7 +19,9 @@ Do **not** use this skill to author code — even test code. The output is *test
 - `parameters.test_strategy_path` (optional) — `dev/test-strategy`. Tooling per level informs whether a case is `automated` or `manual`.
 - `parameters.scope[]` (optional) — filter to a subset of BUCs / criteria. Default: all.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -59,9 +61,9 @@ Procedure:
 
 | Output         | Path                                                              |
 | -------------- | ----------------------------------------------------------------- |
-| Test cases     | `spor/runs/<run-id>/qa/test-cases/test-cases.json`                |
-| Coverage map   | `spor/runs/<run-id>/qa/test-cases/coverage.json` (criterion → cases) |
-| Summary        | `spor/runs/<run-id>/qa/test-cases/summary.md`                     |
+| Test cases     | `<run-dir>/qa/test-cases/test-cases.json`                |
+| Coverage map   | `<run-dir>/qa/test-cases/coverage.json` (criterion → cases) |
+| Summary        | `<run-dir>/qa/test-cases/summary.md`                     |
 
 `test-cases.json` shape: `{ run_id, generated_at, test_cases: [TestCase...] }`.
 

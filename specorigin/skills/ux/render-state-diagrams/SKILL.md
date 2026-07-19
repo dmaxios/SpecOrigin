@@ -39,11 +39,11 @@ Position: after `ux/interaction-design`. Companion to `ux/render-wireframes` (th
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/ux/render-state-diagrams/brief.md`            |
-| Bridge manifest    | `spor/runs/<run-id>/ux/render-state-diagrams/manifest.json`       |
-| Summary            | `spor/runs/<run-id>/ux/render-state-diagrams/summary.md`          |
-| Mermaid diagrams   | `spor/runs/<run-id>/ux/render-state-diagrams/*.mmd`               |
-| Markdown narratives | `spor/runs/<run-id>/ux/render-state-diagrams/*.md`               |
+| Canonical brief    | `<run-dir>/ux/render-state-diagrams/brief.md`            |
+| Bridge manifest    | `<run-dir>/ux/render-state-diagrams/manifest.json`       |
+| Summary            | `<run-dir>/ux/render-state-diagrams/summary.md`          |
+| Mermaid diagrams   | `<run-dir>/ux/render-state-diagrams/*.mmd`               |
+| Markdown narratives | `<run-dir>/ux/render-state-diagrams/*.md`               |
 
 Manifest follows inline Wave A contract.
 

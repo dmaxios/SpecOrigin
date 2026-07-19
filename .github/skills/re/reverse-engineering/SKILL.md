@@ -26,7 +26,9 @@ This skill performs **reverse engineering** (BABOK v3 §10.31), not testing or s
 - `parameters.scope_filter` (optional) — list of glob patterns (`**/*.java`, `src/api/**`) to narrow the analysis. Default: scan everything under `source_code_path`.
 - `parameters.depth` (optional, default `standard`) — `light | standard | deep`. Controls per-file LLM analysis time vs. coverage; see §Methodology.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -83,10 +85,10 @@ The LLM produces RequirementsSet entries with these specific fields:
 
 | Output                          | Path                                                                  |
 | ------------------------------- | --------------------------------------------------------------------- |
-| Reverse-engineered requirements | `spor/runs/<run-id>/re/reverse-engineering/requirements.json`         |
-| Structural signal map           | `spor/runs/<run-id>/re/reverse-engineering/signals.json`              |
-| Coverage report                 | `spor/runs/<run-id>/re/reverse-engineering/coverage.json`             |
-| Summary                         | `spor/runs/<run-id>/re/reverse-engineering/summary.md`                |
+| Reverse-engineered requirements | `<run-dir>/re/reverse-engineering/requirements.json`         |
+| Structural signal map           | `<run-dir>/re/reverse-engineering/signals.json`              |
+| Coverage report                 | `<run-dir>/re/reverse-engineering/coverage.json`             |
+| Summary                         | `<run-dir>/re/reverse-engineering/summary.md`                |
 
 `requirements.json` shape mirrors `re/extract-requirements/requirements.json` so downstream skills (`re/validate-requirements`, `re/business-use-cases`, `re/quality-scorer`) consume both transparently. Differentiation is via `source_origin`.
 

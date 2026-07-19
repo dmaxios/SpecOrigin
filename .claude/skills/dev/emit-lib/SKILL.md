@@ -24,7 +24,9 @@ This is the **only inline Wave B emit-* skill** (the others are subagent-delegat
 
 Position: typically early in Wave B emission order — `emit-api`, `emit-view`, `emit-business-logic`, `emit-data-access`, `emit-state` all *import* from the shared lib, so emitting it first means downstream subagents have the types ready.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections (lib-specific)
 
@@ -48,9 +50,9 @@ Even though inline, the manifest still records a `brief.md` for audit consistenc
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-lib/<task-id>/brief.md`                       |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-lib/<task-id>/manifest.json`                  |
-| Summary            | `spor/runs/<run-id>/dev/emit-lib/<task-id>/summary.md`                     |
+| Canonical brief    | `<run-dir>/dev/emit-lib/<task-id>/brief.md`                       |
+| Bridge manifest    | `<run-dir>/dev/emit-lib/<task-id>/manifest.json`                  |
+| Summary            | `<run-dir>/dev/emit-lib/<task-id>/summary.md`                     |
 | Emitted lib files  | `<scaffold-project>/<shared-or-lib-dir>/...` (templated, framework-emitted) |
 
 Manifest follows the **inline** Wave B contract (matching `arch/emit-api-specs` + `dev/scaffold-project`):

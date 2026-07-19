@@ -9,7 +9,7 @@ produces:
 
 ## When to Use
 
-Use this skill as the **final action** of a `ux/` plan, before UX artifacts are promoted from `spor/runs/<run-id>/ux/` to `spor/artifacts/ux/`. Produces pass/fail verdict and a UX-stage governance report.
+Use this skill as the **final action** of a `ux/` plan, before UX artifacts are promoted from `<run-dir>/ux/` to `<artifacts-dir>/ux/`. Produces pass/fail verdict and a UX-stage governance report.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier `ux/*` skills or surfaces clarifications.
 
@@ -60,8 +60,8 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/ux/governance-check/governance-report.json`  |
-| Summary            | `spor/runs/<run-id>/ux/governance-check/summary.md`              |
+| Governance report  | `<run-dir>/ux/governance-check/governance-report.json`  |
+| Summary            | `<run-dir>/ux/governance-check/summary.md`              |
 
 ## Error Handling
 

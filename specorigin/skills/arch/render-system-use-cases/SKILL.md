@@ -151,12 +151,12 @@ Procedure:
 
 | Output                | Path                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| SUC sequence diagrams | `spor/runs/<run-id>/arch/render-system-use-cases/<SUC-id>.mmd` (one per SUC) |
-| SUC tabular views     | `spor/runs/<run-id>/arch/render-system-use-cases/<SUC-id>.html` (one per SUC) |
-| Index                 | `spor/runs/<run-id>/arch/render-system-use-cases/index.html`               |
-| Shared stylesheet     | `spor/runs/<run-id>/arch/render-system-use-cases/suc.css`                  |
-| Bridge manifest       | `spor/runs/<run-id>/arch/render-system-use-cases/manifest.json`            |
-| Summary               | `spor/runs/<run-id>/arch/render-system-use-cases/summary.md`               |
+| SUC sequence diagrams | `<run-dir>/arch/render-system-use-cases/<SUC-id>.mmd` (one per SUC) |
+| SUC tabular views     | `<run-dir>/arch/render-system-use-cases/<SUC-id>.html` (one per SUC) |
+| Index                 | `<run-dir>/arch/render-system-use-cases/index.html`               |
+| Shared stylesheet     | `<run-dir>/arch/render-system-use-cases/suc.css`                  |
+| Bridge manifest       | `<run-dir>/arch/render-system-use-cases/manifest.json`            |
+| Summary               | `<run-dir>/arch/render-system-use-cases/summary.md`               |
 
 `manifest.json` shape:
 
@@ -168,8 +168,8 @@ Procedure:
   "skill": "arch/render-system-use-cases",
   "format": "both",
   "inputs": {
-    "system_use_cases": "spor/runs/.../system-use-cases.json",
-    "component_set": "spor/runs/.../component-set.json"
+    "system_use_cases": "<run-dir>/.../system-use-cases.json",
+    "component_set": "<run-dir>/.../component-set.json"
   },
   "outputs": [
     { "path": "SUC-0001.mmd", "format": "mermaid-sequenceDiagram", "canonical": true, "suc_id": "SUC-0001" },

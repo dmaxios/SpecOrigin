@@ -13,8 +13,8 @@ Do **not** use this skill to refine an existing component set — that path is `
 
 ## Prerequisites
 
-- `parameters.requirements_path` — `RequirementsSet` (typically `spor/artifacts/re/requirements.json`).
-- `parameters.bucs_path` — `BUCSet` (typically `spor/artifacts/re/buc-set.json`).
+- `parameters.requirements_path` — `RequirementsSet` (typically `<artifacts-dir>/re/requirements.json`).
+- `parameters.bucs_path` — `BUCSet` (typically `<artifacts-dir>/re/buc-set.json`).
 - `parameters.run_id` — active run id.
 - `parameters.target_granularity` (optional) — `coarse | medium | fine`. Default `medium`. Coarse = ≤ 5 components for a 15–30-requirement set; fine = up to ~12. Anchors the skill against over-decomposition.
 
@@ -45,9 +45,9 @@ Procedure:
 
 | Output         | Path                                                                 |
 | -------------- | -------------------------------------------------------------------- |
-| Component set  | `spor/runs/<run-id>/arch/component-design/component-set.json`       |
-| Coverage map   | `spor/runs/<run-id>/arch/component-design/coverage.json`            |
-| Summary        | `spor/runs/<run-id>/arch/component-design/summary.md`               |
+| Component set  | `<run-dir>/arch/component-design/component-set.json`       |
+| Coverage map   | `<run-dir>/arch/component-design/coverage.json`            |
+| Summary        | `<run-dir>/arch/component-design/summary.md`               |
 
 `component-set.json` shape:
 

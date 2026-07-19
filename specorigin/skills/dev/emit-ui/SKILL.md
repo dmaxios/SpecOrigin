@@ -42,10 +42,10 @@ Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/S
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-ui/<task-id>/brief.md`                        |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-ui/<task-id>/manifest.json`                   |
-| Summary            | `spor/runs/<run-id>/dev/emit-ui/<task-id>/summary.md`                      |
-| Subagent transcript | `spor/runs/<run-id>/dev/emit-ui/<task-id>/subagent-transcript.jsonl`      |
+| Canonical brief    | `<run-dir>/dev/emit-ui/<task-id>/brief.md`                        |
+| Bridge manifest    | `<run-dir>/dev/emit-ui/<task-id>/manifest.json`                   |
+| Summary            | `<run-dir>/dev/emit-ui/<task-id>/summary.md`                      |
+| Subagent transcript | `<run-dir>/dev/emit-ui/<task-id>/subagent-transcript.jsonl`      |
 | Emitted source     | `<scaffold-project>/components/<ComponentName>/...` (downstream-derived)   |
 
 Per-component output typically includes: the component file, a styles file, a stories file (Storybook / Histoire) if applicable, a test file with variant coverage.

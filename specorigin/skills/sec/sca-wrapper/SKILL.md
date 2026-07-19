@@ -60,9 +60,9 @@ Procedure:
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Findings          | `spor/runs/<run-id>/sec/sca-wrapper/findings.json`                |
-| Tool raw output   | `spor/runs/<run-id>/sec/sca-wrapper/raw-output.json`              |
-| Summary           | `spor/runs/<run-id>/sec/sca-wrapper/summary.md`                   |
+| Findings          | `<run-dir>/sec/sca-wrapper/findings.json`                |
+| Tool raw output   | `<run-dir>/sec/sca-wrapper/raw-output.json`              |
+| Summary           | `<run-dir>/sec/sca-wrapper/summary.md`                   |
 
 ## Error Handling
 

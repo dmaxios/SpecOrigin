@@ -48,9 +48,9 @@ Position: after `sec/policy-check` (authored policy) and `sec/access-control-mod
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/sec/emit-policy-as-code/brief.md`             |
-| Bridge manifest    | `spor/runs/<run-id>/sec/emit-policy-as-code/manifest.json`        |
-| Summary            | `spor/runs/<run-id>/sec/emit-policy-as-code/summary.md`           |
+| Canonical brief    | `<run-dir>/sec/emit-policy-as-code/brief.md`             |
+| Bridge manifest    | `<run-dir>/sec/emit-policy-as-code/manifest.json`        |
+| Summary            | `<run-dir>/sec/emit-policy-as-code/summary.md`           |
 | Policy files       | `<scaffold-project>/policies/...` (Rego / Cedar / Casbin)         |
 | Policy tests       | `<scaffold-project>/policies/...test files`                       |
 

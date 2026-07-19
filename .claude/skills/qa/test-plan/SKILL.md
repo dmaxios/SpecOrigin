@@ -21,7 +21,9 @@ Do **not** confuse this with the dev test-strategy: dev's strategy declares the 
 - `parameters.environments[]` (optional) — list of test environments (e.g. `["local", "ci", "staging"]`). Default: `[ci]`.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -71,8 +73,8 @@ The methodology body underwriting this skill is **ISTQB CTFL §5 (Managing test 
 
 | Output       | Path                                                              |
 | ------------ | ----------------------------------------------------------------- |
-| Test plan    | `spor/runs/<run-id>/qa/test-plan/test-plan.json`                  |
-| Summary      | `spor/runs/<run-id>/qa/test-plan/summary.md`                      |
+| Test plan    | `<run-dir>/qa/test-plan/test-plan.json`                  |
+| Summary      | `<run-dir>/qa/test-plan/summary.md`                      |
 
 `test-plan.json` shape: `{ run_id, generated_at, delivery_style, scope: {in, out}, levels: [...], environments: [...], entry_criteria: {level: [...]}, exit_criteria: {level: [...]}, risk_assessment: [...], schedule_phases: [...] }`. Agile-style plans add `definition_of_ready: {level: [...]}` and `definition_of_done: {increment: [...]}`. Classical-style plans add `phase_baseline: { locked_at, approver }` once the plan is approved.
 

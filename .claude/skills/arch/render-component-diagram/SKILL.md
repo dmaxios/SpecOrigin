@@ -26,7 +26,9 @@ Do **not** use this skill to make architectural decisions. If the diagram sugges
 - `parameters.run_id` — active run id.
 - `parameters.style` (optional) — `flowchart | c4` (default: `flowchart`). The `c4` style uses Mermaid's C4Component syntax; the `flowchart` style is broadly compatible and is the default since not every Mermaid renderer supports C4 yet.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -87,9 +89,9 @@ Procedure:
 
 | Output                | Path                                                                          |
 | --------------------- | ----------------------------------------------------------------------------- |
-| Component diagram     | `spor/runs/<run-id>/arch/render-component-diagram/components.mmd`             |
-| Bridge manifest       | `spor/runs/<run-id>/arch/render-component-diagram/manifest.json`              |
-| Summary               | `spor/runs/<run-id>/arch/render-component-diagram/summary.md`                 |
+| Component diagram     | `<run-dir>/arch/render-component-diagram/components.mmd`             |
+| Bridge manifest       | `<run-dir>/arch/render-component-diagram/manifest.json`              |
+| Summary               | `<run-dir>/arch/render-component-diagram/summary.md`                 |
 
 `components.mmd` is the rendered Mermaid source. VS Code's built-in Mermaid preview opens it directly (right-click → "Open Preview" or `Cmd/Ctrl+Shift+V`). Other Mermaid renderers (GitHub markdown, mermaid.live, etc.) also accept this format.
 
@@ -103,9 +105,9 @@ Procedure:
   "skill": "arch/render-component-diagram",
   "style": "flowchart",
   "inputs": {
-    "component_set": "spor/runs/.../component-set.json",
-    "dependency_graph": "spor/runs/.../graph.json",
-    "interfaces": "spor/runs/.../interfaces.json"
+    "component_set": "<run-dir>/.../component-set.json",
+    "dependency_graph": "<run-dir>/.../graph.json",
+    "interfaces": "<run-dir>/.../interfaces.json"
   },
   "outputs": [
     { "path": "components.mmd", "format": "mermaid-flowchart", "canonical": true }

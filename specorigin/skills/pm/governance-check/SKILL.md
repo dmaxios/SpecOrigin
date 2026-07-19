@@ -9,7 +9,7 @@ produces:
 
 ## When to Use
 
-Use this skill as the **final action** of a `pm/` plan, before PM artifacts are promoted from `spor/runs/<run-id>/pm/` to `spor/artifacts/pm/`. Produces pass/fail verdict and a project-management governance report.
+Use this skill as the **final action** of a `pm/` plan, before PM artifacts are promoted from `<run-dir>/pm/` to `<artifacts-dir>/pm/`. Produces pass/fail verdict and a project-management governance report.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier `pm/*` skills or surfaces clarifications.
 
@@ -93,8 +93,8 @@ Apply the **classical phase-gate** policies (`GP-C-BASELINE-LOCKED`, `GP-C-STAGE
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/pm/governance-check/governance-report.json`  |
-| Summary            | `spor/runs/<run-id>/pm/governance-check/summary.md`              |
+| Governance report  | `<run-dir>/pm/governance-check/governance-report.json`  |
+| Summary            | `<run-dir>/pm/governance-check/summary.md`              |
 
 ## Error Handling
 

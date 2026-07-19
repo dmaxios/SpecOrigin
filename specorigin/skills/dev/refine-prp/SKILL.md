@@ -59,8 +59,8 @@ The methodology body underwriting this skill is **the dev/ aggregate (WBS + Cone
 
 | Output                   | Path                                                              |
 | ------------------------ | ----------------------------------------------------------------- |
-| Project Resource Plan    | `spor/runs/<run-id>/dev/refine-prp/prp.json`                      |
-| Critical-path summary    | `spor/runs/<run-id>/dev/refine-prp/summary.md`                    |
+| Project Resource Plan    | `<run-dir>/dev/refine-prp/prp.json`                      |
+| Critical-path summary    | `<run-dir>/dev/refine-prp/summary.md`                    |
 
 `prp.json` shape: `{ run_id, generated_at, delivery_style, work_units: [WorkUnit...], dependency_cycles: [], critical_path: [WU-ids] }`. Agile-style PRPs add `decomposition_horizon: { current, deferred }` and `placeholder_work_units: [WU-ids]`. Classical-style PRPs add `baseline: { locked_at, approver }` once the PRP is approved.
 

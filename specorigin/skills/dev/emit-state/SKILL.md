@@ -42,10 +42,10 @@ Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/S
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-state/<task-id>/brief.md`                     |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-state/<task-id>/manifest.json`                |
-| Summary            | `spor/runs/<run-id>/dev/emit-state/<task-id>/summary.md`                   |
-| Subagent transcript | `spor/runs/<run-id>/dev/emit-state/<task-id>/subagent-transcript.jsonl`   |
+| Canonical brief    | `<run-dir>/dev/emit-state/<task-id>/brief.md`                     |
+| Bridge manifest    | `<run-dir>/dev/emit-state/<task-id>/manifest.json`                |
+| Summary            | `<run-dir>/dev/emit-state/<task-id>/summary.md`                   |
+| Subagent transcript | `<run-dir>/dev/emit-state/<task-id>/subagent-transcript.jsonl`   |
 | Emitted source     | `<scaffold-project>/<state-or-stores-dir>/...` (downstream-derived)        |
 
 ## Quality gates

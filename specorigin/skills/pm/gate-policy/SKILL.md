@@ -62,8 +62,8 @@ When `delivery_style` conflicts with a requested cadence, surface the conflict i
 
 | Output | Path |
 | ------ | ---- |
-| Governance envelope | `spor/runs/<run-id>/pm/gate-policy/governance-envelope.json` |
-| Summary | `spor/runs/<run-id>/pm/gate-policy/summary.md` |
+| Governance envelope | `<run-dir>/pm/gate-policy/governance-envelope.json` |
+| Summary | `<run-dir>/pm/gate-policy/summary.md` |
 
 `governance-envelope.json` validates against [`GovernanceEnvelope.schema.yaml`](../../../schemas/GovernanceEnvelope.schema.yaml). The JSON is canonical and is consumed by the orchestrator as a policy overlay over its default inline gates (default-floor + overlay model, ADR-008 §Decision). There is no bridge/render form — this artifact is policy for the runtime, not a human deliverable, though `summary.md` narrates it for review.
 

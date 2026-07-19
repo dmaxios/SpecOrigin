@@ -28,7 +28,9 @@ Do **not** use this skill to make IA decisions. If the rendered tree reveals org
 - `parameters.run_id` — active run id.
 - `parameters.depth_limit` (optional) — maximum depth to render. Default `5`. Trees deeper than this are truncated with a "..." node and a flag in the manifest.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -82,10 +84,10 @@ Procedure:
 
 | Output                | Path                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| IA tree diagram       | `spor/runs/<run-id>/ux/render-ia-tree/ia-tree.mmd`                         |
-| Sitemap HTML          | `spor/runs/<run-id>/ux/render-ia-tree/sitemap.html`                        |
-| Bridge manifest       | `spor/runs/<run-id>/ux/render-ia-tree/manifest.json`                       |
-| Summary               | `spor/runs/<run-id>/ux/render-ia-tree/summary.md`                          |
+| IA tree diagram       | `<run-dir>/ux/render-ia-tree/ia-tree.mmd`                         |
+| Sitemap HTML          | `<run-dir>/ux/render-ia-tree/sitemap.html`                        |
+| Bridge manifest       | `<run-dir>/ux/render-ia-tree/manifest.json`                       |
+| Summary               | `<run-dir>/ux/render-ia-tree/summary.md`                          |
 
 `manifest.json` shape:
 
@@ -97,8 +99,8 @@ Procedure:
   "skill": "ux/render-ia-tree",
   "depth_limit": 5,
   "inputs": {
-    "ia": "spor/runs/.../ia.json",
-    "content_model": "spor/runs/.../content-model.json"
+    "ia": "<run-dir>/.../ia.json",
+    "content_model": "<run-dir>/.../content-model.json"
   },
   "outputs": [
     { "path": "ia-tree.mmd", "format": "mermaid-flowchart", "canonical": true },

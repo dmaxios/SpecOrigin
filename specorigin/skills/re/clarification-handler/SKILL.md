@@ -54,9 +54,9 @@ Procedure:
 
 | Output                  | Path                                                                  |
 | ----------------------- | --------------------------------------------------------------------- |
-| Updated RequirementsSet | `spor/runs/<run-id>/re/clarification-handler/requirements.json`      |
-| Changelog               | `spor/runs/<run-id>/re/clarification-handler/changelog.json`          |
-| Summary                 | `spor/runs/<run-id>/re/clarification-handler/summary.md`             |
+| Updated RequirementsSet | `<run-dir>/re/clarification-handler/requirements.json`      |
+| Changelog               | `<run-dir>/re/clarification-handler/changelog.json`          |
+| Summary                 | `<run-dir>/re/clarification-handler/summary.md`             |
 
 `changelog.json` shape:
 

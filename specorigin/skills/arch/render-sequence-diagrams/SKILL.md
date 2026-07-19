@@ -89,10 +89,10 @@ Procedure for each integration:
 
 | Output                | Path                                                                          |
 | --------------------- | ----------------------------------------------------------------------------- |
-| Sequence diagrams     | `spor/runs/<run-id>/arch/render-sequence-diagrams/integration-<ID>.mmd` (one per integration) |
-| Diagram index         | `spor/runs/<run-id>/arch/render-sequence-diagrams/index.md`                   |
-| Bridge manifest       | `spor/runs/<run-id>/arch/render-sequence-diagrams/manifest.json`              |
-| Summary               | `spor/runs/<run-id>/arch/render-sequence-diagrams/summary.md`                 |
+| Sequence diagrams     | `<run-dir>/arch/render-sequence-diagrams/integration-<ID>.mmd` (one per integration) |
+| Diagram index         | `<run-dir>/arch/render-sequence-diagrams/index.md`                   |
+| Bridge manifest       | `<run-dir>/arch/render-sequence-diagrams/manifest.json`              |
+| Summary               | `<run-dir>/arch/render-sequence-diagrams/summary.md`                 |
 
 `manifest.json` shape:
 
@@ -104,9 +104,9 @@ Procedure for each integration:
   "skill": "arch/render-sequence-diagrams",
   "detail_level": "with-failures",
   "inputs": {
-    "integrations": "spor/runs/.../integrations.json",
-    "interfaces": "spor/runs/.../interfaces.json",
-    "component_set": "spor/runs/.../component-set.json"
+    "integrations": "<run-dir>/.../integrations.json",
+    "interfaces": "<run-dir>/.../interfaces.json",
+    "component_set": "<run-dir>/.../component-set.json"
   },
   "outputs": [
     { "path": "integration-INT-0001.mmd", "format": "mermaid-sequenceDiagram", "canonical": true, "integration_id": "INT-0001" },

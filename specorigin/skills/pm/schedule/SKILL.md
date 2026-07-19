@@ -69,8 +69,8 @@ The methodology body underwriting this skill is **IPMA ICB 4.0 §4.13 (Time) reg
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Schedule         | `spor/runs/<run-id>/pm/schedule/schedule.json`                    |
-| Summary          | `spor/runs/<run-id>/pm/schedule/summary.md`                       |
+| Schedule         | `<run-dir>/pm/schedule/schedule.json`                    |
+| Summary          | `<run-dir>/pm/schedule/summary.md`                       |
 
 `schedule.json` shape: `{ run_id, generated_at, delivery_style, milestones: [...], critical_path: [milestone_ids], buffer: { size, rationale } }`. Agile-style schedules add `release_plan: [...]` and `sprint_plan_seed: [...]` siblings; classical-style schedules add `wbs: [...]` and `baseline: { ... }`. Hybrid carries the union of phase + sprint fields.
 

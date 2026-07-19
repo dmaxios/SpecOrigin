@@ -58,11 +58,11 @@ Position: after `pm/stakeholder-map`.
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Canonical brief       | `spor/runs/<run-id>/pm/render-stakeholder-map/brief.md`           |
-| Bridge manifest       | `spor/runs/<run-id>/pm/render-stakeholder-map/manifest.json`      |
-| Summary               | `spor/runs/<run-id>/pm/render-stakeholder-map/summary.md`         |
-| Power-interest grid   | `spor/runs/<run-id>/pm/render-stakeholder-map/power-interest.md`  |
-| RACI matrix           | `spor/runs/<run-id>/pm/render-stakeholder-map/raci-matrix.md`     |
+| Canonical brief       | `<run-dir>/pm/render-stakeholder-map/brief.md`           |
+| Bridge manifest       | `<run-dir>/pm/render-stakeholder-map/manifest.json`      |
+| Summary               | `<run-dir>/pm/render-stakeholder-map/summary.md`         |
+| Power-interest grid   | `<run-dir>/pm/render-stakeholder-map/power-interest.md`  |
+| RACI matrix           | `<run-dir>/pm/render-stakeholder-map/raci-matrix.md`     |
 
 Manifest follows inline Wave A contract.
 

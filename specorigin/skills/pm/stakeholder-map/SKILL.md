@@ -58,9 +58,9 @@ Procedure:
 
 | Output                | Path                                                              |
 | --------------------- | ----------------------------------------------------------------- |
-| Stakeholder map       | `spor/runs/<run-id>/pm/stakeholder-map/stakeholder-map.json`      |
-| RACI matrix           | `spor/runs/<run-id>/pm/stakeholder-map/raci.json`                 |
-| Summary               | `spor/runs/<run-id>/pm/stakeholder-map/summary.md`                |
+| Stakeholder map       | `<run-dir>/pm/stakeholder-map/stakeholder-map.json`      |
+| RACI matrix           | `<run-dir>/pm/stakeholder-map/raci.json`                 |
+| Summary               | `<run-dir>/pm/stakeholder-map/summary.md`                |
 
 `stakeholder-map.json` shape: `{ run_id, generated_at, stakeholders: [Stakeholder...] }`.
 `raci.json` shape: `{ matrix: [{ deliverable, stakeholder_id, role: "R|A|C|I|-" }] }`.

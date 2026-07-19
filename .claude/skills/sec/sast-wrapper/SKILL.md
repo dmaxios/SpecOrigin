@@ -22,7 +22,9 @@ This skill is a **tool wrapper**, not a from-scratch analyzer. Defer to establis
 - `parameters.languages[]` (optional) — language hints for tools that need them (CodeQL, Semgrep). Default: auto-detect.
 - `parameters.severity_threshold` (optional, default `info`) — discard findings below this severity.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -59,9 +61,9 @@ Procedure:
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Findings          | `spor/runs/<run-id>/sec/sast-wrapper/findings.json`               |
-| Tool raw output   | `spor/runs/<run-id>/sec/sast-wrapper/raw-output.json` (SARIF)     |
-| Summary           | `spor/runs/<run-id>/sec/sast-wrapper/summary.md`                  |
+| Findings          | `<run-dir>/sec/sast-wrapper/findings.json`               |
+| Tool raw output   | `<run-dir>/sec/sast-wrapper/raw-output.json` (SARIF)     |
+| Summary           | `<run-dir>/sec/sast-wrapper/summary.md`                  |
 
 `findings.json` shape mirrors `secret-scan` but with the SAST-specific fields: `cwe[]`, severity 5-level, line ranges instead of single lines.
 

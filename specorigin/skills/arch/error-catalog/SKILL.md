@@ -66,9 +66,9 @@ Procedure:
 
 | Output         | Path                                                              |
 | -------------- | ----------------------------------------------------------------- |
-| Error catalog  | `spor/runs/<run-id>/arch/error-catalog/error-catalog.json`        |
-| Coverage map   | `spor/runs/<run-id>/arch/error-catalog/coverage.json`             |
-| Summary        | `spor/runs/<run-id>/arch/error-catalog/summary.md`                |
+| Error catalog  | `<run-dir>/arch/error-catalog/error-catalog.json`        |
+| Coverage map   | `<run-dir>/arch/error-catalog/coverage.json`             |
+| Summary        | `<run-dir>/arch/error-catalog/summary.md`                |
 
 `error-catalog.json` shape:
 

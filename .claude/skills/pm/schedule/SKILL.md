@@ -19,7 +19,9 @@ Do **not** use this skill for sprint-level planning (operational PM tooling), fo
 - `parameters.target_release_date` (optional) — overrides charter's date if present.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -68,8 +70,8 @@ The methodology body underwriting this skill is **IPMA ICB 4.0 §4.13 (Time) reg
 
 | Output           | Path                                                              |
 | ---------------- | ----------------------------------------------------------------- |
-| Schedule         | `spor/runs/<run-id>/pm/schedule/schedule.json`                    |
-| Summary          | `spor/runs/<run-id>/pm/schedule/summary.md`                       |
+| Schedule         | `<run-dir>/pm/schedule/schedule.json`                    |
+| Summary          | `<run-dir>/pm/schedule/summary.md`                       |
 
 `schedule.json` shape: `{ run_id, generated_at, delivery_style, milestones: [...], critical_path: [milestone_ids], buffer: { size, rationale } }`. Agile-style schedules add `release_plan: [...]` and `sprint_plan_seed: [...]` siblings; classical-style schedules add `wbs: [...]` and `baseline: { ... }`. Hybrid carries the union of phase + sprint fields.
 

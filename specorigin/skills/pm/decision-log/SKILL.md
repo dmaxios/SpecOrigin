@@ -59,7 +59,7 @@ For the new decision in `decision_input`:
    - `follow_ups[]` — actions that need to happen as a result; each has owner + due-date placeholder.
    - `related_decisions[]` — other PMD entries this depends on or supersedes.
    - `status` — `active | superseded | reverted`.
-4. Append to the project-level log file (`spor/artifacts/pm/decision-log.json`); the per-run output is the new entry plus a delta of any superseded entries.
+4. Append to the project-level log file (`<artifacts-dir>/pm/decision-log.json`); the per-run output is the new entry plus a delta of any superseded entries.
 
 ### Review mode
 
@@ -75,9 +75,9 @@ Audit the existing log:
 
 | Output            | Path                                                              |
 | ----------------- | ----------------------------------------------------------------- |
-| Decision delta    | `spor/runs/<run-id>/pm/decision-log/decisions-delta.json`         |
-| Updated registry  | `spor/artifacts/pm/decision-log.json` (project-level; appended)   |
-| Summary           | `spor/runs/<run-id>/pm/decision-log/summary.md`                   |
+| Decision delta    | `<run-dir>/pm/decision-log/decisions-delta.json`         |
+| Updated registry  | `<artifacts-dir>/pm/decision-log.json` (project-level; appended)   |
+| Summary           | `<run-dir>/pm/decision-log/summary.md`                   |
 
 `decisions-delta.json` shape: `{ run_id, generated_at, scope, new_entries: [...], superseded_entries: [...], review_findings?: [...] }`.
 

@@ -38,11 +38,11 @@ Inline (no subagent). Position: after `pm/schedule`. Companion to `pm/render-ris
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/pm/render-gantt/brief.md`                     |
-| Bridge manifest    | `spor/runs/<run-id>/pm/render-gantt/manifest.json`                |
-| Summary            | `spor/runs/<run-id>/pm/render-gantt/summary.md`                   |
-| Gantt diagram      | `spor/runs/<run-id>/pm/render-gantt/schedule.mmd`                 |
-| Narrative          | `spor/runs/<run-id>/pm/render-gantt/schedule.md`                  |
+| Canonical brief    | `<run-dir>/pm/render-gantt/brief.md`                     |
+| Bridge manifest    | `<run-dir>/pm/render-gantt/manifest.json`                |
+| Summary            | `<run-dir>/pm/render-gantt/summary.md`                   |
+| Gantt diagram      | `<run-dir>/pm/render-gantt/schedule.mmd`                 |
+| Narrative          | `<run-dir>/pm/render-gantt/schedule.md`                  |
 
 Manifest follows inline Wave A contract. Supersedes the markdown render currently emitted by `pm/schedule`.
 

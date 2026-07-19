@@ -82,10 +82,10 @@ Procedure:
 
 | Output                | Path                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| IA tree diagram       | `spor/runs/<run-id>/ux/render-ia-tree/ia-tree.mmd`                         |
-| Sitemap HTML          | `spor/runs/<run-id>/ux/render-ia-tree/sitemap.html`                        |
-| Bridge manifest       | `spor/runs/<run-id>/ux/render-ia-tree/manifest.json`                       |
-| Summary               | `spor/runs/<run-id>/ux/render-ia-tree/summary.md`                          |
+| IA tree diagram       | `<run-dir>/ux/render-ia-tree/ia-tree.mmd`                         |
+| Sitemap HTML          | `<run-dir>/ux/render-ia-tree/sitemap.html`                        |
+| Bridge manifest       | `<run-dir>/ux/render-ia-tree/manifest.json`                       |
+| Summary               | `<run-dir>/ux/render-ia-tree/summary.md`                          |
 
 `manifest.json` shape:
 
@@ -97,8 +97,8 @@ Procedure:
   "skill": "ux/render-ia-tree",
   "depth_limit": 5,
   "inputs": {
-    "ia": "spor/runs/.../ia.json",
-    "content_model": "spor/runs/.../content-model.json"
+    "ia": "<run-dir>/.../ia.json",
+    "content_model": "<run-dir>/.../content-model.json"
   },
   "outputs": [
     { "path": "ia-tree.mmd", "format": "mermaid-flowchart", "canonical": true },

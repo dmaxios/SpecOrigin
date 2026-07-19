@@ -51,10 +51,10 @@ The brief assembled here is the largest of any Wave B skill — testing requires
 
 | Output             | Path                                                                       |
 | ------------------ | -------------------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/brief.md`                  |
-| Bridge manifest    | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/manifest.json`             |
-| Summary            | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/summary.md`                |
-| Subagent transcript | `spor/runs/<run-id>/qa/emit-tests/<test-set-id>/subagent-transcript.jsonl` |
+| Canonical brief    | `<run-dir>/qa/emit-tests/<test-set-id>/brief.md`                  |
+| Bridge manifest    | `<run-dir>/qa/emit-tests/<test-set-id>/manifest.json`             |
+| Summary            | `<run-dir>/qa/emit-tests/<test-set-id>/summary.md`                |
+| Subagent transcript | `<run-dir>/qa/emit-tests/<test-set-id>/subagent-transcript.jsonl` |
 | Emitted tests      | `<scaffold-project>/<test-dir>/...` (downstream-derived)                   |
 
 Per-test-set output: one or more test files + step-definitions (when BDD) + fixture loaders. Each test file maps to a set of test cases.

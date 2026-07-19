@@ -50,9 +50,9 @@ Procedure:
 
 | Output           | Path                                                                 |
 | ---------------- | -------------------------------------------------------------------- |
-| Data model       | `spor/runs/<run-id>/arch/data-architecture/data-model.json`         |
-| Data flow map    | `spor/runs/<run-id>/arch/data-architecture/data-flow.json`          |
-| Summary          | `spor/runs/<run-id>/arch/data-architecture/summary.md`              |
+| Data model       | `<run-dir>/arch/data-architecture/data-model.json`         |
+| Data flow map    | `<run-dir>/arch/data-architecture/data-flow.json`          |
+| Summary          | `<run-dir>/arch/data-architecture/summary.md`              |
 
 `data-model.json` shape:
 

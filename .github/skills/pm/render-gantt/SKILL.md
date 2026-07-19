@@ -15,7 +15,9 @@ Use this skill to render a **visual Mermaid gantt chart** from `pm/schedule`. Th
 
 Inline (no subagent). Position: after `pm/schedule`. Companion to `pm/render-risk-heatmap` (when authored).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -38,11 +40,11 @@ Inline (no subagent). Position: after `pm/schedule`. Companion to `pm/render-ris
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/pm/render-gantt/brief.md`                     |
-| Bridge manifest    | `spor/runs/<run-id>/pm/render-gantt/manifest.json`                |
-| Summary            | `spor/runs/<run-id>/pm/render-gantt/summary.md`                   |
-| Gantt diagram      | `spor/runs/<run-id>/pm/render-gantt/schedule.mmd`                 |
-| Narrative          | `spor/runs/<run-id>/pm/render-gantt/schedule.md`                  |
+| Canonical brief    | `<run-dir>/pm/render-gantt/brief.md`                     |
+| Bridge manifest    | `<run-dir>/pm/render-gantt/manifest.json`                |
+| Summary            | `<run-dir>/pm/render-gantt/summary.md`                   |
+| Gantt diagram      | `<run-dir>/pm/render-gantt/schedule.mmd`                 |
+| Narrative          | `<run-dir>/pm/render-gantt/schedule.md`                  |
 
 Manifest follows inline Wave A contract. Supersedes the markdown render currently emitted by `pm/schedule`.
 

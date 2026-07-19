@@ -27,7 +27,9 @@ Do **not** use this skill for:
 - `parameters.chosen_alternative` — id/name of the chosen option (must match one in `alternatives[]`).
 - `parameters.run_artifacts[]` (optional) — paths to artifacts that informed the decision (component set, fitness specs, etc.).
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -35,7 +37,7 @@ Do **not** use this skill for:
 
 Procedure:
 
-1. **Allocate the next ADR id.** ADRs in `spor/artifacts/<scope>/decisions/` are numbered sequentially. `arch/` ADRs use the prefix `ADR-arch-<NNN>`. Read the existing directory; allocate the next integer.
+1. **Allocate the next ADR id.** ADRs in `<artifacts-dir>/<scope>/decisions/` are numbered sequentially. `arch/` ADRs use the prefix `ADR-arch-<NNN>`. Read the existing directory; allocate the next integer.
 2. **Render the ADR** in Nygard format with these sections:
    - **Title** — `# ADR-arch-<NNN>: <title>`.
    - **Status** — `Draft` (default for fresh ADRs from this skill). Status transitions to `Accepted` via `arch/governance-check` or by an explicit governance run.
@@ -53,10 +55,10 @@ Procedure:
 
 | Output           | Path                                                                                           |
 | ---------------- | ---------------------------------------------------------------------------------------------- |
-| ADR markdown     | `spor/artifacts/arch/decisions/ADR-arch-<NNN>-<slugified-title>.md`                            |
-| ADR registry     | `spor/artifacts/arch/decisions/registry.json` (updated; lists every ADR with status + summary) |
+| ADR markdown     | `<artifacts-dir>/arch/decisions/ADR-arch-<NNN>-<slugified-title>.md`                            |
+| ADR registry     | `<artifacts-dir>/arch/decisions/registry.json` (updated; lists every ADR with status + summary) |
 
-The ADR is written directly to `spor/artifacts/arch/decisions/`, not to a per-run output dir, because ADRs are project-scope artifacts that outlive any single run.
+The ADR is written directly to `<artifacts-dir>/arch/decisions/`, not to a per-run output dir, because ADRs are project-scope artifacts that outlive any single run.
 
 ## Error Handling
 

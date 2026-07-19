@@ -21,7 +21,9 @@ Why it exists: today access control is implicit and distributed — `arch/interf
 - `parameters.system_use_cases_path` — `SystemUseCaseSet` (SUC primary_actor + supporting_actors)
 - `parameters.threat_model_path` — `ThreatModel` (auth-bypass threats identify model gaps)
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -59,9 +61,9 @@ Procedure:
 
 | Output                | Path                                                                |
 | --------------------- | ------------------------------------------------------------------- |
-| Access-control model  | `spor/runs/<run-id>/sec/access-control-model/access-control.json`   |
-| Coverage map          | `spor/runs/<run-id>/sec/access-control-model/coverage.json`         |
-| Summary               | `spor/runs/<run-id>/sec/access-control-model/summary.md`            |
+| Access-control model  | `<run-dir>/sec/access-control-model/access-control.json`   |
+| Coverage map          | `<run-dir>/sec/access-control-model/coverage.json`         |
+| Summary               | `<run-dir>/sec/access-control-model/summary.md`            |
 
 `access-control.json` shape:
 

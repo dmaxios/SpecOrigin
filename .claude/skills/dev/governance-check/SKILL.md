@@ -9,7 +9,7 @@ metadata:
 
 ## When to Use
 
-Use this skill as the **final action** of a `dev/` plan, before the development plan + policies are promoted from `spor/runs/<run-id>/dev/` to `spor/artifacts/dev/`. The check produces a pass/fail verdict and a development-stage governance report.
+Use this skill as the **final action** of a `dev/` plan, before the development plan + policies are promoted from `<run-dir>/dev/` to `<artifacts-dir>/dev/`. The check produces a pass/fail verdict and a development-stage governance report.
 
 This is a **gate**, not a fix-it pass. If governance fails, the planner re-invokes earlier `dev/*` skills or surfaces a clarification.
 
@@ -26,7 +26,9 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.code_review_policy_path` — from `dev/code-review-policy`.
 - `parameters.policy_path` (optional) — `configs/dev/governance.yaml`. v2 default policies (below) used otherwise.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -60,8 +62,8 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Governance report  | `spor/runs/<run-id>/dev/governance-check/governance-report.json` |
-| Summary            | `spor/runs/<run-id>/dev/governance-check/summary.md`             |
+| Governance report  | `<run-dir>/dev/governance-check/governance-report.json` |
+| Summary            | `<run-dir>/dev/governance-check/summary.md`             |
 
 ## Error Handling
 

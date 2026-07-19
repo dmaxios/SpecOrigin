@@ -75,12 +75,12 @@ Procedure:
 
 | Output                | Path                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
-| Journey diagrams      | `spor/runs/<run-id>/ux/render-journey-maps/journey-<JM-id>.mmd` (per journey) |
-| Journey HTML views    | `spor/runs/<run-id>/ux/render-journey-maps/journey-<JM-id>.html` (per journey) |
-| Shared stylesheet     | `spor/runs/<run-id>/ux/render-journey-maps/journey.css`                    |
-| Index                 | `spor/runs/<run-id>/ux/render-journey-maps/index.html`                     |
-| Bridge manifest       | `spor/runs/<run-id>/ux/render-journey-maps/manifest.json`                  |
-| Summary               | `spor/runs/<run-id>/ux/render-journey-maps/summary.md`                     |
+| Journey diagrams      | `<run-dir>/ux/render-journey-maps/journey-<JM-id>.mmd` (per journey) |
+| Journey HTML views    | `<run-dir>/ux/render-journey-maps/journey-<JM-id>.html` (per journey) |
+| Shared stylesheet     | `<run-dir>/ux/render-journey-maps/journey.css`                    |
+| Index                 | `<run-dir>/ux/render-journey-maps/index.html`                     |
+| Bridge manifest       | `<run-dir>/ux/render-journey-maps/manifest.json`                  |
+| Summary               | `<run-dir>/ux/render-journey-maps/summary.md`                     |
 
 `manifest.json` shape:
 
@@ -92,9 +92,9 @@ Procedure:
   "skill": "ux/render-journey-maps",
   "format": "both",
   "inputs": {
-    "journey_maps": "spor/runs/.../journey-maps.json",
-    "opportunities": "spor/runs/.../opportunities.json",
-    "personas": "spor/runs/.../persona-set.json"
+    "journey_maps": "<run-dir>/.../journey-maps.json",
+    "opportunities": "<run-dir>/.../opportunities.json",
+    "personas": "<run-dir>/.../persona-set.json"
   },
   "outputs": [
     { "path": "journey-JM-0001.mmd", "format": "mermaid-journey", "canonical": true, "journey_id": "JM-0001" },

@@ -24,7 +24,9 @@ For `scope: report`:
 - `parameters.decision_log_path` — `pm/decision-log.json` (new decisions in the period).
 - `parameters.period_start` + `parameters.period_end` — date bounds for this report.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -93,9 +95,9 @@ For `template` mode, `delivery_style` records which section variants the project
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Template (template mode) | `spor/runs/<run-id>/pm/status-report/template.json`         |
-| Report (report mode)     | `spor/runs/<run-id>/pm/status-report/report.json`           |
-| Summary                  | `spor/runs/<run-id>/pm/status-report/summary.md`            |
+| Template (template mode) | `<run-dir>/pm/status-report/template.json`         |
+| Report (report mode)     | `<run-dir>/pm/status-report/report.json`           |
+| Summary                  | `<run-dir>/pm/status-report/summary.md`            |
 
 The JSON forms are canonical. The human-readable markdown (`template.md` / `report.md`) is produced by the bridge skill [`pm/render-status-report`](../render-status-report/SKILL.md) downstream — this spec skill emits only the structured artifacts.
 

@@ -17,7 +17,9 @@ Do **not** use this skill on a requirements set with unresolved `R-ATOMIC`, `R-C
 - `parameters.run_id` — active run id.
 - `parameters.scope` (optional) — actor allowlist; if set, only BUCs with primary actors in this list are emitted. Default: all actors derived from the set.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Skill Execution
 
@@ -45,9 +47,9 @@ Procedure:
 
 | Output         | Path                                                                        |
 | -------------- | --------------------------------------------------------------------------- |
-| BUC set        | `spor/runs/<run-id>/re/business-use-cases/buc-set.json`                    |
-| Coverage map   | `spor/runs/<run-id>/re/business-use-cases/coverage.json`                   |
-| Summary        | `spor/runs/<run-id>/re/business-use-cases/summary.md`                      |
+| BUC set        | `<run-dir>/re/business-use-cases/buc-set.json`                    |
+| Coverage map   | `<run-dir>/re/business-use-cases/coverage.json`                   |
+| Summary        | `<run-dir>/re/business-use-cases/summary.md`                      |
 
 `buc-set.json` shape:
 

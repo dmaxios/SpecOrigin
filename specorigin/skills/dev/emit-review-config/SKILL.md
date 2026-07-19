@@ -47,9 +47,9 @@ Position: after `dev/scaffold-project` + `dev/code-review-policy` + `pm/stakehol
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-review-config/brief.md`              |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-review-config/manifest.json`         |
-| Summary            | `spor/runs/<run-id>/dev/emit-review-config/summary.md`            |
+| Canonical brief    | `<run-dir>/dev/emit-review-config/brief.md`              |
+| Bridge manifest    | `<run-dir>/dev/emit-review-config/manifest.json`         |
+| Summary            | `<run-dir>/dev/emit-review-config/summary.md`            |
 | CODEOWNERS         | `<scaffold-project>/.github/CODEOWNERS` (or platform equiv)       |
 | PR template        | `<scaffold-project>/.github/PULL_REQUEST_TEMPLATE.md`             |
 | Branch protection  | `<scaffold-project>/specorigin/exports/branch-protection.yaml`   |

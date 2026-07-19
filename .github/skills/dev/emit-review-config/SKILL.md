@@ -18,7 +18,9 @@ Inline (no subagent) because review config is a templated transformation from po
 
 Position: after `dev/scaffold-project` + `dev/code-review-policy` + `pm/stakeholder-map`. The output is platform-aware: GitHub by default; GitLab / Bitbucket / Azure DevOps when tech profile pins them.
 
-**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated `spor/artifacts/` / `spor/runs/` paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+**Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
+
+**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
 
 ## Brief sections
 
@@ -47,9 +49,9 @@ Position: after `dev/scaffold-project` + `dev/code-review-policy` + `pm/stakehol
 
 | Output             | Path                                                              |
 | ------------------ | ----------------------------------------------------------------- |
-| Canonical brief    | `spor/runs/<run-id>/dev/emit-review-config/brief.md`              |
-| Bridge manifest    | `spor/runs/<run-id>/dev/emit-review-config/manifest.json`         |
-| Summary            | `spor/runs/<run-id>/dev/emit-review-config/summary.md`            |
+| Canonical brief    | `<run-dir>/dev/emit-review-config/brief.md`              |
+| Bridge manifest    | `<run-dir>/dev/emit-review-config/manifest.json`         |
+| Summary            | `<run-dir>/dev/emit-review-config/summary.md`            |
 | CODEOWNERS         | `<scaffold-project>/.github/CODEOWNERS` (or platform equiv)       |
 | PR template        | `<scaffold-project>/.github/PULL_REQUEST_TEMPLATE.md`             |
 | Branch protection  | `<scaffold-project>/specorigin/exports/branch-protection.yaml`   |
