@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-19T17:12:55.003Z",
-  "framework_root_hash": "ce70ee051206d0d020fc0bf1d428621868374959af5adbadd72fad1bf3f22c36",
+  "computed_at": "2026-07-19T17:19:45.114Z",
+  "framework_root_hash": "ff1f7c0d5ddc19ebce00a0ee38b4ee43b7e79a1e50568c9655240f8a37e670bd",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -911,6 +911,11 @@
     {
       "path": "specorigin/scripts/build-manifest.ts",
       "sha256": "771169d6d5ea070d5e595fca3453fe34b35c1f2e281d718bb4d9385ae8b4cb2a",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/build-plugin.ts",
+      "sha256": "dccf299bcd22ac50b73e3805d107c8215ff7b58d81b5fe4413f5c945e6c57c18",
       "scope": "script"
     },
     {
