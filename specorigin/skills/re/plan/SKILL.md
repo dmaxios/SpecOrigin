@@ -49,9 +49,10 @@ When the user's goal is "produce a requirements set from {sources}" and `<artifa
 0. `re/intake-triage` — **conditional**: prepend when `sources[]` has ≥ 5 documents OR mixed types (RFPs, transcripts, prior specs, business-context, etc.). Skip when the set is small and uniform. If triage's `set_level_recommendation` is `clarify-first` or `halt-and-request-stakeholder-input`, do NOT proceed to extract — surface as `clarifications_needed[]` and stop the plan there.
 1. `re/extract-requirements` — convert sources into structured requirements.
 2. `re/validate-requirements` — apply the validation rule set; surface defects.
-3. `re/quality-scorer` — score the validated set; record under `<run-dir>/re/quality.json`.
-4. `re/business-use-cases` — derive BUCs from the validated requirements (only if BUC derivation is in scope; ask via `clarifications_needed[]` if ambiguous).
-5. `re/governance-check` — final pass: completeness, traceability, and any policy gates from `configs/re/`.
+3. `re/groundedness-check` — **conditional**: append when `sources[]` are on disk. Verifies each requirement's cited provenance actually supports its claim (anti-hallucination); essential for brownfield / document-heavy runs.
+4. `re/quality-scorer` — score the validated set; record under `<run-dir>/re/quality.json`.
+5. `re/business-use-cases` — derive BUCs from the validated requirements (only if BUC derivation is in scope; ask via `clarifications_needed[]` if ambiguous).
+6. `re/governance-check` — final pass: completeness, traceability, and any policy gates from `configs/re/`.
 
 Dependencies: each action depends on the previous one (linear in the typical case).
 

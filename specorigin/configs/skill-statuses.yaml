@@ -33,6 +33,7 @@
 "re/business-use-cases":    v1
 "re/quality-scorer":        v1
 "re/governance-check":      v1
+"re/groundedness-check":    v1
 "re/clarification-handler": v1
 "re/change-request":        v1.1
 "re/intake-triage":         v1.2
