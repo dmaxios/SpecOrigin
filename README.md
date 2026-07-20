@@ -14,7 +14,7 @@ This is an **early pre-1.0 release**. Honest framing of what this version assert
 | **Provenance** | Independent original work in the AI-SDLC field; ADR-001 §Provenance is the binding source. MIT licensed. |
 | **Cost claim (≥30 % token savings, net of envelope)** | **Unverified.** Phase 1 measurement is deliberately deferred per ADR-005 — instrumentation is in place; the run has not yet fired against the demo fixture. |
 | **End-to-end demo run** | **Not yet recorded.** Demo fixture exists at [`spor/sources/re/demo-fixture/`](spor/sources/re/demo-fixture/); harness exists; a green E2E run on a fresh checkout is the next milestone. |
-| **ADR promotions** | ADR-007 (integration layer) is Accepted. ADR-001/002/003/004/005 are Draft; ADR-006 is Proposed. Promotion gates are spelled out in [docs/decisions/PROMOTION.md](docs/decisions/PROMOTION.md) and are work-bound, not time-bound. |
+| **ADR promotions** | Accepted: ADR-007/008/009/011. Proposed: ADR-002/003/006. Draft: ADR-001/004/005/010 (010 awaits the live workbench run; 004/005 await Phase 1 measurement). Gates per [docs/decisions/PROMOTION.md](docs/decisions/PROMOTION.md) — work-bound, not time-bound. |
 | **Stability** | Pre-1.0 — contracts may change. Track [docs/decisions/](docs/decisions/) for any breaking changes. The provenance discipline (no proprietary terminology, no artifact copying) is stable and binding. |
 
 **Suitable for:** early-adopter feedback, friends-and-collaborators trial runs, learning the architecture. **Not yet suitable for:** production reliance on the cost-savings claim.

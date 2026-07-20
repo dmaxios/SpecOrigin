@@ -1,6 +1,6 @@
 # ADR-003: Scripting Language for SpecOrigin Tooling
 
-- **Status:** Draft
+- **Status:** Proposed
 - **Date:** 2026-05-08
 - **Deciders:** Project author (SpecOrigin)
 - **Supersedes:** —
@@ -139,5 +139,7 @@ This ADR's adoption triggers a one-time migration of the Phase 0 Python scripts.
 - [Node.js LTS](https://nodejs.org) — runtime target.
 
 ## Amendment history
+
+- **2026-07-19** — Status → Proposed: the TypeScript/tsx toolchain is consumed pervasively (20+ framework scripts, 24 doctrine suites, full CI) without friction. The stated gate ("Phase 0 → Phase 1 migration completes green") remains the promotion event; the work has outgrown the phase nomenclature but the gate is honored as written.
 
 - *2026-05-08* — ADR-003 created in Draft status. Promotion to Accepted is gated on the Phase 0 → Phase 1 migration completing cleanly (build + check + smoke all green on TypeScript) and on Phase 1 skill-level scripts adopting the same toolchain without friction.
