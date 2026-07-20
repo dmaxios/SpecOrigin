@@ -1,6 +1,6 @@
 # ADR-002: MCP Migration Scope (v1)
 
-- **Status:** Draft
+- **Status:** Proposed
 - **Date:** 2026-05-08
 - **Deciders:** Project author (SpecOrigin)
 - **Supersedes:** —
@@ -119,5 +119,7 @@ The chosen approach. MCP earns its keep where it removes cross-scope duplication
 - [`specorigin/configs/build.yaml`](../../specorigin/configs/build.yaml) — vocabulary table consumed by the runtime-specific bucket.
 
 ## Amendment history
+
+- **2026-07-19** — Status → Proposed: the MCP adapter shipped (WP6, `scripts/mcp-server.ts` — skills as prompts, deterministic scripts as tools) and is protocol-exercised in CI. The adoption-confirmation gate (first real client consuming the server in production work) remains the promotion event.
 
 - *2026-05-08* — ADR-002 created in Draft status. Promotion to Accepted is not gated on a measurement phase (this is a scoping decision, not an architectural validation); promotion happens when Phase 1 begins consuming the first MCP-v1 server (schema validation) and the bucket assignments are confirmed in practice.
