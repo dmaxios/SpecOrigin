@@ -131,7 +131,7 @@ Skill bodies (read on demand when a planner references them) live at
 | `integration/` | 13 | Integration layer — push artifacts to GitHub / Jira / Confluence |
 | `pm/` | 15 | Project management — charter, schedule, risk register, status reports |
 | `qa/` | 13 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
-| `re/` | 14 | Requirements engineering — extract, validate, score, derive BUCs |
+| `re/` | 15 | Requirements engineering — extract, validate, score, derive BUCs |
 | `sec/` | 10 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
 | `ux/` | 20 | User experience — personas, journeys, wireframes, a11y review |
 
