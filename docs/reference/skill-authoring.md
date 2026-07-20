@@ -2,6 +2,23 @@
 
 The checklist for adding a skill to the catalog. Most steps are CI-enforced — the suite tells you what you missed; this page tells you in advance.
 
+## Quick checklist
+
+- [ ] Name chosen: `<scope>/<kebab-name>`, no leaf collision worth worrying about, distinct from neighbors
+- [ ] `specorigin/skills/<scope>/<name>/SKILL.md` created with frontmatter: `name`, `description` (≤300), `kind`, `exec`, `consumes:`, `produces:` (+ `layer:` and its required fields if bridge/integration)
+- [ ] Body has all six sections: When to Use · Prerequisites · Skill Execution · Outputs · Error Handling · Definition of Done
+- [ ] `<!-- include: _shared/path-discipline.md -->` present
+- [ ] Paths use placement tokens only (`<run-dir>`, `<sources-dir>`, …) — no literal data root
+- [ ] "What this skill is NOT for" stated in When to Use (planners route on it)
+- [ ] Optional flags decided consciously: `standalone:` (+ `## Standalone` section), `promotes_to:`, `security_gates:`, `consumes_extra:`
+- [ ] Status entry added to `configs/skill-statuses.yaml`
+- [ ] Wired into `skills/<scope>/plan/SKILL.md` Planning-logic (when is it emitted, conditional on what?)
+- [ ] `npm run build:manifest` && `npm run bootstrap-check:compute` && `npm run build`
+- [ ] `npm run ci` green
+- [ ] One branch, one commit (canonical + lock + emissions together), merge to `develop`
+
+Details for each item below.
+
 ## 1. Author `specorigin/skills/<scope>/<name>/SKILL.md`
 
 **Frontmatter** (validated against [`SkillFrontmatter.schema.yaml`](../../specorigin/schemas/SkillFrontmatter.schema.yaml)):
