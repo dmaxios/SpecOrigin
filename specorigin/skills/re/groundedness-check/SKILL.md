@@ -8,6 +8,7 @@ consumes:
   - re/extract-requirements/provenance.json
 produces:
   - re/groundedness-check/groundedness-report.json
+standalone: true
 ---
 # `re/groundedness-check`
 
@@ -49,3 +50,7 @@ Recommended whenever sources are on disk; essential for brownfield and document-
 ## Definition of Done
 
 `groundedness-report.json` covers every requirement in the input set with a verdict ∈ {grounded, weak, ungrounded:*}; summary counts reconcile with the per-requirement list; every non-grounded verdict carries its evidence excerpt and reason.
+
+## Standalone
+
+Invoked without a plan: ask for the requirements set and the sources; when no provenance map exists, derive citations interactively (locate each requirement's supporting passage in the supplied sources before judging entailment). Verdicts are advisory outside the envelope; remediation stays a human decision.

@@ -8,6 +8,7 @@ metadata:
   - re/extract-requirements/requirements.json
   kind: capability
   exec: llm
+  standalone: true
 ---
 # `re/extract-requirements`
 
@@ -99,3 +100,7 @@ The skill is done when **all** of the following hold:
 5. `provenance.json` maps every requirement back to its source location.
 
 If any condition is unmet, the skill has not finished; fail per *Error Handling*, do not declare partial success.
+
+## Standalone
+
+Invoked without a plan: ask for the source documents (paths or pasted content) and the output root (default: the current project's docs tree), extract interactively, and emit the requirements set + provenance map directly. Validation and governance are advisory outside the envelope — recommend running groundedness and validation next.
