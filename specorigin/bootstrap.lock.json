@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-20T07:13:54.719Z",
-  "framework_root_hash": "94adb507cc80171c2014638a5e47af319d06510e5aab7bc058a1f56ae2e1baac",
+  "computed_at": "2026-07-20T07:35:28.121Z",
+  "framework_root_hash": "dce9dd9172ab71d8ebb2265f9e573aebf85366fd66600fd8db40efe18f7c40f7",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -490,7 +490,7 @@
     },
     {
       "path": "specorigin/skills/qa/test-cases/SKILL.md",
-      "sha256": "dc44df523c0176ab38fdc88de5c3bb20d5528ef4f67ef682775687f387164c94",
+      "sha256": "aa1c0a820d9bc11513908f674cc60966d857a0ea283a4fae8d84512eb7c6ee91",
       "scope": "skill"
     },
     {
@@ -520,7 +520,7 @@
     },
     {
       "path": "specorigin/skills/re/extract-requirements/SKILL.md",
-      "sha256": "30165f316b533e570a6fb54d29dd75f13f80b92b37f1c51b55042833fc50fa3b",
+      "sha256": "f0db3a1a77f55e3e38eda0b193ebdb2fe044c72d338c612b3e0b1f5419c265fe",
       "scope": "skill"
     },
     {
@@ -530,7 +530,7 @@
     },
     {
       "path": "specorigin/skills/re/groundedness-check/SKILL.md",
-      "sha256": "8a72158a9ed55da5da87449281b36a1c3c79b271c4b564e90ebe8e31f233d470",
+      "sha256": "39e8108587ba45d683b1475f9b04b8cba1714dd0385216f966dc5e7bd90a505a",
       "scope": "skill"
     },
     {
@@ -625,7 +625,7 @@
     },
     {
       "path": "specorigin/skills/sec/threat-model/SKILL.md",
-      "sha256": "7ed8419e97fb0d3b47bcfd0ce3a3e27e15cb0f98357efad75ac95076e5c40d0f",
+      "sha256": "b596316c86fa602fc48fb93299200e33af35aafdc5821c91c49fa5637fb8826e",
       "scope": "skill"
     },
     {
