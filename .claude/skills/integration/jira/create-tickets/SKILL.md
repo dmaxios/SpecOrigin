@@ -31,8 +31,8 @@ Position: after `pm/charter` + `dev/decompose-tasks` (mandatory) and optionally 
 - `parameters.run_id` — active run id.
 - `parameters.dry_run` (optional; default `false`) — enumerate planned operations without API calls. Strongly recommended for first runs (Jira creates are harder to undo than GitHub issues).
 - `parameters.max_operations` (optional; default `200`) — safety cap.
-- `parameters.project_key` (optional; defaults to `integrations.jira.project_key` from `specorigin/configs/project.yaml`) — target Jira project.
-- Config: `integrations.jira.{base_url, project_key, source_id_field}` in `specorigin/configs/project.yaml`. Auth handled by the Atlassian Remote MCP Server (one-time OAuth; see `../client/README.md`).
+- `parameters.project_key` (optional; defaults to `integrations.jira.project_key` from `<framework-root>/specorigin/configs/project.yaml`) — target Jira project.
+- Config: `integrations.jira.{base_url, project_key, source_id_field}` in `<framework-root>/specorigin/configs/project.yaml`. Auth handled by the Atlassian Remote MCP Server (one-time OAuth; see `../client/README.md`).
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 

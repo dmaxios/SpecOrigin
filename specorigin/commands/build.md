@@ -18,7 +18,7 @@ Run the SpecOrigin build step. Reads canonical sources under `specorigin/` and e
 
 ## Procedure
 
-1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx specorigin/scripts/build.ts`.
+1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx <framework-root>/specorigin/scripts/build.ts`.
 2. Surface any errors verbatim.
 3. On success, print a one-line summary (number of artifacts emitted, both targets).
 

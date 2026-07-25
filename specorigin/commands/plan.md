@@ -13,12 +13,12 @@ Run a PLAN round: pick a primary scope-planner for the user's intent, allow it t
 ## Procedure
 
 1. Read the user's stated goal (free-form prompt argument or interactive question).
-2. Read `specorigin/configs/specorigin.yaml` for cross-scope policy (caps, retry, consultation rules).
+2. Read `<framework-root>/specorigin/configs/specorigin.yaml` for cross-scope policy (caps, retry, consultation rules).
 3. Identify the **primary planning skill** for the goal:
    - Build/extend a system → `re/plan` (or `arch/plan` if requirements are settled).
    - Standalone security review → `sec/plan`.
    - (v2/v3 scopes resolve via the same logic once implemented.)
-4. Dispatch the primary planning skill (`specorigin/skills/<scope>/plan/SKILL.md`) — **inline** for light single-scope goals, **isolated subagent** when planning is state-rich — with:
+4. Dispatch the primary planning skill (`<framework-root>/specorigin/skills/<scope>/plan/SKILL.md`) — **inline** for light single-scope goals, **isolated subagent** when planning is state-rich — with:
    - `user_goal` (from step 1)
    - `phase_context` (current run state, prior artifacts on disk)
    - `available_skills` (cross-scope manifest)
