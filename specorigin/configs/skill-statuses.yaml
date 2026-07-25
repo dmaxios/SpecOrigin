@@ -59,6 +59,7 @@
 "arch/architecture-recovery": v1
 "arch/change-hotspots":      v1
 "arch/data-model-recovery":  v1
+"arch/tech-selection":       v1
 "arch/clarification-handler": v1
 "arch/system-use-cases":     v1.3
 "arch/error-catalog":        v1.3
