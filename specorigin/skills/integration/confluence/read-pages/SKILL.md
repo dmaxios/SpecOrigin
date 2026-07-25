@@ -32,7 +32,7 @@ Position: anytime; no upstream dependency. Pair with `confluence/read-attachment
 - `parameters.max_results` (optional; default `200`) — safety cap.
 - `parameters.include_body` (optional; default `true`) — when `true`, fetch page bodies; when `false`, fetch metadata only (id / title / space / labels / parent_id / created / updated).
 - `parameters.body_format` (optional; default `markdown`) — `markdown` (storage → markdown via client), `storage` (raw XHTML), or `both` (preserve both representations).
-- Config: `integrations.confluence.{base_url, default_space?}` in `specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+- Config: `integrations.confluence.{base_url, default_space?}` in `<framework-root>/specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
 <!-- include: _shared/path-discipline.md -->
 

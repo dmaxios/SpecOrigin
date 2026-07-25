@@ -25,7 +25,7 @@ Do **not** confuse this with the dev test-strategy: dev's strategy declares the 
 - `parameters.interfaces_path` — `InterfaceContracts`.
 - `parameters.test_strategy_path` (optional) — `dev/test-strategy.json`. If present, the plan inherits levels + tooling + coverage targets.
 - `parameters.environments[]` (optional) — list of test environments (e.g. `["local", "ci", "staging"]`). Default: `[ci]`.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 

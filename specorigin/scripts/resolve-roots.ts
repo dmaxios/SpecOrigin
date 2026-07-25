@@ -32,6 +32,9 @@ import yaml from "js-yaml";
 
 const FRAMEWORK_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 
+// The canonical dir name is an architectural constant (never configurable).
+export const CANONICAL_DIR = join(FRAMEWORK_ROOT, "specorigin");
+
 // Central placement declaration (configs/paths.yaml) — THE single place
 // layout defaults change. Hardcoded fallback keeps stripped installs working.
 type TokenMap = Record<string, string>;

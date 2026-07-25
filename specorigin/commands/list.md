@@ -25,8 +25,8 @@ Where `kind` ∈ `runs | plans | artifacts | workflows | skills | planners`.
    - `runs` → `<runs-root>/`
    - `artifacts` → `<artifacts-dir>/<scope>/` (or all scopes if `--scope` not given)
    - `workflows` → `specorigin/workflows/<scope>/`
-   - `skills` → `specorigin/skills/<scope>/`
-   - `planners` → `specorigin/skills/<scope>/plan/` (planning skills, one per scope)
+   - `skills` → `<framework-root>/specorigin/skills/<scope>/`
+   - `planners` → `<framework-root>/specorigin/skills/<scope>/plan/` (planning skills, one per scope)
    - `plans` → recent `<run-dir>/plan.json` files
 3. Emit a short table — one line per item:
    - Run id / artifact name / workflow name
