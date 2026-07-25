@@ -94,6 +94,6 @@ Both waves were implemented immediately after the analysis:
 
 - **Wave 1 landed** (PR #12): `qa/characterization-tests`, `dev/refactoring-plan`, `arch/migration-plan`, `arch/deployment-architecture`. The brownfield arc is complete: opening discovers → characterization pins → migration/refactoring plans act safely; the fourth iSAQB view exists for both project types.
 - **Wave 2 landed** (PR #13): `re/prioritize-requirements`, `re/elicitation-plan`, `qa/test-inventory`, `dev/emit-ci-config`, `sec/privacy-analysis`, `arch/interface-recovery`. All MODERATE gaps closed.
-- **Remaining:** the WATCH list only (perf-test spec, traceability render, findings synthesis, motion, pen-test planning) — revisit on demand.
+- **WATCH list landed** (same day, closing wave): `qa/perf-test-spec`, `re/render-traceability-matrix`, `ux/usability-findings`, `ux/motion-spec`, `sec/pentest-plan`. Every gap this analysis identified — HIGH, MODERATE, and WATCH — is now closed; nothing from this audit remains open.
 
-Catalog after both waves: **152 skills / 201 fully-declared DAG edges**; standalone plugin pack 25.
+Catalog after all three waves: **157 skills / 210 fully-declared DAG edges**; standalone plugin pack 28 (`pentest-plan` deliberately excluded — authorization-bound, never standalone; the traceability render is bridge-layer).

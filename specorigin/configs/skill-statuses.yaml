@@ -72,6 +72,11 @@
 "qa/test-inventory":         v1
 "dev/emit-ci-config":        v1
 "sec/privacy-analysis":      v1
+"qa/perf-test-spec":         v1
+"re/render-traceability-matrix": v1
+"ux/usability-findings":     v1
+"ux/motion-spec":            v1
+"sec/pentest-plan":          v1
 "arch/clarification-handler": v1
 "arch/system-use-cases":     v1.3
 "arch/error-catalog":        v1.3

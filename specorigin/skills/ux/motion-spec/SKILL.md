@@ -1,0 +1,49 @@
+---
+name: ux/motion-spec
+description: Motion/animation specification — transition and micro-interaction definitions (trigger, duration, easing, choreography) bound to design-system tokens and interaction states, with reduced-motion fallbacks throughout. Specification only; implementation lands via the dev emit family.
+kind: capability
+exec: llm
+standalone: true
+consumes:
+  - ux/interaction-design/interactions.json
+  - ux/design-system/design-system.json
+produces:
+  - ux/motion-spec/motion-spec.json
+promotes_to: motion
+---
+# `ux/motion-spec`
+
+<!-- include: _shared/path-discipline.md -->
+
+## When to Use
+
+When interactions carry state transitions worth animating: specify motion per transition — trigger, duration, easing, choreography (what moves, in what order), and the interaction state it communicates — expressed against the design system's tokens (motion tokens added here if the system lacks them). Every entry carries a `prefers-reduced-motion` fallback; motion that communicates nothing is explicitly omitted, not decorated. Static state styling stays `ux/design-system`; interaction semantics stay `ux/interaction-design`.
+
+## Prerequisites
+
+- `parameters.output_dir`; interactions + design system per declared consumes.
+- Optional: `parameters.brand_motion_refs[]` (existing brand motion language to honor).
+
+## Skill Execution
+
+1. From the interaction set: identify transitions where motion carries meaning (state change, spatial orientation, feedback); record the rejected rest as no-motion decisions with reason.
+2. Per motion entry: trigger, duration, easing, choreography, communicated state, design-system token binding (proposing motion tokens where absent), reduced-motion fallback.
+3. Consistency pass: shared easing/duration scale across entries; accessibility check — nothing essential communicated by motion alone.
+
+## Outputs
+
+| Artifact | Path |
+|---|---|
+| `MotionSpec` (motion entries, token bindings, no-motion decisions, reduced-motion fallbacks) | `<run-dir>/ux/motion-spec/motion-spec.json` |
+
+## Error Handling
+
+No animatable transitions in the interaction set → an honest empty spec with the no-motion decision list — that IS the deliverable. Missing motion tokens are proposed, never silently invented outside the token scale.
+
+## Definition of Done
+
+Every meaningful transition specified or listed as a no-motion decision; every entry token-bound with a reduced-motion fallback; duration/easing scale consistent.
+
+## Standalone
+
+Invoked without a plan: ask for the screens/interactions in scope and any brand motion language, specify against an elicited token scale; advisory outside the envelope.
