@@ -157,6 +157,10 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 `dev/emit-ci-config` — once coding-standard + code-review-policy + test-strategy exist: the pipeline enforces what the policies state.
 
+### Promptware lens (`agent_runtime` pinned)
+
+`dev/prompt-standard` — the `coding-standard` analogue, emitted **alongside** it (a promptware target generally also contains ordinary code), once `arch/agent-topology` + `arch/quality-attributes` exist. The runtime fragment's packaging contract is its floor; project conventions layer on top and may not contradict it.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
@@ -190,6 +194,7 @@ Build a `PlannerConsultationRequest`; integrate the `PlannerConsultationResponse
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not author code or test artifacts.** Code is downstream of this scope; concrete test cases belong in `qa/test-cases`.
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult yourself or chain consultations.** No self-recursion; no 2-hop chains.

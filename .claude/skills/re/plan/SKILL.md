@@ -167,6 +167,7 @@ Set `confidence.score` based on observable signals, not on hopefulness:
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not execute skills.** Your output is data, not control flow. The orchestrator dispatches.
 - **Do not consult yourself or chain consultations.** No self-recursion; no 2-hop chains.
 - **Do not pre-load SKILL.md bodies.** Plan against the manifest's one-line descriptions; the dispatcher reads the SKILL.md when it executes.

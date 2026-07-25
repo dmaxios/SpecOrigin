@@ -91,6 +91,25 @@ properties:
       are ALWAYS isolated dispatches (ADR-011 D3). Detailed trigger conditions
       and response-integration rules live in the body's consultation section.
 
+  # ADR-012 D3: skill<->profile applicability. The tech-profile aspects this skill
+  # requires before it is applicable to a project. Absent = universally applicable
+  # (the default for the whole pre-ADR-012 catalog; the field is additive).
+  # Semantics: applicable iff EVERY named aspect is declared in the project
+  # description AND resolves to a value other than `none`.
+  # Aspect names are registry-bound — validate-schemas.ts checks membership in
+  # DECLARABLE_ASPECTS (exported from load-profile.ts) so the applicability
+  # vocabulary and the composition vocabulary cannot drift apart. The pattern
+  # below is a shape check only; the registry is the authority.
+  requires_aspects:
+    type: array
+    items:
+      type: string
+      pattern: "^[a-z][a-z0-9_]*$"
+      description: >
+        Aspect name from ASPECT_REGISTRY (e.g. "agent_runtime", "frontend").
+    minItems: 1
+    uniqueItems: true
+
   layer:
     type: string
     enum: [spec, bridge, integration]

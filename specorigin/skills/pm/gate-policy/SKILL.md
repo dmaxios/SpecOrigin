@@ -31,6 +31,7 @@ Do **not** use this skill to *enforce* gates — enforcement is the meta's job (
 - `parameters.risk_register_path` (optional) — `pm/risk-register/register.json`. Source of risk-threshold rules; absent ⇒ emit an empty `risk_threshold_rules` list.
 - `parameters.stakeholder_map_path` (optional) — `pm/stakeholder-map/stakeholder-map.json`. Source of approver roles.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Shapes default pause cadence (see Delivery-style sensitivity).
+- `parameters.tech_profile_effective_path` (optional) — when the profile declares `agent_runtime`, `pm.gate-policy.eval_thresholds` is **advisory**: eval results inform gate decisions but do not block dispatch. Enforcing a sampled score as a gate needs a contract the framework does not yet have (ADR-012 D8) — do not encode one here.
 
 <!-- include: path-discipline.md -->
 

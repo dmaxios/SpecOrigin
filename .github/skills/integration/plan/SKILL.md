@@ -163,6 +163,7 @@ Rationale: each emitted action is independently safety-gated (dry-run + manifest
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult anyone.** Empty `agents:` allowlist. Integration is the destination; further consultation would defeat the purpose.
 - **Do not bypass `integrations_config`.** A target absent from the config is intentionally excluded; do not "helpfully" add it.

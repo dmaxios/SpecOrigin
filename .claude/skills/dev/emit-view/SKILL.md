@@ -3,6 +3,8 @@ name: dev-emit-view
 description: Emit top-level view / screen / page code (web pages, mobile screens, desktop windows) from wireframes + IA + content-strategy + interactions. Subagent-delegated.
 metadata:
   canonical_name: dev/emit-view
+  requires_aspects:
+  - frontend
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json

@@ -32,6 +32,7 @@ Industry profiles are always single-pin (`profiles.industry: <name>`); compositi
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
 | `tech/web-spa-node-ts`        | Web SPA + Node/TypeScript backend; cloud-native; standard observability stack. Demo-fixture's pinned stack. | v4     |
 | `tech/embedded-c-misra`       | Embedded firmware in C with MISRA-C 2012 compliance; deterministic timing; no dynamic allocation.           | v4     |
+| `tech/agentic-claude-code`    | Promptware on Claude Code: multi-agent topology, promptfoo evals. The vetted promptware baseline (ADR-012 D5). | v5     |
 
 For arbitrary backend-language combinations, prefer the project-description block in `specorigin/config.yaml` over authoring a new umbrella profile (see ADR-004 §Project-description-driven-composition).
 
@@ -68,6 +69,20 @@ Single-concern building blocks composed via `includes` (in curated umbrellas) or
 | `tech/_fragments/jvm-spring-boot`     | JVM (Java 21 LTS / Kotlin 2.0+) with Spring Boot. Maven/Gradle. JUnit 5 + AssertJ + Mockito + testcontainers. | v4     |
 | `tech/_fragments/dotnet-aspnet`       | .NET 8 LTS with ASP.NET Core. xUnit + FluentAssertions + Moq + Testcontainers.NET. NuGet central package management. | v4     |
 | `tech/_fragments/python-fastapi`      | Python 3.12+ with FastAPI + Pydantic v2. Ruff (formatter+linter). pytest + httpx + testcontainers-python. uv/Poetry. | v4     |
+
+### Promptware fragments (v5, ADR-012)
+
+Composed via the `agent_runtime` / `agent_composition` / `retrieval` / `eval_runner` aspects. Promptware is a target *material* on the tech axis, not a scope — see [ADR-012](../../docs/decisions/ADR-012-promptware-as-tech-profile-domain.md) D1.
+
+| Fragment                                | Concern                                                                       | Status |
+| --------------------------------------- | ----------------------------------------------------------------------------- | ------ |
+| `tech/_fragments/agentic-tool-use`      | Runtime-neutral agentic baseline: tool contracts, least-authority grants, context budgeting, inverted trust boundary, correctness-as-distribution. Resolved by `agent_runtime: generic`; included transitively by both runtime fragments. | v5     |
+| `tech/_fragments/runtime-claude-code`   | Claude Code harness: SKILL.md packaging, explicit tool declaration, hooks for determinism, subagent isolation, MCP attachment. | v5     |
+| `tech/_fragments/runtime-mcp`           | MCP server surface: schema-first tools, the tool/prompt/resource split, boundary-enforced authorization, descriptions as attack surface. | v5     |
+| `tech/_fragments/agentic-multi-agent`   | Multi-agent composition: static composition, delegation depth cap, isolated delegates, independent verification, monotonic authority. | v5     |
+| `tech/_fragments/agentic-rag-retrieval` | Retrieval-augmented context: citation + groundedness, untrusted retrieved content, recorded chunking/embedding choices, index freshness, split retrieval/generation evaluation. | v5     |
+| `tech/_fragments/eval-harness-promptfoo`| Promptfoo eval runner: suite layout, assertion vocabulary, deterministic-before-judge ordering, threshold + sample declaration, labelled adversarial slice. | v5     |
+| `tech/_fragments/eval-harness-inspect`  | Inspect eval runner. Registered in `ASPECT_REGISTRY`; **not yet authored** (resolver fails with a clear message rather than an unknown-value error). | planned |
 
 ## Resolver registry
 

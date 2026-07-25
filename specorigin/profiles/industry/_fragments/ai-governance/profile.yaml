@@ -1,0 +1,133 @@
+$id: "urn:specorigin:profiles:ai-governance:1"
+kind: industry-fragment
+name: ai-governance
+version: 1.0.0
+title: "AI system governance — EU AI Act, NIST AI RMF, ISO/IEC 42001"
+
+description: >
+  Industry-fragment encoding the regulatory and management-system obligations that attach
+  to software placing an AI system on the market or into service. Composes onto any
+  industry profile via includes; it is orthogonal to sector (a medical AI system needs
+  both IEC 62304 and this fragment).
+
+  Deliberately not promptware-specific: an AI feature inside an otherwise conventional
+  application incurs these obligations too. Per ADR-012 D5 — the AI-regulation fragment
+  benefits any AI-touching project, not only agentic ones.
+
+  Status: minimum-viable mapping. Risk-tier determination (prohibited / high-risk /
+  limited-risk / minimal-risk under the EU AI Act) is a project-level legal decision this
+  fragment surfaces as an obligation, never one it decides.
+
+applies_to:
+  - re
+  - re.extract-requirements
+  - re.governance-check
+  - arch
+  - arch.quality-attributes
+  - sec
+  - sec.compliance-check
+  - sec.privacy-analysis
+  - dev
+  - dev.observability-design
+  - qa
+  - qa.eval-design
+  - ux
+  - ux.interaction-design
+  - pm
+  - pm.risk-register
+  - pm.decision-log
+
+regulatory_context:
+  - framework: "EU AI Act (Regulation (EU) 2024/1689)"
+    clauses: ["art-6 (high-risk classification)", "art-9 (risk management)", "art-10 (data governance)", "art-11 + annex-IV (technical documentation)", "art-12 (logging)", "art-13 (transparency)", "art-14 (human oversight)", "art-15 (accuracy, robustness, cybersecurity)", "art-50 (transparency for certain systems)"]
+    rationale: "Applies to providers and deployers placing AI systems on the EU market; obligations scale with risk tier."
+  - framework: "NIST AI RMF 1.0 (+ Generative AI Profile, NIST AI 600-1)"
+    clauses: ["GOVERN", "MAP", "MEASURE", "MANAGE"]
+    rationale: "Voluntary US-origin framework; the MEASURE function is the practical anchor for eval design and the MAP function for context-of-use documentation."
+  - framework: "ISO/IEC 42001:2023 (AI management system)"
+    clauses: ["cl-6 (planning + AI risk assessment)", "cl-8 (operation)", "cl-9 (performance evaluation)"]
+    rationale: "Certifiable management-system standard; the audit anchor when an organization claims systematic AI governance."
+  - framework: "ISO/IEC 23894:2023 (AI risk management guidance)"
+    clauses: ["cl-6 (risk management process)"]
+    rationale: "Companion guidance operationalizing ISO 31000 for AI-specific risk."
+
+principles:
+  - id: P-AIGOV-001
+    statement: "The AI system's risk tier under the EU AI Act is determined and recorded before design proceeds; when the determination is not yet available, it is an open risk in the register, not an assumption."
+    binds_to: [re.governance-check, pm.risk-register, pm.decision-log]
+    severity: must
+    rationale: "Every downstream obligation — documentation, logging, oversight, conformity assessment — scales with the tier. Deciding it late means re-deriving the artifact set."
+
+  - id: P-AIGOV-002
+    statement: "Intended purpose, context of use, and known limitations are documented as first-class requirements artifacts, not as marketing text."
+    binds_to: [re.extract-requirements, re.governance-check]
+    severity: must
+    rationale: "EU AI Act art-11/annex-IV and NIST AI RMF MAP both key on intended purpose; an undocumented purpose makes both conformity and risk assessment unanchorable."
+
+  - id: P-AIGOV-003
+    statement: "Human oversight is designed, not assumed: which decisions a human reviews, with what information, and with what authority to intervene or stop."
+    binds_to: [arch.agent-topology, ux.interaction-design, re.refusal-boundaries]
+    severity: must
+    rationale: "Art-14 requires effective oversight. Oversight that exists only as a policy sentence, with no surface a human can act through, is not effective."
+
+  - id: P-AIGOV-004
+    statement: "Accuracy, robustness, and their measurement method are declared quality attributes with stated metrics — not adjectives."
+    binds_to: [arch.quality-attributes, qa.eval-design]
+    severity: must
+    rationale: "Art-15 requires declared levels of accuracy and robustness; a claim without a measurement method cannot be substantiated at conformity assessment."
+
+  - id: P-AIGOV-005
+    statement: "Automatic logging of operation is designed in, retained per the applicable retention obligation, and sufficient to reconstruct a decision after the fact."
+    binds_to: [dev.observability-design, sec.compliance-check]
+    severity: must
+    rationale: "Art-12 logging is a design constraint, not an ops afterthought; retrofitting traceability into a non-deterministic system is rarely possible."
+
+  - id: P-AIGOV-006
+    statement: "Training, validation, and evaluation data have documented provenance, and their governance is assessed for bias and representativeness."
+    binds_to: [sec.privacy-analysis, qa.eval-dataset]
+    severity: must
+    rationale: "Art-10 data governance; also the practical precondition for any defensible statement about model behavior on a population."
+
+  - id: P-AIGOV-007
+    statement: "Users are informed they are interacting with an AI system where the interaction could reasonably be mistaken for a human one, and AI-generated content is marked as such where required."
+    binds_to: [ux.content-strategy, ux.interaction-design]
+    severity: must
+    rationale: "Art-50 transparency obligations apply irrespective of risk tier."
+
+defaults:
+  re.governance-check:
+    ai_risk_tier_recorded: required
+    intended_purpose_documented: required
+
+  arch.quality-attributes:
+    declared_accuracy_metric: required
+    declared_robustness_metric: required
+
+  qa.eval-design:
+    bias_and_representativeness_slice: required
+    measurement_method_documented: required
+
+  dev.observability-design:
+    decision_reconstruction: required
+
+  pm.risk-register:
+    ai_specific_risk_categories:
+      - risk-tier-determination-open
+      - training-data-provenance
+      - oversight-effectiveness
+      - model-behavior-drift
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: EU AI Act (Regulation (EU) 2024/1689)
+    url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  - name: NIST AI Risk Management Framework 1.0
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+  - name: NIST AI 600-1 — Generative AI Profile
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+  - name: ISO/IEC 42001:2023
+    url: https://www.iso.org/standard/81230.html
+  - name: ISO/IEC 23894:2023
+    url: https://www.iso.org/standard/77304.html

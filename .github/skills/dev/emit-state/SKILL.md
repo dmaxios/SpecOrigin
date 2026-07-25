@@ -3,6 +3,8 @@ name: dev-emit-state
 description: Emit FE state-management code (Redux / Zustand / Pinia / Signals / Compose state holders / SwiftUI ObservableObjects) from state-models + interactions + IA. Subagent-delegated.
 metadata:
   canonical_name: dev/emit-state
+  requires_aspects:
+  - frontend
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json
