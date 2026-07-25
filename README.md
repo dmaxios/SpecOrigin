@@ -27,7 +27,7 @@ This is an **early pre-1.0 release**. Honest framing of what this version assert
 | **bridge** | Viewable / runnable artifacts derived from specs | `arch/render-component-diagram`, `dev/emit-api`, `qa/emit-tests`, `pm/render-gantt` |
 | **integration** | External-system side effects with audit manifests | `integration/github/create-issues`, `integration/jira/create-tickets`, `integration/confluence/publish` |
 
-Each SKILL.md declares its `layer:` in frontmatter. Planners filter by layer and sequence accordingly.
+A SKILL.md declares `layer:` in frontmatter when it is not a plain spec skill (`spec` is the default). Planners filter by layer and sequence accordingly.
 
 ## Brief-as-canonical-artifact (Wave B contract)
 
