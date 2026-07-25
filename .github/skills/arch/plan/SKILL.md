@@ -93,7 +93,7 @@ The arch/ scope has 7 bridge skills that turn spec-layer JSON into diagrams + ma
 
 ### Brownfield opening (project context first)
 
-When the goal targets an existing codebase and no project context exists on disk (no promoted map/inventory/recovery), open with the context chain before any design or recovery work: 1. `arch/project-map` → 2. `arch/tech-inventory` (suggested pinning; user confirms) → 3. `arch/architecture-recovery` (consumes 1+2), with 4. `arch/change-hotspots` parallel to 3. Cross-scope companions the orchestrator sequences: `re/intake-triage` on in-repo docs, `re/glossary` (seeded from 3), `sec/secret-scan` + `sec/sca-wrapper`. Downstream actions consume the promoted context by parameter injection — never preloaded.
+When the goal targets an existing codebase and no project context exists on disk (no promoted map/inventory/recovery), open with the context chain before any design or recovery work: 1. `arch/project-map` → 2. `arch/tech-inventory` (suggested pinning; user confirms) → 3. `arch/architecture-recovery` (consumes 1+2), with 4. `arch/change-hotspots` and 5. `arch/data-model-recovery` (consumes 1) parallel to 3. Cross-scope companions the orchestrator sequences: `re/intake-triage` on in-repo docs, `re/glossary` (seeded from 3), `sec/secret-scan` + `sec/sca-wrapper`. Downstream actions consume the promoted context by parameter injection — never preloaded.
 
 ## When to ask for clarification
 
