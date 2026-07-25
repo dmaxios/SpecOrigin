@@ -15,14 +15,14 @@ Each work package is independently shippable, lands on `develop` via its own bra
 
 The variability surface has to exist before anything can declare against it.
 
-1. **Resolver aspects** in `ASPECT_REGISTRY` ([`load-profile.ts`](../../specorigin/scripts/load-profile.ts)): `agent_runtime` (`claude-code` / `mcp` / `generic` / `none: ""`), `eval_runner` (`promptfoo` / `inspect` / `none: ""`), `retrieval` (`vector` / `hybrid` / `none-retrieval` / `none: ""`). Sentinel pattern per the existing `frontend` / `iam` / `database` entries.
-2. **`ProjectConfig.schema.yaml`** values for the three aspects.
+1. **Resolver aspects** in `ASPECT_REGISTRY` ([`load-profile.ts`](../../specorigin/scripts/load-profile.ts)): `agent_runtime` (`claude-code` / `mcp` / `generic` / `none: ""`), `agent_composition` (`single` / `multi` / `none: ""`), `eval_runner` (`promptfoo` / `inspect` / `none: ""`), `retrieval` (`vector` / `hybrid` / `none: ""`). Sentinel pattern per the existing `frontend` / `iam` / `database` entries. *(`agent_composition` was added during implementation: single- vs multi-agent is orthogonal to runtime — a Claude Code project can be either — so folding it into `agent_runtime` would have made that axis carry two decisions.)*
+2. **`ProjectConfig.schema.yaml`** values for the four aspects.
 3. **Fragments** authored at the mapped paths: `tech/_fragments/agentic-tool-use`, `agentic-multi-agent`, `agentic-rag-retrieval`, `eval-harness-promptfoo`, `runtime-claude-code`, `runtime-mcp`. Each eval fragment declares its runner's file layout, config shape, and assertion vocabulary — this is what keeps `qa/emit-evals` runner-neutral (ADR-012 D5).
 4. **One curated umbrella**: `tech/agentic-claude-code`, the vetted demo combination, per the `web-spa-node-ts` precedent.
 5. **Industry fragment**: EU AI Act / NIST AI RMF, composing into existing regulated-industry profiles via `includes`. Not promptware-specific — it benefits any AI-touching project.
 
 - **Deliverables:** the above + `profiles/MANIFEST.md` rows (the manifest protocol requires a line in the same change) + ADR-004 amendment entry recording the registry extension + `load-profile` test cases for each new aspect.
-- **Gate:** `npm run ci` green; `npm run test:load-profile` covers all three aspects incl. the `none` sentinel; `resolve-project-profiles` emits a coherent effective profile for the curated umbrella.
+- **Gate:** `npm run ci` green; `npm run test:load-profile` covers all four aspects incl. the `none` sentinel; `resolve-project-profiles` emits a coherent effective profile for the curated umbrella.
 - **Depends on:** nothing.
 - **Risk:** aspect-value vocabulary churn once real projects land. Mitigated by keeping values coarse (`claude-code` / `mcp` / `generic`, not runtime versions) — the ADR-004 naming rule (name the concept, not the implementation) applies.
 
@@ -132,6 +132,28 @@ Each lands on observed pressure, not on this list's existence — ADR-009 §Desi
 ## Open points carried into the work (not blockers)
 
 - Aspect-value granularity for `agent_runtime` — coarse (`claude-code` / `mcp` / `generic`) is the WP-P1 assumption; revisit if fragments start branching on runtime versions.
+- Whether the four wave-1 spec skills should declare `standalone: true` for the plugin pack (ADR-010 D5). Deliberately deferred out of WP-P4: standalone eligibility is a per-skill judgment with its own zero-context contract, not a side effect of authoring.
 - Whether `dev/emit-harness-config` splits per runtime or stays one skill reading the runtime fragment (WP-P6).
 - `delegation` outcome for prompt-shaped emissions where the target has no validator (WP-P5 prototype decides).
 - Whether `arch/tool-authority-matrix` is a skill or an `arch/interface-contract` profile overlay (WP-P8, decide on observed pressure).
+
+---
+
+## Status addendum (2026-07-25, same day)
+
+**WP-P1 through WP-P4 landed** on `feat/promptware-capability`, one commit each, `npm run ci` green at every step. Catalog 157 → **163 skills / 223 DAG edges**; tier-1 prefix 84.2% → **86.6%** of budget.
+
+| WP | Landed | Delta from plan |
+| --- | --- | --- |
+| P1 profile family | 4 aspects, 6 tech fragments, `tech/agentic-claude-code`, `industry/_fragments/ai-governance`, ADR-004 amendment, load-profile test 8 | `agent_composition` added as a fourth aspect (see §WP-P1); `agent_runtime: generic` resolves the baseline fragment directly rather than needing a third runtime fragment |
+| P2 applicability | `requires_aspects:` + registry-bound validation + manifest Applicability block + `spor:list --aspect` + 8 planner admonitions + `tests/applicability-contract.test.ts` + 4-skill `frontend` backfill | Manifest carry is a per-aspect index block, **not** a fourth table column — a mostly-empty column across 163 rows would spend tier-1 budget for no signal |
+| P3 overlay | `docs/methodology/promptware-overlay.md` + README cross-scope-overlays section | — |
+| P4 wave 1 | 6 spec skills + statuses + planner lenses in arch/sec/qa/dev + 4 profile overlays | — |
+
+Three implementation notes worth carrying forward:
+
+1. **The `frontend` backfill is the load-bearing part of P2.** Without a non-promptware user, `requires_aspects:` would be a promptware special case wearing a general name. It is deliberately conservative — `render-wireframes` / `render-clickdummy` are design deliverables that happen to be HTML, not frontend-only skills, and stay ungated.
+2. **Hard fails were chosen over open items** in four places where the alternative would let a safety property degrade into a preference: delegation depth over cap and non-monotonic grants (`arch/agent-topology`), a surface with no eviction policy (`arch/context-architecture`), a finding closed by a mitigating-only control (`sec/agentic-threat-model`), and a threshold with no sample size (`qa/eval-design`). The last one is the shape that silently becomes a bogus gate once WP-P7 lands.
+3. **Nothing enforces eval thresholds.** Every artifact that touches them says so. That interim state is honest, not a gap — but it is the difference between promptware and the rest of the catalog, and it stays until WP-P7.
+
+**Not started:** WP-P5 onward, per the interleave boundary — they exercise dispatch and follow the green E2E run.
