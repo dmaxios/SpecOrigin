@@ -193,3 +193,12 @@
 "pm/render-stakeholder-map": v4 (bridge)
 "pm/render-risk-heatmap":    v4 (bridge)
 "pm/render-status-report":   v4 (bridge)
+
+# promptware wave 1 (v5, ADR-012) -------------------------------------------
+# Aspect-gated on agent_runtime; see specorigin/skills/MANIFEST.md §Applicability.
+"arch/agent-topology":       v5 (promptware)
+"arch/context-architecture": v5 (promptware)
+"sec/agentic-threat-model":  v5 (promptware)
+"qa/eval-design":            v5 (promptware)
+"qa/eval-dataset":           v5 (promptware)
+"dev/prompt-standard":       v5 (promptware)

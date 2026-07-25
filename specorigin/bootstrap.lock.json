@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-25T18:20:50.354Z",
-  "framework_root_hash": "a8df29cd0e52054f872f2599d7a6324778138a7f66046a4751afa3ac68bd3a9e",
+  "computed_at": "2026-07-25T18:29:26.046Z",
+  "framework_root_hash": "0b048fa02c2d1d11754a5956b1262d91c859d6933d08146c51855560f3ddb8c6",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -64,6 +64,11 @@
       "scope": "schema"
     },
     {
+      "path": "specorigin/skills/arch/agent-topology/SKILL.md",
+      "sha256": "921670e7f2cff9b89fba840c8870459d7ad9b4ac2625f097c5378af0517985b8",
+      "scope": "skill"
+    },
+    {
       "path": "specorigin/skills/arch/architecture-recovery/SKILL.md",
       "sha256": "5462f00469eaacdd65b4236d8790bc8d954183948fb71503154ed1ee6a38f11b",
       "scope": "skill"
@@ -81,6 +86,11 @@
     {
       "path": "specorigin/skills/arch/component-design/SKILL.md",
       "sha256": "2b93201c99f70ee75ce0972326a3b0e14209c009d045a7c4c9023a9d53d4c8f8",
+      "scope": "skill"
+    },
+    {
+      "path": "specorigin/skills/arch/context-architecture/SKILL.md",
+      "sha256": "172ccc2e94b6e31dee6597b34c04942027bea3d355b6cb1972c36870317c57df",
       "scope": "skill"
     },
     {
@@ -155,7 +165,7 @@
     },
     {
       "path": "specorigin/skills/arch/plan/SKILL.md",
-      "sha256": "cd46ac89995035a352c4c048296b08e50b901f41295e5b3bdc5cbb62c1f64856",
+      "sha256": "7af49323faf444dc6b84d4dbd593bbd5171e3e319f3ce95a98d63de11f48ad4b",
       "scope": "skill"
     },
     {
@@ -165,7 +175,7 @@
     },
     {
       "path": "specorigin/skills/arch/quality-attributes/SKILL.md",
-      "sha256": "22a4f6e73ec03902059575162ae133a72748ff0c72b91bab900e3799212af3d2",
+      "sha256": "5c053f96755c54bd93d414225211aadf43517d4760e7ad7b9173602b469cdf42",
       "scope": "skill"
     },
     {
@@ -330,7 +340,12 @@
     },
     {
       "path": "specorigin/skills/dev/plan/SKILL.md",
-      "sha256": "4912b42ad5d20c005f165d72a911b628656766e4f477ac834ff582699d33cf66",
+      "sha256": "8bd011b4e01f4ba6778378b1e44fe244a8d251705a64d83ca5dcd46e14e1228f",
+      "scope": "skill"
+    },
+    {
+      "path": "specorigin/skills/dev/prompt-standard/SKILL.md",
+      "sha256": "f67372ef0ee23e6fa4fa923e5bf326ff5ea453e3e26be1bf0d2d6a74f3fcc36e",
       "scope": "skill"
     },
     {
@@ -435,7 +450,7 @@
     },
     {
       "path": "specorigin/skills/pm/gate-policy/SKILL.md",
-      "sha256": "6118ba336ab01fc53336a50f2794805889c72b6b1d2910cc0c2222fdf6ef28bc",
+      "sha256": "5e8d82f21968a73d8c3aac75a270a70f86b6cec2791140a1591583559de4cdef",
       "scope": "skill"
     },
     {
@@ -534,6 +549,16 @@
       "scope": "skill"
     },
     {
+      "path": "specorigin/skills/qa/eval-dataset/SKILL.md",
+      "sha256": "e0f2abf02c419053974cac17df0747b64dd296a4a002a892dded9e2abd7fd82a",
+      "scope": "skill"
+    },
+    {
+      "path": "specorigin/skills/qa/eval-design/SKILL.md",
+      "sha256": "636e356cbf391e8f4d880f36455d2af19976562378d3bbdce5ad265598886d66",
+      "scope": "skill"
+    },
+    {
       "path": "specorigin/skills/qa/governance-check/SKILL.md",
       "sha256": "e040ee57a11a26fd0cc26ae343d55b35c8a644e7a7eb7201997d4f5cd5fdd32c",
       "scope": "skill"
@@ -545,12 +570,12 @@
     },
     {
       "path": "specorigin/skills/qa/plan/SKILL.md",
-      "sha256": "13d90473723e93ea206f19aa6c541236ee7dc2fc043abb9fc525b5acb02845cd",
+      "sha256": "4634c08d928946a5cddc5130621a83580d951080173026e07edf87ac0ed3db9e",
       "scope": "skill"
     },
     {
       "path": "specorigin/skills/qa/regression-set/SKILL.md",
-      "sha256": "483d5b115c4df6abd40f6464e3f7878142c3c147b03ea10640fc5dfc96719318",
+      "sha256": "4b75a95958e4debc909a7ced9750e31f3383d9323c0fdc2e7445ad5061e072ce",
       "scope": "skill"
     },
     {
@@ -670,7 +695,12 @@
     },
     {
       "path": "specorigin/skills/sec/access-control-model/SKILL.md",
-      "sha256": "0ff2181b7a032fbf6fcd121e998c7b17f8d1bfd7ec0ac735f805e8f93b8b8022",
+      "sha256": "3b0133bd7ddfe223079939af99b05a4b3a3fea9dd8e237f561204a8be2f517f9",
+      "scope": "skill"
+    },
+    {
+      "path": "specorigin/skills/sec/agentic-threat-model/SKILL.md",
+      "sha256": "a967f275de8ea2b694f7f88f99b8f92fac427da26f68da027ea1b233d38218c3",
       "scope": "skill"
     },
     {
@@ -690,7 +720,7 @@
     },
     {
       "path": "specorigin/skills/sec/plan/SKILL.md",
-      "sha256": "0bb727b28604e46b3bf507de4027224fac9f0e4cbe756837a4970dff3eb9f020",
+      "sha256": "914e41c75117e99e5f56cd73f201e4aefd788223a9d48466561864d36cd36925",
       "scope": "skill"
     },
     {
@@ -930,7 +960,7 @@
     },
     {
       "path": "specorigin/profiles/tech/_fragments/agentic-tool-use/profile.yaml",
-      "sha256": "ba5e49b13e2656dda91724af3fb6120bdc279a486680f29e5b48fa326d74553b",
+      "sha256": "ae18eb2da91e7315eb8233ed8e9c733dc34352327888b30f1bed5df699391ad2",
       "scope": "profile"
     },
     {
@@ -1030,7 +1060,7 @@
     },
     {
       "path": "specorigin/configs/skill-statuses.yaml",
-      "sha256": "62d6f8dd853e90ce58b3888949c73f368d5a9a457edf3f4ed1ccf9a0ec66317d",
+      "sha256": "ad3c6bacf0f962572a812f2b4062b22adf453cfe5e4058f2e694dec839d1ba24",
       "scope": "config"
     },
     {

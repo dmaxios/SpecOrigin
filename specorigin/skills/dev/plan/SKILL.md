@@ -149,6 +149,10 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 `dev/emit-ci-config` — once coding-standard + code-review-policy + test-strategy exist: the pipeline enforces what the policies state.
 
+### Promptware lens (`agent_runtime` pinned)
+
+`dev/prompt-standard` — the `coding-standard` analogue, emitted **alongside** it (a promptware target generally also contains ordinary code), once `arch/agent-topology` + `arch/quality-attributes` exist. The runtime fragment's packaging contract is its floor; project conventions layer on top and may not contradict it.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

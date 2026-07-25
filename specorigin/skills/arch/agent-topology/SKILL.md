@@ -1,0 +1,52 @@
+---
+name: arch/agent-topology
+description: The agent view for promptware targets — which agents exist, what each is responsible for, how work is dispatched and delegated, where contexts are isolated, and which tools each may call. Runs alongside component-design, never instead of it.
+kind: capability
+exec: llm
+requires_aspects: [agent_runtime]
+consumes:
+  - re/extract-requirements/requirements.json
+  - arch/component-design/component-set.json
+produces:
+  - arch/agent-topology/topology.json
+promotes_to: agent-topology
+---
+# `arch/agent-topology`
+
+<!-- include: path-discipline.md -->
+
+## When to Use
+
+Emit the agent view of a promptware target: the agent set with one responsibility statement each, the dispatch mode per invocation (inline / subagent / parallel), delegation edges with a declared depth cap, context-isolation boundaries, and the tool grant per agent.
+
+Not a replacement for `arch/component-design` — a promptware system usually also has ordinary components (retrieval service, store, API) which component-design handles correctly. Run both; this skill covers only the units that carry *authority and judgment*. Not the context budget either (that is `arch/context-architecture`, which consumes this) and not the threat analysis (`sec/agentic-threat-model`).
+
+**Methodology** — primary: iSAQB CPSA-F §Building-block-view (responsibility assignment, one level at a time) + the promptware overlay's agent-topology additions. Full catalog: `docs/methodology/arch-scope.md`; overlay: `docs/methodology/promptware-overlay.md`.
+
+## Prerequisites
+
+- `parameters.output_dir`; requirements + component set per declared consumes.
+- Optional: `parameters.tech_profile_effective_path` — the effective tech profile's `arch.agent-topology` defaults (dispatch modes, `max_delegation_depth`, isolation, composition) are constraints, not suggestions.
+
+## Skill Execution
+
+1. **Derive the agent set** from responsibilities in the requirements. One responsibility statement per agent; an agent needing two unrelated statements is two agents, or one agent whose second responsibility belongs to a deterministic component.
+2. **Assign a dispatch mode** per invocation with its rationale. Subagent dispatch must be justified by isolation or parallelism — "the steps are conceptually separate" is not a justification, it is sequencing the caller should own.
+3. **Draw delegation edges** and state the depth cap. Default cap is 1; deeper requires an explicit rationale recorded here. Composition is static: every edge is known before the run. An agent that decides at runtime *what* to dispatch is exercising planning cognition and must be modelled as such.
+4. **Mark isolation boundaries** — which agents get a fresh context, what each returns as a typed result. A delegate needing the caller's whole context is not a delegate.
+5. **Grant tools per agent**, least-authority. Record the grant *and what it excludes*. Down a delegation edge, a delegate's grants are a subset of its caller's — never a superset.
+6. **Record what is deliberately not an agent**: work that is deterministic belongs in a component or a script. Over-agentification is the characteristic failure of this view.
+
+## Outputs
+
+| Artifact | Path |
+|---|---|
+| `AgentTopology` (agents, responsibilities, dispatch modes, delegation edges + cap, isolation boundaries, tool grants, non-agent rationale) | `<run-dir>/arch/agent-topology/topology.json` |
+
+## Error Handling
+
+Missing requirements or component set → structured error. A delegation depth exceeding the profile cap, or a delegate's grants exceeding its caller's, is a **hard fail**, not an open item — both are safety properties, not design preferences. Ambiguity about whether a unit is an agent or a component surfaces as an open item.
+
+## Definition of Done
+
+Every agent has exactly one responsibility statement, a dispatch mode with rationale, and an explicit tool grant; every delegation edge is within the declared cap and grant-monotonic; isolation is stated per agent; at least one entry records work deliberately left non-agentic.

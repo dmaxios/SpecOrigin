@@ -104,6 +104,20 @@ defaults:
     structure_enforced: true
     untrusted_content_delimiting: required
 
+  qa.regression-set:
+    # A "failing" run may be noise. A regression is a threshold breach across the
+    # declared sample, never a single red result.
+    variance_budget_required: true
+    regression_definition: threshold-breach-over-sample
+
+  sec.access-control-model:
+    unit_of_least_privilege: tool-grant-per-agent
+
+  pm.gate-policy:
+    # ADR-012 D8 — eval thresholds inform gates; they do not enforce them until the
+    # statistical-gate contract is decided.
+    eval_thresholds: advisory
+
 precedence:
   industry_over_tech: true
 

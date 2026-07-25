@@ -28,6 +28,7 @@ Do **not** use this skill to select smoke / sanity tests for individual PRs (tha
 - `parameters.fitness_specs_path` — `FitnessSpecs`. `block`-severity fitness checks always belong in regression.
 - `parameters.threat_model_path` (optional) — `sec/threat-model.json`. High-risk threats with mitigations get regression coverage.
 - `parameters.target_runtime` (optional) — `≤ 10min | ≤ 30min | ≤ 60min`. Default `≤ 30min`. The wall-time budget for the regression set's automated portion.
+- `parameters.tech_profile_effective_path` (optional) — when the profile declares `agent_runtime`, `qa.regression-set` requires a variance budget: a regression is a **threshold breach across the declared sample**, never a single red result. A one-run failure is a candidate, not a regression.
 
 <!-- include: path-discipline.md -->
 

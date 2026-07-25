@@ -23,6 +23,7 @@ Do **not** confuse this with `arch/governance-check`. Quality scoring produces *
 - `parameters.fitness_specs_path` — `FitnessSpecs` from `arch/fitness-spec`.
 - `parameters.dependency_graph_path` — `DependencyGraph`.
 - `parameters.run_id` — active run id.
+- `parameters.tech_profile_effective_path` (optional) — when the profile declares `agent_runtime`, `arch.quality-attributes.mandatory_attributes` makes token cost and latency **mandatory** attributes alongside task success, and `non_determinism: acknowledged` means an attribute's target is a distribution, not a point value.
 
 <!-- include: path-discipline.md -->
 
