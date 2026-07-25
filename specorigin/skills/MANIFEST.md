@@ -194,6 +194,14 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `pm/stakeholder-map`        | Detailed stakeholder analysis — RACI assignments, power-interest grid, communication preferences.                                                                                                                    | v3          |
 | `pm/status-report`          | Author status report template + cadence; produce a single status report when invoked with current state.                                                                                                             | v3          |
 
+## Applicability
+
+Skills below are **aspect-gated** (ADR-012 D3): applicable only when the project's effective tech profile declares the named aspect with a value other than `none`. Every skill not listed here is universally applicable.
+
+Do not emit an action for a gated skill whose aspect is unmet. When the user's goal implies one, surface that it was skipped and why — a silent omission reads as "nothing to do here".
+
+- `frontend` — `dev/emit-state`, `dev/emit-ui`, `dev/emit-view`, `ux/emit-a11y-test-config`
+
 ## Update protocol
 
 - **Generated.** This file is emitted by `<framework-root>/specorigin/scripts/build-manifest.ts` from each SKILL.md / planner.md frontmatter plus statuses sidecar `<framework-root>/specorigin/configs/skill-statuses.yaml`. Hand-editing is detected by `npm run build:check` and fails CI.

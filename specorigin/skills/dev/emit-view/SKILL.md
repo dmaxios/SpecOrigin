@@ -1,5 +1,6 @@
 ---
 name: dev/emit-view
+requires_aspects: [frontend]
 description: Emit top-level view / screen / page code (web pages, mobile screens, desktop windows) from wireframes + IA + content-strategy + interactions. Subagent-delegated.
 layer: bridge
 consumes:

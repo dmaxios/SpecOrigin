@@ -1,5 +1,6 @@
 ---
 name: ux/emit-a11y-test-config
+requires_aspects: [frontend]
 description: Emit accessibility-test config (axe-core / pa11y / lighthouse-a11y / Playwright-a11y) per WCAG level from ux/accessibility-spec. Inline.
 layer: bridge
 consumes:

@@ -34,6 +34,14 @@ This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/
 | `dev/scaffold-project`          | Emit the project's skeleton — build config, source/test directory structure, lint + formatter + type-check config, package manifests — per the resolved tech profile + dev coding-standard + dependency-policy.                     | v4 (bridge) |
 | `dev/test-strategy`             | Outline the project's test approach (levels, ratios, tooling) consistent with the architecture's quality attributes.                                                                                                                | v2          |
 
+## Applicability
+
+Skills below are **aspect-gated** (ADR-012 D3): applicable only when the project's effective tech profile declares the named aspect with a value other than `none`. Every skill not listed here is universally applicable.
+
+Do not emit an action for a gated skill whose aspect is unmet. When the user's goal implies one, surface that it was skipped and why — a silent omission reads as "nothing to do here".
+
+- `frontend` — `dev/emit-state`, `dev/emit-ui`, `dev/emit-view`
+
 ## Update protocol
 
 Generated from each SKILL.md / planner.md frontmatter + `<framework-root>/specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.

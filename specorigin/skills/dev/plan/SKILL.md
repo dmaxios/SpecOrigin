@@ -182,6 +182,7 @@ Build a `PlannerConsultationRequest`; integrate the `PlannerConsultationResponse
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not author code or test artifacts.** Code is downstream of this scope; concrete test cases belong in `qa/test-cases`.
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult yourself or chain consultations.** No self-recursion; no 2-hop chains.

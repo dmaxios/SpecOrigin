@@ -3,6 +3,8 @@ name: dev-emit-ui
 description: Emit reusable UI component code (buttons, modals, cards, form fields) — the building blocks shared across views — from interactions + accessibility-spec + content-strategy. Subagent-delegated.
 metadata:
   canonical_name: dev/emit-ui
+  requires_aspects:
+  - frontend
   layer: bridge
   consumes:
   - dev/decompose-tasks/tasks.json

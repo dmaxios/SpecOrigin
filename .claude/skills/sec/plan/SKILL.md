@@ -123,6 +123,7 @@ Add to `clarifications_needed[]` (Mode A) or include in `rationale` and downgrad
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not consult anyone.** You are at the end of the consultation chain (1-hop cap). Your `agents:` allowlist is empty by construction.
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not invent regulatory requirements.** Cite frameworks named in the input or in `configs/sec/compliance.yaml` (when authored). "GDPR says X" needs a source pointer.

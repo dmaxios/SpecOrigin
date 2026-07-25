@@ -30,6 +30,14 @@ This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/
 | `ux/usability-test-plan`      | Plan usability testing against acceptance criteria, journey maps, and personas; emit a structured test plan + recruitment + tasks.                                                                                                                                                        | v3          |
 | `ux/wireframe-spec`           | Specify low-fidelity wireframes (page-level layout, content blocking, navigation placement) per IA entry point and interaction.                                                                                                                                                           | v3          |
 
+## Applicability
+
+Skills below are **aspect-gated** (ADR-012 D3): applicable only when the project's effective tech profile declares the named aspect with a value other than `none`. Every skill not listed here is universally applicable.
+
+Do not emit an action for a gated skill whose aspect is unmet. When the user's goal implies one, surface that it was skipped and why — a silent omission reads as "nothing to do here".
+
+- `frontend` — `ux/emit-a11y-test-config`
+
 ## Update protocol
 
 Generated from each SKILL.md / planner.md frontmatter + `<framework-root>/specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.

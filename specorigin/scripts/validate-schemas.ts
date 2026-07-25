@@ -15,6 +15,7 @@ import { glob } from "glob";
 import yaml from "js-yaml";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { DECLARABLE_ASPECTS } from "./load-profile.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const SCHEMA_DIR = join(REPO_ROOT, "specorigin", "schemas");
@@ -190,6 +191,21 @@ async function main(): Promise<number> {
       const validationErrors = skillValidator.errors;
       if (validationErrors && validationErrors.length > 0) {
         errors.push(`skill ${rel}: ${dataAjv.errorsText(validationErrors)}`);
+      }
+      // ADR-012 D3 + §Design-constraint 3: aspect names are registry-bound. The schema
+      // checks shape; the registry is the authority, so membership is checked here
+      // against the same list the resolver composes from — one vocabulary, no drift.
+      const declared = (fm as { requires_aspects?: unknown }).requires_aspects;
+      if (Array.isArray(declared)) {
+        for (const aspect of declared) {
+          if (typeof aspect === "string" && !DECLARABLE_ASPECTS.includes(aspect)) {
+            errors.push(
+              `skill ${rel}: requires_aspects names '${aspect}', which is not in ASPECT_REGISTRY ` +
+                `(declarable: ${DECLARABLE_ASPECTS.join(", ")}). Register the aspect + author its ` +
+                `fragment, or fix the name.`,
+            );
+          }
+        }
       }
       skillCount++;
     }
