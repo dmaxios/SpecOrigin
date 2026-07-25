@@ -7,6 +7,7 @@ consumes:
   - ux/wireframe-spec/wireframes.json
   - ux/information-architecture/ia.json
   - ux/interaction-design/interactions.json
+  - ux/design-system/design-system.json
   - ux/accessibility-spec/spec.json
   - ux/content-strategy/content-strategy.json
   - ux/content-strategy/microcopy.json

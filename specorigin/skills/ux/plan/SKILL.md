@@ -90,6 +90,11 @@ The ux/ scope has 7 bridge skills that turn spec-layer JSON into viewable HTML w
 
 Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not consult `integration/plan` directly.
 
+### UI coverage additions
+
+- `ux/design-system` — after wireframe-spec + interaction-design, before any dev/emit-ui dispatch: the visual bridge (tokens, components, breakpoints, state styling) implementation consumes.
+- `ux/heuristic-evaluation` — brownfield: expert evaluation of the existing UI (Nielsen + WCAG quick-scan); pairs with the arch brownfield-opening chain.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

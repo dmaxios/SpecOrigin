@@ -7,6 +7,7 @@ metadata:
   consumes:
   - dev/decompose-tasks/tasks.json
   - ux/interaction-design/interactions.json
+  - ux/design-system/design-system.json
   - ux/accessibility-spec/spec.json
   - ux/content-strategy/content-strategy.json
   - ux/content-strategy/microcopy.json

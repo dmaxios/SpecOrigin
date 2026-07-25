@@ -131,7 +131,7 @@ Skill bodies (read on demand when a planner references them) live at
 | `qa/` | 13 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
 | `re/` | 16 | Requirements engineering — extract, validate, score, derive BUCs |
 | `sec/` | 10 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
-| `ux/` | 20 | User experience — personas, journeys, wireframes, a11y review |
+| `ux/` | 22 | User experience — personas, journeys, wireframes, a11y review |
 
 ## Notes for VS Code Agent Mode users
 
