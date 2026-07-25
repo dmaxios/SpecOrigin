@@ -76,7 +76,7 @@ Procedure:
 
 `register.json` shape: `{ run_id, generated_at, risk_appetite, risks: [Risk...] }`. Each `Risk` carries `{ id, category, description, likelihood, impact, priority, mitigation_strategy, mitigation_actions, owner, trigger_signals, affected_surface, gate_effect? }` — `affected_surface` + `gate_effect` are the gate-coupling fields consumed by `pm/gate-policy`.
 
-The JSON is canonical. The 5×5 heatmap visualization is produced by the bridge skill [`pm/render-risk-heatmap`](../render-risk-heatmap/SKILL.md) downstream — this spec skill emits only the structured artifact.
+The JSON is canonical. The 5×5 heatmap visualization is produced by the bridge skill [`pm/render-risk-heatmap`](../../../../specorigin/skills/pm/render-risk-heatmap/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
 ## Error Handling
 

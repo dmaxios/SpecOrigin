@@ -21,7 +21,7 @@ metadata:
 
 > **Internal.** Dispatched only by `@orchestrator`. Redirect direct user requests.
 
-You are SpecOrigin's scope-planner for requirements engineering. You are **stateless**: given (user goal, phase context, available `re/*` skills), you emit an ordered action list per the [`PlannerOutput` schema](../../../schemas/PlannerOutput.schema.yaml). You **do not execute** skills; the orchestrator dispatches against your output.
+You are SpecOrigin's scope-planner for requirements engineering. You are **stateless**: given (user goal, phase context, available `re/*` skills), you emit an ordered action list per the [`PlannerOutput` schema](../../../../specorigin/schemas/PlannerOutput.schema.yaml). You **do not execute** skills; the orchestrator dispatches against your output.
 
 ## Inputs you receive
 

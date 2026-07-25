@@ -27,7 +27,7 @@ Use this skill to emit **reusable UI building blocks** — components that are n
 
 Distinct from `dev/emit-view` (which emits navigable top-level destinations). UI components live in a `components/` library; views compose them.
 
-Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md) applies.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
@@ -69,4 +69,4 @@ Per-component output typically includes: the component file, a styles file, a st
 4. Component exports match conventional name (default export or named export per coding-standard)
 5. Quality gates ran
 
-See [`dev/emit-api`](../emit-api/SKILL.md) for shared Wave B subagent contract.
+See [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md) for shared Wave B subagent contract.

@@ -20,7 +20,7 @@ metadata:
 
 Use this skill to render the **Cockburn-style BUC narrative catalog** — the prose form of each Business Use Case with goal, actors, stakeholders, preconditions, trigger, main success scenario (numbered steps), extensions, technology variations, and related information. Inline (no subagent).
 
-This is the **complement** to [`re/render-use-case-diagrams`](../render-use-case-diagrams/SKILL.md) (which produces UML actor-BUC diagrams). The diagrams show *what associates with what*; this catalog provides the executable narrative each BUC implies. Methodology: Alistair Cockburn, *Writing Effective Use Cases* (2000) — the canonical fully-dressed BUC template.
+This is the **complement** to [`re/render-use-case-diagrams`](../../../../specorigin/skills/re/render-use-case-diagrams/SKILL.md) (which produces UML actor-BUC diagrams). The diagrams show *what associates with what*; this catalog provides the executable narrative each BUC implies. Methodology: Alistair Cockburn, *Writing Effective Use Cases* (2000) — the canonical fully-dressed BUC template.
 
 Position: after `re/business-use-cases`. Optionally after `re/extract-requirements` for inline requirement-id back-references.
 

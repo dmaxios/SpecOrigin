@@ -28,7 +28,7 @@ metadata:
 
 Use this skill to emit **executable test code** — unit tests, integration tests, end-to-end tests, contract tests. Dispatched per test set from `test-cases.json` (typically one dispatch per test suite / per emitted code module).
 
-Subagent-delegated (the second-largest subagent skill alongside `dev/emit-api`). The Wave B subagent contract from [`dev/emit-api`](../../dev/emit-api/SKILL.md) applies. Brief is canonical; subagent iterates compile → run → fix until tests pass against the emitted code OR identifies real defects in emitted code.
+Subagent-delegated (the second-largest subagent skill alongside `dev/emit-api`). The Wave B subagent contract from [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md) applies. Brief is canonical; subagent iterates compile → run → fix until tests pass against the emitted code OR identifies real defects in emitted code.
 
 Position: after `qa/test-cases` + `qa/emit-bdd-features` are complete + the dev/ emit-* family has emitted source code (the tests have to test something concrete).
 
@@ -90,4 +90,4 @@ This is different from emit-api's "code must match brief" model. Tests have a du
 5. Quality gates ran
 6. Real defects found (if any) are flagged in summary for human review
 
-See [`dev/emit-api`](../../dev/emit-api/SKILL.md) for shared Wave B subagent contract.
+See [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md) for shared Wave B subagent contract.
