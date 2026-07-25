@@ -1,0 +1,60 @@
+$id: "urn:specorigin:profiles:agentic-claude-code:1"
+kind: tech
+name: agentic-claude-code
+version: 1.0.0
+title: "Multi-agent promptware on Claude Code, evaluated with promptfoo"
+
+description: >
+  Curated umbrella for the vetted promptware combination: Claude Code as the execution
+  harness, a multi-agent topology, promptfoo as the eval runner. The named baseline for
+  promptware work per ADR-012 D5 — arbitrary agentic stacks should use the
+  project-description block (agent_runtime / agent_composition / retrieval / eval_runner)
+  rather than a new umbrella.
+
+includes:
+  - tech/_fragments/runtime-claude-code
+  - tech/_fragments/agentic-multi-agent
+  - tech/_fragments/eval-harness-promptfoo
+
+applies_to:
+  - re
+  - arch
+  - sec
+  - dev
+  - qa
+  - ux
+
+regulatory_context: []
+
+principles:
+  - id: P-ACC-001
+    statement: "The canonical artifact is the prompt source, not any runtime emission derived from it. Generated runtime forms are never hand-edited."
+    binds_to: [dev.prompt-standard, dev.emit-skill, dev.emit-harness-config]
+    severity: must
+    rationale: "One canonical source, N emitted forms is what keeps a promptware system portable across runtimes; hand-editing an emission silently forks it."
+
+  - id: P-ACC-002
+    statement: "A capability is specified before it is authored: context budget, agent placement, and eval design exist before the prompt does."
+    binds_to: [arch.context-architecture, arch.agent-topology, qa.eval-design]
+    severity: should
+    rationale: "Prompt-first authoring produces artifacts nothing can verify; the upstream specs are what make an eval possible to write at all."
+
+defaults:
+  dev.prompt-standard:
+    canonical_source_authoritative: true
+    hand_edited_emissions: forbidden
+
+  arch.agent-topology:
+    conductor: single
+    approval_before_irreversible_dispatch: required
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: Claude Code documentation
+    url: https://docs.claude.com/en/docs/claude-code
+  - name: promptfoo
+    url: https://www.promptfoo.dev
+  - name: OWASP Top 10 for LLM Applications
+    url: https://owasp.org/www-project-top-10-for-large-language-model-applications/

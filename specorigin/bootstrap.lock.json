@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-25T17:36:33.990Z",
-  "framework_root_hash": "4c9e48d734c50452f48238394a6650c5105503f9cffd20c09c3c09d2d27ebdac",
+  "computed_at": "2026-07-25T18:14:41.401Z",
+  "framework_root_hash": "1475f4c239447a85d50090b1ed4447f468f49dc6850cb9213b2cc7914de73c2a",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -40,7 +40,7 @@
     },
     {
       "path": "specorigin/schemas/ProjectConfig.schema.yaml",
-      "sha256": "49a7454f0a4ca32ac9f4c2bb0ffd7b2e90a70688376d92deeac18930f7b89898",
+      "sha256": "7d868d0d193f71982b46bde516599f83b913d1f4dffe7a408c6d50e9768d4079",
       "scope": "schema"
     },
     {
@@ -879,6 +879,11 @@
       "scope": "profile"
     },
     {
+      "path": "specorigin/profiles/industry/_fragments/ai-governance/profile.yaml",
+      "sha256": "c142a8737ab3c827847abfd6cd07019c425ce5600faa1c85b7035b0620c6ec05",
+      "scope": "profile"
+    },
+    {
       "path": "specorigin/profiles/industry/_fragments/nist-ssdf/profile.yaml",
       "sha256": "0801e7f3f1c65a328ba91d697d24f54d29610be813241ecb6ba763e7c5c4cb3b",
       "scope": "profile"
@@ -914,6 +919,21 @@
       "scope": "profile"
     },
     {
+      "path": "specorigin/profiles/tech/_fragments/agentic-multi-agent/profile.yaml",
+      "sha256": "7ce2afcb632f651722e634a790579fd39a8993688095593b52194daf32840617",
+      "scope": "profile"
+    },
+    {
+      "path": "specorigin/profiles/tech/_fragments/agentic-rag-retrieval/profile.yaml",
+      "sha256": "2c421d87ad6678786c482679f25a7d00a8ccd552f86570859b1dd193b18dfe27",
+      "scope": "profile"
+    },
+    {
+      "path": "specorigin/profiles/tech/_fragments/agentic-tool-use/profile.yaml",
+      "sha256": "ba5e49b13e2656dda91724af3fb6120bdc279a486680f29e5b48fa326d74553b",
+      "scope": "profile"
+    },
+    {
       "path": "specorigin/profiles/tech/_fragments/ddd-bounded-contexts/profile.yaml",
       "sha256": "14e40b48743c824a41b5c79049bfb2989fdabdd00566b285bf73f88daf54ae6e",
       "scope": "profile"
@@ -939,6 +959,11 @@
       "scope": "profile"
     },
     {
+      "path": "specorigin/profiles/tech/_fragments/eval-harness-promptfoo/profile.yaml",
+      "sha256": "29d011bfd2addb5100494f677ce0fac285015c67804e20dee5f5ee9143dd8d3b",
+      "scope": "profile"
+    },
+    {
       "path": "specorigin/profiles/tech/_fragments/jvm-spring-boot/profile.yaml",
       "sha256": "4f088d6d928da380fa3f013467376f329dd63b544ddf159a4ed2ee1a04d6c063",
       "scope": "profile"
@@ -959,8 +984,23 @@
       "scope": "profile"
     },
     {
+      "path": "specorigin/profiles/tech/_fragments/runtime-claude-code/profile.yaml",
+      "sha256": "d0bf2a9bc8754af5f8c4316d1b318864eb229ccf77af21e626f60194b18491a6",
+      "scope": "profile"
+    },
+    {
+      "path": "specorigin/profiles/tech/_fragments/runtime-mcp/profile.yaml",
+      "sha256": "9243c970396732a1f2dd7673823c69df5635b1773f3db4de944a7fb8ca891006",
+      "scope": "profile"
+    },
+    {
       "path": "specorigin/profiles/tech/_fragments/web-spa-frontend/profile.yaml",
       "sha256": "74f0dad5341e720637b77159fcd42cbe22cddad1f59a2fef5a4a691783330b2a",
+      "scope": "profile"
+    },
+    {
+      "path": "specorigin/profiles/tech/agentic-claude-code/profile.yaml",
+      "sha256": "16b496e6fd7c93bf7d4b375c58ed76d6d7070f99459dfc2ddff2b6510bbc5ec0",
       "scope": "profile"
     },
     {
@@ -1070,7 +1110,7 @@
     },
     {
       "path": "specorigin/scripts/load-profile.ts",
-      "sha256": "0422cc745f3310961798ee491c957eca2734771143bd05d7436e4b9a7dc5e009",
+      "sha256": "d8d577ac2a3e6c681e7c5082d77a749cdc39df43b15147f23e95f8340a4ffd2d",
       "scope": "script"
     },
     {

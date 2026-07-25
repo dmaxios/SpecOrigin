@@ -131,6 +131,38 @@ properties:
         description: >
           One or both. The resolver includes the corresponding deploy-cloud / deploy-onprem
           fragment for each value declared.
+      # ADR-012 D5 — promptware aspects. Declaring agent_runtime other than "none"
+      # marks the project as a promptware target; skills declaring
+      # `requires_aspects: [agent_runtime]` become applicable (ADR-012 D3).
+      agent_runtime:
+        type: string
+        enum: [claude-code, mcp, generic, none]
+        description: >
+          Execution harness for a promptware target. claude-code / mcp resolve to their
+          runtime fragment (each including the runtime-neutral agentic baseline); generic
+          resolves to that baseline directly; none means this is not a promptware target.
+      agent_composition:
+        type: string
+        enum: [single, multi, none]
+        description: >
+          Agent topology. multi resolves the agentic-multi-agent fragment (static
+          composition, bounded delegation, isolation, monotonic authority); single and
+          none resolve to no fragment.
+      retrieval:
+        type: string
+        enum: [vector, hybrid, none]
+        description: >
+          Context sourced from a retrieval index. vector and hybrid resolve the same
+          fragment — the choice between them is recorded by arch/data-architecture, not by
+          a second fragment.
+      eval_runner:
+        type: string
+        enum: [promptfoo, inspect, none]
+        description: >
+          Harness that executes emitted eval suites. qa/emit-evals reads the effective
+          tech profile and emits against whatever resolved, so the skill stays
+          runner-neutral (ADR-012 D5). `inspect` is registered but its fragment is not
+          yet authored.
 
   # ADR-010 D2: framework pin — which framework bootstrapped this anchor.
   # Written by bootstrap-anchor.ts; consumed by upgrade / CI-gate compat

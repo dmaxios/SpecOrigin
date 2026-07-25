@@ -1,0 +1,90 @@
+$id: "urn:specorigin:profiles:runtime-claude-code:1"
+kind: tech-fragment
+name: runtime-claude-code
+version: 1.0.0
+title: "Claude Code as the promptware runtime — skills, agents, hooks, permissions"
+
+description: >
+  Conventions for promptware targeting the Claude Code harness: skill packaging with
+  YAML frontmatter, subagent definitions, hook wiring, permission scoping, and MCP
+  server attachment. Includes the runtime-neutral agentic baseline.
+
+includes:
+  - tech/_fragments/agentic-tool-use
+
+applies_to:
+  - arch
+  - sec
+  - dev
+  - qa
+
+principles:
+  - id: P-RTCC-001
+    statement: "A skill is a directory containing a SKILL.md whose YAML frontmatter carries name + description; the description is what the dispatcher routes on and is written information-dense."
+    binds_to: [dev.prompt-standard, dev.emit-skill]
+    severity: must
+    rationale: "The harness discovers skills by frontmatter, not by body. A vague description is a routing defect, not a documentation defect."
+
+  - id: P-RTCC-002
+    statement: "Skill bodies are terse and imperative. Prefer one-line admonitions over multi-line blocks, especially where the wording repeats across many skills."
+    binds_to: [dev.prompt-standard]
+    severity: should
+    rationale: "Every skill body is paid for in context on dispatch; repeated boilerplate multiplies that cost across the catalog."
+
+  - id: P-RTCC-003
+    statement: "Tool access is declared per skill / per agent (`allowed-tools`), never inherited wholesale. A definition that omits the declaration inherits the caller's grants and must be treated as a broad grant."
+    binds_to: [dev.emit-harness-config, sec.access-control-model]
+    severity: must
+    rationale: "Silent inheritance is how a narrow skill acquires shell access; making the declaration explicit makes the grant reviewable."
+
+  - id: P-RTCC-004
+    statement: "Automated behavior that must fire regardless of model judgment (formatting, gates, notifications) is a hook in settings.json, not an instruction in a prompt."
+    binds_to: [dev.emit-harness-config, arch.agent-topology]
+    severity: must
+    rationale: "The harness executes hooks deterministically; a prompt instruction is advice the model may reasonably decline. Determinism belongs in the harness layer."
+
+  - id: P-RTCC-005
+    statement: "Subagents receive a fresh context and return their final text as data; they are dispatched for isolation or parallelism, not to hide sequencing the caller should own."
+    binds_to: [arch.agent-topology]
+    severity: should
+    rationale: "Isolation is the reason to pay a subagent's envelope cost. Dispatching to avoid thinking about order buys nothing and loses the caller's context."
+
+  - id: P-RTCC-006
+    statement: "External capability arrives via MCP servers with declared scopes; credentials are never embedded in skill bodies or agent definitions."
+    binds_to: [sec.agentic-threat-model, dev.emit-harness-config]
+    severity: must
+    rationale: "Skill bodies are readable artifacts that travel with the repo; a secret in one is a committed secret."
+
+defaults:
+  dev.prompt-standard:
+    artifact_format: "SKILL.md with YAML frontmatter"
+    required_frontmatter: [name, description]
+    body_voice: imperative
+    admonition_style: one-line
+
+  dev.emit-harness-config:
+    surfaces:
+      - .claude/settings.json
+      - .claude/skills/
+      - .claude/agents/
+      - .claude/commands/
+    tool_declaration: explicit
+    hooks_for_determinism: required
+
+  arch.agent-topology:
+    dispatch_modes: [inline, subagent, parallel]
+    isolation_default: fresh-context-per-subagent
+
+  arch.context-architecture:
+    cacheable_prefix_ordering: recommended
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: Claude Code documentation
+    url: https://docs.claude.com/en/docs/claude-code
+  - name: Agent Skills specification
+    url: https://docs.claude.com/en/docs/claude-code/skills
+  - name: Model Context Protocol
+    url: https://modelcontextprotocol.io

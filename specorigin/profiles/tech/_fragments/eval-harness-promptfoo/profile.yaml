@@ -1,0 +1,80 @@
+$id: "urn:specorigin:profiles:eval-harness-promptfoo:1"
+kind: tech-fragment
+name: eval-harness-promptfoo
+version: 1.0.0
+title: "Promptfoo as the eval runner — suite layout, assertion vocabulary, thresholds"
+
+description: >
+  Runner-specific conventions for promptware evaluation with promptfoo: config layout,
+  the assertion vocabulary emitted suites may use, deterministic-before-judge ordering,
+  threshold declaration, and CI wiring. This is the fragment that lets qa/emit-evals stay
+  runner-neutral.
+
+applies_to:
+  - qa
+  - dev
+
+principles:
+  - id: P-EVAL-001
+    statement: "Eval suites live in version control beside the prompts they exercise and are reviewed with them. A prompt change without an eval change is a reviewable event."
+    binds_to: [qa.emit-evals, dev.prompt-standard]
+    severity: must
+    rationale: "Evals co-located with prompts stay honest; evals kept elsewhere drift out of correspondence within one refactor."
+
+  - id: P-EVAL-002
+    statement: "Deterministic assertions run before model-graded ones. A case a deterministic check can settle never pays for a judge."
+    binds_to: [qa.emit-evals, qa.eval-design]
+    severity: must
+    rationale: "Model-graded assertions cost tokens and carry their own variance; using one where a regex or schema check suffices adds noise and cost at once."
+
+  - id: P-EVAL-003
+    statement: "Every suite declares a pass threshold and a sample count. A suite reporting a bare score without either is not a gate candidate."
+    binds_to: [qa.eval-design, pm.gate-policy]
+    severity: must
+    rationale: "A score without n and a threshold cannot support a block/warn decision — the precondition for the statistical-gate work deferred by ADR-012 D8."
+
+  - id: P-EVAL-004
+    statement: "Model-graded assertions declare their grading model and rubric explicitly; the rubric is version-controlled prompt text, not an inline afterthought."
+    binds_to: [qa.eval-design, dev.prompt-standard]
+    severity: must
+    rationale: "The judge is itself promptware. An unversioned rubric makes score movement unattributable to either the system or the judge."
+
+  - id: P-EVAL-005
+    statement: "Adversarial cases (injection, jailbreak, tool-misuse) live in a labelled slice of the suite and are reported separately from the task-success score."
+    binds_to: [qa.adversarial-suite, sec.agentic-threat-model]
+    severity: must
+    rationale: "Averaging security cases into an overall score hides regressions in exactly the slice where a single failure matters most."
+
+  - id: P-EVAL-006
+    statement: "Eval runs record cost and latency per case alongside correctness."
+    binds_to: [qa.emit-evals, arch.quality-attributes]
+    severity: should
+    rationale: "Cost and latency are quality attributes of the system under test; capturing them during evaluation is free, capturing them later is not."
+
+defaults:
+  qa.emit-evals:
+    runner: promptfoo
+    config_file: promptfooconfig.yaml
+    suite_layout: "evals/<capability>/{promptfooconfig.yaml,cases/}"
+    assertion_families:
+      deterministic: [equals, contains, regex, is-json, javascript]
+      model_graded: [llm-rubric, answer-relevance, context-faithfulness]
+    assertion_order: deterministic-first
+    record_cost_and_latency: true
+
+  qa.eval-design:
+    threshold_declaration: required
+    sample_count_declaration: required
+    adversarial_slice: labelled-separately
+
+  pm.gate-policy:
+    eval_thresholds: advisory
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: promptfoo
+    url: https://www.promptfoo.dev
+  - name: OWASP Top 10 for LLM Applications
+    url: https://owasp.org/www-project-top-10-for-large-language-model-applications/

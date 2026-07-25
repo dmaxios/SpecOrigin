@@ -1,0 +1,81 @@
+$id: "urn:specorigin:profiles:runtime-mcp:1"
+kind: tech-fragment
+name: runtime-mcp
+version: 1.0.0
+title: "Model Context Protocol server as the promptware surface — tools, prompts, resources"
+
+description: >
+  Conventions for promptware delivered as an MCP server: schema-first tool definitions,
+  the tool / prompt / resource split, transport and capability negotiation, and
+  authorization at the server boundary. Includes the runtime-neutral agentic baseline.
+
+includes:
+  - tech/_fragments/agentic-tool-use
+
+applies_to:
+  - arch
+  - sec
+  - dev
+  - qa
+
+principles:
+  - id: P-RTMCP-001
+    statement: "Every exposed tool declares a complete JSON Schema for its inputs. A tool whose schema admits arbitrary objects is not a contract and must be narrowed before exposure."
+    binds_to: [arch.interface-contract, dev.emit-harness-config]
+    severity: must
+    rationale: "The schema is the only contract the calling agent sees; a permissive schema pushes validation into prose the model may ignore."
+
+  - id: P-RTMCP-002
+    statement: "Deterministic operations are exposed as tools; model-interpreted guidance is exposed as prompts; static or addressable content is exposed as resources. The three are not interchangeable."
+    binds_to: [arch.agent-topology, arch.interface-contract]
+    severity: must
+    rationale: "Collapsing the distinction hides which side of the boundary judgment lives on — the same deterministic-vs-semantic line ADR-009 draws with `exec`."
+
+  - id: P-RTMCP-003
+    statement: "Authorization is enforced at the server boundary, not delegated to the calling agent's discretion. A tool that mutates state validates authority itself."
+    binds_to: [sec.access-control-model, sec.agentic-threat-model]
+    severity: must
+    rationale: "The caller is a model susceptible to injection; a server that trusts the caller's judgment has no authorization at all."
+
+  - id: P-RTMCP-004
+    statement: "Tool descriptions are treated as part of the attack surface: they are authored, reviewed, and version-controlled like code, and never assembled from untrusted input."
+    binds_to: [sec.agentic-threat-model, dev.prompt-standard]
+    severity: must
+    rationale: "A tool description reaches the model as instruction; dynamic assembly from user data is injection with extra steps."
+
+  - id: P-RTMCP-005
+    statement: "Server capabilities are negotiated explicitly and degrade gracefully: a client lacking a capability loses a feature, never correctness."
+    binds_to: [arch.integration-design]
+    severity: should
+    rationale: "MCP clients differ in what they implement; correctness that depends on an optional capability breaks silently on the clients that lack it."
+
+  - id: P-RTMCP-006
+    statement: "Tool results carry provenance — what was queried, from where, and when — so a downstream agent can attribute what it acted on."
+    binds_to: [dev.observability-design, arch.interface-contract]
+    severity: should
+    rationale: "Groundedness evaluation is impossible when a result cannot be traced to its source."
+
+defaults:
+  dev.emit-harness-config:
+    surfaces:
+      - "server manifest (tools / prompts / resources)"
+      - "transport configuration"
+    tool_input_schema: required
+    dynamic_tool_descriptions: forbidden
+
+  arch.interface-contract:
+    tool_schema_style: json-schema
+    result_provenance: required
+
+  sec.access-control-model:
+    enforcement_point: server-boundary
+    caller_trust: untrusted
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: Model Context Protocol specification
+    url: https://modelcontextprotocol.io/specification
+  - name: OWASP Top 10 for LLM Applications
+    url: https://owasp.org/www-project-top-10-for-large-language-model-applications/
