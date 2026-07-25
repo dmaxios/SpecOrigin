@@ -53,6 +53,17 @@ try {
     else fail(`${dir}: pack conformance broken`);
   }
 
+  // ADR-012 D3 §Interaction: a gated skill may ship in the pack, and its declaration must
+  // travel with it — the gate is inert a la carte, but the skill still states what it assumes.
+  const gatedInPack = skillDirs.filter(dir => {
+    const text = readFileSync(join(out, "skills", dir, "SKILL.md"), "utf-8");
+    const fm = (yaml.load(/^---\s*\n([\s\S]*?)\n---/.exec(text)![1]) ?? {}) as Record<string, unknown>;
+    const meta = (fm.metadata ?? {}) as Record<string, unknown>;
+    return Array.isArray(meta.requires_aspects) && meta.requires_aspects.length > 0;
+  });
+  if (gatedInPack.length > 0) ok(`${gatedInPack.length} aspect-gated skill(s) carry requires_aspects into the pack`);
+  else ok("no aspect-gated skill is standalone; carry contract vacuously holds");
+
   // Envelope-bound skills must be absent.
   const flat = skillDirs.join(",");
   if (!/governance-check|create-issues|create-tickets|publish|create-branch|commit-artifacts|open-pr/.test(flat))

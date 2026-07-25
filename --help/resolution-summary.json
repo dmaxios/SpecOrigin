@@ -1,0 +1,36 @@
+{
+  "config_path": "/Users/<user>/vsc-projects/pre-specorigin/specorigin/configs/project.yaml",
+  "industry_profile_pinned": "small-business-saas",
+  "industry_profile_effective_path": "/Users/<user>/vsc-projects/pre-specorigin/--help/industry-profile-effective.json",
+  "tech_pinning_mode": "umbrella",
+  "tech_profile_pinned_or_aspects": "web-spa-node-ts",
+  "tech_profile_effective_path": "/Users/<user>/vsc-projects/pre-specorigin/--help/tech-profile-effective.json",
+  "fixture": "demo-fixture",
+  "delivery_style": "hybrid",
+  "delivery_pinning_mode": "profile",
+  "delivery_profile_pinned": "hybrid",
+  "delivery_profile_effective_path": "/Users/<user>/vsc-projects/pre-specorigin/--help/delivery-profile-effective.json",
+  "team_size": "solo",
+  "audience_pinning_mode": "profile",
+  "audience_profile_pinned": "solo",
+  "audience_profile_effective_path": "/Users/<user>/vsc-projects/pre-specorigin/--help/audience-profile-effective.json",
+  "cache_boundaries": {
+    "tier_1": {
+      "files": [
+        "/Users/<user>/vsc-projects/pre-specorigin/--help/audience-profile-effective.json",
+        "/Users/<user>/vsc-projects/pre-specorigin/--help/delivery-profile-effective.json",
+        "/Users/<user>/vsc-projects/pre-specorigin/--help/industry-profile-effective.json",
+        "/Users/<user>/vsc-projects/pre-specorigin/--help/tech-profile-effective.json",
+        "/Users/<user>/vsc-projects/pre-specorigin/specorigin/configs/project.yaml",
+        "/Users/<user>/vsc-projects/pre-specorigin/specorigin/configs/specorigin.yaml",
+        "/Users/<user>/vsc-projects/pre-specorigin/specorigin/orchestrator/orchestrator.md",
+        "/Users/<user>/vsc-projects/pre-specorigin/specorigin/skills/MANIFEST.md"
+      ],
+      "hash": "e4e3d3239d3cbbe894760c70afd237a958a8e415417d599968049ad5f89f46b2"
+    },
+    "tier_2": {},
+    "tier_3_note": "Tier 3 (per-skill SKILL.md body + shared templates) is computed at dispatch time, not at run-start. See ADR-005 §Implementation notes."
+  },
+  "clarifications_needed": [],
+  "generated_at": "2026-07-25T19:21:39.678Z"
+}

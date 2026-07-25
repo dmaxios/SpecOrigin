@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-25T18:56:26.776Z",
-  "framework_root_hash": "b874ebf0568bb87691dd5ba63438ad73c070e7d592d48fdfe0dcecf910dbd674",
+  "computed_at": "2026-07-25T19:25:07.642Z",
+  "framework_root_hash": "3845269a15d91bf89be4e8931d1c8dcf113b1926efc90aa65ff3770e72077b2e",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -299,6 +299,11 @@
       "scope": "skill"
     },
     {
+      "path": "specorigin/skills/dev/emit-skill/SKILL.md",
+      "sha256": "53c80c9a7023ce61f163a70749102eb0da5467c0222776ef98c2f02b017db712",
+      "scope": "skill"
+    },
+    {
       "path": "specorigin/skills/dev/emit-state/SKILL.md",
       "sha256": "ed69048f6ecff9d04b4d68a2d18aa7bf95351ba0653ffad854d4b182ea9ace38",
       "scope": "skill"
@@ -340,7 +345,7 @@
     },
     {
       "path": "specorigin/skills/dev/plan/SKILL.md",
-      "sha256": "8bd011b4e01f4ba6778378b1e44fe244a8d251705a64d83ca5dcd46e14e1228f",
+      "sha256": "dc7fe1fd5e8112fbe2256b933b1a754c2288708e3fbf7837ae3acd2a74af2228",
       "scope": "skill"
     },
     {
@@ -1060,7 +1065,7 @@
     },
     {
       "path": "specorigin/configs/skill-statuses.yaml",
-      "sha256": "ad3c6bacf0f962572a812f2b4062b22adf453cfe5e4058f2e694dec839d1ba24",
+      "sha256": "1057161606e0bbd4be45e60523a944b01bc200b9b1a5b3bd1acdb8f0e2e5f683",
       "scope": "config"
     },
     {

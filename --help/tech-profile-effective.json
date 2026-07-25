@@ -1,0 +1,279 @@
+{
+  "$id": "urn:specorigin:profiles:web-spa-node-ts:1",
+  "kind": "tech",
+  "name": "web-spa-node-ts",
+  "version": "1.0.0",
+  "__resolution_chain": [
+    "tech/web-spa-node-ts"
+  ],
+  "applies_to": [
+    "arch",
+    "sec",
+    "dev",
+    "qa",
+    "ux"
+  ],
+  "regulatory_context": [],
+  "references": [
+    {
+      "name": "TypeScript handbook",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+    },
+    {
+      "name": "Node.js LTS",
+      "url": "https://nodejs.org"
+    },
+    {
+      "name": "OWASP ASVS",
+      "url": "https://owasp.org/www-project-application-security-verification-standard/"
+    },
+    {
+      "name": "WCAG 2.1",
+      "url": "https://www.w3.org/TR/WCAG21/"
+    },
+    {
+      "name": "12-Factor App",
+      "url": "https://12factor.net"
+    }
+  ],
+  "principles": [
+    {
+      "id": "P-001",
+      "statement": "Single language end-to-end on the backend (TypeScript). Polyglot exceptions require explicit ADR justification.",
+      "binds_to": [
+        "dev.coding-standard",
+        "dev.dependency-policy"
+      ],
+      "severity": "must",
+      "rationale": "Reduces context-switching on small teams (matches demo-fixture's 2-dev PRP); type-system catches audit-critical bugs."
+    },
+    {
+      "id": "P-002",
+      "statement": "Direct dependencies use exact pinning; transitive dependencies lockfile-pinned. License denylist includes AGPL-3.0, GPL-3.0, SSPL.",
+      "binds_to": [
+        "dev.dependency-policy"
+      ],
+      "severity": "must",
+      "rationale": "Reproducible builds for long-retention systems; copyleft incompatibility with closed-deployment models."
+    },
+    {
+      "id": "P-003",
+      "statement": "Structured logging via Pino (or equivalent JSON-Lines logger); console.log in production code is a lint error.",
+      "binds_to": [
+        "dev.coding-standard",
+        "dev.observability-design"
+      ],
+      "severity": "must",
+      "rationale": "Queryability + redactability for audit and compliance review."
+    },
+    {
+      "id": "P-004",
+      "statement": "Test pyramid: unit (vitest) + integration (testcontainers) + contract (Pact) + system (Playwright). Performance smoke via k6 for any block-severity perf fitness function.",
+      "binds_to": [
+        "dev.test-strategy",
+        "qa.test-plan"
+      ],
+      "severity": "should",
+      "rationale": "Industry-standard Node/TS pyramid; deviation requires explicit reason."
+    },
+    {
+      "id": "P-005",
+      "statement": "Result<T, E> pattern for expected business outcomes; throw for unexpected infra failures; retry only at integration boundaries.",
+      "binds_to": [
+        "dev.error-handling-policy"
+      ],
+      "severity": "should",
+      "rationale": "Aligns error semantics with TypeScript's nullable/union strengths; prevents retry-storms inside domain logic."
+    },
+    {
+      "id": "P-006",
+      "statement": "Cloud regions: EU-residency default; override only via project-pinned industry-profile assertion or explicit user parameter.",
+      "binds_to": [
+        "arch.integration-design",
+        "sec.policy-check",
+        "dev.observability-design"
+      ],
+      "severity": "should",
+      "rationale": "Default-deny on data-residency drift; commonly required by industry profiles."
+    },
+    {
+      "id": "P-007",
+      "statement": "WCAG 2.1 AA conformance for user-facing surfaces; axe-core in CI.",
+      "binds_to": [
+        "ux.accessibility-spec",
+        "qa.test-plan"
+      ],
+      "severity": "should",
+      "rationale": "Industry-baseline web accessibility; EAA mandates AA from 2025-06 in EU."
+    }
+  ],
+  "defaults": {
+    "dev.coding-standard": {
+      "languages": {
+        "typescript": {
+          "base_standard": "@typescript-eslint/recommended-strict + @typescript-eslint/recommended-type-checked",
+          "formatter": {
+            "tool": "prettier",
+            "version": "^3.0",
+            "config": {
+              "singleQuote": false,
+              "trailingComma": "all",
+              "printWidth": 100
+            }
+          },
+          "linter": {
+            "tool": "eslint",
+            "version": "^9.0",
+            "extends": [
+              "eslint:recommended",
+              "plugin:@typescript-eslint/strict-type-checked"
+            ]
+          },
+          "severity_overrides": [
+            {
+              "rule": "@typescript-eslint/no-explicit-any",
+              "severity": "error"
+            },
+            {
+              "rule": "@typescript-eslint/no-floating-promises",
+              "severity": "error"
+            },
+            {
+              "rule": "no-console",
+              "severity": "error",
+              "rationale": "Use structured-log emitter; console.log forbidden per principle P-003."
+            }
+          ]
+        }
+      },
+      "cross_language": {
+        "indentation": "2 spaces",
+        "line_endings": "LF",
+        "encoding": "UTF-8",
+        "max_line_length": 100,
+        "naming": {
+          "files": "kebab-case",
+          "types": "PascalCase",
+          "functions": "camelCase",
+          "constants": "SCREAMING_SNAKE_CASE",
+          "test_files": "*.test.ts colocated with source"
+        }
+      }
+    },
+    "dev.dependency-policy": {
+      "package_manager": "npm",
+      "pinning": {
+        "direct": "exact",
+        "transitives": "lockfile-pinned",
+        "lockfile": "package-lock.json"
+      },
+      "license": {
+        "allowed": [
+          "MIT",
+          "Apache-2.0",
+          "ISC",
+          "BSD-2-Clause",
+          "BSD-3-Clause"
+        ],
+        "review_required": [
+          "MPL-2.0",
+          "LGPL-3.0"
+        ],
+        "denied": [
+          "GPL-3.0",
+          "AGPL-3.0",
+          "SSPL"
+        ]
+      },
+      "cve": {
+        "tooling": "trivy",
+        "block_threshold": "high",
+        "warn_threshold": "medium"
+      }
+    },
+    "dev.observability-design": {
+      "logging": {
+        "emitter": "pino",
+        "format": "JSON Lines",
+        "retention": {
+          "hot": "30d",
+          "warm": "1y",
+          "cold": "7y"
+        }
+      },
+      "tracing": {
+        "library": "@opentelemetry/api + @opentelemetry/sdk-node",
+        "propagation": "W3C Trace Context"
+      },
+      "metrics": {
+        "library": "prom-client",
+        "naming_convention": "<service>_<subject>_<unit>"
+      }
+    },
+    "dev.test-strategy": {
+      "levels": [
+        {
+          "level": "unit",
+          "tooling": {
+            "framework": "vitest"
+          },
+          "coverage_target": 0.8
+        },
+        {
+          "level": "integration",
+          "tooling": {
+            "framework": "vitest + testcontainers"
+          },
+          "coverage_target": 0.6
+        },
+        {
+          "level": "contract",
+          "tooling": {
+            "framework": "pact"
+          },
+          "coverage_target": 1
+        },
+        {
+          "level": "system",
+          "tooling": {
+            "framework": "playwright"
+          },
+          "coverage_target": 0.4
+        },
+        {
+          "level": "non-functional",
+          "tooling": {
+            "framework": "k6 (perf), axe-core (a11y)"
+          },
+          "coverage_target": 0
+        }
+      ]
+    },
+    "dev.error-handling-policy": {
+      "pattern": "Result<T,E>",
+      "throw_for": [
+        "unexpected",
+        "infrastructure-failure"
+      ],
+      "retry_placement": "integration-boundary-only"
+    },
+    "arch.integration-design": {
+      "deployment_topology": "cloud-native",
+      "region_default": "EU",
+      "container_runtime": "docker",
+      "orchestration": "kubernetes | ecs | cloud-run"
+    },
+    "sec.policy-check": {
+      "sast": "semgrep",
+      "sca": "trivy",
+      "secret_scan": "gitleaks"
+    }
+  },
+  "precedence": {
+    "industry_over_tech": true
+  },
+  "owner": "SpecOrigin reference profiles working group",
+  "valid_until": "2026-11-09",
+  "title": "Web SPA + Node.js / TypeScript backend, cloud-native",
+  "description": "SPA frontend (React/Vue/Svelte/etc.) + Node.js LTS backend in TypeScript. Cloud-native deployment. Modern observability stack (structured logs + OpenTelemetry + Prometheus). Captures the demo-fixture's implicit assumptions made explicit.\n"
+}

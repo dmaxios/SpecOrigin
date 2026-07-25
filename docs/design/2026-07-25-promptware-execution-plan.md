@@ -7,7 +7,14 @@
 
 Each work package is independently shippable, lands on `develop` via its own branch, full `npm run ci` green, bootstrap lock recomputed where canonical files change.
 
-**Sequencing against the current milestone** (study §10 resolution 4): WP-P1 through WP-P4 are catalog and configuration work that never touches the dispatch surface — they **interleave** with the green-E2E milestone. WP-P5 onward exercise dispatch and **follow** the green E2E run. That boundary is the plan's one hard ordering constraint against outside work.
+**Sequencing against the current milestone** (study §10 resolution 4, re-drawn 2026-07-25): the boundary is between **authoring** and **gating**, not between work packages. Authoring a `SKILL.md` never needs a run — WP-P1 through WP-P6 are catalog and configuration work that **interleaves** freely with the green-E2E milestone. What follows the E2E is each WP's *gate*, because the gates are what promote ADR-006 / ADR-010 / ADR-012.
+
+An earlier draft of this plan drew the line at P4/P5 and said WP-P5 onward must follow the E2E run. That conflated authoring with validating and over-blocked six skills' worth of work.
+
+Two real constraints survive the re-draw, and only two:
+
+1. **One dispatch before the emit family grows.** ADR-012 D7 (`delegation: inline` for prompt-shaped emissions, on brief/output convergence) is an untested hypothesis. Probe it with a single `dev/emit-skill` dispatch before authoring WP-P6's four further emit skills — otherwise a wrong D7 is reworked five times instead of once. This is a cheap single-skill dispatch, **not** the full E2E.
+2. **WP-P7 follows real eval output, not just WP-P6's code.** Deciding how a sampled score becomes a gate — idempotency, confidence interval, cost of firing — before observing a single variance number is designing a schema for a distribution nobody has seen. That is the speculation ADR-009's promotion test exists to prevent.
 
 ---
 
@@ -84,7 +91,7 @@ The first promptware emission, and the proof of ADR-012 D7.
 
 - **Deliverables:** the skill + planner wiring + the delegation decision recorded.
 - **Gate:** a `SKILL.md` emitted for a real capability request passes `npm run ci` unmodified.
-- **Depends on:** WP-P4; **and the green E2E run** (first WP past the interleave boundary).
+- **Depends on:** WP-P4. **Not** the green E2E run — authoring needs no dispatch. Its *gate* does, and that gate is the D7 probe: one dispatch, not the full E2E.
 
 ## WP-P6 — Wave 2: emission and adversarial set *(large)*
 
@@ -156,4 +163,19 @@ Three implementation notes worth carrying forward:
 2. **Hard fails were chosen over open items** in four places where the alternative would let a safety property degrade into a preference: delegation depth over cap and non-monotonic grants (`arch/agent-topology`), a surface with no eviction policy (`arch/context-architecture`), a finding closed by a mitigating-only control (`sec/agentic-threat-model`), and a threshold with no sample size (`qa/eval-design`). The last one is the shape that silently becomes a bogus gate once WP-P7 lands.
 3. **Nothing enforces eval thresholds.** Every artifact that touches them says so. That interim state is honest, not a gap — but it is the difference between promptware and the rest of the catalog, and it stays until WP-P7.
 
-**Not started:** WP-P5 onward, per the interleave boundary — they exercise dispatch and follow the green E2E run.
+**WP-P5 authored** (`dev/emit-skill`) in the follow-on commit, together with the self-target anchor prep. Catalog 163 → **164 skills / 225 DAG edges**; plugin pack 31 → 32.
+
+**Not started:** WP-P6 (waits on the D7 probe, per the re-drawn boundary above), WP-P7 (waits on real eval output), WP-P8 (demand-ordered).
+
+### Blocker found during anchor prep — resolver does not read the anchor
+
+`.specorigin/project.yaml` now declares the promptware aspects, but [`resolve-project-profiles.ts`](../../specorigin/scripts/resolve-project-profiles.ts) hardcodes `CONFIG_PATH = specorigin/configs/project.yaml` and never consults the anchor. ADR-010 D2 states the resolution order is anchor-first; that wiring was never built, so **Phase A is less complete than its checklist suggests**.
+
+Consequences, and they are specific:
+
+- The anchor's `project_description` has **no effect on planning today**. The six wave-1 skills stay gated off in envelope mode for this repo.
+- The legacy config cannot simply absorb the aspects: it pins `profiles.tech: web-spa-node-ts` (mutually exclusive with `project_description`) because it describes the **demo fixture's** project, not SpecOrigin-as-target. That conflation of framework-root and target-root config is exactly what ADR-010 D1's three-roots model exists to separate.
+- **Run B (the promptware arc on the self-fixture, ADR-012's promotion gate) is blocked** until the resolver honours the anchor.
+- **The D7 probe is not blocked.** `dev/emit-skill` is `standalone: true`, and applicability is inert à la carte (ADR-012 D3 §Interaction) — so the probe runs without the resolver fix.
+
+Fixing the resolver is ADR-010 Phase A completion work, not promptware work; it is recorded here because this is where it surfaced.

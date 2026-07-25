@@ -159,6 +159,8 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 ### Promptware lens (`agent_runtime` pinned)
 
+`dev/emit-skill` — one invocation per capability, after `dev/prompt-standard`; a goal naming N capabilities is N actions, never one. Inline by default (ADR-012 D7); emit `parameters.delegation: subagent` + `max_iterations` only when the target ships a prompt validator worth iterating against.
+
 `dev/prompt-standard` — the `coding-standard` analogue, emitted **alongside** it (a promptware target generally also contains ordinary code), once `arch/agent-topology` + `arch/quality-attributes` exist. The runtime fragment's packaging contract is its floor; project conventions layer on top and may not contradict it.
 
 ## When to ask for clarification
