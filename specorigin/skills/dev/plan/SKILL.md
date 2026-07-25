@@ -145,6 +145,10 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 `dev/refactoring-plan` — after the arch opening + qa characterization: risk-ordered increments gated on pinned behavior. Architecture-level transitions route to `arch/migration-plan` instead.
 
+### Pipeline emission
+
+`dev/emit-ci-config` — once coding-standard + code-review-policy + test-strategy exist: the pipeline enforces what the policies state.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

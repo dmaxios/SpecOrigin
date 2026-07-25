@@ -87,3 +87,13 @@ Chain: opening (discovers) → characterization (pins) → migration/refactoring
 ---
 
 *Method note: assessed against the catalog as of v0.7.0 + PR #10; gaps are capability absences, not quality judgments of existing skills.*
+
+## Status addendum (2026-07-25, same day)
+
+Both waves were implemented immediately after the analysis:
+
+- **Wave 1 landed** (PR #12): `qa/characterization-tests`, `dev/refactoring-plan`, `arch/migration-plan`, `arch/deployment-architecture`. The brownfield arc is complete: opening discovers → characterization pins → migration/refactoring plans act safely; the fourth iSAQB view exists for both project types.
+- **Wave 2 landed** (PR #13): `re/prioritize-requirements`, `re/elicitation-plan`, `qa/test-inventory`, `dev/emit-ci-config`, `sec/privacy-analysis`, `arch/interface-recovery`. All MODERATE gaps closed.
+- **Remaining:** the WATCH list only (perf-test spec, traceability render, findings synthesis, motion, pen-test planning) — revisit on demand.
+
+Catalog after both waves: **152 skills / 201 fully-declared DAG edges**; standalone plugin pack 25.

@@ -66,6 +66,12 @@
 "dev/refactoring-plan":      v1
 "arch/migration-plan":       v1
 "arch/deployment-architecture": v1
+"arch/interface-recovery":   v1
+"re/prioritize-requirements": v1
+"re/elicitation-plan":       v1
+"qa/test-inventory":         v1
+"dev/emit-ci-config":        v1
+"sec/privacy-analysis":      v1
 "arch/clarification-handler": v1
 "arch/system-use-cases":     v1.3
 "arch/error-catalog":        v1.3

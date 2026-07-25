@@ -1,0 +1,48 @@
+---
+name: arch/interface-recovery
+description: Recover the as-found API surface — routes/endpoints/messages from code and configs, with auth expectations and consumer hints. Reverse of emit-api-specs; brownfield input for interface-contract alignment and integration work.
+kind: capability
+exec: llm
+standalone: true
+consumes:
+  - arch/project-map/project-map.json
+produces:
+  - arch/interface-recovery/interfaces.json
+promotes_to: interfaces
+---
+# `arch/interface-recovery`
+
+<!-- include: _shared/path-discipline.md -->
+
+## When to Use
+
+Brownfield: reconstruct what the system actually exposes and consumes — HTTP routes, RPC/message contracts, scheduled surfaces — from route definitions, controllers, and API configs the map located. Records auth expectations per surface and known-consumer hints. Forward contract design is `arch/interface-contract`; spec emission is `arch/emit-api-specs`.
+
+## Prerequisites
+
+- `parameters.workspace_root`; `parameters.output_dir`; project map per declared consume.
+
+## Skill Execution
+
+1. From mapped surfaces: enumerate exposed endpoints/messages with method, path/topic, payload shape as evidenced (code-derived, marked as such).
+2. Auth expectation per surface (mechanism observed; unauthenticated surfaces flagged prominently).
+3. Consumed externals: outbound calls/queues with their configuration source.
+4. Divergences vs. any existing API docs surface explicitly.
+
+## Outputs
+
+| Artifact | Path |
+|---|---|
+| `InterfaceRecovery` (exposed, consumed, auth map, divergences) | `<run-dir>/arch/interface-recovery/interfaces.json` |
+
+## Error Handling
+
+No interface surfaces in the map → honest empty result with search evidence. Payload shapes only as evidenced — unknown fields stay unknown.
+
+## Definition of Done
+
+Every mapped interface surface enumerated; auth recorded per surface (unauthenticated flagged); divergence list present.
+
+## Standalone
+
+Invoked without a plan: ask for the repo root, locate surfaces directly (reduced targeting noted), report.
