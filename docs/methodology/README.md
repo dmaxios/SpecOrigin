@@ -31,6 +31,14 @@ A skill's SKILL.md cites the primary body inline by section, and points at this 
 | `dev/`   | *aggregate (canonical books + standards + style guides)* | [dev-scope.md](dev-scope.md) | active |
 | `sec/`   | *OWASP-centered aggregate (OWASP + NIST + STRIDE)* | [sec-scope.md](sec-scope.md) | active |
 
+### Cross-scope overlays
+
+An **overlay** maps a target *material* across the scopes that already own it, rather than claiming a scope of its own. It is read alongside a scope catalog, never instead of one.
+
+| Overlay | Covers | Catalog doc | Status |
+| ------- | ------ | ----------- | ------ |
+| promptware | Prompts, context, tool surfaces, agents, harnesses, evals — a target material on the tech-profile axis per [ADR-012](../decisions/ADR-012-promptware-as-tech-profile-domain.md), not a scope | [promptware-overlay.md](promptware-overlay.md) | active |
+
 Five scopes (`re/`, `arch/`, `qa/`, `ux/`, `pm/`) follow the EU-origin Foundation-Level syllabus pattern: IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, UXQB CPUX-F, and IPMA ICB 4.0 (Level D) respectively. The remaining two (`dev/`, `sec/`) genuinely lack a single dominant body and use an aggregate-citation approach — the absence of a single primary is recorded explicitly in each catalog doc.
 
 ## How a SKILL.md cites methodology
