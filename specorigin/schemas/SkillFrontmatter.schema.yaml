@@ -108,7 +108,7 @@ properties:
       description: >
         Path-or-pattern of an upstream artifact this skill reads. Patterns are
         relative-to-run; e.g. "dev/decompose-tasks/tasks.json" means
-        "spor/runs/<run-id>/dev/decompose-tasks/tasks.json".
+        ".specorigin/state/runs/<run-id>/dev/decompose-tasks/tasks.json".
     minItems: 0
     uniqueItems: true
 
@@ -154,8 +154,9 @@ properties:
     type: string
     pattern: "^[a-z][a-z0-9/_-]*$"
     description: >
-      Destination directory (relative to the docs artifact root) for this
-      skill's promoted artifact, e.g. "requirements" or "architecture/diagrams".
+      Scope-local destination directory for this skill's promoted artifact —
+      promotion writes to <artifacts-dir>/<scope>/<promotes_to>/ (the scope is
+      inserted automatically). E.g. "requirements" or "diagrams".
 
   # Adjacent files the skill MAY read in addition to its declared consumes
   # set — typically framework-level configs or context files (project.yaml,
@@ -172,7 +173,7 @@ properties:
       description: >
         Repo-relative path or glob pattern of an adjacent file this skill MAY
         read. Examples: "specorigin/configs/project.yaml",
-        "spor/runs/<run-id>/_context/*.json", "specorigin/configs/sec/*.yaml".
+        ".specorigin/state/runs/<run-id>/_context/*.json", "specorigin/configs/sec/*.yaml".
     minItems: 0
     uniqueItems: true
 

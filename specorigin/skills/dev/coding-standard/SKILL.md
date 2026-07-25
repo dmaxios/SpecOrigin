@@ -4,6 +4,8 @@ description: Establish the project's coding standards (language conventions, for
 produces:
   - dev/coding-standard/standard.json
   - dev/coding-standard/configs/
+kind: capability
+exec: llm
 ---
 
 # `dev/coding-standard`

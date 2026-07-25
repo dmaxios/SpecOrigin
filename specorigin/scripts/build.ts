@@ -128,7 +128,8 @@ function mapTools(
   return tools.map(t => vocab[t]?.[runtime] ?? t);
 }
 
-function transformCommand(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
+function transformCommand(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
+  art = { ...art, body: expandIncludes(art.body, repoRoot) };
   const fm = { ...art.frontmatter };
   const name = (fm.name as string | undefined) ?? art.relPath.split(sep).pop()!.replace(/\.md$/, "");
   const description = (fm.description as string | undefined) ?? "";
@@ -238,7 +239,8 @@ function transformAgent(
   return outputs;
 }
 
-function transformMeta(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
+function transformMeta(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
+  art = { ...art, body: expandIncludes(art.body, repoRoot) };
   return transformAgent(art, cfg, "orchestrator");
 }
 
@@ -411,7 +413,7 @@ function synthesizeCopilotInstructions(
     "are not yet supported upstream (see [github/copilot-cli#618](https://github.com/github/copilot-cli/issues/618)",
     "and [#1113](https://github.com/github/copilot-cli/issues/1113)). To invoke these workflows in",
     "Copilot CLI, ask Copilot to **follow the procedure** from the prompt file path — e.g., \"run the",
-    "`spor:plan` workflow on `spor/sources/...` — read `.github/prompts/spor:plan.prompt.md` and",
+    "`spor:plan` workflow on `docs/specorigin/sources/...` — read `.github/prompts/spor:plan.prompt.md` and",
     "execute its steps.\" See the *Notes for Copilot CLI users* section below.",
     "",
     "| Command | Description | Prompt file |",

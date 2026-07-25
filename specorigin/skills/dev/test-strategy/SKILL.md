@@ -3,6 +3,8 @@ name: dev/test-strategy
 description: Outline the project's test approach (levels, ratios, tooling) consistent with the architecture's quality attributes.
 produces:
   - dev/test-strategy/strategy.json
+kind: capability
+exec: llm
 ---
 
 # `dev/test-strategy`
@@ -20,7 +22,7 @@ Do **not** use this skill to author actual tests — that's downstream tooling. 
 - `parameters.component_set_path` — `ComponentSet`. Per-component test depth follows responsibility complexity.
 - `parameters.interfaces_path` — `InterfaceContracts`. Contract tests anchor on these.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs` with `measurement_method: automated-test` entries map directly to test categories.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 <!-- include: _shared/path-discipline.md -->
 

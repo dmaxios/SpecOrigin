@@ -4,7 +4,7 @@
  *
  * Walks `specorigin/skills/<scope>/plan/SKILL.md` (planning skills, ADR-011) and `specorigin/skills/<scope>/<skill>/SKILL.md`,
  * parses the frontmatter (`name`, `description`), looks up status from the
- * sidecar `specorigin/configs/skill-statuses.yaml`, and emits a structured
+ * sidecar `<framework-root>/specorigin/configs/skill-statuses.yaml`, and emits a structured
  * MANIFEST.md matching the format the orchestrator + planners read.
  *
  * Per ADR-005 §Implementation notes, this script also emits per-scope manifest
@@ -153,7 +153,7 @@ function renderCrossScopeManifest(planners: Entry[], skills: Map<Scope, Entry[]>
   out += "The orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.\n\n";
   out += "The manifest is the lightweight discovery surface; chaining logic lives in planners, not here.\n\n";
   out += "**Per-scope slices:** per-scope slice manifests live at `specorigin/skills/<scope>/MANIFEST.md`. Each scope-planner reads its own slice rather than this cross-scope index, keeping its prompt-cache prefix compact.\n\n";
-  out += "**Profiles:** customization artifacts for industry + technology + delivery axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md). Planners read project pinning from `specorigin/configs/project.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` / `parameters.delivery_profile_path` into actions whose skills declare profile sensitivity.\n\n";
+  out += "**Profiles:** customization artifacts for industry + technology + delivery axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md). Planners read project pinning from `<framework-root>/specorigin/configs/project.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` / `parameters.delivery_profile_path` into actions whose skills declare profile sensitivity.\n\n";
   out += "## Planners\n\n";
   out += renderTable(["Planner", "Description", "Status"], plannerRows);
   out += "\n\n## Skills\n\n";
@@ -165,7 +165,7 @@ function renderCrossScopeManifest(planners: Entry[], skills: Map<Scope, Entry[]>
     out += "\n\n";
   }
   out += "## Update protocol\n\n";
-  out += "- **Generated.** This file is emitted by `specorigin/scripts/build-manifest.ts` from each SKILL.md / planner.md frontmatter plus statuses sidecar `specorigin/configs/skill-statuses.yaml`. Hand-editing is detected by `npm run build:check` and fails CI.\n";
+  out += "- **Generated.** This file is emitted by `<framework-root>/specorigin/scripts/build-manifest.ts` from each SKILL.md / planner.md frontmatter plus statuses sidecar `<framework-root>/specorigin/configs/skill-statuses.yaml`. Hand-editing is detected by `npm run build:check` and fails CI.\n";
   out += "- Adding a skill/planner: author the SKILL.md/planner.md, register its status in `skill-statuses.yaml`, run `npm run build` (or specifically `npm run build:manifest`).\n";
   out += "- Status values: SDLC scope version — `vN` (live), `vN.M` (incremental addition within version N), `vN (stub)` (placeholder authored, real content in flight), `vN (planned)` (scope identified, authoring deferred), `vN (deferred)`, or `superseded by <ref>`.\n";
   return out;
@@ -189,7 +189,7 @@ function renderScopeSlice(scope: Scope, planner: Entry | undefined, skills: Entr
   );
   out += "\n\n";
   out += "## Update protocol\n\n";
-  out += "Generated from each SKILL.md / planner.md frontmatter + `specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.\n";
+  out += "Generated from each SKILL.md / planner.md frontmatter + `<framework-root>/specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.\n";
   return out;
 }
 

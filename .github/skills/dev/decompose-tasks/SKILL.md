@@ -5,6 +5,8 @@ metadata:
   canonical_name: dev/decompose-tasks
   produces:
   - dev/decompose-tasks/tasks.json
+  kind: capability
+  exec: llm
 ---
 # `dev/decompose-tasks`
 
@@ -21,11 +23,11 @@ Do **not** use this skill to author code or detailed test cases. Tasks are *impe
 - `parameters.component_set_path` — `ComponentSet` (for cross-reference of component responsibilities).
 - `parameters.interfaces_path` — `InterfaceContracts` (tasks often map 1:1 with contracts).
 - `parameters.target_granularity` (optional) — `coarse | fine`. Default `fine` (≤ 1-day tasks). `coarse` produces ≤ 3-day tasks for early-stage planning.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
 
 ## Skill Execution
 

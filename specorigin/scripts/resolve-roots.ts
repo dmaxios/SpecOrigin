@@ -32,6 +32,25 @@ import yaml from "js-yaml";
 
 const FRAMEWORK_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 
+// The canonical dir name is an architectural constant (never configurable).
+export const CANONICAL_DIR = join(FRAMEWORK_ROOT, "specorigin");
+
+// Central placement declaration (configs/paths.yaml) — THE single place
+// layout defaults change. Hardcoded fallback keeps stripped installs working.
+type TokenMap = Record<string, string>;
+function placementDefaults(mode: "anchored" | "embedded"): TokenMap {
+  const fallback: Record<string, TokenMap> = {
+    anchored: { "runs-root": ".specorigin/state/runs", "archive-dir": ".specorigin/state/archive", "audit-dir": ".specorigin/audit", "artifacts-dir": "docs/specorigin", "sources-dir": "docs/specorigin/sources" },
+    embedded: { "runs-root": "spor/runs", "archive-dir": "spor/archive", "audit-dir": "spor/audit", "artifacts-dir": "spor/artifacts", "sources-dir": "spor/sources" },
+  };
+  try {
+    const doc = yaml.load(readFileSync(join(FRAMEWORK_ROOT, "specorigin", "configs", "paths.yaml"), "utf-8")) as { tokens?: Record<string, TokenMap> };
+    return { ...fallback[mode], ...(doc?.tokens?.[mode] ?? {}) };
+  } catch {
+    return fallback[mode];
+  }
+}
+
 export interface RootsResolution {
   mode: "anchored" | "embedded";
   framework_root: string;
@@ -75,17 +94,18 @@ export function resolveRoots(startDir: string): RootsResolution | null {
   const anchor = findAnchor(startDir);
   if (anchor) {
     const workspace = dirname(anchor);
+    const t = placementDefaults("anchored");
     return {
       mode: "anchored",
       framework_root: FRAMEWORK_ROOT,
       workspace_root: workspace,
       anchor,
       declaration: join(anchor, "project.yaml"),
-      audit: join(anchor, "audit"),
-      state_runs: join(anchor, "state", "runs"),
-      state_archive: join(anchor, "state", "archive"),
-      docs_artifacts: join(workspace, "docs", "specorigin"),
-      docs_sources: join(workspace, "docs", "specorigin", "sources"),
+      audit: join(workspace, t["audit-dir"]),
+      state_runs: join(workspace, t["runs-root"]),
+      state_archive: join(workspace, t["archive-dir"]),
+      docs_artifacts: join(workspace, t["artifacts-dir"]),
+      docs_sources: join(workspace, t["sources-dir"]),
       framework: fw,
     };
   }

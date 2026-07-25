@@ -14,8 +14,8 @@
  *   every read path matched the allowed-read-set:
  *
  *     allowed-read-set = consumes ∪ consumes_extra
- *                        ∪ spor/runs/<run-id>/_context/**
- *                        ∪ spor/runs/<run-id>/<scope>/<skill>/**  (own output dir)
+ *                        ∪ .specorigin/state/runs/<run-id>/_context/**
+ *                        ∪ .specorigin/state/runs/<run-id>/<scope>/<skill>/**  (own output dir)
  *
  *   Any read path outside this set is a violation → exit non-zero.
  *
@@ -122,13 +122,13 @@ function buildAllowedSet(
 ): string[] {
   // `consumes:` and `consumes_extra:` paths are run-relative shorthand
   // (e.g. "re/extract-requirements/requirements.json" means
-  // "spor/runs/<run-id>/re/extract-requirements/requirements.json").
+  // ".specorigin/state/runs/<run-id>/re/extract-requirements/requirements.json").
   // We allow BOTH the run-relative shorthand AND its expansion to the
   // full repo-relative path with <run-id> substituted.
   const set: string[] = [];
   for (const c of consumes) {
     set.push(c);
-    set.push(`spor/runs/${runId}/${c}`);
+    set.push(`.specorigin/state/runs/${runId}/${c}`);
   }
   // consumes_extra paths are typically repo-relative already (e.g.
   // "specorigin/configs/project.yaml") — include verbatim. Patterns
@@ -137,8 +137,8 @@ function buildAllowedSet(
     set.push(c.replace(/<run-id>|<run_id>/g, runId));
   }
   // Own output dir + _context — always allowed.
-  set.push(`spor/runs/${runId}/${skillName}/**`);
-  set.push(`spor/runs/${runId}/_context/**`);
+  set.push(`.specorigin/state/runs/${runId}/${skillName}/**`);
+  set.push(`.specorigin/state/runs/${runId}/_context/**`);
   return set;
 }
 

@@ -42,10 +42,11 @@ function run(cmd: string): { code: number; out: string } {
 
 process.stderr.write("\nADR-010 Phase A: anchor, roots, promotion\n");
 
-// ---- 1. Embedded fallback at the framework repo ----
+// ---- 1. Self-anchor: the framework repo is its own anchored target ----
 const emb = run(`npx tsx ${RESOLVE} ${REPO_ROOT}`);
-if (emb.code === 0 && JSON.parse(emb.out).mode === "embedded") ok("embedded fallback resolves at the framework repo");
-else fail(`embedded resolution failed (code ${emb.code})`);
+const self = emb.code === 0 ? JSON.parse(emb.out) : null;
+if (self?.mode === "anchored" && self.workspace_root === REPO_ROOT) ok("framework repo self-resolves as an anchored target (ADR-010 dogfooding)");
+else fail(`self-anchor resolution failed: ${JSON.stringify(self)}`);
 
 const sandbox = mkdtempSync(join(tmpdir(), "wp2-target-"));
 try {
@@ -93,7 +94,7 @@ try {
   writeFileSync(join(runDir, "run.lock.json"), JSON.stringify({ root_hash: "b".repeat(64) }));
 
   const p1 = run(`npx tsx ${PROMOTE} ${artifact}`);
-  const destPath = join(target, "docs", "specorigin", "requirements", "requirements.md");
+  const destPath = join(target, "docs", "specorigin", "re", "requirements", "requirements.md");
   if (p1.code === 0 && existsSync(destPath) && readFileSync(destPath, "utf-8") === "# Requirements v1\n")
     ok("promotion: byte-identical copy landed via the skill's promotes_to");
   else fail(`promotion failed (code ${p1.code}): ${p1.out.slice(0, 200)}`);

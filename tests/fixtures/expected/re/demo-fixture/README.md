@@ -4,7 +4,7 @@ Hand-authored ground truth for the [demo-fixture sources](../../../sources/re/de
 
 ## Layout
 
-Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/re/<skill>/<file>.json`). The `tests/fixtures/expected/` tree mirrors this exactly.
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `.specorigin/state/runs/<run-id>/re/<skill>/<file>.json`). The `tests/fixtures/expected/` tree mirrors this exactly.
 
 ## Files
 

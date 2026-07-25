@@ -9,6 +9,8 @@ produces:
   - re/render-buc-catalog/brief.md
   - re/render-buc-catalog/buc-catalog.md
   - re/render-buc-catalog/manifest.json
+kind: capability
+exec: llm
 ---
 
 # `re/render-buc-catalog`

@@ -3,6 +3,8 @@ name: qa/clarification-handler
 description: Resolve outstanding QA-scope clarifications; update affected qa/ artifacts with traceability.
 produces:
   - qa/clarification-handler/changelog.json
+kind: capability
+exec: llm
 ---
 
 # `qa/clarification-handler`

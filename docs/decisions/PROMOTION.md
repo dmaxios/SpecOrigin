@@ -33,17 +33,21 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 3. **Record the firing event in Amendment history.** When you flip the status field, add an amendment dated to that day with the specific evidence the gate fired (the measurement run id, the wave commit, the integration first-use). Do not edit the original Adoption-plan checklist's `○` to `✓` silently — both updates land in the same commit.
 4. **Defer-not-ignore.** A design-completeness or wave-completion gate may explicitly defer live-system verification. Deferral is fine; *omission* of the verification path is not. If the ADR doesn't say how its claim will eventually be checked, the gate is not legitimate.
 
-## Current ADR statuses (as of 2026-05-12)
+## Current ADR statuses (as of 2026-07-19)
 
-| ADR | Status | Gate type | Status |
+| ADR | Status | Gate type | Awaiting |
 |---|---|---|---|
-| ADR-001 (architecture) | Draft | Phase 5 sign-off | Awaiting Phase 5 |
-| ADR-002 (MCP scope) | Draft | Adoption-confirmation | Awaiting first MCP-v1 consumption in Phase 1 |
-| ADR-003 (scripting language) | Draft | Adoption-confirmation | Awaiting Phase 0 → Phase 1 toolchain migration completing green |
-| ADR-004 (profiles) | Draft | Empirical measurement | Awaiting Phase 1 measurement |
-| ADR-005 (prompt cache) | Draft | Empirical measurement | Awaiting Phase 1 measurement |
-| ADR-006 (bridge layer) | Proposed | Wave-completion | Wave A ✓ + Wave B partial; awaiting first end-to-end Wave B skill operational on demo-fixture |
-| ADR-007 (integration layer) | Accepted | Design-completeness | Promoted 2026-05-11 — contract complete, deferred items recorded |
+| ADR-001 (architecture) | Draft | Phase 5 sign-off | Full project-plan validation |
+| ADR-002 (MCP scope) | Proposed | Adoption-confirmation | First real client consuming the WP6 MCP server |
+| ADR-003 (scripting language) | Proposed | Adoption-confirmation | Phase 0 → Phase 1 transition (toolchain already consumed pervasively) |
+| ADR-004 (profiles) | Draft | Empirical measurement | Phase 1 measurement |
+| ADR-005 (prompt cache) | Draft | Empirical measurement | Phase 1 measurement |
+| ADR-006 (bridge layer) | Proposed | Wave-completion | First Wave B skill end-to-end on the demo fixture |
+| ADR-007 (integration layer) | Accepted | Design-completeness | — (promoted 2026-05-11) |
+| ADR-008 (governance envelope) | Accepted | Design-completeness | — (promoted 2026-06-25; Phase 2 hooks harness-gated) |
+| ADR-009 (skill taxonomy) | Accepted | Adoption-confirmation | — (full catalog adoption 2026-07-19) |
+| ADR-010 (operation modes) | Draft | Wave-completion | Live read-only workbench run (Phase A gate) |
+| ADR-011 (planning as skills) | Accepted | Adoption-confirmation | — (migration landed green 2026-07-18) |
 
 ## Why this is not "any-gate-goes"
 

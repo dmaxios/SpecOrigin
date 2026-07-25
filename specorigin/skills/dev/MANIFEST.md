@@ -34,4 +34,4 @@ This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/
 
 ## Update protocol
 
-Generated from each SKILL.md / planner.md frontmatter + `specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.
+Generated from each SKILL.md / planner.md frontmatter + `<framework-root>/specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.

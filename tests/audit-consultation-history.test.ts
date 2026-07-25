@@ -61,9 +61,9 @@ try {
   // Build a synthetic project tree the script can read via --root:
   //   <sandbox>/
   //     specorigin/configs/project.yaml  ← minimal config
-  //     spor/runs/<run-id>/run.lock.json
+  //     .specorigin/state/runs/<run-id>/run.lock.json
   // Script invokes from the real REPO_ROOT (so node_modules resolution
-  // works) but reads project.yaml + spor/runs/ from the sandbox via --root.
+  // works) but reads project.yaml + .specorigin/state/runs/ from the sandbox via --root.
 
   const sandboxSpecorigin = join(sandbox, "specorigin");
   mkdirSync(join(sandboxSpecorigin, "configs"), { recursive: true });

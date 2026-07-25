@@ -55,7 +55,7 @@ SpecOrigin adopts a **three-tier nested prompt-cache strategy**, mapped to provi
 │ ─────────────────────────────────────────────────────────────── │
 │ • user goal + prior PlannerOutput context                       │
 │ • per-action parameters                                         │
-│ • working state references from spor/runs/<run-id>/             │
+│ • working state references from .specorigin/state/runs/<run-id>/             │
 │ • conversation history                                          │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -75,7 +75,7 @@ Three tiers is the minimum that captures the actual reuse curves the architectur
 - **User goal + conversation history.** Per-run by definition.
 - **PlannerOutput action lists.** Per-run; passed by reference into dispatch context.
 - **Per-action `parameters`** (paths, run-id, target-granularity, etc.). Per-run.
-- **Working state in `spor/runs/<run-id>/`.** Per-run by construction.
+- **Working state in `.specorigin/state/runs/<run-id>/`.** Per-run by construction.
 - **Tool-call results during dispatch.** Per-invocation.
 
 ### Cache invalidation triggers

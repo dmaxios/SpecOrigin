@@ -6,6 +6,8 @@ tools: [bash]
 
 # `/spor:build`
 
+<!-- include: _shared/path-tokens.md -->
+
 Run the SpecOrigin build step. Reads canonical sources under `specorigin/` and emits runtime-specific artifacts to `.github/` (Copilot Agent Mode) and `.claude/` (Claude Code) per ADR-001 §Runtime-Neutrality.
 
 ## Usage
@@ -16,7 +18,7 @@ Run the SpecOrigin build step. Reads canonical sources under `specorigin/` and e
 
 ## Procedure
 
-1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx specorigin/scripts/build.ts`.
+1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx <framework-root>/specorigin/scripts/build.ts`.
 2. Surface any errors verbatim.
 3. On success, print a one-line summary (number of artifacts emitted, both targets).
 

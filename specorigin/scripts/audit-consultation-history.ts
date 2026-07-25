@@ -29,6 +29,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import { resolveRoots } from "./resolve-roots";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 
@@ -95,6 +96,10 @@ function parseArgs(argv: string[]): Args {
 }
 
 function readProjectLayout(root: string): { runsDir: string } {
+  // Placement resolution (ADR-010): anchored projects get the anchor's
+  // state/runs; legacy embedded falls back to data_root config.
+  const roots = resolveRoots(root);
+  if (roots && roots.workspace_root === resolve(root)) return { runsDir: roots.state_runs };
   const cfgPath = join(root, "specorigin", "configs", "project.yaml");
   const cfg = yaml.load(readFileSync(cfgPath, "utf-8")) as ProjectConfig;
   const dataRoot = cfg?.data_root ?? "spor";

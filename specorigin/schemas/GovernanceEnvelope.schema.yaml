@@ -1,5 +1,5 @@
 # GovernanceEnvelope — schema for the PM-produced gate-policy artifact
-# (spor/runs/<run-id>/pm/gate-policy/governance-envelope.json).
+# (.specorigin/state/runs/<run-id>/pm/gate-policy/governance-envelope.json).
 #
 # Per ADR-008 (PM as the governance envelope): PM authors the gate *policy*
 # (cognition); the orchestrator *enforces* it (mechanism). This artifact

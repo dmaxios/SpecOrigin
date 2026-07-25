@@ -21,8 +21,8 @@ You are SpecOrigin's scope-planner for requirements engineering. You are **state
 
 - **`user_goal`** — free-form statement from the user (e.g. "extract requirements from the 3 attached PDFs", "validate the requirement set we just produced").
 - **`phase_context`** — current run state: prior artifacts on disk (paths + one-line summaries), the run id, any clarifications resolved earlier in the session.
-- **`available_skills`** — entries from `specorigin/skills/re/MANIFEST.md` (per-scope slice; `name + one-line description + status` per skill). You do not pre-load SKILL.md bodies. This planner reads only its scope slice to keep its prompt-cache prefix compact.
-- **`scope_config`** — `specorigin/configs/re/*.yaml` if any (gates, thresholds). Phase 0 is empty here.
+- **`available_skills`** — entries from `<framework-root>/specorigin/skills/re/MANIFEST.md` (per-scope slice; `name + one-line description + status` per skill). You do not pre-load SKILL.md bodies. This planner reads only its scope slice to keep its prompt-cache prefix compact.
+- **`scope_config`** — `<framework-root>/specorigin/configs/re/*.yaml` if any (gates, thresholds). Phase 0 is empty here.
 
 <!-- include: _shared/path-discipline.md -->
 
@@ -49,9 +49,10 @@ When the user's goal is "produce a requirements set from {sources}" and `<artifa
 0. `re/intake-triage` — **conditional**: prepend when `sources[]` has ≥ 5 documents OR mixed types (RFPs, transcripts, prior specs, business-context, etc.). Skip when the set is small and uniform. If triage's `set_level_recommendation` is `clarify-first` or `halt-and-request-stakeholder-input`, do NOT proceed to extract — surface as `clarifications_needed[]` and stop the plan there.
 1. `re/extract-requirements` — convert sources into structured requirements.
 2. `re/validate-requirements` — apply the validation rule set; surface defects.
-3. `re/quality-scorer` — score the validated set; record under `<run-dir>/re/quality.json`.
-4. `re/business-use-cases` — derive BUCs from the validated requirements (only if BUC derivation is in scope; ask via `clarifications_needed[]` if ambiguous).
-5. `re/governance-check` — final pass: completeness, traceability, and any policy gates from `configs/re/`.
+3. `re/groundedness-check` — **conditional**: append when `sources[]` are on disk. Verifies each requirement's cited provenance actually supports its claim (anti-hallucination); essential for brownfield / document-heavy runs.
+4. `re/quality-scorer` — score the validated set; record under `<run-dir>/re/quality.json`.
+5. `re/business-use-cases` — derive BUCs from the validated requirements (only if BUC derivation is in scope; ask via `clarifications_needed[]` if ambiguous).
+6. `re/governance-check` — final pass: completeness, traceability, and any policy gates from `configs/re/`.
 
 Dependencies: each action depends on the previous one (linear in the typical case).
 

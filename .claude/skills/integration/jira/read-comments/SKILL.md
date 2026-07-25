@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/jira/read-comments/data/comments-by-ticket.json
+  kind: capability
+  exec: llm
 ---
 # `integration/jira/read-comments`
 
@@ -27,11 +29,11 @@ Position: typically after `jira/read-tickets` (which produces the ticket-key lis
 - `parameters.ticket_keys[]` (**required**) — list of Jira issue keys (e.g. `["PROJ-100", "PROJ-101", "PROJ-150"]`). Source the list from a prior `read-tickets` run's data file OR pass explicitly.
 - `parameters.max_comments_per_ticket` (optional; default `100`) — safety cap per ticket. Most tickets have <20 comments; the cap protects against runaway threads.
 - `parameters.since` (optional) — ISO timestamp; only return comments created/updated since this point. Useful for delta reads.
-- Config: `integrations.jira.base_url` in `specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+- Config: `integrations.jira.base_url` in `<framework-root>/specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
 
 ## Operations
 

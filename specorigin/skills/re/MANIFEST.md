@@ -11,6 +11,7 @@ This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/
 | `re/clarification-handler`    | Resolve outstanding ambiguities flagged by validation; update the RequirementsSet.                                                                                                                                     | v1          |
 | `re/extract-requirements`     | Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).                                                                                                                       | v1          |
 | `re/governance-check`         | Final gate for the re/ scope. Completeness, traceability, and policy gates from configs/re/.                                                                                                                           | v1          |
+| `re/groundedness-check`       | Verify every requirement is grounded in source evidence — the cited provenance must actually support the requirement's claim, not merely exist. Anti-hallucination check for extracted sets.                           | v1          |
 | `re/intake-triage`            | Triage incoming source documents — classify by type, complexity, and extraction-readiness; emit routing recommendations.                                                                                               | v1.2        |
 | `re/quality-scorer`           | Score a RequirementsSet against the SpecOrigin RE quality rubric.                                                                                                                                                      | v1          |
 | `re/render-buc-catalog`       | Render Cockburn-style Business Use Case narrative catalog (markdown) from re/business-use-cases/buc-set.json. Inline. Companion to re/render-use-case-diagrams (diagrams) — this skill emits the prose narrative form. | v4 (bridge) |
@@ -22,4 +23,4 @@ This is the **scope slice** of the cross-scope manifest, emitted by `specorigin/
 
 ## Update protocol
 
-Generated from each SKILL.md / planner.md frontmatter + `specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.
+Generated from each SKILL.md / planner.md frontmatter + `<framework-root>/specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.

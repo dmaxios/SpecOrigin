@@ -6,7 +6,9 @@ allowed-tools:
 ---
 # `/spor:promote`
 
-Promote user-accepted artifacts from a run into the durable docs tree (`docs/specorigin/…` in anchored targets; the artifacts dir in embedded mode). Promotion is what makes an artifact **current truth** — it is consent-gated and executes only the user's JUDGE decision.
+**Path tokens.** Prompt surfaces never hardcode data paths (ADR-010 D1). Tokens resolve via `specorigin/scripts/resolve-roots.ts` from the defaults in [`specorigin/configs/paths.yaml`](../../configs/paths.yaml) — anchored targets map to the `.specorigin/` placement map, legacy embedded to the `data_root` layout: `<runs-root>` (all runs), `<run-dir>` (= `<runs-root>/<run-id>`), `<sources-dir>`, `<artifacts-dir>` (promoted, human-facing), `<audit-dir>` (WORM), `<archive-dir>`. `<framework-root>` is the framework repo itself (absolute; from the same resolver) — file-access references to canonical framework files are always `<framework-root>/specorigin/…`, never CWD-relative: in workbench mode the session runs in the *target*, where a bare `specorigin/` does not exist. The orchestrator resolves once at bootstrap and supplies concrete paths at dispatch.
+
+Promote user-accepted artifacts from a run into the durable docs tree (`<artifacts-dir>/…`). Promotion is what makes an artifact **current truth** — it is consent-gated and executes only the user's JUDGE decision.
 
 ## Usage
 
@@ -20,7 +22,7 @@ Promote user-accepted artifacts from a run into the durable docs tree (`docs/spe
 2. Run the deterministic promoter (script-first — never move/edit files yourself):
 
    ```bash
-   npx tsx specorigin/scripts/promote-artifacts.ts <artifact-path> [--dest <rel-dir>]
+   npx tsx <framework-root>/specorigin/scripts/promote-artifacts.ts <artifact-path> [--dest <rel-dir>]
    ```
 
    Destination resolves from `--dest` or the producing skill's `promotes_to:` frontmatter. The script: copies byte-identically (SHA-verified — zero content transformation, else the attestation chain breaks), archives a superseded predecessor to `state/archive/`, writes a `.provenance.json` sidecar (run id, sha256, run-lock root hash), and appends a record to `audit/promotion-log.jsonl`.

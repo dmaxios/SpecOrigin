@@ -4,6 +4,9 @@ description: Author concrete test cases against the test plan and acceptance cri
 produces:
   - qa/test-cases/coverage.json
   - qa/test-cases/test-cases.json
+kind: capability
+exec: llm
+standalone: true
 ---
 
 # `qa/test-cases`
@@ -83,3 +86,7 @@ Procedure:
 3. Every interface error code in scope has at least one negative-case test.
 4. Total test count is within `[0.5×, 5×]` of the criterion count (sanity guard against over-generation or under-coverage).
 5. `summary.md` is ≤ 200 words; case counts by level + by tag.
+
+## Standalone
+
+Invoked without a plan: ask for the requirements or acceptance criteria to derive from (artifact path or pasted list), default the output root sensibly, and emit test cases directly. Coverage claims are advisory outside the envelope — no governance gate verifies them.

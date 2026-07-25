@@ -1,7 +1,7 @@
-# IntegrationLedgerEntry — schema for one JSONL line in spor/audit/integration-ledger.jsonl.
+# IntegrationLedgerEntry — schema for one JSONL line in .specorigin/audit/integration-ledger.jsonl.
 #
 # The integration ledger is the framework's append-only WORM-style audit trail
-# for external writes. Per-run integration manifests (in spor/runs/<run-id>/.../manifest.json)
+# for external writes. Per-run integration manifests (in .specorigin/state/runs/<run-id>/.../manifest.json)
 # can be deleted with the run dir; the ledger lives outside per-run dirs and
 # survives.
 #

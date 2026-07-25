@@ -3,6 +3,8 @@ name: re/quality-scorer
 description: Score a RequirementsSet against the SpecOrigin RE quality rubric.
 produces:
   - re/quality-scorer/quality.json
+kind: capability
+exec: llm
 ---
 
 # `re/quality-scorer`

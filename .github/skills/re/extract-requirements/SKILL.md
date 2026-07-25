@@ -6,6 +6,9 @@ metadata:
   produces:
   - re/extract-requirements/provenance.json
   - re/extract-requirements/requirements.json
+  kind: capability
+  exec: llm
+  standalone: true
 ---
 # `re/extract-requirements`
 
@@ -29,7 +32,7 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
 
 ## Skill Execution
 
@@ -97,3 +100,7 @@ The skill is done when **all** of the following hold:
 5. `provenance.json` maps every requirement back to its source location.
 
 If any condition is unmet, the skill has not finished; fail per *Error Handling*, do not declare partial success.
+
+## Standalone
+
+Invoked without a plan: ask for the source documents (paths or pasted content) and the output root (default: the current project's docs tree), extract interactively, and emit the requirements set + provenance map directly. Validation and governance are advisory outside the envelope — recommend running groundedness and validation next.

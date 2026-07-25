@@ -3,6 +3,9 @@ name: sec/threat-model
 description: STRIDE-based threat model over the component graph and data flows.
 produces:
   - sec/threat-model/threat-model.json
+kind: capability
+exec: llm
+standalone: true
 ---
 
 # `sec/threat-model`
@@ -95,3 +98,7 @@ Procedure:
 3. Every threat has likelihood + impact + risk populated.
 4. `threat-model.json` validates against the (Phase 2+) `ThreatModel` schema.
 5. `summary.md` is ≤ 200 words and lists the top 5 risks plus tally tables.
+
+## Standalone
+
+Invoked without a plan: elicit the system description interactively (components, trust boundaries, data flows — a pasted architecture sketch suffices), default the output root sensibly, and emit the threat model directly. Gate policy does not apply outside the envelope; findings are advisory.

@@ -1,6 +1,6 @@
 ---
 name: integration/git/open-pr
-description: Open the pull request from the run's spor/ branch to the base branch via gh. The human merge decision stays in the target repo's review flow.
+description: Open the pull request from the run's specorigin/ branch to the base branch via gh. The human merge decision stays in the target repo's review flow.
 layer: integration
 target_system: git
 consumes: []
@@ -10,6 +10,8 @@ idempotency: upsert-by-natural-key
 audit_trail: required
 produces:
   - integration/git/open-pr/manifest.json
+kind: capability
+exec: llm
 ---
 # `integration/git/open-pr`
 

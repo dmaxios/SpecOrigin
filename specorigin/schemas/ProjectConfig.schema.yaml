@@ -158,8 +158,10 @@ properties:
     type: string
     pattern: "^[a-z][a-z0-9-]*$"
     description: >
-      Directory name (relative to repo root) under which all project-author content lives.
-      Default: "spor".
+      LEGACY embedded layout only: directory name (relative to repo root) for
+      project-author content (default "spor"). Anchored projects (a .specorigin/
+      anchor present — including this framework repo itself) use the ADR-010
+      placement map instead; the resolver ignores this field there.
 
   data_subdirs:
     type: object
@@ -223,7 +225,7 @@ properties:
             description: Base branch PRs target (default main).
           branch_prefix:
             type: string
-            description: Namespace for framework branches (default "spor/"); writes outside it are refused.
+            description: Namespace for framework branches (default "specorigin/"); writes outside it are refused.
       github:
         type: object
         additionalProperties: false

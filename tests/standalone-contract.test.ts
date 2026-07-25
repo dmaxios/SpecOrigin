@@ -66,6 +66,13 @@ for (const s of standalone) {
   else fail(`${name}: missing the ## Standalone body section`);
 }
 
+// ADR-009 full adoption: every skill carries kind + exec (promotion invariant).
+{
+  const unclassified = parsed.filter(s => s.fm.kind === undefined || s.fm.exec === undefined);
+  if (unclassified.length === 0) ok(`ADR-009 fully adopted: all ${parsed.length} skills carry kind + exec`);
+  else for (const s of unclassified.slice(0, 5)) fail(`unclassified skill (no kind/exec): ${s.fm.name ?? s.path}`);
+}
+
 // Hard exclusions across the whole catalog (belt + suspenders vs. schema).
 for (const s of parsed) {
   const name = String(s.fm.name ?? s.path);

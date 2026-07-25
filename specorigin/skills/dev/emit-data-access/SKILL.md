@@ -13,6 +13,8 @@ delegation: subagent
 max_iterations: 5
 produces:
   - dev/emit-data-access/<task-id>/brief.md
+kind: capability
+exec: llm
 ---
 
 # `dev/emit-data-access`

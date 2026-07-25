@@ -6,7 +6,7 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 
 **Per-scope slices:** per-scope slice manifests live at `specorigin/skills/<scope>/MANIFEST.md`. Each scope-planner reads its own slice rather than this cross-scope index, keeping its prompt-cache prefix compact.
 
-**Profiles:** customization artifacts for industry + technology + delivery axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md). Planners read project pinning from `specorigin/configs/project.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` / `parameters.delivery_profile_path` into actions whose skills declare profile sensitivity.
+**Profiles:** customization artifacts for industry + technology + delivery axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md). Planners read project pinning from `<framework-root>/specorigin/configs/project.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` / `parameters.delivery_profile_path` into actions whose skills declare profile sensitivity.
 
 ## Planners
 
@@ -31,6 +31,7 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 | `re/clarification-handler`    | Resolve outstanding ambiguities flagged by validation; update the RequirementsSet.                                                                                                                                     | v1          |
 | `re/extract-requirements`     | Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).                                                                                                                       | v1          |
 | `re/governance-check`         | Final gate for the re/ scope. Completeness, traceability, and policy gates from configs/re/.                                                                                                                           | v1          |
+| `re/groundedness-check`       | Verify every requirement is grounded in source evidence — the cited provenance must actually support the requirement's claim, not merely exist. Anti-hallucination check for extracted sets.                           | v1          |
 | `re/intake-triage`            | Triage incoming source documents — classify by type, complexity, and extraction-readiness; emit routing recommendations.                                                                                               | v1.2        |
 | `re/quality-scorer`           | Score a RequirementsSet against the SpecOrigin RE quality rubric.                                                                                                                                                      | v1          |
 | `re/render-buc-catalog`       | Render Cockburn-style Business Use Case narrative catalog (markdown) from re/business-use-cases/buc-set.json. Inline. Companion to re/render-use-case-diagrams (diagrams) — this skill emits the prose narrative form. | v4 (bridge) |
@@ -171,6 +172,6 @@ The manifest is the lightweight discovery surface; chaining logic lives in plann
 
 ## Update protocol
 
-- **Generated.** This file is emitted by `specorigin/scripts/build-manifest.ts` from each SKILL.md / planner.md frontmatter plus statuses sidecar `specorigin/configs/skill-statuses.yaml`. Hand-editing is detected by `npm run build:check` and fails CI.
+- **Generated.** This file is emitted by `<framework-root>/specorigin/scripts/build-manifest.ts` from each SKILL.md / planner.md frontmatter plus statuses sidecar `<framework-root>/specorigin/configs/skill-statuses.yaml`. Hand-editing is detected by `npm run build:check` and fails CI.
 - Adding a skill/planner: author the SKILL.md/planner.md, register its status in `skill-statuses.yaml`, run `npm run build` (or specifically `npm run build:manifest`).
 - Status values: SDLC scope version — `vN` (live), `vN.M` (incremental addition within version N), `vN (stub)` (placeholder authored, real content in flight), `vN (planned)` (scope identified, authoring deferred), `vN (deferred)`, or `superseded by <ref>`.

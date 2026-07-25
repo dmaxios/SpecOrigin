@@ -12,6 +12,8 @@ metadata:
   audit_trail: required
   produces:
   - integration/confluence/read-pages/data/pages.json
+  kind: capability
+  exec: llm
 ---
 # `integration/confluence/read-pages`
 
@@ -31,11 +33,11 @@ Position: anytime; no upstream dependency. Pair with `confluence/read-attachment
 - `parameters.max_results` (optional; default `200`) — safety cap.
 - `parameters.include_body` (optional; default `true`) — when `true`, fetch page bodies; when `false`, fetch metadata only (id / title / space / labels / parent_id / created / updated).
 - `parameters.body_format` (optional; default `markdown`) — `markdown` (storage → markdown via client), `storage` (raw XHTML), or `both` (preserve both representations).
-- Config: `integrations.confluence.{base_url, default_space?}` in `specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
+- Config: `integrations.confluence.{base_url, default_space?}` in `<framework-root>/specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
 
 ## Operations
 

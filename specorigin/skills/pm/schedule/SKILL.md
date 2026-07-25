@@ -3,6 +3,8 @@ name: pm/schedule
 description: Derive the project schedule (milestones, critical path, buffer allocation) from the dev PRP and risk register.
 produces:
   - pm/schedule/schedule.json
+kind: capability
+exec: llm
 ---
 
 # `pm/schedule`
@@ -20,7 +22,7 @@ Do **not** use this skill for sprint-level planning (operational PM tooling), fo
 - `parameters.prp_path` (optional) — `dev/refine-prp` work units + critical path. When absent, schedule is at the "milestone-only" granularity.
 - `parameters.risk_register_path` (optional) — `pm/risk-register`. High-priority risks affect buffer sizing.
 - `parameters.target_release_date` (optional) — overrides charter's date if present.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 <!-- include: _shared/path-discipline.md -->
 

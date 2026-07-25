@@ -10,6 +10,8 @@ idempotency: keyed-by-source-id
 audit_trail: required
 produces:
   - integration/git/create-branch/manifest.json
+kind: capability
+exec: llm
 ---
 # `integration/git/create-branch`
 

@@ -4,7 +4,7 @@ Hand-authored ground truth for the security stage of the SimpleStock demo-fixtur
 
 ## Layout
 
-Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/sec/<skill>/<file>.json`). Note that `sec/policy-check` produces `violations.json` (not `policy-violations.json` — that was a legacy mismatch, now corrected).
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `.specorigin/state/runs/<run-id>/sec/<skill>/<file>.json`). Note that `sec/policy-check` produces `violations.json` (not `policy-violations.json` — that was a legacy mismatch, now corrected).
 
 ## Files
 

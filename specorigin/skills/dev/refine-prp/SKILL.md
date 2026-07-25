@@ -3,6 +3,8 @@ name: dev/refine-prp
 description: Derive a Project Resource Plan (work units, dependencies, effort estimates) from architecture artifacts.
 produces:
   - dev/refine-prp/prp.json
+kind: capability
+exec: llm
 ---
 
 # `dev/refine-prp`
@@ -20,7 +22,7 @@ Do **not** use this skill to author code or sprint backlogs — the PRP is a *pl
 - `parameters.interfaces_path` — `InterfaceContracts` from `arch/interface-contract`.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs`. Used to size NFR-driven work units (e.g. observability, performance).
 - `parameters.bucs_path` (optional) — `BUCSet`. Used to size acceptance-flow work units.
-- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
+- `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
 <!-- include: _shared/path-discipline.md -->
 

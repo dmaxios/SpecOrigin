@@ -6,6 +6,9 @@ metadata:
   produces:
   - qa/test-cases/coverage.json
   - qa/test-cases/test-cases.json
+  kind: capability
+  exec: llm
+  standalone: true
 ---
 # `qa/test-cases`
 
@@ -26,7 +29,7 @@ Do **not** use this skill to author code — even test code. The output is *test
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
 
 ## Skill Execution
 
@@ -86,3 +89,7 @@ Procedure:
 3. Every interface error code in scope has at least one negative-case test.
 4. Total test count is within `[0.5×, 5×]` of the criterion count (sanity guard against over-generation or under-coverage).
 5. `summary.md` is ≤ 200 words; case counts by level + by tag.
+
+## Standalone
+
+Invoked without a plan: ask for the requirements or acceptance criteria to derive from (artifact path or pasted list), default the output root sensibly, and emit test cases directly. Coverage claims are advisory outside the envelope — no governance gate verifies them.

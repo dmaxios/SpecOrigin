@@ -91,8 +91,8 @@ The wrapper auto-detects whether stdin/stdout are TTYs and adds `-it` accordingl
 Both variants share the project workspace (bind-mounted at `/work`) and the cache volume (`specorigin-cache`). Only the per-runtime **auth** volume differs (`specorigin-claude` vs `specorigin-copilot`). This means you can run the same SpecOrigin invocation under either CLI:
 
 ```sh
-./tools/containers/specorigin                          prompt "extract requirements from spor/sources/re/demo-fixture/"
-./tools/containers/specorigin --runtime copilot        prompt "extract requirements from spor/sources/re/demo-fixture/"
+./tools/containers/specorigin                          prompt "extract requirements from docs/specorigin/sources/re/demo-fixture/"
+./tools/containers/specorigin --runtime copilot        prompt "extract requirements from docs/specorigin/sources/re/demo-fixture/"
 ```
 
 …and compare outputs, latency, or cost between runtimes. Each runtime's `/login` state persists independently.
@@ -133,7 +133,7 @@ when planners reference them.
 
 ## Sandbox testing with `--spor`
 
-By default, SpecOrigin reads source documents from `spor/sources/` and writes runs to `spor/runs/...` inside the project tree. For sandbox testing — or any time you want mock inputs and run outputs to live outside the framework repo — point them at a host directory:
+By default, SpecOrigin reads source documents from `docs/specorigin/sources/` and writes runs to `.specorigin/state/runs/...` inside the project tree. For sandbox testing — or any time you want mock inputs and run outputs to live outside the framework repo — point them at a host directory:
 
 ```sh
 ./tools/containers/specorigin --spor ~/vsc-projects/aibox shell
@@ -146,9 +146,9 @@ Inside the container, `/work/spor` is bound to that host path, so:
 
 | Inside the container          | On the host                                |
 | ----------------------------- | ------------------------------------------ |
-| `/work/spor/sources/foo.pdf`  | `~/vsc-projects/aibox/sources/foo.pdf`  |
-| `/work/spor/runs/<run-id>/…`  | `~/vsc-projects/aibox/runs/<run-id>/…`  |
-| `/work/spor/artifacts/…`      | `~/vsc-projects/aibox/artifacts/…`      |
+| `/work/docs/specorigin/sources/foo.pdf`  | `~/vsc-projects/aibox/sources/foo.pdf`  |
+| `/work/.specorigin/state/runs/<run-id>/…`  | `~/vsc-projects/aibox/runs/<run-id>/…`  |
+| `/work/docs/specorigin/…`      | `~/vsc-projects/aibox/artifacts/…`      |
 
 The host directory is auto-created if missing. The framework repo's own `spor/` is hidden by the bind for the duration of the container, so nothing the user-facing skills write touches the repo.
 

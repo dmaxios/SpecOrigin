@@ -5,6 +5,9 @@ metadata:
   canonical_name: sec/threat-model
   produces:
   - sec/threat-model/threat-model.json
+  kind: capability
+  exec: llm
+  standalone: true
 ---
 # `sec/threat-model`
 
@@ -27,7 +30,7 @@ Do **not** use this skill on a requirements set without an architecture — ther
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** Skills are root-agnostic (ADR-010 D1): `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` — embedded mode maps them to the legacy `spor/` layout, anchored (workbench) mode to the target's `.specorigin/` placement map. The orchestrator supplies concrete paths at dispatch (`parameters.output_dir` = `<run-dir>/<scope>/<skill-name>/`); never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
 
 ## Skill Execution
 
@@ -98,3 +101,7 @@ Procedure:
 3. Every threat has likelihood + impact + risk populated.
 4. `threat-model.json` validates against the (Phase 2+) `ThreatModel` schema.
 5. `summary.md` is ≤ 200 words and lists the top 5 risks plus tally tables.
+
+## Standalone
+
+Invoked without a plan: elicit the system description interactively (components, trust boundaries, data flows — a pasted architecture sketch suffices), default the output root sensibly, and emit the threat model directly. Gate policy does not apply outside the envelope; findings are advisory.

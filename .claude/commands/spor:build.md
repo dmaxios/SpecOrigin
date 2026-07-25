@@ -5,6 +5,8 @@ allowed-tools:
 ---
 # `/spor:build`
 
+**Path tokens.** Prompt surfaces never hardcode data paths (ADR-010 D1). Tokens resolve via `specorigin/scripts/resolve-roots.ts` from the defaults in [`specorigin/configs/paths.yaml`](../../configs/paths.yaml) — anchored targets map to the `.specorigin/` placement map, legacy embedded to the `data_root` layout: `<runs-root>` (all runs), `<run-dir>` (= `<runs-root>/<run-id>`), `<sources-dir>`, `<artifacts-dir>` (promoted, human-facing), `<audit-dir>` (WORM), `<archive-dir>`. `<framework-root>` is the framework repo itself (absolute; from the same resolver) — file-access references to canonical framework files are always `<framework-root>/specorigin/…`, never CWD-relative: in workbench mode the session runs in the *target*, where a bare `specorigin/` does not exist. The orchestrator resolves once at bootstrap and supplies concrete paths at dispatch.
+
 Run the SpecOrigin build step. Reads canonical sources under `specorigin/` and emits runtime-specific artifacts to `.github/` (Copilot Agent Mode) and `.claude/` (Claude Code) per ADR-001 §Runtime-Neutrality.
 
 ## Usage
@@ -15,7 +17,7 @@ Run the SpecOrigin build step. Reads canonical sources under `specorigin/` and e
 
 ## Procedure
 
-1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx specorigin/scripts/build.ts`.
+1. Invoke `npm run build` (or `npm run build:check` when `--check` is passed) — wraps `tsx <framework-root>/specorigin/scripts/build.ts`.
 2. Surface any errors verbatim.
 3. On success, print a one-line summary (number of artifacts emitted, both targets).
 

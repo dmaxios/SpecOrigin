@@ -6,6 +6,8 @@ tools: [bash]
 
 # `/spor:watch`
 
+<!-- include: _shared/path-tokens.md -->
+
 Watch `specorigin/` for file changes and automatically re-run the build step on every save. Intended for development; not run in CI.
 
 ## Usage
@@ -16,9 +18,9 @@ Watch `specorigin/` for file changes and automatically re-run the build step on 
 
 ## Procedure
 
-1. Invoke `npm run watch` — wraps `tsx specorigin/scripts/watch.ts`.
+1. Invoke `npm run watch` — wraps `tsx <framework-root>/specorigin/scripts/watch.ts`.
 2. The watcher polls (default 0.5s) for mtime changes under `specorigin/`.
-3. On any change, re-runs `tsx specorigin/scripts/build.ts`.
+3. On any change, re-runs `tsx <framework-root>/specorigin/scripts/build.ts`.
 4. Stops on Ctrl-C.
 
 ## Notes

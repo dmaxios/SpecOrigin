@@ -1,4 +1,4 @@
-# RunLock — schema for spor/runs/<run-id>/run.lock.json.
+# RunLock — schema for .specorigin/state/runs/<run-id>/run.lock.json.
 #
 # The run-lock is the framework's tamper-evident audit anchor for a single run.
 # It hash-chains:

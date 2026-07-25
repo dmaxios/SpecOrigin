@@ -5,7 +5,7 @@
       "id": "ADR-arch-001",
       "title": "Use Microsoft 365 SSO as the sole authentication provider",
       "status": "Draft",
-      "path": "spor/artifacts/arch/decisions/ADR-arch-001-use-m365-sso-as-sole-auth-provider.md",
+      "path": "docs/specorigin/arch/decisions/ADR-arch-001-use-m365-sso-as-sole-auth-provider.md",
       "triggered_by": "INT-0001 vendor-lock-in flag; RE-0010 M365-SSO constraint",
       "interface_ids": ["IFC-0007"],
       "integration_ids": ["INT-0001"]

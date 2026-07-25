@@ -1,6 +1,6 @@
 ---
 name: integration/git/commit-artifacts
-description: Commit promoted artifacts (docs/specorigin + .specorigin evidence) onto the run's spor/ branch in the target repo. Content-keyed; identical re-runs skip.
+description: Commit promoted artifacts (docs/specorigin + .specorigin evidence) onto the run's specorigin/ branch in the target repo. Content-keyed; identical re-runs skip.
 layer: integration
 target_system: git
 consumes: []
@@ -10,6 +10,8 @@ idempotency: keyed-by-content-hash
 audit_trail: required
 produces:
   - integration/git/commit-artifacts/manifest.json
+kind: capability
+exec: llm
 ---
 # `integration/git/commit-artifacts`
 
@@ -17,7 +19,7 @@ produces:
 
 ## When to Use
 
-After `spor:promote` has landed accepted artifacts in the target's `docs/specorigin/` tree: commit that surface (plus anchor evidence) onto the run's `specorigin/<run-id>` branch. Never commits outside the promoted/evidence surface; never writes on base branches.
+After `spor:promote` has landed accepted artifacts in the target's `<artifacts-dir>/` tree: commit that surface (plus anchor evidence) onto the run's `specorigin/<run-id>` branch. Never commits outside the promoted/evidence surface; never writes on base branches.
 
 ## Prerequisites
 

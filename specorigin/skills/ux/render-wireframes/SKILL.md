@@ -10,6 +10,8 @@ produces:
   - ux/render-wireframes/index.html
   - ux/render-wireframes/manifest.json
   - ux/render-wireframes/wireframe.css
+kind: capability
+exec: llm
 ---
 
 # `ux/render-wireframes`

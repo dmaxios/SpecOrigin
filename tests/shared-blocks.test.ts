@@ -6,7 +6,7 @@
  * blocks expanded at build time by specorigin/scripts/build.ts via
  * `<!-- include: _shared/<name>.md -->` directives. From a security view this
  * is the single-source-of-truth for cross-skill policy (e.g. "no writes
- * outside spor/runs/<run-id>/"). The threats this test pins:
+ * outside .specorigin/state/runs/<run-id>/"). The threats this test pins:
  *
  *   1. A typo'd include directive (wrong prefix, missing space) that silently
  *      doesn't expand — leaving the skill without the policy it claims.

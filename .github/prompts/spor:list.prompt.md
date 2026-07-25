@@ -7,6 +7,8 @@ tools:
 ---
 # `/spor:list`
 
+**Path tokens.** Prompt surfaces never hardcode data paths (ADR-010 D1). Tokens resolve via `specorigin/scripts/resolve-roots.ts` from the defaults in [`specorigin/configs/paths.yaml`](../../configs/paths.yaml) — anchored targets map to the `.specorigin/` placement map, legacy embedded to the `data_root` layout: `<runs-root>` (all runs), `<run-dir>` (= `<runs-root>/<run-id>`), `<sources-dir>`, `<artifacts-dir>` (promoted, human-facing), `<audit-dir>` (WORM), `<archive-dir>`. `<framework-root>` is the framework repo itself (absolute; from the same resolver) — file-access references to canonical framework files are always `<framework-root>/specorigin/…`, never CWD-relative: in workbench mode the session runs in the *target*, where a bare `specorigin/` does not exist. The orchestrator resolves once at bootstrap and supplies concrete paths at dispatch.
+
 List items of a given kind under SpecOrigin's project-data layout.
 
 ## Usage
@@ -21,12 +23,12 @@ Where `kind` ∈ `runs | plans | artifacts | workflows | skills | planners`.
 
 1. Resolve `kind`. If omitted, prompt or default to `runs`.
 2. Look up the resolved root directory:
-   - `runs` → `spor/runs/`
-   - `artifacts` → `spor/artifacts/<scope>/` (or all scopes if `--scope` not given)
+   - `runs` → `<runs-root>/`
+   - `artifacts` → `<artifacts-dir>/<scope>/` (or all scopes if `--scope` not given)
    - `workflows` → `specorigin/workflows/<scope>/`
-   - `skills` → `specorigin/skills/<scope>/`
-   - `planners` → `specorigin/skills/<scope>/plan/` (planning skills, one per scope)
-   - `plans` → recent `spor/runs/<run-id>/plan.json` files
+   - `skills` → `<framework-root>/specorigin/skills/<scope>/`
+   - `planners` → `<framework-root>/specorigin/skills/<scope>/plan/` (planning skills, one per scope)
+   - `plans` → recent `<run-dir>/plan.json` files
 3. Emit a short table — one line per item:
    - Run id / artifact name / workflow name
    - Date (ISO-8601, descending)

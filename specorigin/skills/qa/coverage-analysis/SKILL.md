@@ -4,6 +4,8 @@ description: Analyze test-case coverage against requirements, BUCs, components, 
 produces:
   - qa/coverage-analysis/coverage.json
   - qa/coverage-analysis/gaps.md
+kind: capability
+exec: llm
 ---
 
 # `qa/coverage-analysis`

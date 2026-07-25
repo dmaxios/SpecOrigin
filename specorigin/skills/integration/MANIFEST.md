@@ -45,7 +45,7 @@ Shared helper: `integration/confluence/client/` (shares Atlassian auth with Jira
 
 **Read skills** (`emits_external: false`, `idempotency: read-only`):
 - No external side effects; no `dry_run` needed.
-- Pull data into `spor/runs/<run-id>/integration/<target>/<skill>/data/...` (provenance: each read is a point-in-time snapshot).
+- Pull data into `.specorigin/state/runs/<run-id>/integration/<target>/<skill>/data/...` (provenance: each read is a point-in-time snapshot).
 - Manifest records the query parameters + result counts + rate-limit observations as a provenance trail.
 - `max_results` / `max_files` / `max_file_size_mb` caps replace the write-side `max_operations` safety.
 - Downstream skills (`re/extract-requirements`, `re/reverse-engineering`, `pm/risk-register`) consume the run-dir data as input alongside user-uploaded sources.

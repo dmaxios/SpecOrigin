@@ -8,6 +8,8 @@ produces:
   - pm/render-risk-heatmap/brief.md
   - pm/render-risk-heatmap/heatmap.md
   - pm/render-risk-heatmap/manifest.json
+kind: capability
+exec: llm
 ---
 
 # `pm/render-risk-heatmap`
