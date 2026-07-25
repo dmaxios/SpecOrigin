@@ -38,7 +38,7 @@ Do **not** use this skill to make architectural decisions. If the diagram sugges
 
 ## Skill Execution
 
-**Methodology** — primary baselines: C4 §Component (level-3 component view) + iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques). C4 was promoted to a co-baseline 2026-05-11 because it pairs naturally with CPSA-F's view-type vocabulary and is the diagramming convention this skill emits. Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: C4 §Component (level-3 component view) + iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques). C4 was promoted to a co-baseline 2026-05-11 because it pairs naturally with CPSA-F's view-type vocabulary and is the diagramming convention this skill emits. Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure:
 

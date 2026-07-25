@@ -43,7 +43,7 @@ Do **not** use this skill to make journey-design decisions. If a rendered journe
 
 ## Skill Execution
 
-**Methodology** — primary baselines: UXQB CPUX-F (journey mapping as evaluation + opportunity-identification technique) + commonly-used emotion-line visualization (Forrester / Nielsen Norman Group conventions: 5-level emotional scale, phase-grouped swim lanes, pain-point + opportunity annotations). Full catalog: [`docs/methodology/ux-scope.md`](../../../../docs/methodology/ux-scope.md).
+**Methodology** — primary baselines: UXQB CPUX-F (journey mapping as evaluation + opportunity-identification technique) + commonly-used emotion-line visualization (Forrester / Nielsen Norman Group conventions: 5-level emotional scale, phase-grouped swim lanes, pain-point + opportunity annotations). Full catalog: `docs/methodology/ux-scope.md`.
 
 Procedure:
 

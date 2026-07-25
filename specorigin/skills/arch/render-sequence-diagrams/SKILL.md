@@ -43,7 +43,7 @@ Do **not** use this skill to design integration semantics. If the diagram reveal
 
 ## Skill Execution
 
-**Methodology** — primary baselines: iSAQB CPSA-F §2/§3 (designing + specifying SWA — integration patterns and view techniques) + C4 §Dynamic (dynamic diagrams at any abstraction level). Sequence-diagram conventions follow UML 2.x sequence notation (which Mermaid sequenceDiagram syntax tracks). Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: iSAQB CPSA-F §2/§3 (designing + specifying SWA — integration patterns and view techniques) + C4 §Dynamic (dynamic diagrams at any abstraction level). Sequence-diagram conventions follow UML 2.x sequence notation (which Mermaid sequenceDiagram syntax tracks). Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure for each integration:
 

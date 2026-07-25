@@ -36,7 +36,7 @@ Do **not** use this skill to make data-model decisions. If the diagram reveals m
 
 ## Skill Execution
 
-**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + Chen's entity-relationship modeling (the foundational ER notation). When the data model includes DDD aggregates (composed from `tech/_fragments/ddd-bounded-contexts`), aggregate boundaries are rendered as Mermaid subgraphs. Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + Chen's entity-relationship modeling (the foundational ER notation). When the data model includes DDD aggregates (composed from `tech/_fragments/ddd-bounded-contexts`), aggregate boundaries are rendered as Mermaid subgraphs. Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure:
 
