@@ -50,7 +50,7 @@ Adopt a **bridge layer** — a set of skills per scope that consume the scope's 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ SOURCE LAYER (unchanged)                                             │
-│ spor/sources/<scope>/<fixture>/  — user input docs                    │
+│ docs/specorigin/sources/<scope>/<fixture>/  — user input docs                    │
 └─────────────────────────┬────────────────────────────────────────────┘
                           │
                           ▼
@@ -76,7 +76,7 @@ Adopt a **bridge layer** — a set of skills per scope that consume the scope's 
                           ▼
 ┌──────────────────────────────────────────────────────────────────────┐
 │ IMPLEMENTATION ARTIFACTS                                             │
-│ spor/runs/<run-id>/<scope>/<bridge-skill>/<file>                     │
+│ .specorigin/state/runs/<run-id>/<scope>/<bridge-skill>/<file>                     │
 │ Diagrams render in VS Code (Mermaid native); HTML opens in browser;   │
 │ source compiles; tests run.                                           │
 └──────────────────────────────────────────────────────────────────────┘
@@ -87,7 +87,7 @@ Adopt a **bridge layer** — a set of skills per scope that consume the scope's 
 Every bridge skill conforms to a shared shape:
 
 - **Input**: one or more scope specs (paths to JSON files produced by spec-layer skills) + the project's effective profiles (`industry-profile-effective.json`, `tech-profile-effective.json`, `delivery-profile-effective.json`) + an optional `target_path` parameter.
-- **Output**: emitted files at scope-canonical paths (e.g. `spor/runs/<run-id>/arch/render-diagrams/*.mmd`) **plus** a single `manifest.json` listing every file emitted, its source spec(s), the conventions applied, and any caveats (e.g. "emitted-code requires manual dependency install").
+- **Output**: emitted files at scope-canonical paths (e.g. `.specorigin/state/runs/<run-id>/arch/render-diagrams/*.mmd`) **plus** a single `manifest.json` listing every file emitted, its source spec(s), the conventions applied, and any caveats (e.g. "emitted-code requires manual dependency install").
 - **Methodology grounding**: bridge skills do *not* introduce new methodologies. They apply the tech profile's conventions (language, framework, test pattern, diagram style) to the existing spec content.
 - **Caching tier**: bridge skills are full SKILL.md units and participate in Tier 3 caching per [ADR-005](ADR-005-prompt-cache-strategy.md). Per-render output is non-cacheable (per-run by definition).
 
@@ -299,7 +299,7 @@ Ship the bridge layer as a distinct project that depends on the spec framework. 
 
 ### Positive
 
-- **The framework finally delivers what the author described.** A user opens `spor/runs/<run-id>/` and sees diagrams (rendered), mockups (openable), code (compilable), tests (runnable). The "too abstracted" complaint is resolved.
+- **The framework finally delivers what the author described.** A user opens `.specorigin/state/runs/<run-id>/` and sees diagrams (rendered), mockups (openable), code (compilable), tests (runnable). The "too abstracted" complaint is resolved.
 - **The upstream → downstream handoff is explicit, auditable, reproducible.** Every bridge skill's brief and output is captured in the run directory; the path from source doc to final artifact is one navigable tree.
 - **Tech-profile leverage compounds.** A single tech profile drives both spec conventions (existing) and implementation conventions (new). Switching profiles re-derives both layers consistently.
 - **Subagent delegation is a clean seam.** Where the framework's structured approach doesn't help (e.g. iterative compile-fix loops), it delegates; where structure adds value (the brief, the manifest), it produces it. Hybrid model.

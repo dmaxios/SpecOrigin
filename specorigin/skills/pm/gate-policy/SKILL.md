@@ -9,7 +9,7 @@ consumes:
   - pm/stakeholder-map/stakeholder-map.json
 consumes_extra:
   - specorigin/configs/project.yaml
-  - spor/runs/<run-id>/_context/*.json
+  - .specorigin/state/runs/<run-id>/_context/*.json
 kind: capability
 exec: llm
 ---

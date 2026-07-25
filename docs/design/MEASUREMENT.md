@@ -4,12 +4,12 @@ Phase 1's gate predicate (per the execution plan) requires SpecOrigin's `re/`-on
 
 ## Subjects under test
 
-Two implementations of the same SDLC slice (the [demo-fixture](../../spor/sources/re/demo-fixture/)):
+Two implementations of the same SDLC slice (the [demo-fixture](../../docs/specorigin/sources/re/demo-fixture/)):
 
 1. **SpecOrigin path** — the meta-orchestrator + `re/planner` + 6 `re/*` skills as authored under `specorigin/`. Runs through PLAN & APPROVE; planner emits a `PlannerOutput`; meta dispatches each action.
 2. **Baseline path** — the same skills walked in a flat sequence with no planner, no PLAN & APPROVE, no orchestrator decision-making.
 
-Both paths operate on identical inputs (`spor/sources/re/demo-fixture/`) and produce artifacts that are compared against the [ground truth](../../tests/fixtures/expected/re/demo-fixture/).
+Both paths operate on identical inputs (`docs/specorigin/sources/re/demo-fixture/`) and produce artifacts that are compared against the [ground truth](../../tests/fixtures/expected/re/demo-fixture/).
 
 ## How to execute the measurement
 
@@ -18,7 +18,7 @@ Two operational modes (pick one; both produce the same headline metric):
 - **Max-Pro path (default)** — both arms run as Claude Code sessions on Max Pro at $0 cost; per-turn token usage is read from session JSONL transcripts using [`measurement/tally-transcript.ts`](../../measurement/tally-transcript.ts). The baseline arm is seeded by a single instruction ("walk these 49 skills in flat order, no planner"). See [`measurement/MAXPRO-RUNBOOK.md`](../../measurement/MAXPRO-RUNBOOK.md) for the procedure. The metric becomes "**SpecOrigin's net contribution above Claude Code alone**" — methodologically weaker on absolute cost but more representative of the production deployment.
 - **API-direct path (optional, ~$8–15)** — the baseline runs as a hard-coded state machine calling the Anthropic API directly; SpecOrigin runs through Claude Code. Isolates SpecOrigin's contribution from Claude Code's own framework overhead at the cost of real API tokens. See [`measurement/baseline/README.md`](../../measurement/baseline/).
 
-**On ground-truth location.** Ground truth lives under `tests/fixtures/expected/<scope>/<fixture>/`, deliberately *outside* the `spor/` tree the agent operates against during a measurement run. This isolation prevents agents from reading the expected outputs as input — a contamination path that invalidated an earlier measurement (the agent reproduced ground truth verbatim because it was visible at `spor/artifacts/re/demo-fixture/`, the canonical promotion target). Measurement runs read from `spor/sources/<scope>/<fixture>/` and write to `spor/runs/<run-id>/`; the comparison harness is the only thing that reads `tests/fixtures/expected/`.
+**On ground-truth location.** Ground truth lives under `tests/fixtures/expected/<scope>/<fixture>/`, deliberately *outside* the `spor/` tree the agent operates against during a measurement run. This isolation prevents agents from reading the expected outputs as input — a contamination path that invalidated an earlier measurement (the agent reproduced ground truth verbatim because it was visible at `docs/specorigin/re/demo-fixture/`, the canonical promotion target). Measurement runs read from `docs/specorigin/sources/<scope>/<fixture>/` and write to `.specorigin/state/runs/<run-id>/`; the comparison harness is the only thing that reads `tests/fixtures/expected/`.
 
 ## Token accounting
 

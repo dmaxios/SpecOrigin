@@ -28,6 +28,7 @@ import { execSync } from "node:child_process";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import { resolveRoots } from "./resolve-roots";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 
@@ -62,12 +63,13 @@ interface LedgerEntry {
   approval?: Record<string, unknown>;
 }
 
-function readProjectConfig(): { dataRoot: string; auditSubdir: string } {
+function auditDir(): string {
+  // Placement resolution (ADR-010): anchored projects (incl. this repo) get
+  // the anchor's audit/; legacy embedded falls back to data_root config.
+  const roots = resolveRoots(REPO_ROOT);
+  if (roots) return roots.audit;
   const doc = yaml.load(readFileSync(PROJECT_CONFIG, "utf-8")) as ProjectConfig;
-  return {
-    dataRoot: doc?.data_root ?? "spor",
-    auditSubdir: doc?.data_subdirs?.audit ?? "audit",
-  };
+  return join(REPO_ROOT, doc?.data_root ?? "spor", doc?.data_subdirs?.audit ?? "audit");
 }
 
 function lastLineSha256(path: string): string {
@@ -116,8 +118,8 @@ function main(): number {
   }
   const partial = JSON.parse(readFileSync(inputPath, "utf-8")) as Partial<LedgerEntry>;
 
-  const { dataRoot, auditSubdir } = readProjectConfig();
-  const ledgerPath = join(REPO_ROOT, dataRoot, auditSubdir, "integration-ledger.jsonl");
+  const dir = auditDir();
+  const ledgerPath = join(dir, "integration-ledger.jsonl");
 
   const entry: LedgerEntry = {
     schema_version: partial.schema_version ?? "1",
@@ -153,7 +155,7 @@ function main(): number {
   // Ensure parent dir exists. Using execSync for portability vs. mkdirSync
   // when the audit subdir may need to be created relative to a non-default
   // data_root.
-  execSync(`mkdir -p ${join(REPO_ROOT, dataRoot, auditSubdir)}`);
+  execSync(`mkdir -p ${dir}`);
 
   const line = canonicalize(entry) + "\n";
   const fd = openSync(ledgerPath, "a"); // O_APPEND

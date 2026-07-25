@@ -36,8 +36,8 @@ The Max-Pro path is methodologically weaker on absolute cost but **more useful f
 ## Prerequisites
 
 - Max Pro subscription active in this VS Code workspace
-- A clean working tree (commit or stash any in-flight changes — runs write to `spor/runs/` and `measurement/runs/`)
-- Demo fixture present at [`spor/sources/re/demo-fixture/`](../spor/sources/re/demo-fixture/) (or whichever fixture you want to measure)
+- A clean working tree (commit or stash any in-flight changes — runs write to `.specorigin/state/runs/` and `measurement/runs/`)
+- Demo fixture present at [`docs/specorigin/sources/re/demo-fixture/`](../docs/specorigin/sources/re/demo-fixture/) (or whichever fixture you want to measure)
 - Ground truth at [`tests/fixtures/expected/`](../tests/fixtures/expected/) (for the `--compare-ground-truth` cross-check)
 
 ## Three iterations, not one
@@ -63,7 +63,7 @@ Run this in a **fresh Claude Code session** (new chat, not a continuation):
 > meta-orchestrator, planners, or PLAN & APPROVE workflow.
 >
 > Walk the 49 skills under specorigin/skills/ in this exact order, one at a time,
-> applying each skill to the appropriate inputs from spor/sources/re/demo-fixture/
+> applying each skill to the appropriate inputs from docs/specorigin/sources/re/demo-fixture/
 > and from the artifacts produced by upstream steps.
 >
 > For each skill:
@@ -75,7 +75,7 @@ Run this in a **fresh Claude Code session** (new chat, not a continuation):
 >      as files-to-emit (some skills list them, most don't).
 >   4. Use the EXACT filenames the SKILL.md "Outputs" section specifies (do not
 >      pluralize, do not abbreviate, do not rename).
->   5. Write under: spor/runs/baseline-iter-<N>/<scope>/<skill>/<filename>
+>   5. Write under: .specorigin/state/runs/baseline-iter-<N>/<scope>/<skill>/<filename>
 >
 > The 49-step order is the one in measurement/baseline/run.ts (the PIPELINE
 > constant). Walk re/ first (5 steps), then arch/ (8), sec/ (3), dev/ (9), qa/
@@ -112,7 +112,7 @@ In a **separate fresh Claude Code session**, paste the seed instruction:
 > Operate AS the meta-orchestrator defined at specorigin/meta/meta-orchestrator.md:
 > read that file first, then follow its protocol. Specifically:
 >   1. Resolve project profiles (specorigin/scripts/resolve-project-profiles.ts
->      output for this fixture; load spor/runs/specorigin-iter-<N>/_context/ if it
+>      output for this fixture; load .specorigin/state/runs/specorigin-iter-<N>/_context/ if it
 >      already exists, otherwise resolve).
 >   2. For each scope in [re, arch, sec, dev, qa, ux, pm]:
 >      - Read the scope planner at specorigin/planners/<scope>.planner.md and
@@ -124,8 +124,8 @@ In a **separate fresh Claude Code session**, paste the seed instruction:
 >      - Honor PLAN & APPROVE structure: produce a plan summary per scope, then
 >        execute without asking me for approval (single-shot run for measurement).
 >
-> The fixture is spor/sources/re/demo-fixture/. Outputs go to
-> spor/runs/specorigin-iter-<N>/<scope>/<skill>/<filename>.
+> The fixture is docs/specorigin/sources/re/demo-fixture/. Outputs go to
+> .specorigin/state/runs/specorigin-iter-<N>/<scope>/<skill>/<filename>.
 >
 > Emit ONLY the files listed in each skill's "Outputs" section using the EXACT
 > filenames specified — no summary.md, no extra side-files, no renaming.
@@ -145,8 +145,8 @@ Before tallying, sanity-check the artifact counts:
 
 ```bash
 for scope in re arch sec dev qa ux pm; do
-  bl=$(find spor/runs/baseline-iter-<N>/$scope -type f 2>/dev/null | wc -l | tr -d ' ')
-  so=$(find spor/runs/specorigin-iter-<N>/$scope -type f 2>/dev/null | wc -l | tr -d ' ')
+  bl=$(find .specorigin/state/runs/baseline-iter-<N>/$scope -type f 2>/dev/null | wc -l | tr -d ' ')
+  so=$(find .specorigin/state/runs/specorigin-iter-<N>/$scope -type f 2>/dev/null | wc -l | tr -d ' ')
   printf "  %-6s baseline=%3s  specorigin=%3s\n" "$scope" "$bl" "$so"
 done
 ```

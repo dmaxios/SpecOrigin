@@ -1,4 +1,4 @@
-# RunTelemetry — schema for spor/runs/<run-id>/run-telemetry.json.
+# RunTelemetry — schema for .specorigin/state/runs/<run-id>/run-telemetry.json.
 #
 # Deterministic, script-collected operational record for one run: wall-clock
 # timing, API-reported token consumption, and control-flow counts. Emitted by

@@ -339,7 +339,7 @@ assertTrue(
 
 // ----------------------------------------------------------------------
 // Pin the append-only integration-ledger doctrine. Per-run manifests live
-// inside spor/runs/<run-id>/ which can be deleted; the ledger survives at
+// inside .specorigin/state/runs/<run-id>/ which can be deleted; the ledger survives at
 // <data_root>/<audit>/integration-ledger.jsonl. See assessment §1.
 // ----------------------------------------------------------------------
 

@@ -108,7 +108,7 @@ properties:
       description: >
         Path-or-pattern of an upstream artifact this skill reads. Patterns are
         relative-to-run; e.g. "dev/decompose-tasks/tasks.json" means
-        "spor/runs/<run-id>/dev/decompose-tasks/tasks.json".
+        ".specorigin/state/runs/<run-id>/dev/decompose-tasks/tasks.json".
     minItems: 0
     uniqueItems: true
 
@@ -172,7 +172,7 @@ properties:
       description: >
         Repo-relative path or glob pattern of an adjacent file this skill MAY
         read. Examples: "specorigin/configs/project.yaml",
-        "spor/runs/<run-id>/_context/*.json", "specorigin/configs/sec/*.yaml".
+        ".specorigin/state/runs/<run-id>/_context/*.json", "specorigin/configs/sec/*.yaml".
     minItems: 0
     uniqueItems: true
 

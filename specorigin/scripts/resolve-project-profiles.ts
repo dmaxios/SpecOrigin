@@ -20,7 +20,7 @@
  *
  * Usage:
  *   npx tsx specorigin/scripts/resolve-project-profiles.ts <run-context-dir>
- *   # e.g. npx tsx specorigin/scripts/resolve-project-profiles.ts spor/runs/20260510-150000-some-run/_context
+ *   # e.g. npx tsx specorigin/scripts/resolve-project-profiles.ts .specorigin/state/runs/20260510-150000-some-run/_context
  *
  * Exit codes:
  *   0 — success (effective profiles written; clarifications may still be present)

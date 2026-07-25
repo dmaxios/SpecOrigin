@@ -14,7 +14,7 @@ ADR-006 established the framework's three-layer model:
 - **Bridge layer** (per ADR-006): real artifacts derived from specs — diagrams, code, tests, mockups.
 - **Integration layer** (this ADR): pushes framework artifacts into external systems where the team already works.
 
-The third layer is the seam between the framework and a team's existing toolchain. Without it, the framework's artifacts live in `spor/runs/<run-id>/` and must be manually copied or referenced to be useful inside Jira, Confluence, GitHub, Figma, or Slack. The integration layer closes that gap.
+The third layer is the seam between the framework and a team's existing toolchain. Without it, the framework's artifacts live in `.specorigin/state/runs/<run-id>/` and must be manually copied or referenced to be useful inside Jira, Confluence, GitHub, Figma, or Slack. The integration layer closes that gap.
 
 Concrete example (the canonical motivating use case):
 - `pm/charter` produces `charter.json`
@@ -234,7 +234,7 @@ Reject. A `pm/charter` skill that also pushes to Jira couples two concerns (arti
 
 ### Positive
 
-- **The framework finally closes the loop to teams' real toolchains.** Artifacts in `spor/runs/<run-id>/` flow into Jira / GitHub / Confluence / Figma where teams already work.
+- **The framework finally closes the loop to teams' real toolchains.** Artifacts in `.specorigin/state/runs/<run-id>/` flow into Jira / GitHub / Confluence / Figma where teams already work.
 - **Idempotent + audited integrations.** Re-running an integration skill is safe; the manifest provides a verifiable trail of what hit which external system.
 - **Per-target shared helpers reduce duplication.** Auth + rate limit + API client are written once per target, reused across that target's skills.
 - **The planner architecture stays clean.** integration.planner handles cross-cutting dispatch; scope planners are unaffected.

@@ -77,7 +77,7 @@ gates:
     description: >
       Integration manifests must only record operations whose outputs land
       inside the current run dir or external systems — never local paths
-      outside spor/runs/<run-id>/.
+      outside .specorigin/state/runs/<run-id>/.
     severity: warn
     applies_to:
       - integration/*/*/manifest.json

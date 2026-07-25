@@ -33,7 +33,7 @@ measurement/
         └── specorigin/                 # outputs from a SpecOrigin run (when captured)
 ```
 
-The baseline runner output, the meta-orchestrator's `spor/runs/<run-id>/...` output, and the [ground truth](../tests/fixtures/expected/) all share one nested path scheme — `<scope>/<skill-basename>/<filename>` matching each SKILL.md's stated output paths. Artifacts are diff-able across all three with identical path expressions.
+The baseline runner output, the meta-orchestrator's `.specorigin/state/runs/<run-id>/...` output, and the [ground truth](../tests/fixtures/expected/) all share one nested path scheme — `<scope>/<skill-basename>/<filename>` matching each SKILL.md's stated output paths. Artifacts are diff-able across all three with identical path expressions.
 
 ## What "measurement" means in this project
 

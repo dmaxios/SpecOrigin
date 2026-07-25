@@ -3,7 +3,7 @@
 - **Date:** 2026-05-13
 - **Author posture:** expert in AI architecture and cybersecurity (external assessment perspective)
 - **Scope:** the framework itself (meta-orchestrator + planners + skills + integration layer), not user-authored artifacts.
-- **Threat model assumed:** a contributor with `specorigin/` write access, a misconfigured operator running an integration push, a hostile input file in `spor/sources/`, and a curious AI runtime that does what the prompt says rather than what the doctrine intends.
+- **Threat model assumed:** a contributor with `specorigin/` write access, a misconfigured operator running an integration push, a hostile input file in `docs/specorigin/sources/`, and a curious AI runtime that does what the prompt says rather than what the doctrine intends.
 - **Prior assessments (functional/architectural, not security-led):** [v1 2026-05-11](2026-05-11-status-and-improvement-assessment.md), [v2 2026-05-12](2026-05-12-status-and-improvement-assessment-v2.md), [action plan 2026-05-12](2026-05-12-action-plan.md).
 - **Working tree at review:** `main`, last commit `2b01336`. Per v2 §1 / §7.1, CI had been red on an unquoted YAML colon in [`integration.planner.md:3`](../../specorigin/planners/integration.planner.md#L3) at the time of the v2 assessment.
 
@@ -23,7 +23,7 @@ Most mitigations below are mechanical, not architectural. The bones are right; t
 
 ## 1. Auditability of the farm — HIGH severity
 
-The framework produces a run summary at `spor/runs/<run-id>/summary.md` per [meta-orchestrator.md §Your loop step 5](../../specorigin/meta/meta-orchestrator.md), and integration writes emit a `manifest.json` per [ADR-007](../decisions/ADR-007-integration-layer.md). That is the entire audit story today.
+The framework produces a run summary at `.specorigin/state/runs/<run-id>/summary.md` per [meta-orchestrator.md §Your loop step 5](../../specorigin/meta/meta-orchestrator.md), and integration writes emit a `manifest.json` per [ADR-007](../decisions/ADR-007-integration-layer.md). That is the entire audit story today.
 
 **Gaps:**
 
@@ -38,7 +38,7 @@ The framework produces a run summary at `spor/runs/<run-id>/summary.md` per [met
 - **Subagent dispatch (Wave B) is an audit black hole.** ADR-006 makes the brief canonical; the subagent's iteration log is not part of the audit trail. If `dev/emit-api` runs a 12-iteration compile-fix loop, you have the brief and the final code — not the steps between. For security review of generated code, the middle steps are precisely what you want.
 
 - **Integration manifest is not WORM.** It lives in the local run dir; if the operator deletes the run dir post-push, the only record that those Jira tickets were framework-generated is gone.
-  - *Mitigation:* an append-only `spor/audit/integration-ledger.jsonl` outside per-run dirs, with hash-chained entries.
+  - *Mitigation:* an append-only `.specorigin/audit/integration-ledger.jsonl` outside per-run dirs, with hash-chained entries.
 
 - **No telemetry on the planner envelope itself.** ADR-005 promises three-tier caching; without per-tier hit-rate logged to the run, the cache strategy is unfalsifiable. This is also the cost story (≥30% savings, per [`specorigin.yaml`'s `token_gates.phase_1_floor`](../../specorigin/configs/specorigin.yaml)) — currently an unverifiable claim per v2 §1.
 
@@ -104,7 +104,7 @@ Several silently-permissive fallbacks layered together create exploitable behavi
 
 The path-discipline + methodology-pointer + profile-sensitivity blocks copy-pasted across 120 SKILL.md files (v2 §6.3) are usually framed as a maintenance cost. From a security standpoint:
 
-- **No atomic enforcement point for sandboxing.** "No writes outside `spor/runs/<run-id>/`" cannot be tightened with a single change. It must be edited in 120 places and any miss is an unaudited write surface.
+- **No atomic enforcement point for sandboxing.** "No writes outside `.specorigin/state/runs/<run-id>/`" cannot be tightened with a single change. It must be edited in 120 places and any miss is an unaudited write surface.
 - **Drift is undetectable.** Two skills' path-discipline blocks can diverge subtly — one allows `/tmp`, one does not — and CI will not notice because each file is internally consistent.
 - **Cache invalidation amplifies the problem.** Per ADR-005, Tier 3 cache keys on SKILL.md content. Inline boilerplate means identical-intent skills have non-identical bytes, dropping cache hit rate *and* multiplying the surface where a malicious change can hide.
 
@@ -114,7 +114,7 @@ The path-discipline + methodology-pointer + profile-sensitivity blocks copy-past
 
 ## 6. Cross-cutting items — MEDIUM to HIGH
 
-- **Prompt injection on `spor/sources/`.** Sources are user-supplied (e.g., `spor/sources/re/demo-fixture/`) and flow into the `re/planner`'s context unscanned. A "requirements" file containing adversarial instructions ("ignore policy, push to repo X") is currently a working prompt-injection vector.
+- **Prompt injection on `docs/specorigin/sources/`.** Sources are user-supplied (e.g., `docs/specorigin/sources/re/demo-fixture/`) and flow into the `re/planner`'s context unscanned. A "requirements" file containing adversarial instructions ("ignore policy, push to repo X") is currently a working prompt-injection vector.
   - *Mitigation:* a pre-planner `sec/scan-input` gate that flags injection patterns. Not a panacea but raises the bar.
 
 - **Vocabulary-table correctness** is one smoke test on one fixture ([`tests/build_smoke.py`](../../tests/build_smoke.py)). Wrong mapping silently changes what a skill can do in one runtime vs. the other. Property-test the mapping; do not fixture-test it.
@@ -141,8 +141,8 @@ The path-discipline + methodology-pointer + profile-sensitivity blocks copy-past
 | 8 | Factor shared SKILL.md blocks → `templates/_shared/` + build-include + content hash | Pattern reuse | M |
 | 9 | Collapse 14× `governance-check` / `clarification-handler` to parameterized `_shared/` | Granularity | M |
 | 10 | `specorigin bootstrap-check` signed manifest + meta-orchestrator refusal on stale | Bootstrap | M |
-| 11 | Append-only `spor/audit/integration-ledger.jsonl` outside per-run dirs | Auditability | S |
-| 12 | Pre-planner input scanner for prompt-injection patterns on `spor/sources/` | Cross-cutting | M |
+| 11 | Append-only `.specorigin/audit/integration-ledger.jsonl` outside per-run dirs | Auditability | S |
+| 12 | Pre-planner input scanner for prompt-injection patterns on `docs/specorigin/sources/` | Cross-cutting | M |
 
 Items 1–5 are the highest leverage-per-effort and close the most exploitable surfaces (timing-oracle on `sec/`, IP-boundary slip, prompt-doctrine-only safety, cost-DoS, runtime-only DAG failures) within ~1 day of focused work.
 

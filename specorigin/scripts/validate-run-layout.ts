@@ -3,7 +3,7 @@
  * Validate one run directory's folder layout against the declared skill tree.
  *
  * The artifact-folder convention (project.yaml conventions.artifact_dir_naming)
- * says run output lives at spor/runs/<run-id>/<scope>/<skill-name>/ — plan
+ * says run output lives at .specorigin/state/runs/<run-id>/<scope>/<skill-name>/ — plan
  * action ids name plan-graph nodes, never folders. This validator checks the
  * outcome rather than the instruction, so it catches every origin of an
  * id-named folder: a stale bootstrap, a planner injecting output paths, or a

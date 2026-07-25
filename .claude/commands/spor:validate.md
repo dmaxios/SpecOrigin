@@ -24,8 +24,8 @@ Where `target` ∈ `schemas | sources | artifacts | runs | all` (default: `all`)
    - Tool verbs in `tools:` resolve to the build-step vocabulary table.
    - Prompt-size caps honoured (`orchestrator.md` ≤ hard cap; `<scope>.planner.md` ≤ target).
    - Skill files conform to the six-section skeleton (`When to Use`, `Prerequisites`, `Skill Execution`, `Outputs`, `Error Handling`, `Definition of Done`).
-3. **`artifacts`** — promoted artifacts under `spor/artifacts/<scope>/` validate against their declared output schemas (when known).
-4. **`runs`** — for each `spor/runs/<run-id>/`: `plan.json` validates against `PlannerOutput`; per-action outputs validate against their skill's output schema; the run tree passes `scripts/validate-run-layout.ts` (artifact folders are skill-named, never action ids).
+3. **`artifacts`** — promoted artifacts under `docs/specorigin/<scope>/` validate against their declared output schemas (when known).
+4. **`runs`** — for each `.specorigin/state/runs/<run-id>/`: `plan.json` validates against `PlannerOutput`; per-action outputs validate against their skill's output schema; the run tree passes `scripts/validate-run-layout.ts` (artifact folders are skill-named, never action ids).
 5. **`all`** — runs every check above.
 
 `--strict` upgrades warnings to errors (e.g., a missing optional metadata field becomes an error).

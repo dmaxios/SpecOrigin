@@ -41,11 +41,11 @@ The doctrine in summary:
 3. **PLAN & APPROVE.** Present the composed action list to the user with rationale,
    dependencies, and any open clarifications. **Wait for explicit approval before executing any
    skill.** Record the approval (`approved_plan_hash`, approver, timestamp) to
-   `spor/runs/<run-id>/_context/approval.json` before dispatch.
+   `.specorigin/state/runs/<run-id>/_context/approval.json` before dispatch.
 4. **Dispatch.** Execute approved actions in dependency order without further user prompts.
    Re-validate the plan hash before each action; halt and re-request approval if the action list
    mutated between APPROVE and FIRE. Fire inline gates after each action.
-5. **Summarize.** Write `spor/runs/<run-id>/summary.md` and a tamper-evident `run.lock.json`
+5. **Summarize.** Write `.specorigin/state/runs/<run-id>/summary.md` and a tamper-evident `run.lock.json`
    (hash-chained over planner outputs, the approval record, the meta body, and every artifact).
 
 ## Repository discipline
@@ -76,8 +76,8 @@ The doctrine in summary:
 | `.github/agents/` | Generated planner + meta agents (`*.agent.md`) — auto-discovered in VS Code |
 | `.github/skills/<scope>/<name>/SKILL.md` | Generated skill bodies — referenced by planners |
 | `.github/prompts/` | Generated slash commands (`*.prompt.md`) — `/spor:plan`, `/spor:execute`, etc. |
-| `spor/runs/<run-id>/` | Per-run output (artifacts, approval record, summary, run.lock.json) |
-| `spor/sources/` | User-provided source documents (read-only inputs to `re/` skills) |
+| `.specorigin/state/runs/<run-id>/` | Per-run output (artifacts, approval record, summary, run.lock.json) |
+| `docs/specorigin/sources/` | User-provided source documents (read-only inputs to `re/` skills) |
 | `docs/decisions/` | ADRs (Architecture Decision Records) — start with ADR-001 |
 
 <!-- INJECT: planners-table -->
@@ -114,9 +114,9 @@ This file (`.github/copilot-instructions.md`) plus any `AGENTS.md` files and
 Until upstream ships custom slash commands, ask Copilot CLI in natural language to **follow
 the procedure** from a specific prompt file. Examples:
 
-- "Run the `spor:plan` workflow on `spor/sources/re/demo-fixture/` — read
+- "Run the `spor:plan` workflow on `docs/specorigin/sources/re/demo-fixture/` — read
   `.github/prompts/spor:plan.prompt.md` and follow it as a procedure."
-- "Execute the `spor:execute` workflow against `spor/runs/<run-id>/_context/approval.json`
+- "Execute the `spor:execute` workflow against `.specorigin/state/runs/<run-id>/_context/approval.json`
   — see `.github/prompts/spor:execute.prompt.md` for the steps."
 - "Initialize SpecOrigin layout in this project — follow `.github/prompts/spor:init.prompt.md`."
 

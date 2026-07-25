@@ -2,7 +2,7 @@
 /**
  * Pin the artifact-folder naming convention.
  *
- * Run artifacts live at spor/runs/<run-id>/<scope>/<skill-name>/ — the path
+ * Run artifacts live at .specorigin/state/runs/<run-id>/<scope>/<skill-name>/ — the path
  * each SKILL.md declares in its Outputs. Plan action ids identify plan-graph
  * nodes, never folders: an executor that materializes <action-id> dirs
  * produces abstract, unbrowsable run trees (t1/, emit-3/) and breaks every
@@ -58,7 +58,7 @@ else for (const p of offenders) fail(`<action-id> folder reference in ${p.replac
 // 2. spor:execute records output to the skill-name folder.
 // ----------------------------------------------------------------------
 const executeBody = readFileSync(join(SPECORIGIN, "commands", "execute.md"), "utf-8");
-if (executeBody.includes("spor/runs/<run-id>/<scope>/<skill-name>/"))
+if (executeBody.includes(".specorigin/state/runs/<run-id>/<scope>/<skill-name>/"))
   ok("spor:execute records output to <scope>/<skill-name>/");
 else fail("spor:execute does not cite the <scope>/<skill-name>/ output path");
 if (/action ids name plan-graph nodes, never folders/i.test(executeBody))

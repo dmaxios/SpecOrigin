@@ -15,7 +15,7 @@
  *
  *   import { readProfileSection } from "./specorigin/scripts/read-profile-section";
  *   const slice = readProfileSection(
- *     "spor/runs/<run-id>/_context/tech-profile-effective.json",
+ *     ".specorigin/state/runs/<run-id>/_context/tech-profile-effective.json",
  *     "dev.coding-standard",
  *   );
  *   if (slice) { ... }  // skill-specific shape; null when no defaults exist
@@ -23,7 +23,7 @@
  * Usage as a CLI (debugging):
  *
  *   npx tsx specorigin/scripts/read-profile-section.ts \
- *       spor/runs/<run-id>/_context/tech-profile-effective.json \
+ *       .specorigin/state/runs/<run-id>/_context/tech-profile-effective.json \
  *       dev.coding-standard
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -75,7 +75,7 @@ function main(args: string[]): number {
   if (args.length < 2) {
     process.stderr.write(
       "usage: read-profile-section.ts <profile-path> <skill-id>\n" +
-        "  e.g. read-profile-section.ts spor/runs/.../tech-profile-effective.json dev.coding-standard\n",
+        "  e.g. read-profile-section.ts .specorigin/state/runs/.../tech-profile-effective.json dev.coding-standard\n",
     );
     return 2;
   }

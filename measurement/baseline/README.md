@@ -2,7 +2,7 @@
 
 > **This is the optional API-direct measurement path.** The default Phase 1 path runs both arms inside Claude Code at $0 cost — see [`../MAXPRO-RUNBOOK.md`](../MAXPRO-RUNBOOK.md). Use the API-direct path here only when you want absolute-cost rigor isolated from Claude Code's own framework overhead (cost: ~$8–15 in Anthropic API tokens for a full 3-iteration run).
 
-Hard-coded sequential implementation of the [demo-fixture](../../spor/sources/re/demo-fixture/) full-pipeline run (re/ → arch/+sec/ → dev/+qa/ → ux/+pm/). Authored as the **token-cost control** for the measurement gate (per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md)).
+Hard-coded sequential implementation of the [demo-fixture](../../docs/specorigin/sources/re/demo-fixture/) full-pipeline run (re/ → arch/+sec/ → dev/+qa/ → ux/+pm/). Authored as the **token-cost control** for the measurement gate (per [`docs/design/MEASUREMENT.md`](../../docs/design/MEASUREMENT.md)).
 
 ## What it does
 
@@ -40,7 +40,7 @@ Flags:
 
 | Flag                      | Default                                | Purpose                                                                |
 | ------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| `--fixture <dir>`         | `spor/sources/re/demo-fixture`         | Source documents to feed into the pipeline.                            |
+| `--fixture <dir>`         | `docs/specorigin/sources/re/demo-fixture`         | Source documents to feed into the pipeline.                            |
 | `--output <dir>`          | `measurement/runs/<timestamp>-baseline` | Where iteration outputs and `tokens.json` land.                        |
 | `--model <id>`            | `claude-opus-4-7`                      | Model id for every step.                                               |
 | `--repetitions <n>`       | `1`                                    | Number of iterations. Per `MEASUREMENT.md`, use 3 for headline figures. |
@@ -127,7 +127,7 @@ measurement/runs/<run-id>/baseline/
 └── tokens.json     # per-iteration totals + median billable
 ```
 
-The same path scheme is used by the meta runtime (`spor/runs/<run-id>/...`) and by ground truth (`tests/fixtures/expected/<scope>/<fixture>/...`), so artifacts are diff-able across all three with identical path expressions.
+The same path scheme is used by the meta runtime (`.specorigin/state/runs/<run-id>/...`) and by ground truth (`tests/fixtures/expected/<scope>/<fixture>/...`), so artifacts are diff-able across all three with identical path expressions.
 
 ## Token accounting
 
