@@ -4,7 +4,7 @@ SpecOrigin operates the **end-to-end path from source documents to running softw
 
 Start with the project concept: [`docs/concept.md`](docs/concept.md).
 
-## Release status — `0.8.0`
+## Release status — `0.9.0`
 
 This is an **early pre-1.0 release**. Honest framing of what this version asserts and what it does not:
 
