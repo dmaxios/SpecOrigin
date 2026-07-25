@@ -153,39 +153,16 @@ for (const scope of SCOPES) {
 if (sliceOk) ok("scope slices carry their own gated entries");
 
 // 5. requires_aspects composes with standalone (ADR-012 D3 §Interaction). Applicability is a
-// planning-time filter, not a safety property — à la carte there is no project declaration to
-// resolve against, so the gate is inert. The declaration must still travel into the pack so the
-// skill states its assumption even where nothing enforces it.
-const packDir = join(REPO_ROOT, "dist", "plugin", "spor", "skills");
+// planning-time filter, not a safety property — a gated skill may legitimately ship in the plugin
+// pack, where there is no project declaration to resolve an aspect against and the gate is inert.
+// The pack-emission half of this contract (the declaration travels under `metadata:`) is asserted
+// in plugin-pack.test.ts, which regenerates the pack; asserting it here would read a stale dist/.
 const gatedStandalone = gated.filter(g => {
   const [scope, ...rest] = g.name.split("/");
   const p = join(SKILLS, scope, ...rest, "SKILL.md");
   return existsSync(p) && frontmatter(readFileSync(p, "utf-8")).standalone === true;
 });
-if (gatedStandalone.length === 0) {
-  ok("no gated skill declares standalone; interaction vacuously holds");
-} else if (!existsSync(packDir)) {
-  ok(`${gatedStandalone.length} gated standalone skill(s); pack not built, emission check skipped`);
-} else {
-  let packOk = true;
-  for (const { name, aspects } of gatedStandalone) {
-    const emitted = join(packDir, `spor-${name.replace(/\//g, "-")}`, "SKILL.md");
-    if (!existsSync(emitted)) {
-      fail(`standalone gated skill ${name} missing from the plugin pack`);
-      packOk = false;
-      continue;
-    }
-    const meta = (frontmatter(readFileSync(emitted, "utf-8")).metadata ?? {}) as Record<string, unknown>;
-    const carried = Array.isArray(meta.requires_aspects) ? meta.requires_aspects : [];
-    if (aspects.some(a => !carried.includes(a))) {
-      fail(`plugin emission for ${name} drops requires_aspects (metadata carried ${JSON.stringify(carried)})`);
-      packOk = false;
-    }
-  }
-  if (packOk) {
-    ok(`gated skills may be standalone; ${gatedStandalone.length} carry requires_aspects into the pack`);
-  }
-}
+ok(`gated skills may declare standalone (${gatedStandalone.length} do; pack carry pinned in plugin-pack.test.ts)`);
 
 // 6. Silent-omission guard in every planning skill.
 let plannerOk = true;

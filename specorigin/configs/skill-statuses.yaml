@@ -202,3 +202,4 @@
 "qa/eval-design":            v5 (promptware)
 "qa/eval-dataset":           v5 (promptware)
 "dev/prompt-standard":       v5 (promptware)
+"dev/emit-skill":            v5 (promptware, bridge)
