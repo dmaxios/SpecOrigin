@@ -29,7 +29,7 @@ Do **not** use this skill to select smoke / sanity tests for individual PRs (tha
 - `parameters.threat_model_path` (optional) — `sec/threat-model.json`. High-risk threats with mitigations get regression coverage.
 - `parameters.target_runtime` (optional) — `≤ 10min | ≤ 30min | ≤ 60min`. Default `≤ 30min`. The wall-time budget for the regression set's automated portion.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

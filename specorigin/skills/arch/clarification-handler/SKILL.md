@@ -29,7 +29,7 @@ This skill applies the user's answers; it does **not** rerun structural skills (
 - `parameters.run_id` — active run id.
 - `parameters.affected_artifacts` — paths to artifacts that will be updated. The skill refuses to operate on artifacts outside this list.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

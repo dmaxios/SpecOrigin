@@ -13,7 +13,7 @@ promotes_to: usability
 ---
 # `ux/usability-findings`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

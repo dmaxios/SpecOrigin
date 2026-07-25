@@ -2,7 +2,7 @@
 #
 # THE single place layout defaults change. Consumed by
 # scripts/resolve-roots.ts (executable authority); prompt surfaces speak
-# tokens only (defined in templates/_shared/path-tokens.md, inlined at
+# tokens only (defined in templates/path-tokens.md, inlined at
 # build). Per-target overrides live in each target's own anchor
 # declaration, never here.
 

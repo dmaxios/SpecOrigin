@@ -23,7 +23,7 @@ Inline (no subagent) because review config is a templated transformation from po
 
 Position: after `dev/scaffold-project` + `dev/code-review-policy` + `pm/stakeholder-map`. The output is platform-aware: GitHub by default; GitLab / Bitbucket / Azure DevOps when tech profile pins them.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

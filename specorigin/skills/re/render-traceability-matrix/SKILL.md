@@ -22,7 +22,7 @@ Use this skill to render the **traceability matrix** — a human-readable view o
 
 Position: late in a multi-scope run, once requirements, BUCs, and test cases all exist. Consumed artifacts from other scopes may be absent in an re-only run — render the matrix over whatever subset is present and mark the missing dimension explicitly.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

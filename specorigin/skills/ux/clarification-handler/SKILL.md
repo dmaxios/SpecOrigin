@@ -22,7 +22,7 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
   - `action` ∈ `accept_proposal | manual_value | defer | dismiss`.
 - `parameters.affected_artifacts[]` — paths the skill is authorized to update.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

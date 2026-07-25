@@ -23,7 +23,7 @@ Do **not** use this skill to refine an existing component set — that path is `
 - `parameters.run_id` — active run id.
 - `parameters.target_granularity` (optional) — `coarse | medium | fine`. Default `medium`. Coarse = ≤ 5 components for a 15–30-requirement set; fine = up to ~12. Anchors the skill against over-decomposition.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

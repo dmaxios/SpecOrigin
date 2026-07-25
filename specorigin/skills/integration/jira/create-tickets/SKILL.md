@@ -33,7 +33,7 @@ Position: after `pm/charter` + `dev/decompose-tasks` (mandatory) and optionally 
 - `parameters.project_key` (optional; defaults to `integrations.jira.project_key` from `<framework-root>/specorigin/configs/project.yaml`) — target Jira project.
 - Config: `integrations.jira.{base_url, project_key, source_id_field}` in `<framework-root>/specorigin/configs/project.yaml`. Auth handled by the Atlassian Remote MCP Server (one-time OAuth; see `../client/README.md`).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Operations
 

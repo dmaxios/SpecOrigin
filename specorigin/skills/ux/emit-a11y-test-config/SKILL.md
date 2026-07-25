@@ -23,7 +23,7 @@ Inline (no subagent) because a11y test config is a templated transformation from
 
 Position: after `ux/accessibility-spec` + `dev/scaffold-project` (target dir exists). Often runs alongside other Wave D config emitters.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

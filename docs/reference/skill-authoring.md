@@ -7,7 +7,7 @@ The checklist for adding a skill to the catalog. Most steps are CI-enforced — 
 - [ ] Name chosen: `<scope>/<kebab-name>`, no leaf collision worth worrying about, distinct from neighbors
 - [ ] `specorigin/skills/<scope>/<name>/SKILL.md` created with frontmatter: `name`, `description` (≤300), `kind`, `exec`, `consumes:`, `produces:` (+ `layer:` and its required fields if bridge/integration)
 - [ ] Body has all six sections: When to Use · Prerequisites · Skill Execution · Outputs · Error Handling · Definition of Done
-- [ ] `<!-- include: _shared/path-discipline.md -->` present
+- [ ] `<!-- include: path-discipline.md -->` present
 - [ ] Paths use placement tokens only (`<run-dir>`, `<sources-dir>`, …) — no literal data root
 - [ ] "What this skill is NOT for" stated in When to Use (planners route on it)
 - [ ] Optional flags decided consciously: `standalone:` (+ `## Standalone` section), `promotes_to:`, `security_gates:`, `consumes_extra:`
@@ -34,7 +34,7 @@ Details for each item below.
 
 **Body**: the six-section skeleton — `When to Use`, `Prerequisites`, `Skill Execution`, `Outputs`, `Error Handling`, `Definition of Done` — plus:
 
-- `<!-- include: _shared/path-discipline.md -->` — universal coverage is CI-enforced.
+- `<!-- include: path-discipline.md -->` — universal coverage is CI-enforced.
 - **Placement tokens only** (`<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>`) — a literal data root in the body fails CI.
 - Distinguish the skill from its neighbors explicitly (what it is *not* for) — planners route on this.
 

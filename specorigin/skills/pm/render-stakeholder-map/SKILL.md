@@ -24,7 +24,7 @@ This skill replaces the `power-interest.md` previously emitted by `pm/stakeholde
 
 Position: after `pm/stakeholder-map`.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

@@ -13,7 +13,7 @@ specorigin/
 ├── skills/<scope>/<name>/SKILL.md       # many skills per scope (six-section skeleton)
 ├── commands/<name>.md                   # framework commands (init, plan, execute, …) — flat
 ├── workflows/<scope>/<name>.workflow.yaml   # frozen WorkflowDescriptors
-├── templates/<scope>/<name>.md          # artifact templates (_shared/ for cross-scope)
+├── templates/<scope>/<name>.md          # artifact templates ( for cross-scope)
 ├── schemas/                             # JSON Schema 2020-12 in YAML; data contracts
 ├── configs/                             # cross-scope at root; <scope>/ for per-scope
 │   ├── specorigin.yaml                  # framework defaults
@@ -28,7 +28,7 @@ specorigin/
 
 ## Per-scope subfolder convention
 
-Directories that hold **many files per scope** use `<scope>/` subfolders (`skills/`, `workflows/`, `templates/`). Cross-scope content goes under `_shared/` (e.g., `templates/_shared/path-discipline.md`).
+Directories that hold **many files per scope** use `<scope>/` subfolders (`skills/`, `workflows/`, `templates/`). Cross-scope content goes under `` (e.g., `templates/path-discipline.md`).
 
 `commands/` stays flat: every command is a framework-level entry point that funnels through PLAN & APPROVE. A scope-specific command would bypass the orchestrator — if one ever seems necessary, that is a design review, not a subfolder.
 

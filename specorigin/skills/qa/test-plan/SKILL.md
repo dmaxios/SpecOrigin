@@ -26,7 +26,7 @@ Do **not** confuse this with the dev test-strategy: dev's strategy declares the 
 - `parameters.environments[]` (optional) — list of test environments (e.g. `["local", "ci", "staging"]`). Default: `[ci]`.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -32,7 +32,7 @@ Do **not** use this skill to *enforce* gates — enforcement is the meta's job (
 - `parameters.stakeholder_map_path` (optional) — `pm/stakeholder-map/stakeholder-map.json`. Source of approver roles.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Shapes default pause cadence (see Delivery-style sensitivity).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

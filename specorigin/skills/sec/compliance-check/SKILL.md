@@ -25,7 +25,7 @@ This skill checks **regulatory** compliance (externally mandated). Internal/orga
 - `parameters.frameworks[]` — list of framework identifiers from a closed enum: `gdpr | hipaa | pci-dss | soc2 | iso27001`. At least one. Adding a framework requires extending the skill's framework registry under `configs/sec/compliance/<framework>.yaml` (Phase 2+; defaults bundled below).
 - `parameters.target_artifact_paths[]` — paths to artifacts to check (typically: requirements, components, contracts, data model).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

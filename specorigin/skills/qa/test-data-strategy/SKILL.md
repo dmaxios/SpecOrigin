@@ -24,7 +24,7 @@ Do **not** use this skill to author actual fixture data — that's downstream to
 - `parameters.compliance_path` (optional) — `sec/compliance.json`. GDPR / HIPAA controls influence masking strictness.
 - `parameters.languages[]` — primary language(s); influences fixture format choices.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -34,7 +34,7 @@ A primary planner sends a `PlannerConsultationRequest` (per `../../../schemas/Pl
 
 You detect the mode from the input shape. The output shape mirrors the input mode.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Planning logic — typical patterns
 

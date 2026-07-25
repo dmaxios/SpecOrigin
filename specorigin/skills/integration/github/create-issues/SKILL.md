@@ -32,7 +32,7 @@ Position: after `dev/decompose-tasks` (the spec output) and optionally after `pm
 - `parameters.max_operations` (optional; default `200`) — safety cap on external writes per run. If `tasks.json` has more tasks than this cap, the skill processes the first N (sorted by task id) and records the rest as `skipped: cap_exceeded`.
 - Env: `GITHUB_REPOSITORY="owner/repo"` (auth is handled by the `gh` CLI after `gh auth login` — see `../client/README.md` for setup).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Operations
 

@@ -25,7 +25,7 @@ Do **not** use this skill to actually conduct tests (operational), to write mode
 - `parameters.acceptance_criteria_path` (optional) — `qa/acceptance-criteria` to coordinate with `qa/test-plan`.
 - `parameters.test_artifact` — what's being tested: `wireframe | clickdummy | staging | production`. Determines participant tooling + task realism.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

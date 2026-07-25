@@ -28,7 +28,7 @@ Distinct from `dev/emit-view` (which emits navigable top-level destinations). UI
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections (UI-component-specific)
 

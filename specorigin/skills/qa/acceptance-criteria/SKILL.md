@@ -23,7 +23,7 @@ Do **not** use this skill on requirements that lack BUCs — the BUC's primary +
 - `parameters.requirements_path` — `RequirementsSet`. Used to cross-reference acceptance criteria back to underlying requirements.
 - `parameters.fitness_specs_path` (optional) — non-functional acceptance is anchored on fitness functions.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

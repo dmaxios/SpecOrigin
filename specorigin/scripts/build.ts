@@ -245,12 +245,12 @@ function transformMeta(art: Artifact, cfg: BuildConfig, repoRoot: string): Outpu
 }
 
 /**
- * Expand `<!-- include: _shared/<name>.md -->` directives by inlining the
+ * Expand `<!-- include: <name>.md -->` directives by inlining the
  * referenced template's content. Templates live at specorigin/templates/
  * — the canonical-sources tree, same boundary as everything else hand-edited.
  * Missing template → throw (loud failure beats silent passthrough).
  */
-const INCLUDE_DIRECTIVE = /<!-- include: (_shared\/[a-z0-9_-]+\.md) -->/g;
+const INCLUDE_DIRECTIVE = /<!-- include: ([a-z0-9_-]+\.md) -->/g;
 const includeCache = new Map<string, string>();
 
 function expandIncludes(body: string, repoRoot: string): string {
@@ -312,7 +312,7 @@ function foldSkillFrontmatter(
 
 function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
   // Skills mirror to both runtime trees; include directives are expanded
-  // against specorigin/templates/_shared/ and non-standard frontmatter is
+  // against specorigin/templates/ and non-standard frontmatter is
   // folded under metadata (Agent Skills spec).
   const expandedBody = expandIncludes(art.body, repoRoot);
   // art.relPath looks like "skills/re/extract-requirements/SKILL.md".
@@ -354,7 +354,7 @@ const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
  * (or Copilot) that orchestrator is the entry point — this file fills
  * that gap.
  *
- * Prose template lives at `specorigin/templates/_shared/copilot-instructions-preamble.md`
+ * Prose template lives at `specorigin/templates/copilot-instructions-preamble.md`
  * with `<!-- INJECT: NAME -->` placeholders. The synthesizer renders dynamic
  * tables (planners, slash commands, skill scopes) from the artifact set and
  * substitutes them into the template.
@@ -364,7 +364,7 @@ function synthesizeCopilotInstructions(
   _cfg: BuildConfig,
   repoRoot: string,
 ): OutputFile | null {
-  const preamblePath = join(repoRoot, "specorigin", "templates", "_shared", "copilot-instructions-preamble.md");
+  const preamblePath = join(repoRoot, "specorigin", "templates", "copilot-instructions-preamble.md");
   if (!existsSync(preamblePath)) {
     // Synthesis is opt-in by preamble presence. Projects (and fixtures) that
     // don't want the instructions file simply omit the template. The framework's

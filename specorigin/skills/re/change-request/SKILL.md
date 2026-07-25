@@ -32,7 +32,7 @@ Do **not** use this skill when the baseline doesn't exist — that's `re/extract
 - `parameters.baseline_path` — current `RequirementsSet`, typically `<artifacts-dir>/re/requirements.json`.
 - `parameters.baseline_version` (optional) — semver of the baseline set when versioning is in use.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

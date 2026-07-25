@@ -26,7 +26,7 @@ This is the **only inline Wave B emit-* skill** (the others are subagent-delegat
 
 Position: typically early in Wave B emission order — `emit-api`, `emit-view`, `emit-business-logic`, `emit-data-access`, `emit-state` all *import* from the shared lib, so emitting it first means downstream subagents have the types ready.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections (lib-specific)
 

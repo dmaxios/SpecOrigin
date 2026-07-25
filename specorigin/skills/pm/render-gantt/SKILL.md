@@ -22,7 +22,7 @@ Use this skill to render a **visual Mermaid gantt chart** from `pm/schedule`. Th
 
 Inline (no subagent). Position: after `pm/schedule`. Companion to `pm/render-risk-heatmap` (when authored).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

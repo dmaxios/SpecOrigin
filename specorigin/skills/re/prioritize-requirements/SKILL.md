@@ -13,7 +13,7 @@ promotes_to: priorities
 ---
 # `re/prioritize-requirements`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

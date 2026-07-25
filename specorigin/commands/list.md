@@ -6,7 +6,7 @@ tools: [bash, read]
 
 # `/spor:list`
 
-<!-- include: _shared/path-tokens.md -->
+<!-- include: path-tokens.md -->
 
 List items of a given kind under SpecOrigin's project-data layout.
 

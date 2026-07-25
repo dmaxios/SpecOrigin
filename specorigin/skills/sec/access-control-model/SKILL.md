@@ -27,7 +27,7 @@ Why it exists: today access control is implicit and distributed — `arch/interf
 - `parameters.system_use_cases_path` — `SystemUseCaseSet` (SUC primary_actor + supporting_actors)
 - `parameters.threat_model_path` — `ThreatModel` (auth-bypass threats identify model gaps)
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

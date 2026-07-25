@@ -23,7 +23,7 @@ Do **not** use this skill on a requirements set with unresolved `R-ATOMIC`, `R-C
 - `parameters.run_id` — active run id.
 - `parameters.scope` (optional) — actor allowlist; if set, only BUCs with primary actors in this list are emitted. Default: all actors derived from the set.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

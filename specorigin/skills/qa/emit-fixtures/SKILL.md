@@ -23,7 +23,7 @@ Use this skill to emit **test fixtures, factories, and seed data** — the data 
 
 Position: after `qa/test-data-strategy` is complete and before/alongside `qa/emit-tests` (the tests reference these fixtures).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

@@ -28,7 +28,7 @@ This skill is the **triage** step; it does **not** extract requirements. Routing
 - `parameters.sources[]` — list of source paths (under `<sources-dir>/re/` or another mounted source root). At least one required.
 - `parameters.readiness_thresholds` (optional) — override the default readiness bands. Phase 1 default: defined in §Methodology below.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

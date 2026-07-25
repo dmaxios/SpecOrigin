@@ -27,7 +27,7 @@ This skill is a **tool wrapper**, not a from-scratch scanner. Defer to establish
 - `parameters.tool_config_path` (optional) — path to a tool-specific config file. Phase 2 default: bundled minimal config that catches common patterns.
 - `parameters.scan_history` (optional, default `false`) — when `true`, scan git history (slower; catches secrets that were once committed and later removed).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

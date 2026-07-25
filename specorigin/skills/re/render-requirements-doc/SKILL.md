@@ -23,7 +23,7 @@ Use this skill to render the **human-readable requirements document** — a stru
 
 Position: after `re/extract-requirements` (canonical input). Optionally after `re/business-use-cases` (BUC traceability links) and `re/validate-requirements` (defect annotations rendered inline as quality flags).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

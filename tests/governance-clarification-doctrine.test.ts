@@ -24,7 +24,7 @@
  *     - "all `block`-severity policies pass" → pass wording
  *     - "any `block`-severity policy fails" → fail wording
  *     - "Promotion refused" wording
- *     - includes _shared/path-discipline.md
+ *     - includes path-discipline.md
  *
  *   clarification-handler:
  *     - frontmatter `name: <scope>/clarification-handler`
@@ -34,7 +34,7 @@
  *     - at least one "accept"-class action (textual variants accepted —
  *       accept_fix / accept_proposal — pinning structural intent, not wording)
  *     - at least one "manual edit"-class action (manual_edit / manual_value)
- *     - includes _shared/path-discipline.md
+ *     - includes path-discipline.md
  *
  * Out of scope: full text factoring to a single skeleton block (genuine
  * per-scope policy-table differences make that a hygiene refactor, not a
@@ -97,8 +97,8 @@ const GOVERNANCE_PINS: DoctrinePin[] = [
     test: body => /Promotion (?:is )?refused/i.test(body),
   },
   {
-    description: "includes _shared/path-discipline.md",
-    test: body => body.includes("<!-- include: _shared/path-discipline.md -->"),
+    description: "includes path-discipline.md",
+    test: body => body.includes("<!-- include: path-discipline.md -->"),
   },
 ];
 
@@ -128,8 +128,8 @@ const CLARIFICATION_PINS: DoctrinePin[] = [
     test: body => /\bdismiss\b/.test(body),
   },
   {
-    description: "includes _shared/path-discipline.md",
-    test: body => body.includes("<!-- include: _shared/path-discipline.md -->"),
+    description: "includes path-discipline.md",
+    test: body => body.includes("<!-- include: path-discipline.md -->"),
   },
 ];
 

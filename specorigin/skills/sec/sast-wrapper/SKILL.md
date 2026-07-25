@@ -28,7 +28,7 @@ This skill is a **tool wrapper**, not a from-scratch analyzer. Defer to establis
 - `parameters.languages[]` (optional) — language hints for tools that need them (CodeQL, Semgrep). Default: auto-detect.
 - `parameters.severity_threshold` (optional, default `info`) — discard findings below this severity.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

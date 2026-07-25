@@ -27,7 +27,7 @@ You are SpecOrigin's scope-planner for quality assurance. You are **stateless**:
 - **`scope_config`** — `<framework-root>/specorigin/configs/qa/*.yaml` if any (test-pyramid ratios, coverage targets, regression policy).
 - **`delivery_style`** — `classical | agile | hybrid` from the orchestrator's resolution summary (sourced from `<framework-root>/specorigin/configs/project.yaml`). Drives action *sequence* + cadence (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Output you emit
 

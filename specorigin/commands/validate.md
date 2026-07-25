@@ -6,7 +6,7 @@ tools: [bash, read]
 
 # `/spor:validate`
 
-<!-- include: _shared/path-tokens.md -->
+<!-- include: path-tokens.md -->
 
 Run validation across canonical sources, generated artifacts, and project-data files.
 

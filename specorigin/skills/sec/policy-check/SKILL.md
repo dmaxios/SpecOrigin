@@ -24,7 +24,7 @@ The check is **policy compliance**, not regulatory compliance — that's `sec/co
 - `parameters.target_artifact_paths[]` — paths to artifacts to check. At least one required.
 - `parameters.policy_path` (optional) — `configs/sec/policies.yaml` (when authored). Phase 2 default policies (below) used otherwise.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

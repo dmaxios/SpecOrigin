@@ -24,7 +24,7 @@ Do **not** use this skill to audit a running system — that's an operational ac
 - `parameters.target_conformance_level` (optional) — `A | AA | AAA`. Default `AA`. AAA is rare; A is below most regulatory floors.
 - `parameters.regulatory_context[]` (optional) — `[adaa-section-508, en-301-549, gdpr-art-25, ...]`. Influences which WCAG criteria are mandatory.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

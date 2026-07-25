@@ -27,7 +27,7 @@ Do **not** use this skill for:
 - `parameters.chosen_alternative` — id/name of the chosen option (must match one in `alternatives[]`).
 - `parameters.run_artifacts[]` (optional) — paths to artifacts that informed the decision (component set, fitness specs, etc.).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -22,7 +22,7 @@ Do **not** use this skill to manage individual relationships (operational PM act
 - `parameters.charter_path` — `ProjectCharter` from `pm/charter`.
 - `parameters.deliverables[]` (optional) — list of major deliverables to RACI-assign. Default: the deliverables enumerated in the charter.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

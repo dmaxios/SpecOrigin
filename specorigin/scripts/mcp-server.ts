@@ -39,7 +39,7 @@ function loadPrompts(): Prompt[] {
     if (fm.standalone !== true && !isPlan) continue;
     const body = text
       .slice(m[0].length)
-      .replace(/<!-- include: (_shared\/[a-z0-9_-]+\.md) -->/g, (_x, r: string) =>
+      .replace(/<!-- include: ([a-z0-9_-]+\.md) -->/g, (_x, r: string) =>
         readFileSync(join(SPECORIGIN, "templates", r), "utf-8").trimEnd(),
       );
     prompts.push({

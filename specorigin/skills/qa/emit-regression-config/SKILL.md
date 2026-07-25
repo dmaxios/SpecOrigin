@@ -23,7 +23,7 @@ Inline (no subagent) because regression-config is a templated transformation fro
 
 Position: after `qa/regression-set` + `qa/test-cases` + `qa/emit-tests` (the emitted tests carry the tags this config selects).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

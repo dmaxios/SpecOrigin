@@ -13,7 +13,7 @@ promotes_to: tech-selection
 ---
 # `arch/tech-selection`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

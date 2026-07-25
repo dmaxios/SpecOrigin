@@ -23,7 +23,7 @@ Do **not** use this skill to author UI flows or wireframes — journey maps are 
 - `parameters.bucs_path` — `BUCSet`.
 - `parameters.research_findings_path` (optional) — research findings; pain points and emotional touchpoints anchor on observed evidence.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

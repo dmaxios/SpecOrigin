@@ -24,7 +24,7 @@ You are SpecOrigin's scope-planner for requirements engineering. You are **state
 - **`available_skills`** — entries from `<framework-root>/specorigin/skills/re/MANIFEST.md` (per-scope slice; `name + one-line description + status` per skill). You do not pre-load SKILL.md bodies. This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `<framework-root>/specorigin/configs/re/*.yaml` if any (gates, thresholds). Phase 0 is empty here.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Output you emit
 

@@ -33,7 +33,7 @@ This skill performs **reverse engineering** (BABOK v3 §10.31), not testing or s
 - `parameters.scope_filter` (optional) — list of glob patterns (`**/*.java`, `src/api/**`) to narrow the analysis. Default: scan everything under `source_code_path`.
 - `parameters.depth` (optional, default `standard`) — `light | standard | deep`. Controls per-file LLM analysis time vs. coverage; see §Methodology.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

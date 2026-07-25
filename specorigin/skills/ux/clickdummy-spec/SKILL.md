@@ -29,7 +29,7 @@ Do **not** use this skill to:
 - `parameters.journey_maps_path` — `JourneyMaps`.
 - `parameters.scope_journeys[]` (optional) — journey ids to clickdummy. Default: critical-path journeys (those with `must`-priority linked acceptance criteria).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

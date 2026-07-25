@@ -22,7 +22,7 @@ Do **not** use this skill to author CODEOWNERS or PR templates directly — thos
 - `parameters.quality_attributes_path` (optional) — `arch/quality.json`. High `security_envelope` weight ⇒ stricter review.
 - `parameters.team_size` (optional) — `solo | small (2-5) | mid (6-15) | large (16+)`. Default `small`. Influences mandatory-reviewer counts.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

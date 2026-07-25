@@ -25,7 +25,7 @@ You are **cross-scope** (unlike the 7 scope-planners) — you reason about which
 - **`available_skills`** — entries from `<framework-root>/specorigin/skills/integration/MANIFEST.md` (organized by target system).
 - **`integrations_config`** — the `integrations:` block from `<framework-root>/specorigin/configs/project.yaml`. Declares which target systems are configured for this project + their connection metadata (auth method, base URL, project key, etc.). Secrets are NOT in this block — they live in env vars.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Output you emit
 

@@ -102,12 +102,12 @@ async function collectEntries(): Promise<BootstrapEntry[]> {
   entries.push({ path: relative(REPO_ROOT, orchPath), sha256: sha256(readFileSync(orchPath, "utf-8")), scope: "orchestrator" });
 
 
-  // Shared blocks at specorigin/templates/_shared/. These are inlined into
+  // Shared blocks at specorigin/templates/. These are inlined into
   // 70+ SKILL.md files at build time via the include directive; tampering
   // with one of these files silently mutates the inlined contract across
   // many skills. Hashing them in the bootstrap lock catches that. Per
   // security assessment §5.
-  const sharedRoot = join(REPO_ROOT, "specorigin", "templates", "_shared");
+  const sharedRoot = join(REPO_ROOT, "specorigin", "templates");
   for (const rel of (await glob("*.md", { cwd: sharedRoot })).sort()) {
     const abs = join(sharedRoot, rel);
     entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "shared_block" });
