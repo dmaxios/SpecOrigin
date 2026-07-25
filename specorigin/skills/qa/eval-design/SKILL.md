@@ -4,6 +4,7 @@ description: The evaluation strategy for a non-deterministic system — metric f
 kind: capability
 exec: llm
 requires_aspects: [agent_runtime]
+standalone: true
 consumes:
   - re/extract-requirements/requirements.json
   - arch/agent-topology/topology.json
@@ -53,3 +54,7 @@ Missing requirements, topology, or acceptance criteria → structured error. A m
 ## Definition of Done
 
 Every applicable metric family is selected or dropped with rationale; every behavioural requirement maps to a metric or an open item; every metric has a checker with the deterministic-first choice recorded, a sample size, a threshold, and stated variance; every judge names its model, versioned rubric, and reliability check; the adversarial slice is separate; the artifact states that thresholds are advisory.
+
+## Standalone
+
+Invoked without a plan: ask for the behaviours to evaluate (a pasted requirement list or a description of what the agent should do), and for the eval runner if one is already chosen; default the output root sensibly; emit the design directly. Thresholds are advisory here as they are inside the envelope — nothing enforces them either way (ADR-012 D8), so the standalone form loses nothing on that axis. What it does lose: requirement→metric coverage cannot be checked against a real requirements set, so gaps are the user's to spot.
