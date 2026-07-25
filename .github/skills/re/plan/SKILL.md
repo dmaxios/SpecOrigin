@@ -57,6 +57,7 @@ When the user's goal is "produce a requirements set from {sources}" and `<artifa
 0. `re/intake-triage` — **conditional**: prepend when `sources[]` has ≥ 5 documents OR mixed types (RFPs, transcripts, prior specs, business-context, etc.). Skip when the set is small and uniform. If triage's `set_level_recommendation` is `clarify-first` or `halt-and-request-stakeholder-input`, do NOT proceed to extract — surface as `clarifications_needed[]` and stop the plan there.
 1. `re/extract-requirements` — convert sources into structured requirements.
 2. `re/validate-requirements` — apply the validation rule set; surface defects.
+2b. `re/glossary` — **conditional**: derive/extend the domain glossary when terminology is contested or the set is document-heavy; feeds term-consistency in validation. Brownfield: seed from `arch/architecture-recovery` vocabulary when present.
 3. `re/groundedness-check` — **conditional**: append when `sources[]` are on disk. Verifies each requirement's cited provenance actually supports its claim (anti-hallucination); essential for brownfield / document-heavy runs.
 4. `re/quality-scorer` — score the validated set; record under `<run-dir>/re/quality.json`.
 5. `re/business-use-cases` — derive BUCs from the validated requirements (only if BUC derivation is in scope; ask via `clarifications_needed[]` if ambiguous).
@@ -66,7 +67,7 @@ Dependencies: each action depends on the previous one (linear in the typical cas
 
 ### Brownfield: source code present (with or without documents)
 
-When the user's goal references **existing source code** — phrasings like "audit what the system does", "extract requirements from the codebase", "document the implicit behavior" — or `parameters.source_code_path` is supplied alongside or instead of `sources[]`:
+When the user's goal references **existing source code** — if no project context exists yet (promoted map/inventory/recovery), recommend the arch brownfield-opening chain first (see `arch/plan`) — phrasings like "audit what the system does", "extract requirements from the codebase", "document the implicit behavior" — or `parameters.source_code_path` is supplied alongside or instead of `sources[]`:
 
 0. `re/intake-triage` — conditional, same trigger as greenfield. Applies only to the document portion of the input. Skip if no documents.
 1. **Parallel pair** (both depend on step 0 when present, no deps otherwise):

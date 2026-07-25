@@ -83,6 +83,10 @@ The arch/ scope has 7 bridge skills that turn spec-layer JSON into diagrams + ma
 
 **Policy:** bridge action depends on its consumed spec action via `dependencies[]`. When the user goal is purely a bridge ask, the bridge action runs standalone if its consumed spec artifact exists. Record produced artifacts in `metadata.bridge_artifacts_produced[]` so the orchestrator can hand them to `integration/plan` if a downstream push is requested. Do not consult `integration/plan` directly.
 
+### Brownfield opening (project context first)
+
+When the goal targets an existing codebase and no project context exists on disk (no promoted map/inventory/recovery), open with the context chain before any design or recovery work: 1. `arch/project-map` → 2. `arch/tech-inventory` (suggested pinning; user confirms) → 3. `arch/architecture-recovery` (consumes 1+2), with 4. `arch/change-hotspots` parallel to 3. Cross-scope companions the orchestrator sequences: `re/intake-triage` on in-repo docs, `re/glossary` (seeded from 3), `sec/secret-scan` + `sec/sca-wrapper`. Downstream actions consume the promoted context by parameter injection — never preloaded.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
