@@ -53,7 +53,7 @@ try {
   else fail(`healthy gate failed (code ${g1.code}): ${g1.out.slice(-300)}`);
 
   // ---- Attestation break detected ----
-  const promoted = join(target, "docs", "specorigin", "requirements", "requirements.md");
+  const promoted = join(target, "docs", "specorigin", "re", "requirements", "requirements.md");
   writeFileSync(promoted, "# R (tampered)\n");
   const g2 = run(`npx tsx ${S("target-gate.ts")} ${target} 2>&1`);
   if (g2.code !== 0 && g2.out.includes("attestation broken")) ok("gate detects a promoted artifact edited after promotion");

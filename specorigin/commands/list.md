@@ -6,6 +6,8 @@ tools: [bash, read]
 
 # `/spor:list`
 
+<!-- include: _shared/path-tokens.md -->
+
 List items of a given kind under SpecOrigin's project-data layout.
 
 ## Usage
@@ -20,12 +22,12 @@ Where `kind` ∈ `runs | plans | artifacts | workflows | skills | planners`.
 
 1. Resolve `kind`. If omitted, prompt or default to `runs`.
 2. Look up the resolved root directory:
-   - `runs` → `.specorigin/state/runs/`
-   - `artifacts` → `docs/specorigin/<scope>/` (or all scopes if `--scope` not given)
+   - `runs` → `<runs-root>/`
+   - `artifacts` → `<artifacts-dir>/<scope>/` (or all scopes if `--scope` not given)
    - `workflows` → `specorigin/workflows/<scope>/`
    - `skills` → `specorigin/skills/<scope>/`
    - `planners` → `specorigin/skills/<scope>/plan/` (planning skills, one per scope)
-   - `plans` → recent `.specorigin/state/runs/<run-id>/plan.json` files
+   - `plans` → recent `<run-dir>/plan.json` files
 3. Emit a short table — one line per item:
    - Run id / artifact name / workflow name
    - Date (ISO-8601, descending)

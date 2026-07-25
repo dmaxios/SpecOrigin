@@ -1,23 +1,26 @@
 ---
-description: Show details of a single run, plan, artifact, or workflow.
+description: Inspect SpecOrigin work — at-a-glance progress of the latest run, or details of a single run, plan, artifact, or workflow.
 allowed-tools:
 - Read
 - Bash
 ---
 # `/spor:show`
 
+**Path tokens.** Prompt surfaces never hardcode data paths (ADR-010 D1). Tokens resolve via `specorigin/scripts/resolve-roots.ts` from the defaults in [`specorigin/configs/paths.yaml`](../../configs/paths.yaml) — anchored targets map to the `.specorigin/` placement map, legacy embedded to the `data_root` layout: `<runs-root>` (all runs), `<run-dir>` (= `<runs-root>/<run-id>`), `<sources-dir>`, `<artifacts-dir>` (promoted, human-facing), `<audit-dir>` (WORM), `<archive-dir>`. The orchestrator resolves once at bootstrap and supplies concrete paths at dispatch.
+
 Render a single item under SpecOrigin's project-data layout in human-readable form.
 
 ## Usage
 
 ```
-/spor:show <kind> <id> [--format text|json]
+/spor:show [kind] [id] [--format text|json]
 ```
 
-Where `kind` matches `/spor:list` kinds (`run`, `plan`, `artifact`, `workflow`, `skill`, `planner`).
+Where `kind` matches `/spor:list` kinds (`run`, `plan`, `artifact`, `workflow`, `skill`, `planner`). With no arguments (or `run` without an id), shows the **at-a-glance progress** of the most recent run.
 
 ## Procedure
 
+0. **No id given** → progress view of the most recent run: read its `plan.json` + per-action output dirs; compute per-action status (**pending** — no output dir; **in_progress** — dir exists, `Definition of Done` unsatisfied; **complete** — DoD satisfied; **failed** — error file present); report run id, started-at, counts by status, currently executing action, last gate verdict, open clarifications, and the summary path if complete.
 1. Resolve `<kind>` and `<id>` to a path on disk.
 2. Read the file and surrounding context (e.g., for a run id: the plan, all action outputs, the run summary).
 3. Render summary view:
@@ -33,3 +36,4 @@ Where `kind` matches `/spor:list` kinds (`run`, `plan`, `artifact`, `workflow`, 
 
 - This command is read-only. It does not modify the item being shown.
 - For very large artifacts (e.g., a full architecture spec), surface a table of contents and offer a follow-up read for sections.
+- Absorbs the former `/spor:status` (retired 2026-07-25): the no-id progress view is the old status behavior.

@@ -114,7 +114,7 @@ if (
   fail("Dispatch step does not enforce approved_plan_hash re-validation against approval.json");
 }
 
-if (/\.specorigin\/state\/runs\/<run-id>\/_context\/approval\.json/.test(meta)) {
+if (/<run-dir>\/_context\/approval\.json/.test(meta)) {
   ok("Approve step records structured approval record at approval.json");
 } else {
   fail("Approve step does not record approval.json structured approval before dispatch");

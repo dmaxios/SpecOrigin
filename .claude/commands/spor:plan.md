@@ -7,6 +7,8 @@ allowed-tools:
 ---
 # `/spor:plan`
 
+**Path tokens.** Prompt surfaces never hardcode data paths (ADR-010 D1). Tokens resolve via `specorigin/scripts/resolve-roots.ts` from the defaults in [`specorigin/configs/paths.yaml`](../../configs/paths.yaml) — anchored targets map to the `.specorigin/` placement map, legacy embedded to the `data_root` layout: `<runs-root>` (all runs), `<run-dir>` (= `<runs-root>/<run-id>`), `<sources-dir>`, `<artifacts-dir>` (promoted, human-facing), `<audit-dir>` (WORM), `<archive-dir>`. The orchestrator resolves once at bootstrap and supplies concrete paths at dispatch.
+
 Run a PLAN round: pick a primary scope-planner for the user's intent, allow it to consult peer planners per declared trigger rules, and present the composed action list to the user for approval.
 
 ## Procedure
@@ -30,4 +32,4 @@ Run a PLAN round: pick a primary scope-planner for the user's intent, allow it t
 
 - If the planner's `clarifications_needed[]` is non-empty, surface those questions before requesting approval.
 - If the planner emits low confidence, surface the confidence signals so the user can decide whether to refine the goal.
-- Save the approved plan to `.specorigin/state/runs/<run-id>/plan.json` for the executor to consume.
+- Save the approved plan to `<run-dir>/plan.json` for the executor to consume.

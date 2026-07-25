@@ -108,13 +108,11 @@ execute its steps." See the *Notes for Copilot CLI users* section below.
 | --- | --- | --- |
 | `/spor:build` | Emit runtime-specific artifacts from specorigin/ canonical sources. | [`prompts/spor:build.prompt.md`](prompts/spor:build.prompt.md) |
 | `/spor:execute` | Dispatch skills against an approved plan. | [`prompts/spor:execute.prompt.md`](prompts/spor:execute.prompt.md) |
-| `/spor:freeze` | Promote an executed plan to a static WorkflowDescriptor for reuse. | [`prompts/spor:freeze.prompt.md`](prompts/spor:freeze.prompt.md) |
 | `/spor:init` | Bootstrap SpecOrigin layout in a project (embedded framework copy, or the .specorigin/ target anchor for separated targets). | [`prompts/spor:init.prompt.md`](prompts/spor:init.prompt.md) |
 | `/spor:list` | Browse changes, specs, plans, runs, and frozen workflows. | [`prompts/spor:list.prompt.md`](prompts/spor:list.prompt.md) |
 | `/spor:plan` | Invoke planner(s) and compose an action list for user approval (PLAN & APPROVE). | [`prompts/spor:plan.prompt.md`](prompts/spor:plan.prompt.md) |
 | `/spor:promote` | Promote accepted run artifacts into the human-facing docs tree (JUDGE act, ADR-010 D7). | [`prompts/spor:promote.prompt.md`](prompts/spor:promote.prompt.md) |
-| `/spor:show` | Show details of a single run, plan, artifact, or workflow. | [`prompts/spor:show.prompt.md`](prompts/spor:show.prompt.md) |
-| `/spor:status` | Progress on a change, plan, or run. | [`prompts/spor:status.prompt.md`](prompts/spor:status.prompt.md) |
+| `/spor:show` | Inspect SpecOrigin work — at-a-glance progress of the latest run, or details of a single run, plan, artifact, or workflow. | [`prompts/spor:show.prompt.md`](prompts/spor:show.prompt.md) |
 | `/spor:validate` | Schema and content validation for SpecOrigin sources and artifacts. | [`prompts/spor:validate.prompt.md`](prompts/spor:validate.prompt.md) |
 | `/spor:watch` | Auto-sync canonical sources to runtime targets on file change (development mode). | [`prompts/spor:watch.prompt.md`](prompts/spor:watch.prompt.md) |
 
