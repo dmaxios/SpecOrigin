@@ -25,7 +25,7 @@ Do **not** use this skill for issue tracking (issues are realized risks; track t
 - `parameters.integrations_path` (optional) — `IntegrationDesigns`. Vendor lock-in and external-dependency outages are risks.
 - `parameters.risk_appetite` (optional) — `low | medium | high`. Default `medium`. Influences mitigation strategy selection.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

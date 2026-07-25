@@ -22,7 +22,7 @@ Do **not** use this skill on internal component edges — those are covered by `
 - `parameters.requirements_path` — `RequirementsSet` (external integrations should trace to requirements that introduced them).
 - `parameters.run_id` — active run id.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -22,7 +22,7 @@ Do **not** use this skill to actually conduct research (that's an operational ta
 - `parameters.requirements_path` (optional) — `RequirementsSet`. Used to derive research questions tied to ambiguous or assumption-heavy requirements.
 - `parameters.research_questions[]` (optional) — pre-stated questions the project owner wants answered. Default: derive from BUC + requirements ambiguity.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -5,7 +5,7 @@ It is read automatically by both Copilot CLI and Copilot Agent Mode in VS Code, 
 the project-wide system prompt for any spec-driven SDLC task.
 
 > Auto-generated from `specorigin/` by `npm run build`. Do not edit by hand — edit
-> [`templates/_shared/copilot-instructions-preamble.md`](../templates/_shared/copilot-instructions-preamble.md)
+> [`specorigin/templates/copilot-instructions-preamble.md`](../specorigin/templates/copilot-instructions-preamble.md)
 > for prose, then re-run the build.
 
 ## What this repository is

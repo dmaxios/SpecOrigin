@@ -26,7 +26,7 @@ Do **not** use this skill to design *how* errors are raised in code (that's `dev
 - `parameters.threat_model_path` (optional) — `ThreatModel` (security-error categories)
 - `parameters.compliance_path` (optional) — `ComplianceCheck` (regulatory-mandated error codes; e.g. GDPR-required denial reasons)
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

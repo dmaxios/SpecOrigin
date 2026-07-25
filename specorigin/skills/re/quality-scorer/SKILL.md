@@ -26,7 +26,7 @@ Do **not** confuse this with validation. Validation is rule-based and produces d
 - `parameters.run_id` — active run id.
 - `parameters.rubric_version` (optional) — pin a specific rubric version. Default: latest.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

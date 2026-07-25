@@ -26,7 +26,7 @@ Do **not** use this skill to author code — even test code. The output is *test
 - `parameters.test_strategy_path` (optional) — `dev/test-strategy`. Tooling per level informs whether a case is `automated` or `manual`.
 - `parameters.scope[]` (optional) — filter to a subset of BUCs / criteria. Default: all.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

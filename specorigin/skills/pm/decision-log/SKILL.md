@@ -29,7 +29,7 @@ Do **not** use this skill for architectural decisions (those are `arch/decision-
   - `rationale` — paragraph.
 - `parameters.scope` — `bootstrap | append | review`. `bootstrap` initializes from charter foundational decisions; `append` adds new entries; `review` audits existing log for stale / unfollowed-up decisions.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

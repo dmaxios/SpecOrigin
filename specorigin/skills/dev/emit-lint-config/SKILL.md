@@ -22,7 +22,7 @@ Inline (no subagent) because lint config emission is a deterministic transformat
 
 Position: after `dev/scaffold-project` (the target tree exists) and `dev/coding-standard` (the standard is authored). Typically runs alongside the other Wave C config emitters; ordering between Wave C skills doesn't matter.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

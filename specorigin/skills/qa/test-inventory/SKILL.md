@@ -12,7 +12,7 @@ promotes_to: inventory
 ---
 # `qa/test-inventory`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

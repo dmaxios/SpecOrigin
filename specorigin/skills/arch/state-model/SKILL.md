@@ -27,7 +27,7 @@ Skip this skill (or emit an empty StateModels artifact) when all entities are si
 - `parameters.system_use_cases_path` — `SystemUseCaseSet` (SUC flow steps imply transitions)
 - `parameters.bucs_path` — `BUCSet` (BUC lifecycle stages provide hints)
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -29,7 +29,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.clickdummy_specs_path` (optional) — from `ux/clickdummy-spec` if produced.
 - `parameters.policy_path` (optional) — `configs/ux/governance.yaml`. v3 default policies (below) used otherwise.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

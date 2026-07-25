@@ -26,7 +26,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.regression_set_path` — from `qa/regression-set`.
 - `parameters.policy_path` (optional) — `configs/qa/governance.yaml`. v2 default policies (below) used otherwise.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

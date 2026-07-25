@@ -13,7 +13,7 @@ promotes_to: motion
 ---
 # `ux/motion-spec`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

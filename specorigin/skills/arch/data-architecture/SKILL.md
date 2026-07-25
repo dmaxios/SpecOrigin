@@ -23,7 +23,7 @@ Do **not** use this skill for entity-level field-list bikeshedding — derive th
 - `parameters.bucs_path` (optional) — `BUCSet`. BUC postconditions reveal data side effects.
 - `parameters.run_id` — active run id.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

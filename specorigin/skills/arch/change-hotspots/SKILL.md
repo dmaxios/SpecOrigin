@@ -11,7 +11,7 @@ promotes_to: hotspots
 ---
 # `arch/change-hotspots`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

@@ -25,7 +25,7 @@ Do **not** use this skill to author build/CI configs (separate concern) or to en
 - `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the orchestrator's profile-resolution bootstrap). Profile defaults populate language(s), formatter, linter, severity overrides, and cross-language fields when not explicitly provided.
 - `parameters.industry_profile_path` (optional) — path to an industry profile. Influences severity overrides only when an industry profile asserts coding-standard-relevant principles (e.g. medical-device coding-rule strictness).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

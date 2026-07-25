@@ -31,7 +31,7 @@ Subagent-delegated (the second-largest subagent skill alongside `dev/emit-api`).
 
 Position: after `qa/test-cases` + `qa/emit-bdd-features` are complete + the dev/ emit-* family has emitted source code (the tests have to test something concrete).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections (test-specific)
 

@@ -32,7 +32,7 @@ Do **not** use this skill to make data-model decisions. If the diagram reveals m
   - `attributes-key-only` *(default)* — only PK/FK attributes on each entity. Most diagrams for 10–30 entities should use this.
   - `entities-only` — entity boxes + relationships only, no attributes shown. Best for executive-overview diagrams or models > 30 entities.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

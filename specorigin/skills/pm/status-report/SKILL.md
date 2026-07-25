@@ -30,7 +30,7 @@ For `scope: report`:
 - `parameters.decision_log_path` — `pm/decision-log.json` (new decisions in the period).
 - `parameters.period_start` + `parameters.period_end` — date bounds for this report.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

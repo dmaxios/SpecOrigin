@@ -27,7 +27,7 @@ Do **not** use this skill to score quality holistically — that is `re/quality-
 
 This skill does not read external sources; it operates only on the structured set.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

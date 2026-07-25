@@ -23,7 +23,7 @@ Inline (no subagent) because dependency-config emission is a deterministic trans
 
 Position: after `dev/scaffold-project` (the manifest files exist as skeletons) and `dev/dependency-policy` (the policy is authored). Often runs before `dev/emit-lib` and the rest of Wave B emit-* so that the scaffold's manifest pulls the right deps when downstream subagents install.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

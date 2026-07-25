@@ -31,7 +31,7 @@ Do **not** use this skill to make architectural decisions. If the diagram sugges
 - `parameters.run_id` — active run id.
 - `parameters.style` (optional) — `flowchart | c4` (default: `flowchart`). The `c4` style uses Mermaid's C4Component syntax; the `flowchart` style is broadly compatible and is the default since not every Mermaid renderer supports C4 yet.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

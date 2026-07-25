@@ -21,7 +21,7 @@ Use this skill to render the **defects review report** — a human-readable list
 
 Position: after `re/validate-requirements`. Used when the defect list needs to be reviewed by stakeholders (not just consumed by `re/clarification-handler` for fix-up). Companion to `re/render-requirements-doc` — that skill annotates defects inline at the affected requirement; this skill aggregates them into a standalone review document.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

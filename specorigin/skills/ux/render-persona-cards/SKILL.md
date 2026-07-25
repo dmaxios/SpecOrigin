@@ -23,7 +23,7 @@ Use this skill to render **HTML persona cards** — one viewable card per person
 
 Position: after `ux/personas` produces `persona-set.json`. Companion to `ux/render-journey-maps` (journey maps reference personas; cards give the personas a face).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

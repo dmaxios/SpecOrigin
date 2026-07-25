@@ -22,7 +22,7 @@ Do **not** use this skill to define functional requirements as fitness functions
 - `parameters.component_set_path` (optional) — `ComponentSet`. If provided, fitness functions are scoped to specific components where applicable.
 - `parameters.run_id` — active run id.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -23,7 +23,7 @@ The skill covers both **sync** (request/response over HTTP, gRPC, function calls
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs`. When present, contracts inherit relevant fitness constraints (latency, throughput).
 - `parameters.run_id` — active run id.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

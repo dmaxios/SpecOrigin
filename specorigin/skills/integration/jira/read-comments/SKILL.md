@@ -30,7 +30,7 @@ Position: typically after `jira/read-tickets` (which produces the ticket-key lis
 - `parameters.since` (optional) — ISO timestamp; only return comments created/updated since this point. Useful for delta reads.
 - Config: `integrations.jira.base_url` in `<framework-root>/specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Operations
 

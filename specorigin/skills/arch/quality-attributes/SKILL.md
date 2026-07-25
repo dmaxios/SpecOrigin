@@ -24,7 +24,7 @@ Do **not** confuse this with `arch/governance-check`. Quality scoring produces *
 - `parameters.dependency_graph_path` — `DependencyGraph`.
 - `parameters.run_id` — active run id.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

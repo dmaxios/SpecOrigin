@@ -23,7 +23,7 @@ Do **not** use this skill standalone in early plans — without contracts, edges
 - `parameters.data_flow_path` (optional) — `DataFlow` from `arch/data-architecture` (cross-component reads contribute edges even when no explicit RPC interface exists).
 - `parameters.run_id` — active run id.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

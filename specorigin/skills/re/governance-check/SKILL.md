@@ -24,7 +24,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.bucs_path` (optional) — `buc-set.json` if BUCs are in scope.
 - `parameters.policy_path` (optional) — path to `configs/re/governance.yaml`. If absent, the skill uses Phase 1 default policies (below).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -6,7 +6,7 @@ tools: [read, bash]
 
 # `/spor:show`
 
-<!-- include: _shared/path-tokens.md -->
+<!-- include: path-tokens.md -->
 
 Render a single item under SpecOrigin's project-data layout in human-readable form.
 

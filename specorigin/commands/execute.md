@@ -6,7 +6,7 @@ tools: [agent, read, write, bash]
 
 # `/spor:execute`
 
-<!-- include: _shared/path-tokens.md -->
+<!-- include: path-tokens.md -->
 
 Dispatch the skills in an approved `PlannerOutput` against the project. Honours the action ordering and `dependencies[]` declared by the planner; fires inline cross-cutting gates per the configured policy.
 

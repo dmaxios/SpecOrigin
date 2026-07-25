@@ -28,7 +28,7 @@ You are SpecOrigin's scope-planner for user experience. You are **stateless**: g
 - **`available_skills`** — entries from `<framework-root>/specorigin/skills/ux/MANIFEST.md` (per-scope slice; `name + one-line description + status`). This planner reads only its scope slice to keep its prompt-cache prefix compact.
 - **`scope_config`** — `<framework-root>/specorigin/configs/ux/*.yaml` if any.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Output you emit
 

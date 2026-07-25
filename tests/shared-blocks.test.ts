@@ -2,9 +2,9 @@
 /**
  * Shared-block integrity test.
  *
- * The framework factors recurring SKILL.md prose into specorigin/templates/_shared/*.md
+ * The framework factors recurring SKILL.md prose into specorigin/templates/*.md
  * blocks expanded at build time by specorigin/scripts/build.ts via
- * `<!-- include: _shared/<name>.md -->` directives. From a security view this
+ * `<!-- include: <name>.md -->` directives. From a security view this
  * is the single-source-of-truth for cross-skill policy (e.g. "no writes
  * outside .specorigin/state/runs/<run-id>/"). The threats this test pins:
  *
@@ -25,7 +25,7 @@ import { glob } from "glob";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const SKILLS_DIR = join(REPO_ROOT, "specorigin", "skills");
-const SHARED_DIR = join(REPO_ROOT, "specorigin", "templates", "_shared");
+const SHARED_DIR = join(REPO_ROOT, "specorigin", "templates");
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -39,19 +39,19 @@ function ok(msg: string): void {
 process.stderr.write("\nshared-block integrity\n");
 
 // ----------------------------------------------------------------------
-// 1. specorigin/templates/_shared/ exists and contains at least one .md block.
+// 1. specorigin/templates/ exists and contains at least one .md block.
 // ----------------------------------------------------------------------
 
 if (!existsSync(SHARED_DIR)) {
-  fail("specorigin/templates/_shared/ directory missing — include-expansion infrastructure broken");
+  fail("specorigin/templates/ directory missing — include-expansion infrastructure broken");
   process.exit(1);
 }
 
 const sharedFiles = await glob("*.md", { cwd: SHARED_DIR });
 if (sharedFiles.length === 0) {
-  fail("specorigin/templates/_shared/ contains no .md blocks");
+  fail("specorigin/templates/ contains no .md blocks");
 } else {
-  ok(`specorigin/templates/_shared/ contains ${sharedFiles.length} block(s): ${sharedFiles.sort().join(", ")}`);
+  ok(`specorigin/templates/ contains ${sharedFiles.length} block(s): ${sharedFiles.sort().join(", ")}`);
 }
 
 // ----------------------------------------------------------------------
@@ -59,7 +59,7 @@ if (sharedFiles.length === 0) {
 //    EXACT same regex the build script uses so detection is byte-equivalent.
 // ----------------------------------------------------------------------
 
-const CANONICAL_INCLUDE_RE = /<!-- include: (_shared\/[a-z0-9_-]+\.md) -->/g;
+const CANONICAL_INCLUDE_RE = /<!-- include: ([a-z0-9_-]+\.md) -->/g;
 
 // Also catch *malformed* directives — extra space, wrong path prefix, etc.
 const FUZZY_INCLUDE_RE = /<!--\s*include\s*:.*-->/gi;
@@ -86,7 +86,7 @@ for (const rel of skillPaths) {
   CANONICAL_INCLUDE_RE.lastIndex = 0;
   while ((m = CANONICAL_INCLUDE_RE.exec(content)) !== null) {
     sites.push({ skill: rel, ref: m[1], isCanonical: true, raw: m[0] });
-    referencedFiles.add(m[1].replace(/^_shared\//, ""));
+    referencedFiles.add(m[1].replace(/^/, ""));
   }
   // Fuzzy matches (any include-shaped HTML comment). Subtract canonical to
   // find malformed ones.
@@ -117,7 +117,7 @@ if (canonical.length === 0) {
 // directive or explicitly justify the exemption.
 // ----------------------------------------------------------------------
 
-const PATH_DISCIPLINE_INCLUDE = "<!-- include: _shared/path-discipline.md -->";
+const PATH_DISCIPLINE_INCLUDE = "<!-- include: path-discipline.md -->";
 const skillsWithPathDiscipline = new Set(
   skillPaths.filter(rel =>
     readFileSync(join(SKILLS_DIR, rel), "utf-8").includes(PATH_DISCIPLINE_INCLUDE),
@@ -159,7 +159,7 @@ for (const ref of referencedFiles) {
 if (missing.length === 0) {
   ok(`every referenced shared block resolves (${referencedFiles.size} unique reference(s))`);
 } else {
-  for (const ref of missing) fail(`include references non-existent block: _shared/${ref}`);
+  for (const ref of missing) fail(`include references non-existent block: ${ref}`);
 }
 
 // ----------------------------------------------------------------------
@@ -178,9 +178,9 @@ if (existsSync(LOCK_PATH)) {
   );
   let allLocked = true;
   for (const rel of sharedFiles) {
-    const expected = join("specorigin", "templates", "_shared", rel);
+    const expected = join("specorigin", "templates", rel);
     if (!lockedSharedPaths.has(expected)) {
-      fail(`shared block specorigin/templates/_shared/${rel} is not hashed in bootstrap.lock.json — tamper detection gap`);
+      fail(`shared block specorigin/templates/${rel} is not hashed in bootstrap.lock.json — tamper detection gap`);
       allLocked = false;
     }
   }
@@ -200,9 +200,9 @@ if (existsSync(LOCK_PATH)) {
 const REQUIRED_BLOCKS = ["path-discipline.md"];
 for (const rb of REQUIRED_BLOCKS) {
   if (existsSync(join(SHARED_DIR, rb))) {
-    ok(`required shared block present: _shared/${rb}`);
+    ok(`required shared block present: ${rb}`);
   } else {
-    fail(`required shared block missing: _shared/${rb}`);
+    fail(`required shared block missing: ${rb}`);
   }
 }
 

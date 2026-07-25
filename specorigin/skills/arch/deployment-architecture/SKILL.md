@@ -13,7 +13,7 @@ promotes_to: deployment
 ---
 # `arch/deployment-architecture`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

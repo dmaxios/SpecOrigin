@@ -11,7 +11,7 @@ promotes_to: inventory
 ---
 # `arch/tech-inventory`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

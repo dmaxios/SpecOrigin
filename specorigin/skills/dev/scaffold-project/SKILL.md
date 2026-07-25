@@ -37,7 +37,7 @@ Do **not** use this skill to emit application *logic*. That's the subagent-deleg
 - `parameters.tech_profile_effective_path` — effective tech profile (drives language / framework / build tool selection)
 - `parameters.target_dir` (optional) — where to emit. Default: `<run-dir>/dev/scaffold-project/project/`.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

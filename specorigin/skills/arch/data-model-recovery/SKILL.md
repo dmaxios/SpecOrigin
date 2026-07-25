@@ -12,7 +12,7 @@ promotes_to: data-model
 ---
 # `arch/data-model-recovery`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

@@ -23,7 +23,7 @@ Do **not** use this skill to invent demographic profiles ("Sarah, age 34, mother
 - `parameters.bucs_path` — `BUCSet`. BUC primary actors are the persona scaffolding.
 - `parameters.requirements_path` (optional) — `RequirementsSet`. Cross-referenced for actor-specific constraints.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -13,7 +13,7 @@ promotes_to: recovery
 ---
 # `arch/architecture-recovery`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

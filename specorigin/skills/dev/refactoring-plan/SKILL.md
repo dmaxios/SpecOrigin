@@ -14,7 +14,7 @@ promotes_to: refactoring
 ---
 # `dev/refactoring-plan`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

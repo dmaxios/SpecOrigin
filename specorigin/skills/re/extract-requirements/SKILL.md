@@ -29,7 +29,7 @@ Do **not** use this skill to refine an already-extracted set — that is `re/cla
 
 This skill does **not** depend on any prior `re/*` artifact. It is the typical first action in a greenfield `re/` plan.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

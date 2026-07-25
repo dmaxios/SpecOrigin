@@ -15,7 +15,7 @@ exec: llm
 ---
 # `integration/git/create-branch`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

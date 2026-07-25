@@ -23,7 +23,7 @@ Inline (no subagent) because policy emission is a templated transformation from 
 
 Position: after `sec/policy-check` (authored policy) and `sec/access-control-model` (RBAC/ABAC matrix). Often runs alongside `dev/emit-auth` (optional extension).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

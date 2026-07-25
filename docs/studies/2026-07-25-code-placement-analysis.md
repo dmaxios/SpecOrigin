@@ -1,7 +1,7 @@
 # Emitted-code placement — where generated code lives under the three-roots model
 
 - **Date:** 2026-07-25
-- **Type:** analysis (closes the pre-ADR-010 "codebase container" question; doctrine folded into `configs/paths.yaml` notes + `templates/_shared/path-tokens.md` same day)
+- **Type:** analysis (closes the pre-ADR-010 "codebase container" question; doctrine folded into `configs/paths.yaml` notes + `templates/path-tokens.md` same day)
 - **Origin:** early workbench sessions emitted code into `pre-specorigin/{project-name}/` — inside the framework repo. Two containers were considered then: a `codebase/` folder inside the data container, or codebase and container as siblings.
 
 ## Answer in one line
