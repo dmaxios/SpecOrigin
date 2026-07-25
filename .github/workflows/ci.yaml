@@ -4,7 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # Both integration branches. develop is where feature branches actually land
+    # (develop-first workflow), so gating only `main` meant every feature PR
+    # merged ungated and the suite first fired on the develop → main PR — one
+    # hop too late to attribute a failure to the change that caused it.
+    # Deliberately not `push: [develop]`: the PR run already covers the merge,
+    # and adding it would double-run every merge for no extra signal.
+    branches: [main, develop]
 
 permissions:
   contents: read
