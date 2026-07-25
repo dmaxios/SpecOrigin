@@ -380,17 +380,17 @@ function synthesizeCopilotInstructions(
     .map(a => {
       const name = (a.frontmatter.name as string | undefined) ?? a.relPath;
       const description = (a.frontmatter.description as string | undefined) ?? "";
-      const baseName = name.includes("/") ? name.split("/").join("-") : name;
-      return { name, description, agentFile: `agents/${baseName}.agent.md` };
+      const scope = name.includes("/") ? name.split("/")[0] : name;
+      return { name, description, skillFile: `skills/${scope}/plan/SKILL.md` };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const plannersTable = [
     "## Planners",
     "",
-    "| Planner | Description | Agent file |",
+    "| Planner | Description | Skill file |",
     "| --- | --- | --- |",
-    ...planners.map(p => `| \`${p.name}\` | ${p.description} | [\`${p.agentFile}\`](${p.agentFile}) |`),
+    ...planners.map(p => `| \`${p.name}\` | ${p.description} | [\`${p.skillFile}\`](${p.skillFile}) |`),
   ].join("\n");
 
   // ---- Slash commands table ----

@@ -80,14 +80,14 @@ When `profiles.delivery` is unset, the resolver silently defaults `delivery_styl
 
 `delivery_style` is propagated from the project config through `resolve-project-profiles.ts` into both:
 
-- **`pm/planner`** — reads `delivery_style` and adjusts the *action sequence + cadence*: which artifacts to bootstrap, when to recommend re-runs, which gate-policy overlay to invoke per style. See [`pm.planner.md`](../../specorigin/planners/pm.planner.md) §"Delivery-style cadence overlay".
+- **`pm/plan`** — reads `delivery_style` and adjusts the *action sequence + cadence*: which artifacts to bootstrap, when to recommend re-runs, which gate-policy overlay to invoke per style. See the [pm planning-skill](../../specorigin/skills/pm/plan/SKILL.md) §"Delivery-style cadence overlay".
 - **Each style-aware pm/ skill** — receives `parameters.delivery_style` from the planner's emitted action and adjusts the *artifact emit shape*: section structure, metric set, template references. See the "Delivery-style sensitivity" subsection in each of `charter`, `schedule`, `status-report`, `governance-check`.
 
 These two concerns are orthogonal:
 
 | Concern | Owner | Example |
 | ------- | ----- | ------- |
-| Action sequence + cadence | `pm/planner` | Classical: pm/status-report bootstrapped once + recurring at stage gates. Agile: bootstrapped + recurring per sprint. Hybrid: bootstrapped + phase-end + sprint-end. |
+| Action sequence + cadence | `pm/plan` | Classical: pm/status-report bootstrapped once + recurring at stage gates. Agile: bootstrapped + recurring per sprint. Hybrid: bootstrapped + phase-end + sprint-end. |
 | Artifact emit shape | Style-aware SKILL.md | Classical pm/status-report: PRINCE2 Highlight Report + EVM metrics. Agile: sprint review summary + velocity/burndown. Hybrid: both. |
 
 A complete delivery-style implementation needs both layers; either alone leaves a hole.

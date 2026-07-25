@@ -152,7 +152,7 @@ Inside the container, `/work/spor` is bound to that host path, so:
 
 The host directory is auto-created if missing. The framework repo's own `spor/` is hidden by the bind for the duration of the container, so nothing the user-facing skills write touches the repo.
 
-The subdirectory layout (`sources`, `runs`, `artifacts`, `archive`) follows the convention defined in [specorigin/configs/project.yaml](../specorigin/configs/project.yaml).
+The subdirectory layout (`sources`, `runs`, `artifacts`, `archive`) follows the convention defined in [specorigin/configs/project.yaml](../../specorigin/configs/project.yaml).
 
 `--spor` works identically under both runtimes.
 
