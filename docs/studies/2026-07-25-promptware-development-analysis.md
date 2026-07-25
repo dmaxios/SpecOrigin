@@ -32,7 +32,7 @@ This is ADR-009 §Design-constraint-2's promotion test ("earn structure from obs
 Nothing in the envelope is domain-specific. Building promptware inherits, for free:
 
 | Machinery | Applies to promptware because |
-|---|---|
+| --- | --- |
 | PLAN & APPROVE + single conductor | Unchanged — human approval before dispatch is domain-independent |
 | `produces:`/`consumes:` DAG + exact-match validation | Prompts and configs are files; the artifact graph works identically |
 | Run-lock hash chain, WORM audit ledger, telemetry | Attestation of *how a prompt came to exist* is arguably more valuable than for code |
@@ -48,7 +48,7 @@ This is the decisive argument against a **separate framework**: a promptware-spe
 The user's framing (prompt engineering → context engineering → harness engineering) maps cleanly onto the existing discipline split. This mapping *is* the answer to "which skills are missing":
 
 | Promptware layer | Discipline that owns it | Existing anchor | Missing |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Behavioral requirements** — what the agent must do, must refuse, must escalate | `re/` | extract/validate/prioritize-requirements, business-use-cases | Refusal & escalation surface (MODERATE) |
 | **Agent topology** — agents/subagents, dispatch modes, delegation depth, isolation | `arch/` | component-design (wrong unit: a module has no authority) | **`arch/agent-topology`** |
 | **Context engineering** — budget per surface, load order, cache prefixes, memory, retrieval, eviction | `arch/` | *nothing* | **`arch/context-architecture`** |
@@ -84,16 +84,48 @@ Token cost is load-bearing in a way no classic NFR is: it constrains architectur
 
 ### 4.5 The recursion is real, and the existing doctrine already handles it
 
-A bridge skill that emits a prompt produces a `brief.md` that is *itself* a prompt describing a prompt. This is less exotic than it sounds, and ADR-006's contract holds without amendment: the brief is the canonical, framework-owned artifact; the emitted prompt is `downstream_derived: true` and gated separately. A bad brief is a framework defect; a bad prompt from a good brief is a subagent defect — the same two diagnosable failure modes. **Caution to record:** resist letting the recursion become a design principle. One level (brief → prompt) is the contract; a brief that generates briefs is a pattern in the ADR-009 sense and inherits its bounded-recursion guard.
+A bridge skill that emits a prompt produces a `brief.md` that is *itself* a prompt describing a prompt. This is less exotic than it sounds, and ADR-006's contract holds without amendment: the brief is the canonical, framework-owned artifact; the emitted prompt is `downstream_derived: true` and gated separately.
+
+But one ADR-006 assumption **does** weaken here — **brief/output convergence**. For `dev/emit-api`, brief and output are plainly distinct artifacts (a brief describing an endpoint vs. the TypeScript implementing it), and that distinctness is what makes the two failure modes diagnosable: bad brief = framework defect, bad code from a good brief = subagent defect. For `dev/emit-skill`, the brief for *"author a SKILL.md that does X"* nearly **is** the SKILL.md. When brief ≈ output, the two-stage split pays an envelope cost for a failure boundary that no longer separates anything.
+
+Consequence for authoring: prompt-shaped emissions default to `delegation: inline` (closer to `arch/render-component-diagram`, whose target format is rigid, than to `emit-api` with its `max_iterations: 5` compile loop). `delegation: subagent` earns its place only where the *target project* ships a prompt validator worth iterating against — SpecOrigin itself does (`npm run ci` covers schema, frontmatter, DAG, path-discipline, lock drift, and is a genuine compile-loop equivalent). It is therefore a per-target call, not a per-skill constant.
+
+**Caution to record:** resist letting the recursion become a design principle. One level (brief → prompt) is the contract; a brief that generates briefs is a pattern in the ADR-009 sense and inherits its bounded-recursion guard.
 
 ## 5. Options considered
 
 | Option | What it is | Verdict |
-|---|---|---|
+| --- | --- | --- |
 | **A. Profiles only** | `tech/agentic-*` profile + fragments, zero new skills | **Insufficient.** Covers ~60 % (emission target, conventions, stack idioms). Fails on §4.1–4.3: no skill produces an eval design, a context architecture, or an injection threat model, so no planner can sequence them. A profile steers skills; it cannot invent them. |
 | **B. Profile + targeted skills in existing scopes** | ~16 skills across arch/sec/dev/qa/ux + a tech-profile family | **Recommended.** Each skill lands where its discipline lives; no new planner, no new consultation edges, one traceability graph per system. |
 | **C. New `promptware/` scope** | New planner, manifest slice, consultation wiring, parallel skill set | **Rejected.** Fails the §1 scope test on criteria (2) and (3). Duplicates qa/ and arch/ discipline for one material; splits traceability; grows the consultation graph for no cognition that the existing planners lack. |
 | **D. Separate framework** | A promptware-specific SDD framework | **Rejected.** Would re-derive the envelope (planning, approval, gates, provenance, promotion, integration, build targets) — the domain-independent 90 % — to change the domain-specific 10 %. Only justified if promptware had a *different lifecycle*; it has the same lifecycle with different materials and a different verification model. |
+
+### 5.1 What the scope would have bought — categorization — and the better mechanism
+
+The strongest remaining argument for Option C is not lifecycle, it is **classification**: a `promptware/` folder answers "which skills build promptware, and which build code?" at a glance. That motive is legitimate and needs an answer.
+
+It has a better one, and the framework has already committed to it twice. ADR-009: *"Layer encoding via metadata, not directories"* and *"folders are the human-visible shadow of `kind` only."* The framework chose a frontmatter contract over a folder for `layer:`, then again for `kind`/`exec`. Taking that trade a third time is consistency, not novelty.
+
+More decisively: **promptware-vs-code is a special case of a gap that already exists and is unowned.** Does `dev/emit-ui` apply to an embedded MISRA firmware project? Do the `ux/*` skills apply to a headless library? Today nothing declares it — planners improvise from the manifest's one-line descriptions. The `ASPECT_REGISTRY` already carries a `none: ""` sentinel per aspect ([`load-profile.ts`](../../specorigin/scripts/load-profile.ts) §ASPECT_REGISTRY), i.e. the *profile* side can say "not applicable" while the *skill* side cannot. A `promptware/` scope would solve this once, for one domain, in a way that generalizes to nothing.
+
+**Mechanism: one optional frontmatter field, `requires_aspects:`** — the tech-profile aspects a skill needs before it is applicable.
+
+```yaml
+name: qa/eval-design
+requires_aspects: [agent_runtime]     # applicable only when the project pins an agent runtime
+```
+
+Semantics: the skill applies iff every listed aspect is declared in the project description **and** resolves to a value other than `none`. Array shape follows its sibling declaration fields (`consumes:`, `produces:`, `security_gates:`), not speculation about multi-aspect need.
+
+| Concern | How it is served |
+| --- | --- |
+| "Which skills are the promptware skills?" | `spor:list --aspect agent_runtime` — the categorized view, without the folder |
+| Planner routing | The MANIFEST carries the field, so `<scope>/plan` filters inapplicable skills without opening any `SKILL.md` — the discovery pattern `kind`/`exec` established (ADR-009 §Manifest-and-discovery) |
+| Generalization | `dev/emit-ui` gets `requires_aspects: [frontend]`; the embedded and headless cases are covered by the same field |
+| Validation | CI checks each named aspect exists in `ASPECT_REGISTRY` — reuses the existing frontmatter-validation pass |
+
+Cost, stated honestly: the folder-level glance is lost, exactly as ADR-009 accepted for `kind`. The field is authoritative; the folder stays the shadow of discipline.
 
 ## 6. The one thing that is not just skills — statistical gates
 
@@ -120,7 +152,7 @@ SpecOrigin is itself promptware: 157 `SKILL.md` files, an orchestrator prompt, 8
 **Wave 1 — makes promptware buildable at all (HIGH, 7):**
 
 | Skill | Layer | Why first |
-|---|---|---|
+| --- | --- | --- |
 | `arch/context-architecture` | spec | §4.2 — no counterpart exists; everything downstream budgets against it |
 | `arch/agent-topology` | spec | §3 — the unit of decomposition (agent with authority) has no analogue in component-design |
 | `sec/agentic-threat-model` | spec | §4.3 — STRIDE gap; consulted by `arch/plan` on tool-grant triggers |
@@ -153,17 +185,23 @@ There is no IREB/iSAQB/ISTQB-equivalent for promptware. Grounding must follow th
 ## 9. Recommendation
 
 1. **No separate framework.** The lifecycle is identical; the envelope is domain-independent and is the differentiator (§2).
-2. **No `promptware/` scope.** Scope = discipline, material = profile. Record the decision — and the §1 three-part test — in a short **ADR-012 ("promptware as a tech-profile domain")**, so the question is settled for mobile/data/ML when it recurs.
-3. **Ship the wave-1 skill delta** (7 skills), profile fragments, and the methodology overlay. Wave 2 closes the loop to a measured agent; wave 3 on demand.
-4. **Defer the statistical-gate decision** to its own ADR after wave 2 (§6) — do not stretch `ArtifactGatesConfig` silently.
-5. **Use SpecOrigin itself as the fixture** (§7); the milestone is authoring the next SpecOrigin skill through SpecOrigin end to end.
+2. **No `promptware/` scope.** Scope = discipline, material = profile. Recorded — with the §1 three-part test and the §5.1 `requires_aspects:` mechanism — in [**ADR-012**](../decisions/ADR-012-promptware-as-tech-profile-domain.md), so the question is settled for mobile/data/ML when it recurs.
+3. **Land the applicability mechanism first** (§5.1). It is what replaces the categorization the scope would have provided, it generalizes beyond promptware, and every later wave declares against it.
+4. **Ship the wave-1 skill delta** (7 skills), profile fragments, and the methodology overlay. Wave 2 closes the loop to a measured agent; wave 3 on demand. Dependency-ordered work packages: [promptware execution plan](../design/2026-07-25-promptware-execution-plan.md).
+5. **Defer the statistical-gate decision** to its own ADR after wave 2 (§6) — do not stretch `ArtifactGatesConfig` silently.
+6. **Use SpecOrigin itself as the fixture** (§7); the milestone is authoring the next SpecOrigin skill through SpecOrigin end to end.
 
-## Open questions for the author
+## 10. Resolutions (author review, 2026-07-25)
 
-1. **`re/refusal-boundaries` — `re/` or `sec/`?** It is a requirement (behavioral contract) authored from a threat frame. Precedent leans `re/` with a `sec/plan` consultation trigger, matching how data-sensitivity already routes.
-2. **Eval runner: pinned or profile-selected?** Pinning one (promptfoo / Inspect / custom) simplifies `qa/emit-evals`; profile selection matches the framework's stated tech-neutrality. Recommendation: fragment-selected, with one vetted default.
-3. **Does `arch/agent-topology` subsume `arch/component-design` for promptware targets, or run alongside it?** Alongside is safer — a promptware system usually has ordinary components (retrieval service, storage, API) that component-design already handles correctly.
-4. **Wave-1 sequencing against the current milestone.** The README names a green E2E run on a fresh checkout as the next milestone; this delta is additive but competes for attention. Sequence after the E2E run, or interleave?
+All four open questions closed the same day. These are now load-bearing for [ADR-012](../decisions/ADR-012-promptware-as-tech-profile-domain.md) and the [execution plan](../design/2026-07-25-promptware-execution-plan.md).
+
+1. **`refusal-boundaries` → `re/`.** Decided on traceability, not topic: requirements are the root of the `re/ → qa/` chain that `re/render-traceability-matrix` and `re/governance-check` operate on. Placed in `sec/`, every eval case tracing to "the agent must decline X" would have no requirement to trace *to*, and the matrix gains a hole. The two artifacts being conflated separate cleanly — **product-level refusals** (out-of-scope tasks, human escalation, legal/ethical bounds) are constraint requirements, the class `re/extract-requirements` already emits as `kind: constraint`; **authority-derived denials** stay with `sec/access-control-model` + the tool-authority matrix. `re/refusal-boundaries` carries a `sec/plan` consultation trigger, the routing data-sensitivity already uses. Authoring note: these are typically *derived*, not stated in sources — which is why extract-requirements alone will not produce them.
+
+2. **Eval runner → fragment-selected, one vetted default.** Concretely: a new `eval_runner` aspect in `ASPECT_REGISTRY` (`promptfoo` / `inspect` / `none: ""`, following the established sentinel pattern); each fragment declares its runner's file layout, config shape, and assertion vocabulary; `qa/emit-evals` reads `parameters.tech_profile_effective_path` and emits against whatever resolved. This is exactly the mechanism `dev/emit-api` already uses to pick Spring Boot vs FastAPI — the skill body stays runner-neutral, the fragment carries the specifics. Pinning a runner into the skill body was the alternative; it is simpler and is the first place the framework would break its own tech-neutrality.
+
+3. **`arch/agent-topology` runs alongside `arch/component-design`, not instead of it.** A promptware system generally has ordinary components too (retrieval service, storage, API) that component-design already handles correctly. Both sit in the DAG; `arch/plan` emits topology conditionally on the `agent_runtime` aspect and component-design as it does today.
+
+4. **Sequencing → interleave with the E2E milestone.** Wave-1 *spec* skills plus the profile and applicability work are additive catalog/config changes that do not touch the run path, so they land in parallel with the green-E2E work. Anything that exercises dispatch — `dev/emit-skill` onward — follows the green E2E run. The execution plan encodes this split as the WP-P4 / WP-P5 boundary.
 
 ---
 
