@@ -167,7 +167,7 @@ Three implementation notes worth carrying forward:
 
 **Not started:** WP-P6 (waits on the D7 probe, per the re-drawn boundary above), WP-P7 (waits on real eval output), WP-P8 (demand-ordered).
 
-### Blocker found during anchor prep — resolver does not read the anchor
+### Blocker found during anchor prep — resolver does not read the anchor *(RESOLVED 2026-07-25)*
 
 `.specorigin/project.yaml` now declares the promptware aspects, but [`resolve-project-profiles.ts`](../../specorigin/scripts/resolve-project-profiles.ts) hardcodes `CONFIG_PATH = specorigin/configs/project.yaml` and never consults the anchor. ADR-010 D2 states the resolution order is anchor-first; that wiring was never built, so **Phase A is less complete than its checklist suggests**.
 
@@ -179,3 +179,5 @@ Consequences, and they are specific:
 - **The D7 probe is not blocked.** `dev/emit-skill` is `standalone: true`, and applicability is inert à la carte (ADR-012 D3 §Interaction) — so the probe runs without the resolver fix.
 
 Fixing the resolver is ADR-010 Phase A completion work, not promptware work; it is recorded here because this is where it surfaced.
+
+**Resolved the same day.** The resolver now honours D2's order (explicit `--config` → anchor → embedded fallback) and records `config_source` in the resolution summary. The self-target declaration moved into the anchor; the embedded config stays as the un-anchored fallback, re-headed to say so. **Run B is unblocked.** Two further defects surfaced in the same script and were fixed with it: tier-1 hashed the wrong config, and tier-2 cache boundaries had been silently empty since the ADR-011 migration. See the ADR-010 amendment of 2026-07-25 for detail.
