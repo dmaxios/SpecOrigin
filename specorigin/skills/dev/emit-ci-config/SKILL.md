@@ -1,0 +1,53 @@
+---
+name: dev/emit-ci-config
+description: Emit the CI pipeline config (GitHub Actions / GitLab CI) from the declared policies — lint, tests, review gates, coverage thresholds — so the pipeline enforces what the policies state. Templated emission; inline.
+kind: capability
+exec: deterministic
+standalone: true
+layer: bridge
+delegation: inline
+consumes:
+  - dev/coding-standard/standard.json
+  - dev/code-review-policy/policy.json
+  - dev/test-strategy/strategy.json
+produces:
+  - dev/emit-ci-config/manifest.json
+promotes_to: ci
+---
+# `dev/emit-ci-config`
+
+<!-- include: _shared/path-discipline.md -->
+
+## When to Use
+
+Turn the declared dev policies into an executable pipeline: jobs for lint (per coding-standard), tests (per test-strategy tiers), and review gates (per code-review-policy), with coverage/severity thresholds carried over verbatim. Templated transformation of declared inputs — no judgment beyond template selection per the pinned tech profile.
+
+## Prerequisites
+
+- `parameters.output_dir`; the three policy artifacts per declared consumes.
+- Optional: `parameters.ci_flavor` (github-actions|gitlab-ci; default from tech profile), `parameters.tech_profile_path`.
+
+## Skill Execution
+
+1. Select the flavor template; map each policy rule to a job/step; thresholds copied, never re-decided.
+2. Emit the workflow file(s) + a manifest recording rule→job traceability.
+3. Rules with no CI-expressible enforcement are listed in the manifest as `not-enforceable-in-ci` — visible, not dropped.
+
+## Outputs
+
+| Artifact | Path |
+|---|---|
+| Emission manifest (rule→job traceability, not-enforceable list) | `<run-dir>/dev/emit-ci-config/manifest.json` |
+| Workflow config(s) | `<run-dir>/dev/emit-ci-config/configs/` |
+
+## Error Handling
+
+Missing policy inputs → structured error naming them. Unknown flavor → error listing supported ones; no silent default beyond the profile.
+
+## Definition of Done
+
+Every policy rule mapped to a job or listed not-enforceable; thresholds verbatim; manifest traceability complete.
+
+## Standalone
+
+Invoked without a plan: accept pasted/derived policies, emit directly for the stated flavor.

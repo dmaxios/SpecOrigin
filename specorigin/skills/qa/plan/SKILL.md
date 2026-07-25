@@ -98,7 +98,7 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 ### Brownfield: pin before change
 
-`qa/characterization-tests` — when untested code will be refactored/migrated: pin observed behavior (hotspot-targeted) before any change; gates `dev/refactoring-plan` increments.
+`qa/characterization-tests` — when untested code will be refactored/migrated: pin observed behavior (hotspot-targeted) before any change; gates `dev/refactoring-plan` increments. Precede with `qa/test-inventory` (what the existing suite actually asserts) for targeting.
 
 ## When to ask for clarification
 
