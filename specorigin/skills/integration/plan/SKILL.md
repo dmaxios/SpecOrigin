@@ -170,4 +170,4 @@ This planner is capped at **≤ 200 lines target**. Splitting candidates if the 
 
 ## Workspace-write target (`git`, ADR-010 D3)
 
-When `project.yaml integrations.git.enabled` and promoted artifacts exist in the target's `docs/specorigin/` tree, emit the governed chain — `integration/git/create-branch` → `integration/git/commit-artifacts` → `integration/git/open-pr` — with `dependencies[]` linear and `dry_run: true` on first dispatch. This is the only path that touches the target's code tree; direct file emission across the repo boundary is forbidden.
+When `project.yaml integrations.git.enabled` and promoted artifacts exist in the target's `<artifacts-dir>/` tree, emit the governed chain — `integration/git/create-branch` → `integration/git/commit-artifacts` → `integration/git/open-pr` — with `dependencies[]` linear and `dry_run: true` on first dispatch. This is the only path that touches the target's code tree; direct file emission across the repo boundary is forbidden.

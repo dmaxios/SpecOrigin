@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-25T11:26:36.422Z",
-  "framework_root_hash": "613f3827c63358f02bf41d8c5e322e04a0f060cd5eefd37fb27fd4bfd86348ec",
+  "computed_at": "2026-07-25T11:31:33.096Z",
+  "framework_root_hash": "03142222d1e17fa42d50e15adfaa0cb329b74be4e9b823ff72ea325742e74278",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -315,7 +315,7 @@
     },
     {
       "path": "specorigin/skills/integration/git/commit-artifacts/SKILL.md",
-      "sha256": "a9c6f561836213912e49a85d807214336b14397028d2f26b0af154019300c9d1",
+      "sha256": "04aec915aff3580b4d325b0ff37d2294f6fe4d8031d141480ac58d59f4d4d085",
       "scope": "skill"
     },
     {
@@ -360,7 +360,7 @@
     },
     {
       "path": "specorigin/skills/integration/plan/SKILL.md",
-      "sha256": "92828881a917736a06158dbed76b5db4354edb13fa6945a48f4d1b14f560415a",
+      "sha256": "ed192e7f11e12e3679ad836bd2e91aee461228b7f4e4db786b7969b683e3d8f4",
       "scope": "skill"
     },
     {
@@ -925,7 +925,7 @@
     },
     {
       "path": "specorigin/scripts/build-manifest.ts",
-      "sha256": "771169d6d5ea070d5e595fca3453fe34b35c1f2e281d718bb4d9385ae8b4cb2a",
+      "sha256": "c75ca74a8f1451de82c4356a6bab5b2ddc03741d4979a595bdf7bf8eeabc3938",
       "scope": "script"
     },
     {
