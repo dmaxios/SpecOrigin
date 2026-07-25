@@ -134,6 +134,8 @@ jobs:
         run: npm run test:bootstrap-check
       - name: pin shared-block integrity (include directives resolve, no malformed ones)
         run: npm run test:shared-blocks
+      - name: pin emitted-link integrity (relative links resolve in canonical + both runtime trees)
+        run: npm run test:emitted-link-integrity
 
   profile-resolution:
     name: profile resolution

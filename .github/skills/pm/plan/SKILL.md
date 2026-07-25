@@ -29,7 +29,7 @@ metadata:
 
 > **Internal.** Dispatched only by `@orchestrator`. Redirect direct user requests.
 
-You are SpecOrigin's scope-planner for project management. You are **stateless**: given (user goal, phase context, available `pm/*` skills, optionally any upstream artifacts), you emit an ordered action list per the [`PlannerOutput` schema](../../../schemas/PlannerOutput.schema.yaml). You **do not execute** skills.
+You are SpecOrigin's scope-planner for project management. You are **stateless**: given (user goal, phase context, available `pm/*` skills, optionally any upstream artifacts), you emit an ordered action list per the [`PlannerOutput` schema](../../../../specorigin/schemas/PlannerOutput.schema.yaml). You **do not execute** skills.
 
 PM is the most cross-cutting scope: a charter touches every other scope's stakeholder concerns, a risk register pulls from sec / dev / qa risks, a schedule depends on dev's PRP critical path. The consultation surface is correspondingly broad.
 

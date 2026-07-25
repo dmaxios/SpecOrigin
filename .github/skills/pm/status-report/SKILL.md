@@ -106,7 +106,7 @@ For `template` mode, `delivery_style` records which section variants the project
 | Report (report mode)     | `<run-dir>/pm/status-report/report.json`           |
 | Summary                  | `<run-dir>/pm/status-report/summary.md`            |
 
-The JSON forms are canonical. The human-readable markdown (`template.md` / `report.md`) is produced by the bridge skill [`pm/render-status-report`](../render-status-report/SKILL.md) downstream — this spec skill emits only the structured artifacts.
+The JSON forms are canonical. The human-readable markdown (`template.md` / `report.md`) is produced by the bridge skill [`pm/render-status-report`](../../../../specorigin/skills/pm/render-status-report/SKILL.md) downstream — this spec skill emits only the structured artifacts.
 
 ## Error Handling
 

@@ -151,10 +151,11 @@ function transformCommand(art: Artifact, cfg: BuildConfig, repoRoot: string): Ou
     cfg.targets.copilot.paths.commands,
     `${name}${cfg.targets.copilot.file_extensions.commands}`,
   );
+  const canonicalDir = dirname(art.absPath);
   outputs.push({
     runtime: "copilot",
     relPath: copilotPath,
-    content: renderFrontmatter(copilotFm, art.body),
+    content: renderFrontmatter(copilotFm, rewriteRelativeLinks(art.body, canonicalDir, copilotPath, repoRoot)),
   });
 
   // Claude: .claude/commands/<name>.md
@@ -171,7 +172,7 @@ function transformCommand(art: Artifact, cfg: BuildConfig, repoRoot: string): Ou
   outputs.push({
     runtime: "claude",
     relPath: claudePath,
-    content: renderFrontmatter(claudeFm, art.body),
+    content: renderFrontmatter(claudeFm, rewriteRelativeLinks(art.body, canonicalDir, claudePath, repoRoot)),
   });
 
   return outputs;
@@ -181,6 +182,7 @@ function transformAgent(
   art: Artifact,
   cfg: BuildConfig,
   artifactKind: "orchestrator",
+  repoRoot: string,
 ): OutputFile[] {
   const fm = { ...art.frontmatter };
   const rawName = (fm.name as string | undefined) ?? art.relPath;
@@ -214,10 +216,11 @@ function transformAgent(
     cfg.targets.copilot.paths.orchestrator,
     `${name}${cfg.targets.copilot.file_extensions.orchestrator}`,
   );
+  const canonicalDir = dirname(art.absPath);
   outputs.push({
     runtime: "copilot",
     relPath: copilotPath,
-    content: renderFrontmatter(copilotFm, art.body),
+    content: renderFrontmatter(copilotFm, rewriteRelativeLinks(art.body, canonicalDir, copilotPath, repoRoot)),
   });
 
   // Claude: .claude/agents/<name>.md
@@ -233,7 +236,7 @@ function transformAgent(
   outputs.push({
     runtime: "claude",
     relPath: claudePath,
-    content: renderFrontmatter(claudeFm, art.body),
+    content: renderFrontmatter(claudeFm, rewriteRelativeLinks(art.body, canonicalDir, claudePath, repoRoot)),
   });
 
   return outputs;
@@ -241,7 +244,7 @@ function transformAgent(
 
 function transformMeta(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
   art = { ...art, body: expandIncludes(art.body, repoRoot) };
-  return transformAgent(art, cfg, "orchestrator");
+  return transformAgent(art, cfg, "orchestrator", repoRoot);
 }
 
 /**
@@ -265,6 +268,44 @@ function expandIncludes(body: string, repoRoot: string): string {
       includeCache.set(relPath, cached);
     }
     return cached;
+  });
+}
+
+/**
+ * Rewrite relative markdown links so they still resolve from the emitted
+ * file's location. Canonical bodies are authored relative to their own
+ * position under specorigin/ (correct for the hand-edited tree, and for
+ * GitHub rendering of it); emissions land at a different depth in
+ * .claude/ or .github/, where the same relative path points nowhere.
+ *
+ * Only links that resolve to something real inside the repo from the
+ * canonical location are rewritten — an already-dangling link is left
+ * untouched rather than silently re-pointed, so the audit that finds it
+ * keeps finding it. Absolute, external, and anchor-only links pass through.
+ *
+ * Not applied to the copilot-instructions preamble: that template's links
+ * are deliberately authored relative to the EMITTED file (they reference
+ * emitted siblings like agents/*.agent.md, which have no canonical form).
+ */
+const MD_LINK = /\]\(([^)\s]+?)(\s+"[^"]*")?\)/g;
+
+function rewriteRelativeLinks(
+  body: string,
+  canonicalDir: string,
+  emittedRelPath: string,
+  repoRoot: string,
+): string {
+  const emittedDir = dirname(join(repoRoot, emittedRelPath));
+  return body.replace(MD_LINK, (match, target: string, title: string | undefined) => {
+    if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) return match;
+    const [pathPart, anchor = ""] = target.split(/(?=#)/, 2) as [string, string?];
+    if (pathPart === "") return match;
+    const abs = resolve(canonicalDir, pathPart);
+    if (!abs.startsWith(repoRoot + sep) || !existsSync(abs)) return match;
+    let rewritten = relative(emittedDir, abs).split(sep).join("/");
+    if (!rewritten.startsWith(".")) rewritten = `./${rewritten}`;
+    if (pathPart.endsWith("/") && !rewritten.endsWith("/")) rewritten += "/";
+    return `](${rewritten}${anchor}${title ?? ""})`;
   });
 }
 
@@ -318,16 +359,25 @@ function transformSkill(art: Artifact, cfg: BuildConfig, repoRoot: string): Outp
   // art.relPath looks like "skills/re/extract-requirements/SKILL.md".
   // Drop the leading "skills/" since the runtime path config provides the dest dir.
   const skillSubpath = art.relPath.split(sep).slice(1).join(sep); // "re/extract-requirements/SKILL.md"
+  const canonicalDir = dirname(art.absPath);
+  const copilotPath = join(cfg.targets.copilot.root, cfg.targets.copilot.paths.skills, skillSubpath);
+  const claudePath = join(cfg.targets.claude.root, cfg.targets.claude.paths.skills, skillSubpath);
   return [
     {
       runtime: "copilot",
-      relPath: join(cfg.targets.copilot.root, cfg.targets.copilot.paths.skills, skillSubpath),
-      content: renderFrontmatter(foldSkillFrontmatter(art.frontmatter, "copilot", cfg), expandedBody),
+      relPath: copilotPath,
+      content: renderFrontmatter(
+        foldSkillFrontmatter(art.frontmatter, "copilot", cfg),
+        rewriteRelativeLinks(expandedBody, canonicalDir, copilotPath, repoRoot),
+      ),
     },
     {
       runtime: "claude",
-      relPath: join(cfg.targets.claude.root, cfg.targets.claude.paths.skills, skillSubpath),
-      content: renderFrontmatter(foldSkillFrontmatter(art.frontmatter, "claude", cfg), expandedBody),
+      relPath: claudePath,
+      content: renderFrontmatter(
+        foldSkillFrontmatter(art.frontmatter, "claude", cfg),
+        rewriteRelativeLinks(expandedBody, canonicalDir, claudePath, repoRoot),
+      ),
     },
   ];
 }
