@@ -141,6 +141,10 @@ The dev/ scope has the framework's largest bridge layer — 15 skills across thr
 
 Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not consult `integration/plan` directly.
 
+### Brownfield: refactoring
+
+`dev/refactoring-plan` — after the arch opening + qa characterization: risk-ordered increments gated on pinned behavior. Architecture-level transitions route to `arch/migration-plan` instead.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

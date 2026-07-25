@@ -62,6 +62,10 @@
 "arch/tech-selection":       v1
 "ux/design-system":          v1
 "ux/heuristic-evaluation":   v1
+"qa/characterization-tests": v1
+"dev/refactoring-plan":      v1
+"arch/migration-plan":       v1
+"arch/deployment-architecture": v1
 "arch/clarification-handler": v1
 "arch/system-use-cases":     v1.3
 "arch/error-catalog":        v1.3
