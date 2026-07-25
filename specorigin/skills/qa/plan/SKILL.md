@@ -96,6 +96,14 @@ The qa/ scope has 4 bridge skills that turn spec-layer JSON into BDD specs + run
 
 Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not consult `integration/plan` directly.
 
+### Brownfield: pin before change
+
+`qa/characterization-tests` — when untested code will be refactored/migrated: pin observed behavior (hotspot-targeted) before any change; gates `dev/refactoring-plan` increments. Precede with `qa/test-inventory` (what the existing suite actually asserts) for targeting.
+
+### Performance lens
+
+`qa/perf-test-spec` — when quality-attribute scenarios carry performance/scalability requirements: workload models + load profiles + SLO-derived thresholds (deployment view via parameter grounds environment requirements).
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:

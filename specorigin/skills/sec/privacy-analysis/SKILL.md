@@ -1,0 +1,48 @@
+---
+name: sec/privacy-analysis
+description: PII data-flow mapping and DPIA input — which personal data enters, flows where, persists how long, under which lawful basis; risk-rated processing activities. Grounds the GDPR-class obligations the industry profiles reference.
+kind: capability
+exec: llm
+standalone: true
+consumes:
+  - re/extract-requirements/requirements.json
+produces:
+  - sec/privacy-analysis/privacy-analysis.json
+promotes_to: privacy
+---
+# `sec/privacy-analysis`
+
+<!-- include: _shared/path-discipline.md -->
+
+## When to Use
+
+When requirements or the industry profile signal personal-data processing: map PII categories through the system (entry, flow, storage, retention, egress), classify processing activities with risk ratings, and emit DPIA-ready input. Data structures come from `arch/data-architecture` (greenfield) or `arch/data-model-recovery` (brownfield) via parameter. Threat modeling of the same flows stays `sec/threat-model`; this is the data-protection lens.
+
+## Prerequisites
+
+- `parameters.output_dir`; requirements per declared consume.
+- Optional: `parameters.data_model_path` (forward or recovered), `parameters.industry_profile_path` (obligation set).
+
+## Skill Execution
+
+1. Identify PII categories from requirements + data model; per category: entry points, flows, stores, retention, egress/third parties.
+2. Processing-activity register: purpose, lawful-basis candidate (flagged for legal confirmation — never asserted as counsel), risk rating with rationale.
+3. DPIA trigger assessment per the profile's obligation set; open items for everything requiring human/legal decision.
+
+## Outputs
+
+| Artifact | Path |
+|---|---|
+| `PrivacyAnalysis` (PII map, activity register, DPIA input, open items) | `<run-dir>/sec/privacy-analysis/privacy-analysis.json` |
+
+## Error Handling
+
+No PII signals found → an explicit negative finding with the search evidence (valuable in itself). Legal conclusions are never asserted — flagged for counsel.
+
+## Definition of Done
+
+Every PII category mapped end-to-end or listed open; every activity risk-rated with rationale; legal-confirmation flags present where required.
+
+## Standalone
+
+Invoked without a plan: elicit the data landscape interactively; emit advisory analysis with the same legal-confirmation discipline.

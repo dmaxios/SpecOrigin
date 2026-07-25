@@ -93,11 +93,11 @@ The arch/ scope has 7 bridge skills that turn spec-layer JSON into diagrams + ma
 
 ### Greenfield opening (decide the stack first)
 
-When no tech pinning exists and requirements + quality attributes are on disk, emit `arch/tech-selection` before any component/design work; on user confirmation the pinning lands in the project declaration and `arch/decision-record` mints the ADR from the selection's decision-record input.
+When no tech pinning exists and requirements + quality attributes are on disk, emit `arch/tech-selection` before any component/design work, and `arch/deployment-architecture` after component-design + quality-attributes (the fourth view); on user confirmation the pinning lands in the project declaration and `arch/decision-record` mints the ADR from the selection's decision-record input.
 
 ### Brownfield opening (project context first)
 
-When the goal targets an existing codebase and no project context exists on disk (no promoted map/inventory/recovery), open with the context chain before any design or recovery work: 1. `arch/project-map` → 2. `arch/tech-inventory` (suggested pinning; user confirms) → 3. `arch/architecture-recovery` (consumes 1+2), with 4. `arch/change-hotspots` and 5. `arch/data-model-recovery` (consumes 1) parallel to 3. Cross-scope companions the orchestrator sequences: `re/intake-triage` on in-repo docs, `re/glossary` (seeded from 3), `sec/secret-scan` + `sec/sca-wrapper`. Downstream actions consume the promoted context by parameter injection — never preloaded.
+When the goal targets an existing codebase and no project context exists on disk (no promoted map/inventory/recovery), open with the context chain before any design or recovery work: 1. `arch/project-map` → 2. `arch/tech-inventory` (suggested pinning; user confirms) → 3. `arch/architecture-recovery` (consumes 1+2), with 4. `arch/change-hotspots` 5. `arch/data-model-recovery` and 6. `arch/interface-recovery` (both consume 1) parallel to 3. Cross-scope companions the orchestrator sequences: `re/intake-triage` on in-repo docs, `re/glossary` (seeded from 3), `ux/heuristic-evaluation` (existing UI), `sec/secret-scan` + `sec/sca-wrapper`. Downstream actions consume the promoted context by parameter injection — never preloaded. **Acting on it:** `arch/migration-plan` (as-found → to-be transition; pairs with `qa/characterization-tests` + `dev/refactoring-plan` for code-level work) once recovery + a target direction exist.
 
 ## When to ask for clarification
 

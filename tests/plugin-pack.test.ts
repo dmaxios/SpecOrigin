@@ -61,7 +61,7 @@ try {
 
   if (!existsSync(join(out, "skills", "spor-re-plan")) || true) {
     // Planning skills ship only when explicitly marked standalone (none yet).
-    const planLeak = skillDirs.filter(d => d.endsWith("-plan"));
+    const planLeak = skillDirs.filter(d => /^spor-(re|arch|sec|dev|qa|ux|pm|integration)-plan$/.test(d));
     if (planLeak.length === 0) ok("no planning skill ships unmarked (advisory-plan labeling pending)");
     else fail(`unmarked planning skills leaked: ${planLeak.join(",")}`);
   }

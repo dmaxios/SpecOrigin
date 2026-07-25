@@ -83,6 +83,14 @@ An arch-stage primary asks: *"External integration / auth design / data crossing
 - For external integrations: recommend `sec/sca-wrapper` once the third-party library candidate is named.
 - Verdict: **`warning`** is the typical Phase 2 output (primary may proceed but should consider the recommended actions); **`veto`** for designs that violate hard policies (e.g. credentials in client-side code).
 
+### Privacy lens
+
+`sec/privacy-analysis` — when requirements or the industry profile signal personal-data processing: PII flow map + DPIA input (legal conclusions always flagged for counsel, never asserted).
+
+### Pen-test lens
+
+`sec/pentest-plan` — when the operator commissions an authorized pen test: threat-model-derived scope, RoE, and objectives. Refuses without `authorization_ref`; never standalone.
+
 ## Trigger evaluation (in Mode B)
 
 When invoked as a consultation, treat the request's `triggers_fired[]` as authoritative. Do not re-derive whether the consultation was warranted; the primary's trigger rules are declarative and short. Your job is **what to recommend** given the trigger, not whether to recommend at all.

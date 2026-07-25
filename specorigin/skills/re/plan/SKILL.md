@@ -111,8 +111,14 @@ The re/ scope has 4 bridge skills that turn spec-layer JSON into user-visible ar
 | `re/render-buc-catalog` | extension | `buc-set.json` + `requirements.json` (optional) |
 | `re/render-requirements-doc` | extension | `requirements.json` + `buc-set.json` (optional) + `defects.json` (optional) |
 | `re/render-defects-report` | extension | `defects.json` + `requirements.json` |
+| `re/render-traceability-matrix` | extension | `requirements.json` + `buc-set.json` (optional) + qa `test-cases.json` (optional) |
 
 **Policy:** bridge action depends on its consumed spec action via `dependencies[]`. When the goal is purely a bridge ask (e.g. "give me the use-case diagrams") and the spec artifact exists, the bridge action runs standalone. The diagrams + BUC catalog are companions — render-use-case-diagrams shows actor↔BUC associations visually; render-buc-catalog provides the Cockburn-style prose narrative for each BUC. Append both when the goal is "produce the full BUC view". Record produced artifacts in `metadata.bridge_artifacts_produced[]` so the orchestrator can pass them to `integration/plan` if integration dispatch follows. Do not consult `integration/plan` directly — the meta dispatches the integration layer cross-scope.
+
+### Additional conditionals
+
+- `re/prioritize-requirements` — after validation when sequencing decisions loom (pm/schedule, dev/decompose consume via parameters).
+- `re/elicitation-plan` — when sources are people, not documents; sessions feed back via intake-triage.
 
 ## When to ask for clarification
 
