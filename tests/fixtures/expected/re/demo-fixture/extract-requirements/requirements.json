@@ -8,7 +8,7 @@
       "text": "The system shall allow Operations users to record inventory receipts including SKU, count, supplier, and receipt date.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §1" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §1" },
       "rationale": "Primary inventory inflow operation.",
       "notes": "",
       "related_ids": ["RE-0002", "RE-0006"]
@@ -18,7 +18,7 @@
       "text": "The system shall allow Operations users to record inventory shipments including SKU, count, and ship date.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §1" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §1" },
       "rationale": "Primary inventory outflow operation.",
       "notes": "",
       "related_ids": ["RE-0001"]
@@ -28,7 +28,7 @@
       "text": "The system shall display current stock levels for every SKU on a single dashboard view.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §2" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §2" },
       "rationale": "At-a-glance inventory visibility.",
       "notes": "",
       "related_ids": ["RE-0004"]
@@ -38,7 +38,7 @@
       "text": "The dashboard shall visually distinguish SKUs whose current stock is below their configured reorder threshold.",
       "kind": "functional",
       "priority": "should",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/interview-snippets.md", "locator": "Marcus quote 2" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/interview-snippets.md", "locator": "Marcus quote 2" },
       "rationale": "Surface low-stock items without manual scanning.",
       "notes": "",
       "related_ids": ["RE-0003"]
@@ -48,7 +48,7 @@
       "text": "The system shall generate a weekly CSV report listing current stock, items received, and items shipped, broken down by current supplier assignment.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §3 + Reporting" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §3 + Reporting" },
       "rationale": "Finance department's weekly reporting need.",
       "notes": "Atomicity-split candidate from compound source sentence; current supplier scope per source.",
       "related_ids": ["RE-0007", "RE-0008"]
@@ -58,7 +58,7 @@
       "text": "Operations users shall be able to correct an inventory receipt entered within the previous 24 hours without finance approval.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/interview-snippets.md", "locator": "Marcus quote 3" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/interview-snippets.md", "locator": "Marcus quote 3" },
       "rationale": "Allow same-day typo correction without escalation overhead.",
       "notes": "Time-bounded right; differs from shipment correction policy.",
       "related_ids": ["RE-0001", "RE-0009"]
@@ -68,7 +68,7 @@
       "text": "The system shall associate each SKU with exactly one current primary supplier and retain the history of prior supplier assignments.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §3" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §3" },
       "rationale": "Single-source-of-truth current assignment plus historical audit.",
       "notes": "Atomicity-split from compound source sentence.",
       "related_ids": ["RE-0005"]
@@ -78,7 +78,7 @@
       "text": "Operations users shall be able to add, edit, and deactivate suppliers; the system shall prevent deactivation of any supplier with active SKU assignments.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/interview-snippets.md", "locator": "Inga quotes" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/interview-snippets.md", "locator": "Inga quotes" },
       "rationale": "Supplier lifecycle management without orphaning data.",
       "notes": "",
       "related_ids": ["RE-0007"]
@@ -88,7 +88,7 @@
       "text": "Inventory shipment records shall be immutable to Operations users after creation; corrections require Finance role authorization.",
       "kind": "constraint",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/interview-snippets.md", "locator": "Sara note" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/interview-snippets.md", "locator": "Sara note" },
       "rationale": "Shipments are credit-note-relevant; ops-side mutation forbidden.",
       "notes": "",
       "related_ids": ["RE-0002", "RE-0006"]
@@ -98,7 +98,7 @@
       "text": "The system shall authenticate all users via the company's Microsoft 365 tenant single sign-on; local accounts shall not be supported.",
       "kind": "constraint",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §1" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §1" },
       "rationale": "Regulatory/policy requirement; consistent with company SSO standard.",
       "notes": "",
       "related_ids": ["RE-0011"]
@@ -108,7 +108,7 @@
       "text": "The system shall enforce three roles — Ops (read/write inventory and suppliers), Finance (read-only), Admin (role management) — with no production user defaulted to Admin.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §2" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §2" },
       "rationale": "Role-based authorization aligned with stated personas.",
       "notes": "",
       "related_ids": ["RE-0010", "RE-0012"]
@@ -118,7 +118,7 @@
       "text": "The system shall record every inventory or supplier mutation in an audit log with actor identity and timestamp; audit-log retention shall be at least 7 years.",
       "kind": "non-functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §3" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §3" },
       "rationale": "Compliance and forensic audit support.",
       "notes": "",
       "related_ids": ["RE-0011"]
@@ -128,7 +128,7 @@
       "text": "The system shall complete any single screen load in 2 seconds or less under typical load (≤ 5 concurrent users, ≤ 200 SKUs, ≤ 500 weekly events).",
       "kind": "non-functional",
       "priority": "should",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Non-functional bits" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Non-functional bits" },
       "rationale": "Operations productivity floor; quantified ambiguity from source.",
       "notes": "Source said 'fast enough' and 'under 2 seconds, ideally'; quantified per the explicit number provided.",
       "related_ids": []
@@ -138,7 +138,7 @@
       "text": "All personal data processed by the system shall reside within EU-region cloud services.",
       "kind": "constraint",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §5" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §5" },
       "rationale": "GDPR data-residency requirement.",
       "notes": "Triggers re/planner → sec/planner consultation.",
       "related_ids": ["RE-0015"]
@@ -148,7 +148,7 @@
       "text": "The system shall support deletion of supplier contact records on request, while preserving the audit-log entry of the deletion event itself.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §4" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/privacy-note.md", "locator": "Required controls §4" },
       "rationale": "GDPR right-to-erasure with audit retention.",
       "notes": "",
       "related_ids": ["RE-0012", "RE-0014"]
@@ -158,7 +158,7 @@
       "text": "The system shall allow Operations users to record an inventory write-off event including SKU, count, write-off reason, and date.",
       "kind": "functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §1" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/stakeholder-brief.md", "locator": "Core needs §1" },
       "rationale": "Inventory outflow operation distinct from shipment; write-offs and shipments both decrement stock but have different downstream finance handling.",
       "notes": "Source bundles 'remove them when they ship out to customers or get written off' — two functional requirements with shared decrement-stock side effect, different reasons.",
       "related_ids": ["RE-0001", "RE-0002"]
@@ -168,7 +168,7 @@
       "text": "Before confirming a supplier deactivation, the system shall display the SKUs currently assigned to that supplier.",
       "kind": "functional",
       "priority": "should",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/interview-snippets.md", "locator": "Inga quote 2" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/interview-snippets.md", "locator": "Inga quote 2" },
       "rationale": "Reduces risk of orphaning assignments and enables planning the reassignment before deactivation.",
       "notes": "Usability complement to the deactivation-guard constraint in RE-0008; not a hard guard itself, hence priority should rather than must.",
       "related_ids": ["RE-0008"]
@@ -178,7 +178,7 @@
       "text": "The system shall allow authorized users to export current stock levels, supplier list, and the activity log as CSV files on demand.",
       "kind": "functional",
       "priority": "should",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/interview-snippets.md", "locator": "Bart quote" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/interview-snippets.md", "locator": "Bart quote" },
       "rationale": "Audit and ad-hoc reporting need; complements the scheduled weekly finance report.",
       "notes": "",
       "related_ids": ["RE-0005"]
@@ -188,7 +188,7 @@
       "text": "Reports and data views generated by the system shall reflect inventory state at the moment of generation; no cached data older than the request itself shall be returned.",
       "kind": "non-functional",
       "priority": "must",
-      "source_ref": { "path": "spor/sources/re/demo-fixture/interview-snippets.md", "locator": "Pat quote 1" },
+      "source_ref": { "path": "docs/specorigin/sources/re/demo-fixture/interview-snippets.md", "locator": "Pat quote 1" },
       "rationale": "Finance-side requirement for report accuracy; cached or stale data would invalidate the weekly figures and on-demand exports.",
       "notes": "Applies to both the weekly finance report (RE-0005) and on-demand exports (RE-0018).",
       "related_ids": ["RE-0005", "RE-0018"]

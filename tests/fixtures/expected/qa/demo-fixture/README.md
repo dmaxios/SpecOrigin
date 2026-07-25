@@ -4,7 +4,7 @@ Hand-authored reference for the v2 qa/ pipeline. Inputs: the demo-fixture source
 
 ## Layout
 
-Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/qa/<skill>/<file>.json`). Three skills produce a `coverage.json` (acceptance-criteria, test-cases, coverage-analysis) — disambiguated by parent directory.
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `.specorigin/state/runs/<run-id>/qa/<skill>/<file>.json`). Three skills produce a `coverage.json` (acceptance-criteria, test-cases, coverage-analysis) — disambiguated by parent directory.
 
 ## Files
 

@@ -29,4 +29,4 @@ Run a PLAN round: pick a primary scope-planner for the user's intent, allow it t
 
 - If the planner's `clarifications_needed[]` is non-empty, surface those questions before requesting approval.
 - If the planner emits low confidence, surface the confidence signals so the user can decide whether to refine the goal.
-- Save the approved plan to `spor/runs/<run-id>/plan.json` for the executor to consume.
+- Save the approved plan to `.specorigin/state/runs/<run-id>/plan.json` for the executor to consume.

@@ -4,7 +4,7 @@ Hand-authored reference for the v2 dev/ pipeline against the [demo-fixture sourc
 
 ## Layout
 
-Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/dev/<skill>/<file>.json`). Three skills produce a `policy.json` (code-review, dependency, error-handling) — disambiguated by parent directory.
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `.specorigin/state/runs/<run-id>/dev/<skill>/<file>.json`). Three skills produce a `policy.json` (code-review, dependency, error-handling) — disambiguated by parent directory.
 
 ## Files
 

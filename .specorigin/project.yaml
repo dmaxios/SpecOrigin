@@ -1,0 +1,12 @@
+# SpecOrigin target anchor — the framework repo is its own anchored target
+# (ADR-010 D2 dogfooding). Declaration only; state under state/, WORM
+# evidence under audit/, human-facing artifacts under docs/specorigin/.
+version: "1"
+
+project:
+  name: specorigin
+
+# Framework pin — self-referential by definition; refreshed at release cuts.
+framework:
+  version: "0.5.0"
+  root_hash: "dce9dd9172ab71d8ebb2265f9e573aebf85366fd66600fd8db40efe18f7c40f7"

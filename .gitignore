@@ -19,11 +19,11 @@ measurement/runs/
 # Project-data run outputs are transient by default. Specific runs that serve
 # as forensic evidence (Phase 1 measurement, regression baselines) are
 # explicitly force-added; everything else is ephemeral.
-spor/runs/
-!spor/runs/20260508-101949-demo-re-pipeline/
+.specorigin/state/runs/
+!.specorigin/state/runs/20260508-101949-demo-re-pipeline/
 
 # Append-only integration ledger content is project state, not framework
 # source. The audit dir + .gitkeep are tracked so the dir exists in fresh
 # checkouts; the JSONL content is local. Rotation suffixes also ignored.
-spor/audit/integration-ledger.jsonl
-spor/audit/integration-ledger.*.jsonl
+.specorigin/audit/integration-ledger.jsonl
+.specorigin/audit/integration-ledger.*.jsonl

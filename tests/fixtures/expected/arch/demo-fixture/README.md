@@ -4,7 +4,7 @@ Hand-authored ground truth for the architecture stage of the SimpleStock demo-fi
 
 ## Layout
 
-Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/arch/<skill>/<file>.json`). Note that `arch/dependency-graph` produces `graph.json` (not `dependency-graph.json` — that was a legacy mismatch, now corrected).
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `.specorigin/state/runs/<run-id>/arch/<skill>/<file>.json`). Note that `arch/dependency-graph` produces `graph.json` (not `dependency-graph.json` — that was a legacy mismatch, now corrected).
 
 ## Files
 

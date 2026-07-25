@@ -20,7 +20,7 @@
  *
  * Usage:
  *   ANTHROPIC_API_KEY=... npm run measure:baseline -- \
- *     [--fixture spor/sources/re/demo-fixture] \
+ *     [--fixture docs/specorigin/sources/re/demo-fixture] \
  *     [--output measurement/runs/<run-id>] \
  *     [--model claude-opus-4-7] \
  *     [--repetitions 3] \
@@ -1805,7 +1805,7 @@ function parseArguments(): Args {
     scopes = parts as Scope[];
   }
   return {
-    fixture: resolve(values.fixture ?? "spor/sources/re/demo-fixture"),
+    fixture: resolve(values.fixture ?? "docs/specorigin/sources/re/demo-fixture"),
     output: resolve(values.output ?? `measurement/runs/${stamp}-baseline`),
     model: values.model ?? "claude-opus-4-7",
     repetitions: Math.max(1, Number(values.repetitions ?? 1)),
@@ -1980,7 +1980,7 @@ async function main(): Promise<number> {
     for (const step of stepsToRun) {
       process.stderr.write(`  ▶ ${step.name} (skill ${step.skill})\n`);
       // Nested layout: <iteration>/<scope>/<skill-basename>/<filename>. Mirrors the meta-runtime
-      // output layout (e.g. spor/runs/<run-id>/qa/acceptance-criteria/coverage.json).
+      // output layout (e.g. .specorigin/state/runs/<run-id>/qa/acceptance-criteria/coverage.json).
       const skillDir = join(iterationDir, step.scope, skillBasename(step.skill));
       mkdirSync(skillDir, { recursive: true });
       const result = await runStep(client, args.model, step, ctx, args.dryRun);

@@ -1,6 +1,6 @@
 ---
 mode: agent
-description: Bootstrap SpecOrigin layout in a project (creates specorigin/, docs/, spor/, default config).
+description: Bootstrap SpecOrigin layout in a project (embedded framework copy, or the .specorigin/ target anchor for separated targets).
 tools:
 - run_in_terminal
 - create_file
@@ -27,7 +27,7 @@ Creates `.specorigin/` (declaration + framework pin + `audit/` + `state/{runs,ar
 2. Create the canonical layout if missing:
    - `specorigin/{meta,planners,skills,commands,workflows,templates,configs,schemas,scripts}/`
    - `docs/{decisions,design,reference}/`
-   - `spor/{sources,artifacts,runs,archive}/`
+   - `.specorigin/{audit,state/{runs,archive}}/` + `docs/specorigin/sources/` (the ADR-010 placement map)
 3. Write default `specorigin/configs/specorigin.yaml` and `specorigin/configs/project.yaml` from framework defaults, customising:
    - `project.name` (prompt user)
    - `project.description` (prompt user)
@@ -38,4 +38,4 @@ Creates `.specorigin/` (declaration + framework pin + `audit/` + `state/{runs,ar
 ## Notes
 
 - This command is idempotent: re-running on an existing layout updates only missing files; never overwrites user-edited content.
-- If the user already has a `docs/` or `spor/` with content, prompt before merging.
+- If the user already has a `docs/` or `.specorigin/` with content, prompt before merging.

@@ -38,7 +38,7 @@ What the framework produces from one run on a project's source documents (**this
 | **ux/** (User Experience) | Personas, journey maps, IA, interaction design, wireframe specs, clickdummy specs, accessibility spec | **Rendered wireframes** (HTML+CSS) + **clickdummy** (static site) + possibly: design tokens, style guide |
 | **pm/** (Project Management) | Charter, stakeholder map, risk register, schedule, decision log, status template | Already renders to markdown (Gantt, RACI); possibly: richer Gantt formats |
 
-When a developer or designer opens `spor/runs/<run-id>/` they should be able to **see, run, or compile** the artifacts — not just read JSON specs.
+When a developer or designer opens `.specorigin/state/runs/<run-id>/` they should be able to **see, run, or compile** the artifacts — not just read JSON specs.
 
 ### Layer model
 
@@ -88,7 +88,7 @@ Explicit non-goals — flagged here because they're the boundaries where misunde
 The framework succeeds when:
 
 1. **The end-to-end path delivers a working software product.** A run that starts from vision + requirements docs produces — across all 7 scopes — artifacts that culminate in something a user can install, open, and use (e.g. an App). Not every run needs to ship to production, but the *path* from source to product must be operable.
-2. **A developer opens `spor/runs/<run-id>/` and finds artifacts they can use immediately** — diagrams render, mockups open in a browser, source code compiles, tests run.
+2. **A developer opens `.specorigin/state/runs/<run-id>/` and finds artifacts they can use immediately** — diagrams render, mockups open in a browser, source code compiles, tests run.
 3. **The artifacts are mutually consistent** — emitted code matches the interface contracts in arch/; emitted tests match the acceptance criteria in qa/; rendered diagrams match the data model in arch/.
 4. **A team switches any profile axis (industry/tech/delivery/audience) and re-runs; both specs and implementation re-derive coherently** — no orphaned spec layer, no orphaned implementation layer.
 5. **The framework works across the audience spectrum** — solo developer through mid-size team — with audience profiles adjusting artifact verbosity, role coverage, and integration expectations.

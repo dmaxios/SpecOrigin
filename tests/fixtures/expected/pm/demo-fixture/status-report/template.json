@@ -14,7 +14,7 @@
       { "id": "ASKS", "name": "Decisions / blockers needing sponsor input", "fields": ["items"] },
       { "id": "METRICS", "name": "Quality + velocity metrics", "fields": ["coverage_score", "fitness_status", "test_pass_rate", "open_critical_defects"] }
     ],
-    "delivery": { "channel": "email", "format": "markdown", "archived_to": "spor/artifacts/pm/status-reports/" }
+    "delivery": { "channel": "email", "format": "markdown", "archived_to": "docs/specorigin/pm/status-reports/" }
   },
   "rationale": "Weekly cadence aligns with biweekly review (Wed 10:00) — sponsor + team get a written touchpoint between reviews."
 }

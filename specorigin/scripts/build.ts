@@ -411,7 +411,7 @@ function synthesizeCopilotInstructions(
     "are not yet supported upstream (see [github/copilot-cli#618](https://github.com/github/copilot-cli/issues/618)",
     "and [#1113](https://github.com/github/copilot-cli/issues/1113)). To invoke these workflows in",
     "Copilot CLI, ask Copilot to **follow the procedure** from the prompt file path — e.g., \"run the",
-    "`spor:plan` workflow on `spor/sources/...` — read `.github/prompts/spor:plan.prompt.md` and",
+    "`spor:plan` workflow on `docs/specorigin/sources/...` — read `.github/prompts/spor:plan.prompt.md` and",
     "execute its steps.\" See the *Notes for Copilot CLI users* section below.",
     "",
     "| Command | Description | Prompt file |",

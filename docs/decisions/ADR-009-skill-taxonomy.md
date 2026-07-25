@@ -88,7 +88,7 @@ Allowing agency into a skill reopens the two-conductors risk ADR-001 and ADR-008
 
 1. **Static composition (approval transparency).** A pattern declares the skills it composes in `composes:`. The orchestrator **expands** the pattern at PLAN & APPROVE time so the user approves the real fan-out, not a black box. Runtime-discovered dispatch is forbidden. (An `exec: deterministic` pattern satisfies this trivially — its composition is fixed in the script — but must still declare it.)
 2. **Bounded recursion.** A pattern may compose `capability` skills but **may not invoke another pattern** (one level only), mirroring the 1-hop planner-consultation cap.
-3. **Orchestrator gates remain the floor.** A pattern's own internal verification is *additive*; the schema / per-artifact-security / path-discipline gates still fire on every artifact a pattern emits into `spor/runs/`, owned by the orchestrator. Invariant: *anything that lands gets gated, regardless of who produced it* (ADR-008 referee-not-driver, one level down).
+3. **Orchestrator gates remain the floor.** A pattern's own internal verification is *additive*; the schema / per-artifact-security / path-discipline gates still fire on every artifact a pattern emits into `.specorigin/state/runs/`, owned by the orchestrator. Invariant: *anything that lands gets gated, regardless of who produced it* (ADR-008 referee-not-driver, one level down).
 
 ### 4. `exec` is the script-first principle at the skill grain — and the `freeze` boundary
 

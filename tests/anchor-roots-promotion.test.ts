@@ -42,10 +42,11 @@ function run(cmd: string): { code: number; out: string } {
 
 process.stderr.write("\nADR-010 Phase A: anchor, roots, promotion\n");
 
-// ---- 1. Embedded fallback at the framework repo ----
+// ---- 1. Self-anchor: the framework repo is its own anchored target ----
 const emb = run(`npx tsx ${RESOLVE} ${REPO_ROOT}`);
-if (emb.code === 0 && JSON.parse(emb.out).mode === "embedded") ok("embedded fallback resolves at the framework repo");
-else fail(`embedded resolution failed (code ${emb.code})`);
+const self = emb.code === 0 ? JSON.parse(emb.out) : null;
+if (self?.mode === "anchored" && self.workspace_root === REPO_ROOT) ok("framework repo self-resolves as an anchored target (ADR-010 dogfooding)");
+else fail(`self-anchor resolution failed: ${JSON.stringify(self)}`);
 
 const sandbox = mkdtempSync(join(tmpdir(), "wp2-target-"));
 try {

@@ -13,7 +13,7 @@ This is an **early pre-1.0 release**. Honest framing of what this version assert
 | **Architecture** | Schema-validated; 12 schemas / 132 SKILL frontmatters / 174 fully-declared producer-consumer DAG edges; 31 CI jobs / 24 doctrine-property tests; tamper-evident bootstrap lock + run-lock hash chain + append-only integration ledger; tri-surface build (Claude Code, Copilot Agent Mode, Copilot CLI via auto-generated `.github/copilot-instructions.md`) smoke-tested. |
 | **Provenance** | Independent original work in the AI-SDLC field; ADR-001 §Provenance is the binding source. MIT licensed. |
 | **Cost claim (≥30 % token savings, net of envelope)** | **Unverified.** Phase 1 measurement is deliberately deferred per ADR-005 — instrumentation is in place; the run has not yet fired against the demo fixture. |
-| **End-to-end demo run** | **Not yet recorded.** Demo fixture exists at [`spor/sources/re/demo-fixture/`](spor/sources/re/demo-fixture/); harness exists; a green E2E run on a fresh checkout is the next milestone. |
+| **End-to-end demo run** | **Not yet recorded.** Demo fixture exists at [`docs/specorigin/sources/re/demo-fixture/`](docs/specorigin/sources/re/demo-fixture/); harness exists; a green E2E run on a fresh checkout is the next milestone. |
 | **ADR promotions** | Accepted: ADR-007/008/009/011. Proposed: ADR-002/003/006. Draft: ADR-001/004/005/010 (010 awaits the live workbench run; 004/005 await Phase 1 measurement). Gates per [docs/decisions/PROMOTION.md](docs/decisions/PROMOTION.md) — work-bound, not time-bound. |
 | **Stability** | Pre-1.0 — contracts may change. Track [docs/decisions/](docs/decisions/) for any breaking changes. The provenance discipline (no proprietary terminology, no artifact copying) is stable and binding. |
 
@@ -48,15 +48,15 @@ npm ci
 npm run ci             # typecheck + schemas + DAG + build + smoke + tests
 ```
 
-The demo fixture lives at [`spor/sources/re/demo-fixture/`](spor/sources/re/demo-fixture/) — four small source documents (interview snippets, stakeholder brief, privacy note, README) for a first re/ pipeline run.
+The demo fixture lives at [`docs/specorigin/sources/re/demo-fixture/`](docs/specorigin/sources/re/demo-fixture/) — four small source documents (interview snippets, stakeholder brief, privacy note, README) for a first re/ pipeline run.
 
 **In Claude Code** (recommended — the `.claude/` agents and commands are generated for it):
 
 ```
-/spor:plan extract requirements from the demo fixture under spor/sources/re/demo-fixture/
+/spor:plan extract requirements from the demo fixture under docs/specorigin/sources/re/demo-fixture/
 ```
 
-The orchestrator invokes `re/plan`, composes an action list, and presents it via PLAN & APPROVE. Inspect, approve, the dispatch runs autonomously (FIRE), then review the artifacts under `spor/runs/<run-id>/` (JUDGE). A reference run lives at [`spor/runs/`](spor/runs/) so you can see the artifact shape before running anything.
+The orchestrator invokes `re/plan`, composes an action list, and presents it via PLAN & APPROVE. Inspect, approve, the dispatch runs autonomously (FIRE), then review the artifacts under `.specorigin/state/runs/<run-id>/` (JUDGE). A reference run lives at [`.specorigin/state/runs/`](.specorigin/state/runs/) so you can see the artifact shape before running anything.
 
 **Container alternative:** [`tools/containers/README.md`](tools/containers/README.md) — Podman with credentials persisted to a named volume.
 
@@ -85,7 +85,7 @@ npm run ci                             # all of the above + typecheck
 - [`docs/decisions/`](docs/decisions/) — Architecture Decision Records.
 - [`docs/methodology/`](docs/methodology/) — per-scope methodology catalogs.
 - [`docs/assessment/`](docs/assessment/) — periodic status & improvement assessments.
-- [`spor/`](spor/) — project-author content (default data root; configurable per project).
+- [`.specorigin/`](.specorigin/) — the repo's own target anchor (ADR-010 dogfooding): declaration + WORM `audit/` + `state/runs/`. [`docs/specorigin/`](docs/specorigin/) — promoted artifacts + sources.
 - [`tests/`](tests/), [`measurement/`](measurement/), [`tools/containers/`](tools/containers/).
 - [`LICENSE`](LICENSE) — MIT.
 

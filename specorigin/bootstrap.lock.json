@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-20T07:35:28.121Z",
-  "framework_root_hash": "dce9dd9172ab71d8ebb2265f9e573aebf85366fd66600fd8db40efe18f7c40f7",
+  "computed_at": "2026-07-25T10:57:31.155Z",
+  "framework_root_hash": "0224306cbf0f26e4d84d1115df54e23dd70778ffa8eb3d04d42e3822f72e3bd3",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -10,12 +10,12 @@
     },
     {
       "path": "specorigin/schemas/GovernanceEnvelope.schema.yaml",
-      "sha256": "bfb18cf0dc4687081095b913cd5b3a3762d911ada2de44be378c4c5ae8de6787",
+      "sha256": "6acf425f043d3b189cab3964d07cc83c90bdf48987c3b18cda15b8bc63abe367",
       "scope": "schema"
     },
     {
       "path": "specorigin/schemas/IntegrationLedgerEntry.schema.yaml",
-      "sha256": "2d8e7eb5b20618f0779c97eabcc2ce1337dcabc8365b4c74617cf7b39ed1235d",
+      "sha256": "951986a623134275b22e52d1e149caecaff1b748c7f15b1f6d890c58835088a7",
       "scope": "schema"
     },
     {
@@ -40,22 +40,22 @@
     },
     {
       "path": "specorigin/schemas/ProjectConfig.schema.yaml",
-      "sha256": "0acc5620db976f2fbf443b26fc3cddf4198fbf41d6625f0bf339194984fc3ad3",
+      "sha256": "49a7454f0a4ca32ac9f4c2bb0ffd7b2e90a70688376d92deeac18930f7b89898",
       "scope": "schema"
     },
     {
       "path": "specorigin/schemas/RunLock.schema.yaml",
-      "sha256": "39d4ffdc393b78fad43413a4f9e73215e87a9c3342d965b1c05185a1d582d8c3",
+      "sha256": "9b43625ede882a5a96bf1e8066dc3884414243e59fd796933fe2412133b9a3c3",
       "scope": "schema"
     },
     {
       "path": "specorigin/schemas/RunTelemetry.schema.yaml",
-      "sha256": "84724e9a4898270c09d60a42f10e6f857db5b95531e8e360f11d47d4c8a6a35c",
+      "sha256": "76ab754bfb0021979b79a34ce25d93310296ea97f26aa6d2e4da15bf617f07e8",
       "scope": "schema"
     },
     {
       "path": "specorigin/schemas/SkillFrontmatter.schema.yaml",
-      "sha256": "9af7989d2c2ef55bc2387034b1983d18ccd1c7e24d4a19ddd1afa78d55e674b5",
+      "sha256": "3504058e918133eb8674b54b5bee8cd7dc650ed1220a9edd0a4b6a99a515cb91",
       "scope": "schema"
     },
     {
@@ -325,7 +325,7 @@
     },
     {
       "path": "specorigin/skills/integration/git/open-pr/SKILL.md",
-      "sha256": "7d1da68d2178e09081e29910118fd73a73cdbc1c5bfdde6bf514aa641140c86c",
+      "sha256": "31c2eb76f6ef1439a36e4b2149072274a4db2dc65ad0c27f98b0ba55d9734b27",
       "scope": "skill"
     },
     {
@@ -380,7 +380,7 @@
     },
     {
       "path": "specorigin/skills/pm/gate-policy/SKILL.md",
-      "sha256": "deef9ef3d867be4a8fb82a53f5741c9df17f5f58d365f9c6c75cc8304ba471fc",
+      "sha256": "78768d778750a303f529df5bc42485d7de1c9c3c48de066df00c3ea2b34a8f7e",
       "scope": "skill"
     },
     {
@@ -860,7 +860,7 @@
     },
     {
       "path": "specorigin/configs/project.yaml",
-      "sha256": "47374a6dc49e21e6a088077dde1d6ad078f7b7876747b8fd41bde2479a43941d",
+      "sha256": "7835d7a29f810dc5011d7dc760aaf31f7bbaaf5c6ab195aecc9873ccae417c38",
       "scope": "config"
     },
     {
@@ -875,12 +875,12 @@
     },
     {
       "path": "specorigin/orchestrator/orchestrator.md",
-      "sha256": "b0541d5d376fa0eac153a80f7bca031c8a92d5e7fd3c59a24041a2fa6b3cfd9f",
+      "sha256": "1de59ea5af64305fec166774ff63b020239e561bc70ca926da756b26536f6f4c",
       "scope": "orchestrator"
     },
     {
       "path": "specorigin/templates/_shared/copilot-instructions-preamble.md",
-      "sha256": "e31739697253439918513ccf992e1a05be2af9e71c85dca4a713d2d6c642f294",
+      "sha256": "8858ce8e72f267bb74e5a9b08180b1b1a2b9e2af920690248e878565e1353fc7",
       "scope": "shared_block"
     },
     {
@@ -890,17 +890,17 @@
     },
     {
       "path": "specorigin/scripts/append-integration-ledger.ts",
-      "sha256": "c56f7c8a2347948a2a2efd4c8e843e059829ab2cd23284eb587dc28fd8996461",
+      "sha256": "2a28f3f48fe7334fdc353b3880c7ed781adb7390eee67716d594bccb5d960bca",
       "scope": "script"
     },
     {
       "path": "specorigin/scripts/audit-consultation-history.ts",
-      "sha256": "5222c73a50ac6bed150c3c56cf1764b526d6443b87bc40539089fafca71505de",
+      "sha256": "d1b2451fc97afffd17cbd7007f088deb3777d58e4da96b3515d9511b252ee8c9",
       "scope": "script"
     },
     {
       "path": "specorigin/scripts/audit-read-set.ts",
-      "sha256": "1707cefbe2d9b294e63558b1e8b3d8ebf7e997435b9d360371f6978aac91a85d",
+      "sha256": "3cbe133405534b57fa92c39fde9561be55074af15bca232a963d1825991729f2",
       "scope": "script"
     },
     {
@@ -925,7 +925,7 @@
     },
     {
       "path": "specorigin/scripts/build.ts",
-      "sha256": "83971255b130416b7cb2f943204f71bbce23ac8bb6aab51c8258abd4ecb23d02",
+      "sha256": "c0c55753f72a25084afc53ad84d733dfc5b10012f9b3858215bf5eb74da00713",
       "scope": "script"
     },
     {
@@ -960,12 +960,12 @@
     },
     {
       "path": "specorigin/scripts/read-profile-section.ts",
-      "sha256": "7fec57b561a93bf8e55dde1db5438445d7640f82160af2d5739c2dea675f10ac",
+      "sha256": "978848531c4c765005e9b7ba62e75b85e7c836dafd0e3cbfc1237574b7e2730f",
       "scope": "script"
     },
     {
       "path": "specorigin/scripts/resolve-project-profiles.ts",
-      "sha256": "fa986e147313be68c46bdff14fe043a063efd77b8ae7477f1402925a94a83439",
+      "sha256": "ae7db3b25f6afb8c0f37cc49f31721dcd741ad6404ef38e83b67da29a4e2023b",
       "scope": "script"
     },
     {
@@ -975,7 +975,7 @@
     },
     {
       "path": "specorigin/scripts/scan-sources.ts",
-      "sha256": "c25ef45f8b83713f5fa647511813bc6fef6c8e755a0bc7a0c601007e1ac94ab2",
+      "sha256": "99048007b0f14279b86304a3d0be22a0d2617dc0d5993d151980b18f31cd92c1",
       "scope": "script"
     },
     {
@@ -990,7 +990,7 @@
     },
     {
       "path": "specorigin/scripts/validate-run-layout.ts",
-      "sha256": "7c02d00071967a352f23231414daa7dd941a31f51ca05e9b5e1859118dad996a",
+      "sha256": "b97e567afb7dcb3bec23333c522dbc0a966a42de9fc613d6b6e3ac80ec13192b",
       "scope": "script"
     },
     {

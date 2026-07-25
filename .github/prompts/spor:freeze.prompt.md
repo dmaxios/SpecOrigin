@@ -12,7 +12,7 @@ Promote the result of a PLAN & APPROVE round to a reusable workflow file under `
 ## Procedure
 
 1. Locate the source `PlannerOutput`:
-   - Default: most recent successful run's `spor/runs/<run-id>/plan.json`.
+   - Default: most recent successful run's `.specorigin/state/runs/<run-id>/plan.json`.
    - Or: `--plan PATH`.
 2. Prompt the user (or accept arg) for:
    - `name` (lowercase, hyphen-separated, unique within the workflow library)

@@ -19,8 +19,8 @@ If `run-id` is omitted, reports on the most recent run.
 
 ## Procedure
 
-1. Resolve `run-id` (default: most recent under `spor/runs/`).
-2. Read `spor/runs/<run-id>/plan.json` (the approved plan) and any per-action output directories.
+1. Resolve `run-id` (default: most recent under `.specorigin/state/runs/`).
+2. Read `.specorigin/state/runs/<run-id>/plan.json` (the approved plan) and any per-action output directories.
 3. Compute action statuses:
    - **pending** — output directory does not exist
    - **in_progress** — output directory exists but the skill's `Definition of Done` is not satisfied

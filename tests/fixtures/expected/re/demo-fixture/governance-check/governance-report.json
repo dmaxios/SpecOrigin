@@ -17,5 +17,5 @@
   "warnings": [
     { "policy": "G-PROVENANCE", "note": "Skipped because this is a hand-authored ground-truth artifact. Real SpecOrigin runs against this fixture must produce a provenance.json from re/extract-requirements." }
   ],
-  "summary": "Verdict: pass. 6 of 8 policies pass on substance; 1 warning policy passes; 1 skipped for fixture-specific reasons. Promotion to spor/artifacts/re/ is allowed."
+  "summary": "Verdict: pass. 6 of 8 policies pass on substance; 1 warning policy passes; 1 skipped for fixture-specific reasons. Promotion to docs/specorigin/re/ is allowed."
 }

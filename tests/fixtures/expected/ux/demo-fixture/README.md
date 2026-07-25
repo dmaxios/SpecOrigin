@@ -4,7 +4,7 @@ Hand-authored reference for the v3 ux/ pipeline. Inputs: the demo-fixture source
 
 ## Layout
 
-Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `spor/runs/<run-id>/ux/<skill>/<file>.json`).
+Files are organized in per-skill subdirectories matching SKILL.md output paths and the meta runtime's run output (e.g. `.specorigin/state/runs/<run-id>/ux/<skill>/<file>.json`).
 
 ## Files
 

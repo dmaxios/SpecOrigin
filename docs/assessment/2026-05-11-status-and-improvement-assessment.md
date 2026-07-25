@@ -105,7 +105,7 @@ These are the right defaults. The architecture is performance-aware by construct
 
 ### 4.2 Friction points
 
-1. **The README does not tell a new user what to do first.** Today's README is 30 lines: status, quick-start commands (build, validate, smoke, ci), repo layout pointer. A first-time reader who has installed the package has no narrative path from `npm install` to "I just produced a requirements set." The fixture exists (`spor/sources/re/demo-fixture/`), the prior runs exist (`spor/runs/20260508-*/`), but the README does not stitch them together.
+1. **The README does not tell a new user what to do first.** Today's README is 30 lines: status, quick-start commands (build, validate, smoke, ci), repo layout pointer. A first-time reader who has installed the package has no narrative path from `npm install` to "I just produced a requirements set." The fixture exists (`docs/specorigin/sources/re/demo-fixture/`), the prior runs exist (`.specorigin/state/runs/20260508-*/`), but the README does not stitch them together.
 2. **Two correct ways to pin `delivery_style`.** [specorigin/configs/project.yaml](../../specorigin/configs/project.yaml) supports `profiles.delivery: <name>` (profile pin) **and** `delivery_style: <string>` (shortcut), mutually exclusive. The schema enforces exclusivity; the resolver supports both; planners consume the resolved value either way. This is genuine flexibility but it adds a decision point a first-time user does not need.
 3. **ADR-004 is 456 lines with three amendments in two days.** The document is correct and the amendments resolve consistently, but a reader without the lineage gets lost between original §Decision, §Composition (amended 2026-05-10), and §Project-description-driven composition (added 2026-05-10). It needs a final consolidated re-draft now that the design has converged.
 4. **Working name `SpecOrigin` is treated as semi-final.** ADR-001 §Working-name says final naming is deferred to Phase 6, but the name appears in 30+ files (README, every ADR, every SKILL.md citation block). The `working_name: true` flag in `project.yaml` is the right declaration; the cost is mostly editorial.
@@ -118,7 +118,7 @@ These are the right defaults. The architecture is performance-aware by construct
 
 ### 4.3 Usability recommendations
 
-1. **README quickstart.** Add a "Try it in 5 minutes" section that walks a new user through: clone → `npm ci` → look at `spor/sources/re/demo-fixture/` → run `/spor:plan` against it in Claude Code → look at `spor/runs/<run-id>/`. Even pre-Phase-1 measurement, this is the single most leveraged usability change in the repo.
+1. **README quickstart.** Add a "Try it in 5 minutes" section that walks a new user through: clone → `npm ci` → look at `docs/specorigin/sources/re/demo-fixture/` → run `/spor:plan` against it in Claude Code → look at `.specorigin/state/runs/<run-id>/`. Even pre-Phase-1 measurement, this is the single most leveraged usability change in the repo.
 2. **Collapse the delivery pinning modes.** Pick one: either `profiles.delivery: <name>` (recommended — composition + custom profile authoring) or `delivery_style: <string>` (simpler, no profile semantics). Keeping both means every user makes a meta-decision before pinning. Recommend removing the string shortcut and offering `profiles.delivery: classical` (etc.) as the only mode.
 3. **Consolidate ADR-004 into a clean draft.** Same content, single coherent narrative, no "amended 2026-05-10" interleavings. Keep the amendment history at the bottom; rewrite the body. The ADR is the front door for anyone authoring a profile — its length is a usability tax.
 4. **Factor shared SKILL.md blocks.** Author once under `specorigin/templates/_shared/`:
@@ -211,5 +211,5 @@ The five questions in the draft of this assessment were answered by the project 
 - Methodology catalogs: [docs/methodology/](../methodology/)
 - Canonical source root: [specorigin/](../../specorigin/)
 - Generated runtime artifacts: [.claude/](../../.claude/), [.github/](../../.github/)
-- Demo fixture: [spor/sources/re/demo-fixture/](../../spor/sources/re/demo-fixture/)
+- Demo fixture: [docs/specorigin/sources/re/demo-fixture/](../../docs/specorigin/sources/re/demo-fixture/)
 - Baseline measurement: [measurement/baseline/](../../measurement/)

@@ -98,8 +98,8 @@ try {
   // Clean transcript: only reads from _context.
   const cleanTranscript = join(tmp, "clean.jsonl");
   writeFileSync(cleanTranscript, [
-    JSON.stringify({ tool: "Read", path: `spor/runs/${runId}/_context/tech-profile-effective.json` }),
-    JSON.stringify({ tool: "Read", path: `spor/runs/${runId}/${skill}/manifest.json` }),
+    JSON.stringify({ tool: "Read", path: `.specorigin/state/runs/${runId}/_context/tech-profile-effective.json` }),
+    JSON.stringify({ tool: "Read", path: `.specorigin/state/runs/${runId}/${skill}/manifest.json` }),
   ].join("\n") + "\n");
 
   let exitClean = 0;
@@ -117,9 +117,9 @@ try {
   // Tainted transcript: read off the allowed set.
   const tainted = join(tmp, "tainted.jsonl");
   writeFileSync(tainted, [
-    JSON.stringify({ tool: "Read", path: `spor/runs/${runId}/_context/tech-profile-effective.json` }),
+    JSON.stringify({ tool: "Read", path: `.specorigin/state/runs/${runId}/_context/tech-profile-effective.json` }),
     JSON.stringify({ tool: "Read", path: "/etc/passwd" }),
-    JSON.stringify({ tool: "Read", path: `spor/artifacts/re/some-other-project/requirements.json` }),
+    JSON.stringify({ tool: "Read", path: `docs/specorigin/re/some-other-project/requirements.json` }),
   ].join("\n") + "\n");
 
   let exitTainted = 0;
@@ -137,8 +137,8 @@ try {
   else fail(`tainted transcript: expected exit 1, got ${exitTainted}`);
   if (taintedOutput.includes("/etc/passwd")) ok("tainted output names the /etc/passwd off-list read");
   else fail(`tainted output does not surface the /etc/passwd read:\n${taintedOutput.slice(0, 400)}`);
-  if (taintedOutput.includes("spor/artifacts/re/some-other-project")) {
-    ok("tainted output names the off-list spor/artifacts/re/some-other-project read");
+  if (taintedOutput.includes("docs/specorigin/re/some-other-project")) {
+    ok("tainted output names the off-list docs/specorigin/re/some-other-project read");
   } else {
     fail("tainted output does not surface the cross-project artifact read");
   }
