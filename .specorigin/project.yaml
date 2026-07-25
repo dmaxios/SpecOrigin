@@ -8,5 +8,5 @@ project:
 
 # Framework pin — self-referential by definition; refreshed at release cuts.
 framework:
-  version: "0.7.0"
-  root_hash: "229e98457ff0c7f0ff0a502bbc6d3a61fc443dca3bbcba01fad8854233a6d29e"
+  version: "0.8.0"
+  root_hash: "ded1a9a660baf563bfaa07b945b8fc14a57a5173e0090d2b9b30efc0d1c7a4a2"
