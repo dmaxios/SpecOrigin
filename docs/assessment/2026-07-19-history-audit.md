@@ -16,15 +16,15 @@
 - Single author across all 165 commits: `dmaxios <dmaxios@ymail.com>`. No stray corporate identities, no accidental employer email leakage.
 - Largest blob in history: 89 KB (a prior `measurement/baseline/run.ts` revision). No large binaries, no accidentally-committed archives.
 
-### Terminology — ONE OPEN ITEM (author input required)
+### Terminology — SCANNED (2026-07-25)
 
-The provenance discipline forbids proprietary terminology. An automated scan can only check terms it is given — **the author must supply the term list** (names/vocabulary from any prior proprietary context that must not appear). Once supplied:
+The author supplied the forbidden-term list via private channel (the list itself is deliberately **not** recorded here or anywhere in the repo — committing it would leak it). Scan: word-boundary, case-insensitive, full history all refs + working tree, **8 author-supplied terms + 2 derived personal identifiers**.
 
-```bash
-git log -p --all | grep -inE 'term1|term2|…'
-```
+- **Result: zero hits** for all proprietary/personal terms, with one exception: the author's personal email address, introduced 2026-07-19 by the security-contact addition (a framework-side mistake, not a historical artifact). **Remediated**: contact replaced with the public project identity, and the introducing history rewritten (`git filter-branch` over the develop-only range) so the address exists in no reachable commit.
+- Two supplied terms are common English words; every occurrence in the repo (the FIRE dispatch-phase label and ordinary verb usage) was reviewed and judged generic dictionary usage, not codename reference.
+- Generic copied-artifact markers (confidential / internal-use-only / third-party copyright): zero across history.
 
-Until that scan runs and returns 0, this audit is *conditionally* passed.
+**Verdict: audit passed.** The keep-history recommendation stands unconditionally.
 
 ## Squash-or-keep recommendation: **KEEP the history**
 
