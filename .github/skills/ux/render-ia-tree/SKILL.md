@@ -41,7 +41,7 @@ Do **not** use this skill to make IA decisions. If the rendered tree reveals org
 
 ## Skill Execution
 
-**Methodology** — primary baselines: UXQB CPUX-F (information-architecture conventions: card-sorting / tree-testing artifacts; Rosenfeld + Morville organization-scheme taxonomy) + standard sitemap visualization conventions (top-down hierarchy with utility nav split out). Full catalog: [`docs/methodology/ux-scope.md`](../../../../docs/methodology/ux-scope.md).
+**Methodology** — primary baselines: UXQB CPUX-F (information-architecture conventions: card-sorting / tree-testing artifacts; Rosenfeld + Morville organization-scheme taxonomy) + standard sitemap visualization conventions (top-down hierarchy with utility nav split out). Full catalog: `docs/methodology/ux-scope.md`.
 
 Procedure:
 

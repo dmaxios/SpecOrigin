@@ -46,7 +46,7 @@ Do **not** use this skill to design click paths. If the rendered clickdummy reve
 
 ## Skill Execution
 
-**Methodology** — primary baselines: UXQB CPUX-F (clickdummy as an evaluation artifact between low-fidelity wireframe and high-fidelity prototype) + WCAG 2.1 AA keyboard navigability (every interactive transition must be keyboard-accessible, not just mouse). Full catalog: [`docs/methodology/ux-scope.md`](../../../../docs/methodology/ux-scope.md).
+**Methodology** — primary baselines: UXQB CPUX-F (clickdummy as an evaluation artifact between low-fidelity wireframe and high-fidelity prototype) + WCAG 2.1 AA keyboard navigability (every interactive transition must be keyboard-accessible, not just mouse). Full catalog: `docs/methodology/ux-scope.md`.
 
 Procedure:
 

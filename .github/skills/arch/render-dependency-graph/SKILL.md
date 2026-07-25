@@ -41,7 +41,7 @@ Do **not** use this skill to make architecture decisions. If the rendered graph 
 
 ## Skill Execution
 
-**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + C4 §System (system-level dependency view). When the framework is used in DDD-aware contexts (`tech/_fragments/ddd-bounded-contexts` composed), components are bounded contexts and the graph is a context-map. Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + C4 §System (system-level dependency view). When the framework is used in DDD-aware contexts (`tech/_fragments/ddd-bounded-contexts` composed), components are bounded contexts and the graph is a context-map. Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure:
 

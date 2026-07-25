@@ -39,7 +39,7 @@ Position: after `arch/system-use-cases` has produced `system-use-cases.json`. Of
 
 ## Skill Execution
 
-**Methodology** — primary baselines: OOSE Use Cases (Jacobson) + Cockburn *Writing Effective Use Cases* tabular template + UML 2.x sequence diagram notation (which Mermaid sequenceDiagram syntax tracks). Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: OOSE Use Cases (Jacobson) + Cockburn *Writing Effective Use Cases* tabular template + UML 2.x sequence diagram notation (which Mermaid sequenceDiagram syntax tracks). Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure:
 
