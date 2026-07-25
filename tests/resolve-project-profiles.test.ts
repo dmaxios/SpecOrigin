@@ -17,11 +17,16 @@
  *  10. Audience profile pinned     → loads + derives team_size from profile.
  *  11. Audience unpinned (default) → team_size defaults to small-team, no profile loaded.
  *  12. Unknown audience profile    → fails with profile-resolution error.
+ *  13. Anchor-first resolution     → an anchored target's .specorigin/project.yaml wins.
+ *  14. Embedded fallback           → no anchor above CWD → embedded config, source recorded.
+ *  15. Tier-2 cache boundaries     → one per scope, keyed <scope>/plan (ADR-005 regression).
  *
- * Each case spawns the script as a subprocess against an isolated config + context dir
- * so the live `specorigin/configs/project.yaml` is not touched.
+ * Each case spawns the script as a subprocess against an isolated config + context dir,
+ * passed via --config. Earlier revisions swapped the live specorigin/configs/project.yaml
+ * in place; that both mutated a tracked file and stopped working once the resolver became
+ * anchor-first (ADR-010 D2), since the repo's own anchor would win over the swapped file.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -29,10 +34,10 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const SCRIPT = join(REPO_ROOT, "specorigin", "scripts", "resolve-project-profiles.ts");
-const LIVE_CONFIG = join(REPO_ROOT, "specorigin", "configs", "project.yaml");
-const LIVE_CONFIG_BACKUP = `${LIVE_CONFIG}.test-backup`;
+const EMBEDDED_CONFIG = join(REPO_ROOT, "specorigin", "configs", "project.yaml");
 
 const failures: string[] = [];
+const tmpRoot = mkdtempSync(join(tmpdir(), "spor-resolve-test-"));
 
 function ok(msg: string): void { process.stderr.write(`  ✓ ${msg}\n`); }
 function fail(msg: string): void { failures.push(msg); process.stderr.write(`  ✗ ${msg}\n`); }
@@ -47,35 +52,36 @@ function assertContains(haystack: string, needle: string, label: string): void {
 
 interface RunResult { code: number; stdout: string; stderr: string; }
 
-function runScript(contextDir: string): RunResult {
-  const r = spawnSync("npx", ["tsx", SCRIPT, contextDir], { encoding: "utf-8" });
+/** Path the current withTempConfig block wants the script to read. Passed via --config so
+ * the test never mutates a tracked file, and — since the resolver became anchor-first
+ * (ADR-010 D2) — so the repo's own .specorigin/ anchor cannot hijack these cases. */
+let activeConfigPath: string | null = null;
+let cfgSeq = 0;
+
+function runScript(contextDir: string, opts: { cwd?: string; withConfigFlag?: boolean } = {}): RunResult {
+  const args = ["tsx", SCRIPT, contextDir];
+  if (opts.withConfigFlag !== false && activeConfigPath) args.push("--config", activeConfigPath);
+  const r = spawnSync("npx", args, { encoding: "utf-8", cwd: opts.cwd ?? REPO_ROOT });
   return { code: r.status ?? -1, stdout: r.stdout, stderr: r.stderr };
 }
 
-function withTempConfig(yaml: string | null, fn: () => void): void {
-  // Backup the live config; restore in finally.
-  const hadLive = existsSync(LIVE_CONFIG);
-  if (hadLive) {
-    writeFileSync(LIVE_CONFIG_BACKUP, readFileSync(LIVE_CONFIG, "utf-8"));
+function withTempConfig(yamlText: string | null, fn: () => void): void {
+  const prev = activeConfigPath;
+  cfgSeq += 1;
+  if (yamlText === null) {
+    // Missing-config case: point at a path that deliberately does not exist.
+    activeConfigPath = join(tmpRoot, `absent-${cfgSeq}.yaml`);
+  } else {
+    const p = join(tmpRoot, `project-${cfgSeq}.yaml`);
+    writeFileSync(p, yamlText);
+    activeConfigPath = p;
   }
   try {
-    if (yaml === null) {
-      if (existsSync(LIVE_CONFIG)) rmSync(LIVE_CONFIG);
-    } else {
-      writeFileSync(LIVE_CONFIG, yaml);
-    }
     fn();
   } finally {
-    if (hadLive) {
-      writeFileSync(LIVE_CONFIG, readFileSync(LIVE_CONFIG_BACKUP, "utf-8"));
-      rmSync(LIVE_CONFIG_BACKUP);
-    } else if (existsSync(LIVE_CONFIG)) {
-      rmSync(LIVE_CONFIG);
-    }
+    activeConfigPath = prev;
   }
 }
-
-const tmpRoot = mkdtempSync(join(tmpdir(), "spor-resolve-test-"));
 
 // --------------------------------------------------------------------------
 // Case 1: umbrella tech profile (default demo-fixture config)
@@ -435,5 +441,90 @@ fixture: demo-fixture
 // Cleanup + summary
 // --------------------------------------------------------------------------
 rmSync(tmpRoot, { recursive: true, force: true });
+// --------------------------------------------------------------------------
+// Case 13: anchor-first resolution (ADR-010 D2)
+// --------------------------------------------------------------------------
+{
+  const target = mkdtempSync(join(tmpdir(), "spor-anchored-target-"));
+  mkdirSync(join(target, ".specorigin"), { recursive: true });
+  writeFileSync(
+    join(target, ".specorigin", "project.yaml"),
+    `version: "1"
+project:
+  name: anchored-thing
+profiles:
+  industry: small-business-saas
+  delivery: agile
+project_description:
+  agent_runtime: mcp
+`,
+  );
+  const ctx = join(tmpRoot, "ctx13");
+  // No --config: the resolver must discover the anchor by walking up from CWD.
+  const r = runScript(ctx, { cwd: target, withConfigFlag: false });
+  if (r.code !== 0) {
+    fail(`case 13: expected exit 0, got ${r.code}\n      stderr: ${r.stderr}`);
+  } else {
+    const summary = JSON.parse(r.stdout);
+    assertEq(summary.config_source, "anchor", "case 13: config_source=anchor");
+    assertEq(
+      summary.config_path,
+      realpathSync(join(target, ".specorigin", "project.yaml")),
+      "case 13: read the target's anchor, not the embedded config",
+    );
+    assertEq(summary.tech_pinning_mode, "project-description", "case 13: aspects from the anchor");
+    assertEq(summary.delivery_style, "agile", "case 13: delivery from the anchor");
+  }
+  rmSync(target, { recursive: true, force: true });
+}
+
+// --------------------------------------------------------------------------
+// Case 14: embedded fallback when no anchor is found above CWD
+// --------------------------------------------------------------------------
+{
+  const bare = mkdtempSync(join(tmpdir(), "spor-unanchored-"));
+  const ctx = join(tmpRoot, "ctx14");
+  const r = runScript(ctx, { cwd: bare, withConfigFlag: false });
+  if (r.code !== 0) {
+    fail(`case 14: expected exit 0, got ${r.code}\n      stderr: ${r.stderr}`);
+  } else {
+    const summary = JSON.parse(r.stdout);
+    assertEq(summary.config_source, "embedded", "case 14: falls back to the embedded config");
+    assertEq(summary.config_path, EMBEDDED_CONFIG, "case 14: embedded path recorded");
+  }
+  rmSync(bare, { recursive: true, force: true });
+}
+
+// --------------------------------------------------------------------------
+// Case 15: tier-2 cache boundaries exist, one per scope (ADR-005 regression guard)
+// --------------------------------------------------------------------------
+// The ADR-011 planner migration retired specorigin/planners/<scope>.planner.md; this
+// script kept naming that path behind an existsSync guard, so tier_2 silently resolved
+// to {} — the planner-stable cache boundary was simply not computed. Pinned here so a
+// future repackaging fails loudly instead of quietly degrading the cache strategy.
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+`,
+  () => {
+    const ctx = join(tmpRoot, "ctx15");
+    const r = runScript(ctx);
+    if (r.code !== 0) {
+      fail(`case 15: expected exit 0, got ${r.code}\n      stderr: ${r.stderr}`);
+    } else {
+      const tier2 = JSON.parse(r.stdout).cache_boundaries.tier_2 as Record<string, unknown>;
+      const keys = Object.keys(tier2).sort();
+      assertEq(keys.length, 7, "case 15: one tier-2 boundary per scope");
+      assertEq(
+        keys.every(k => k.endsWith("/plan")),
+        true,
+        "case 15: tier-2 keyed <scope>/plan (ADR-011 identity), not the retired planner path",
+      );
+    }
+  },
+);
+
 process.stderr.write(`\n${failures.length === 0 ? "PASS" : `FAIL (${failures.length} failures)`}\n`);
 if (failures.length > 0) process.exit(1);

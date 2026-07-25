@@ -1,6 +1,16 @@
-# Per-project SpecOrigin configuration.
+# Per-project SpecOrigin configuration — EMBEDDED-MODE FALLBACK.
 #
-# Single source of truth for this project's identity, path layout, and active
+# NOT authoritative for this repository. Since the resolver gained anchor-first
+# resolution (ADR-010 D2), the declaration that steers runs here is
+# `.specorigin/project.yaml`; this file is read only by targets that have no
+# anchor (the degenerate embedded case) or via an explicit `--config`.
+#
+# It is kept because embedded mode remains supported and this file documents its
+# shape. Its `profiles.tech: web-spa-node-ts` pin describes the DEMO FIXTURE's
+# project — a web SPA — not SpecOrigin itself, which is promptware. Editing this
+# file will not change how this repo's runs resolve.
+#
+# Source of truth for an embedded project's identity, path layout, and active
 # profile pinning. Framework-wide defaults (caps, gates, retry, scopes) live in
 # specorigin/configs/specorigin.yaml — separated so framework upgrades don't
 # collide with per-project edits.

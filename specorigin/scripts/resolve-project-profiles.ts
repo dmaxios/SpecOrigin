@@ -4,7 +4,9 @@
  *
  * Authoritative reference: ADR-004 (Profiles for Industry + Technology Customization).
  *
- * Reads specorigin/configs/project.yaml, validates against ProjectConfig schema, applies
+ * Reads the project declaration — the target's `.specorigin/project.yaml` anchor first,
+ * the embedded `specorigin/configs/project.yaml` as fallback, or an explicit `--config`
+ * path (ADR-010 D2) — validates against ProjectConfig schema, applies
  * the includes-merge (industry + tech-umbrella case) or project-description-driven resolver
  * (tech project_description case), and writes a single merged "effective" profile per
  * axis to `<run-context-dir>/`. The orchestrator runs this script at run start
@@ -19,7 +21,7 @@
  * (for the orchestrator to surface to the user via PLAN & APPROVE).
  *
  * Usage:
- *   npx tsx specorigin/scripts/resolve-project-profiles.ts <run-context-dir>
+ *   npx tsx specorigin/scripts/resolve-project-profiles.ts <run-context-dir> [--config <project.yaml>]
  *   # e.g. npx tsx specorigin/scripts/resolve-project-profiles.ts .specorigin/state/runs/20260510-150000-some-run/_context
  *
  * Exit codes:
@@ -38,9 +40,35 @@ import {
   ProjectDescription,
   MergedProfile,
 } from "./load-profile.js";
+import { findAnchor } from "./resolve-roots.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
-const CONFIG_PATH = join(REPO_ROOT, "specorigin", "configs", "project.yaml");
+const EMBEDDED_CONFIG_PATH = join(REPO_ROOT, "specorigin", "configs", "project.yaml");
+
+/** Which declaration the resolver actually read. Surfaced in the summary so a run's
+ * provenance records not just *what* was pinned but *where it was declared*. */
+type ConfigSource = "explicit" | "anchor" | "embedded" | "none";
+
+/** ADR-010 D2 resolution order: the target's own anchor first, embedded config as the
+ * fallback for un-anchored (degenerate-case) targets. `--config` overrides both — needed
+ * by tests, and by any caller resolving against a declaration other than the one CWD
+ * implies. Before this, the resolver hardcoded the embedded path and never saw an anchor,
+ * so an anchored target's declaration had no effect on planning at all. */
+function resolveConfigPath(explicit: string | null, startDir: string): {
+  path: string | null;
+  source: ConfigSource;
+} {
+  if (explicit) return { path: resolve(explicit), source: "explicit" };
+  const anchor = findAnchor(startDir);
+  if (anchor) {
+    const p = join(anchor, "project.yaml");
+    if (existsSync(p)) return { path: p, source: "anchor" };
+  }
+  if (existsSync(EMBEDDED_CONFIG_PATH)) {
+    return { path: EMBEDDED_CONFIG_PATH, source: "embedded" };
+  }
+  return { path: null, source: "none" };
+}
 
 interface RawConfig {
   version?: string;
@@ -82,6 +110,9 @@ interface CacheBoundaries {
 
 interface ResolutionSummary {
   config_path: string;
+  /** ADR-010 D2: which declaration was read — anchor, embedded fallback, or an
+   * explicit --config override. Part of a run's provenance. */
+  config_source: ConfigSource;
   industry_profile_pinned: string | null;
   industry_profile_effective_path: string | null;
   tech_pinning_mode: "umbrella" | "project-description" | "none";
@@ -122,12 +153,15 @@ function computeCacheBoundaries(
     | "delivery_profile_effective_path"
     | "audience_profile_effective_path"
   >,
+  configPath: string,
 ): CacheBoundaries {
-  // Tier 1: run-stable files.
+  // Tier 1: run-stable files. The project declaration hashed here must be the one the
+  // resolver actually read — hashing the embedded config while planning from an anchor
+  // would make the prefix hash blind to the declaration steering the run.
   const tier1Files = [
     join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md"),
     join(REPO_ROOT, "specorigin", "skills", "MANIFEST.md"),
-    join(REPO_ROOT, "specorigin", "configs", "project.yaml"),
+    configPath,
     join(REPO_ROOT, "specorigin", "configs", "specorigin.yaml"),
   ];
   if (summary.industry_profile_effective_path) {
@@ -146,12 +180,16 @@ function computeCacheBoundaries(
   // Tier 2: planner-stable, one boundary per scope-planner.
   const tier2: Record<string, CacheBoundary> = {};
   for (const scope of SCOPES) {
-    const plannerPath = join(REPO_ROOT, "specorigin", "planners", `${scope}.planner.md`);
+    // ADR-011 repackaged planners as skills/<scope>/plan/SKILL.md. This loop still named
+    // the retired specorigin/planners/<scope>.planner.md path, and the existsSync guard
+    // below turned the miss into silent emptiness — tier_2 has been an empty object since
+    // that migration, i.e. ADR-005's planner-stable cache boundary was not being computed.
+    const planPath = join(REPO_ROOT, "specorigin", "skills", scope, "plan", "SKILL.md");
     const slicePath = join(REPO_ROOT, "specorigin", "skills", scope, "MANIFEST.md");
-    if (!existsSync(plannerPath)) continue;
-    const files = [plannerPath];
+    if (!existsSync(planPath)) continue;
+    const files = [planPath];
     if (existsSync(slicePath)) files.push(slicePath);
-    tier2[`${scope}/planner`] = hashFiles(files);
+    tier2[`${scope}/plan`] = hashFiles(files);
   }
 
   return {
@@ -163,11 +201,11 @@ function computeCacheBoundaries(
   };
 }
 
-function loadConfig(): RawConfig | null {
-  if (!existsSync(CONFIG_PATH)) return null;
-  const raw = yaml.load(readFileSync(CONFIG_PATH, "utf-8"));
+function loadConfig(configPath: string | null): RawConfig | null {
+  if (!configPath || !existsSync(configPath)) return null;
+  const raw = yaml.load(readFileSync(configPath, "utf-8"));
   if (typeof raw !== "object" || raw === null) {
-    throw new Error(`project.yaml: top-level must be a mapping (${CONFIG_PATH})`);
+    throw new Error(`project.yaml: top-level must be a mapping (${configPath})`);
   }
   return raw as RawConfig;
 }
@@ -179,16 +217,34 @@ function writeEffective(contextDir: string, name: string, profile: MergedProfile
 }
 
 async function main(args: string[]): Promise<number> {
-  if (args.length < 1) {
-    process.stderr.write("usage: resolve-project-profiles.ts <run-context-dir>\n");
+  const configFlag = args.indexOf("--config");
+  const explicitConfig = configFlag >= 0 ? (args[configFlag + 1] ?? null) : null;
+  if (configFlag >= 0 && !explicitConfig) {
+    process.stderr.write("--config requires a path\n");
     return 2;
   }
-  const contextDir = resolve(args[0]);
+  // Guard on configFlag >= 0: when the flag is absent it is -1, so `configFlag + 1`
+  // would be 0 and silently swallow the context-dir positional.
+  const positional = args.filter(
+    (_, i) => !(configFlag >= 0 && (i === configFlag || i === configFlag + 1)),
+  );
+  if (positional.length < 1) {
+    process.stderr.write(
+      "usage: resolve-project-profiles.ts <run-context-dir> [--config <project.yaml>]\n",
+    );
+    return 2;
+  }
+  const contextDir = resolve(positional[0]);
   mkdirSync(contextDir, { recursive: true });
 
-  const cfg = loadConfig();
+  const { path: configPath, source: configSource } = resolveConfigPath(
+    explicitConfig,
+    process.cwd(),
+  );
+  const cfg = loadConfig(configPath);
   const summary: ResolutionSummary = {
-    config_path: CONFIG_PATH,
+    config_path: configPath ?? EMBEDDED_CONFIG_PATH,
+    config_source: configSource,
     industry_profile_pinned: null,
     industry_profile_effective_path: null,
     tech_pinning_mode: "none",
@@ -377,7 +433,7 @@ async function main(args: string[]): Promise<number> {
 
   // --- Compute cache boundaries (per ADR-005) -----------------------------
   // Done last so the effective-profile paths above are already resolved.
-  summary.cache_boundaries = computeCacheBoundaries(summary);
+  summary.cache_boundaries = computeCacheBoundaries(summary, configPath ?? EMBEDDED_CONFIG_PATH);
 
   // --- Emit summary -------------------------------------------------------
   writeFileSync(
