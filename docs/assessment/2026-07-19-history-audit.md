@@ -21,7 +21,7 @@
 The author supplied the forbidden-term list via private channel (the list itself is deliberately **not** recorded here or anywhere in the repo — committing it would leak it). Scan: word-boundary, case-insensitive, full history all refs + working tree, **8 author-supplied terms + 2 derived personal identifiers**.
 
 - **Result: zero hits** for all proprietary/personal terms, with one exception: the author's personal email address, introduced 2026-07-19 by the security-contact addition (a framework-side mistake, not a historical artifact). **Remediated**: contact replaced with the public project identity, and the introducing history rewritten (`git filter-branch` over the develop-only range) so the address exists in no reachable commit.
-- Two supplied terms are common English words; every occurrence in the repo (the FIRE dispatch-phase label and ordinary verb usage) was reviewed and judged generic dictionary usage, not codename reference.
+- Two supplied terms are common English words; every occurrence in the repo (the FIRE dispatch-phase label and ordinary verb usage) was reviewed and judged generic dictionary usage, not codename reference — retention author-confirmed 2026-07-25.
 - Generic copied-artifact markers (confidential / internal-use-only / third-party copyright): zero across history.
 
 **Verdict: audit passed.** The keep-history recommendation stands unconditionally.
