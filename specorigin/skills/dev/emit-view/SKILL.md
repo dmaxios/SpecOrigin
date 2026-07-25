@@ -31,7 +31,7 @@ Distinct from `dev/emit-ui` (which emits reusable building-block components used
 
 Subagent-delegated. The Wave B subagent contract established by [`dev/emit-api`](../emit-api/SKILL.md#wave-b-subagent-contract-established) applies — `brief.md` is canonical, emitted source is downstream-derived, split quality gates.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections (view-specific)
 

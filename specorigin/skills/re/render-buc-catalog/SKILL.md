@@ -23,7 +23,7 @@ This is the **complement** to [`re/render-use-case-diagrams`](../render-use-case
 
 Position: after `re/business-use-cases`. Optionally after `re/extract-requirements` for inline requirement-id back-references.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

@@ -27,7 +27,7 @@ FE state mirrors BE state machines where shared (e.g. an order's `state` field o
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections (state-specific)
 

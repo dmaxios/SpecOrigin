@@ -13,7 +13,7 @@ promotes_to: migration
 ---
 # `arch/migration-plan`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

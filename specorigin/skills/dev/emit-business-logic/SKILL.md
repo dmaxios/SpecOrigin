@@ -29,7 +29,7 @@ Distinct from `dev/emit-api` (which emits the *wire-level* endpoint glue calling
 
 Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections (business-logic-specific)
 

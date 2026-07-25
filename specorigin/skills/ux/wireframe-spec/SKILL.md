@@ -29,7 +29,7 @@ Do **not** use this skill to:
 - `parameters.bucs_path` — `BUCSet`. Wireframes anchor on BUC primary flows.
 - `parameters.scope[]` (optional) — list of IA entry points to wireframe. Default: all primary-nav entries + any IA entry points referenced by `must`-priority BUC primary flows.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

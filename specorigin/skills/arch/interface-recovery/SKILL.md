@@ -12,7 +12,7 @@ promotes_to: interfaces
 ---
 # `arch/interface-recovery`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 

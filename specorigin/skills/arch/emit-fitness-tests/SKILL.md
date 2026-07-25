@@ -23,7 +23,7 @@ Inline (no subagent) because fitness assertions are templated from `fitness-spec
 
 Position: after `dev/scaffold-project` (target tree exists) and `arch/fitness-spec` (rules authored). Runs alongside Wave B/C.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

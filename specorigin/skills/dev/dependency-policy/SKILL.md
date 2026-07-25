@@ -25,7 +25,7 @@ Do **not** use this skill to scan for vulnerabilities — that's `sec/sca-wrappe
 - `parameters.tech_profile_path` (optional) — path to a merged effective tech profile (a single JSON document produced by the orchestrator's profile-resolution bootstrap). Profile defaults populate package manager, pinning rules, license posture, and CVE thresholds when not explicitly provided.
 - `parameters.industry_profile_path` (optional) — path to an industry profile. Influences license posture (e.g. medical / defense profiles tighten denied-list) and CVE-handling SLAs.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

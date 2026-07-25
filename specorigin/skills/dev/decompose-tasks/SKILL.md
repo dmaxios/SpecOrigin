@@ -24,7 +24,7 @@ Do **not** use this skill to author code or detailed test cases. Tasks are *impe
 - `parameters.target_granularity` (optional) — `coarse | fine`. Default `fine` (≤ 1-day tasks). `coarse` produces ≤ 3-day tasks for early-stage planning.
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary; the planner sets this on emitted actions. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

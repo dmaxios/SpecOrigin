@@ -25,7 +25,7 @@ Do **not** use this skill to manage individual relationships (operational PM act
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Skill Execution
 
@@ -73,7 +73,7 @@ Procedure:
 `stakeholder-map.json` shape: `{ run_id, generated_at, stakeholders: [Stakeholder...] }`.
 `raci.json` shape: `{ matrix: [{ deliverable, stakeholder_id, role: "R|A|C|I|-" }] }`.
 
-The JSON forms are canonical. The power-interest grid + RACI matrix visual renders are produced by the bridge skill [`pm/render-stakeholder-map`](../render-stakeholder-map/SKILL.md) downstream — this spec skill emits only the structured artifacts.
+The JSON forms are canonical. The power-interest grid + RACI matrix visual renders are produced by the bridge skill [`pm/render-stakeholder-map`](../../../../specorigin/skills/pm/render-stakeholder-map/SKILL.md) downstream — this spec skill emits only the structured artifacts.
 
 ## Error Handling
 

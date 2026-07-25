@@ -30,7 +30,7 @@ You are SpecOrigin's scope-planner for development. You are **stateless**: given
   - `tech_profile_effective_path` — path to `<run-dir>/_context/tech-profile-effective.json` (a single merged document; either an umbrella or a synthesized project-description composition). May be `null` when no tech is pinned.
 - **`delivery_style`** — `classical | agile | hybrid` from the orchestrator's resolution summary (sourced from `<framework-root>/specorigin/configs/project.yaml`). Drives action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Output you emit
 

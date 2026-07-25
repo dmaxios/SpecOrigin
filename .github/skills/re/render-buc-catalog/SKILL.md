@@ -20,13 +20,13 @@ metadata:
 
 Use this skill to render the **Cockburn-style BUC narrative catalog** — the prose form of each Business Use Case with goal, actors, stakeholders, preconditions, trigger, main success scenario (numbered steps), extensions, technology variations, and related information. Inline (no subagent).
 
-This is the **complement** to [`re/render-use-case-diagrams`](../render-use-case-diagrams/SKILL.md) (which produces UML actor-BUC diagrams). The diagrams show *what associates with what*; this catalog provides the executable narrative each BUC implies. Methodology: Alistair Cockburn, *Writing Effective Use Cases* (2000) — the canonical fully-dressed BUC template.
+This is the **complement** to [`re/render-use-case-diagrams`](../../../../specorigin/skills/re/render-use-case-diagrams/SKILL.md) (which produces UML actor-BUC diagrams). The diagrams show *what associates with what*; this catalog provides the executable narrative each BUC implies. Methodology: Alistair Cockburn, *Writing Effective Use Cases* (2000) — the canonical fully-dressed BUC template.
 
 Position: after `re/business-use-cases`. Optionally after `re/extract-requirements` for inline requirement-id back-references.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Brief sections
 

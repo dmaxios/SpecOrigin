@@ -6,7 +6,7 @@ tools: [bash]
 
 # `/spor:build`
 
-<!-- include: _shared/path-tokens.md -->
+<!-- include: path-tokens.md -->
 
 Run the SpecOrigin build step. Reads canonical sources under `specorigin/` and emits runtime-specific artifacts to `.github/` (Copilot Agent Mode) and `.claude/` (Claude Code) per ADR-001 §Runtime-Neutrality.
 

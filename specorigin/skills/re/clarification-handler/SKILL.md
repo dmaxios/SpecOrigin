@@ -31,7 +31,7 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
   - `dismiss` — mark the defect as won't-fix (e.g. policy exception); record rationale.
 - `parameters.run_id` — active run id.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

@@ -2,7 +2,7 @@
 #
 # THE single place layout defaults change. Consumed by
 # scripts/resolve-roots.ts (executable authority); prompt surfaces speak
-# tokens only (defined in templates/_shared/path-tokens.md, inlined at
+# tokens only (defined in templates/path-tokens.md, inlined at
 # build). Per-target overrides live in each target's own anchor
 # declaration, never here.
 
@@ -30,3 +30,8 @@ tokens:
 #   <run-dir> = <runs-root>/<run-id>
 #   promoted artifacts are scope-organized: <artifacts-dir>/<scope>/<promotes_to>/
 #   (promote-artifacts.ts inserts the scope; promotes_to stays scope-local).
+#   emitted CODE targets the workspace source tree via governed integration
+#   (ADR-007) — .specorigin/ and docs/specorigin/ never contain code; runs
+#   only stage it (<run-dir>/<scope>/<skill-name>/). Greenfield without a
+#   repo: anchor a sibling workspace first, then emit — never into the
+#   framework repo.

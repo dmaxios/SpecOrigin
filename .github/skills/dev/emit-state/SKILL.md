@@ -26,11 +26,11 @@ Use this skill to emit **FE state-management code** — stores, reducers, slices
 
 FE state mirrors BE state machines where shared (e.g. an order's `state` field on the FE matches the BE order's state machine). FE-only state (UI ephemera: modal-open, dropdown-expanded, form-dirty) lives here too but is not derived from BE state-models — it's derived from interactions + view requirements.
 
-Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/SKILL.md) applies.
+Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md) applies.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Brief sections (state-specific)
 
@@ -66,4 +66,4 @@ Subagent-delegated. Wave B subagent contract from [`dev/emit-api`](../emit-api/S
 4. Transitions match state-model (when BE-mirrored)
 5. Quality gates ran
 
-See [`dev/emit-api`](../emit-api/SKILL.md) for shared Wave B subagent contract.
+See [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md) for shared Wave B subagent contract.

@@ -24,7 +24,7 @@ Do **not** use this skill to author specific screen layouts — IA is *structura
 - `parameters.journey_maps_path` (optional) — `JourneyMaps` informs which content types are accessed in which sequence.
 - `parameters.requirements_path` (optional) — `RequirementsSet` for entity-driven content modeling.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

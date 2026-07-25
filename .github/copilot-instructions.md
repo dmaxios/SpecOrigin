@@ -5,7 +5,7 @@ It is read automatically by both Copilot CLI and Copilot Agent Mode in VS Code, 
 the project-wide system prompt for any spec-driven SDLC task.
 
 > Auto-generated from `specorigin/` by `npm run build`. Do not edit by hand — edit
-> [`templates/_shared/copilot-instructions-preamble.md`](../templates/_shared/copilot-instructions-preamble.md)
+> [`specorigin/templates/copilot-instructions-preamble.md`](../specorigin/templates/copilot-instructions-preamble.md)
 > for prose, then re-run the build.
 
 ## What this repository is
@@ -82,16 +82,16 @@ The doctrine in summary:
 
 ## Planners
 
-| Planner | Description | Agent file |
+| Planner | Description | Skill file |
 | --- | --- | --- |
-| `arch/plan` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`agents/arch-plan.agent.md`](agents/arch-plan.agent.md) |
-| `dev/plan` | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers. | [`agents/dev-plan.agent.md`](agents/dev-plan.agent.md) |
-| `integration/plan` | Stateless planner for the integration layer (cross-scope). Dispatches integration/<target>/<skill> actions from present bridge/spec artifacts, configured targets in project.yaml, and required order-of-operations. | [`agents/integration-plan.agent.md`](agents/integration-plan.agent.md) |
-| `pm/plan` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | [`agents/pm-plan.agent.md`](agents/pm-plan.agent.md) |
-| `qa/plan` | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers. | [`agents/qa-plan.agent.md`](agents/qa-plan.agent.md) |
-| `re/plan` | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`agents/re-plan.agent.md`](agents/re-plan.agent.md) |
-| `sec/plan` | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions. | [`agents/sec-plan.agent.md`](agents/sec-plan.agent.md) |
-| `ux/plan` | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/plan`, `arch/plan`, `qa/plan` on declared triggers. | [`agents/ux-plan.agent.md`](agents/ux-plan.agent.md) |
+| `arch/plan` | Stateless planner for the architecture scope. Emits ordered action lists composed of `arch/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`skills/arch/plan/SKILL.md`](skills/arch/plan/SKILL.md) |
+| `dev/plan` | Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers. | [`skills/dev/plan/SKILL.md`](skills/dev/plan/SKILL.md) |
+| `integration/plan` | Stateless planner for the integration layer (cross-scope). Dispatches integration/<target>/<skill> actions from present bridge/spec artifacts, configured targets in project.yaml, and required order-of-operations. | [`skills/integration/plan/SKILL.md`](skills/integration/plan/SKILL.md) |
+| `pm/plan` | Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers. | [`skills/pm/plan/SKILL.md`](skills/pm/plan/SKILL.md) |
+| `qa/plan` | Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers. | [`skills/qa/plan/SKILL.md`](skills/qa/plan/SKILL.md) |
+| `re/plan` | Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions. | [`skills/re/plan/SKILL.md`](skills/re/plan/SKILL.md) |
+| `sec/plan` | Stateless planner for the security scope. Primary planner for standalone security reviews; consulted from re/ and arch/ on declared trigger conditions. | [`skills/sec/plan/SKILL.md`](skills/sec/plan/SKILL.md) |
+| `ux/plan` | Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/plan`, `arch/plan`, `qa/plan` on declared triggers. | [`skills/ux/plan/SKILL.md`](skills/ux/plan/SKILL.md) |
 
 ## Slash commands
 

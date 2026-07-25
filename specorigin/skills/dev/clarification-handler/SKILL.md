@@ -23,7 +23,7 @@ Do **not** use this skill for fully-deterministic fixes (e.g. populating a missi
   - `payload` carries the user's value for `manual_value`, optional rationale otherwise.
 - `parameters.affected_artifacts[]` — paths to artifacts that will be updated. The skill refuses to operate on artifacts outside this list.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

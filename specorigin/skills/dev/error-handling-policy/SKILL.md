@@ -22,7 +22,7 @@ Do **not** use this skill to author actual error-handling code or middleware —
 - `parameters.interfaces_path` — `InterfaceContracts`. Contract `errors[]` arrays anchor the user-visible error surface.
 - `parameters.integrations_path` (optional) — `IntegrationDesigns` for retry/circuit-breaker context.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

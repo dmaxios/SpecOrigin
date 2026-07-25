@@ -27,7 +27,7 @@ Do **not** use this skill on a requirements set without an architecture — ther
 - `parameters.run_id` — active run id.
 - `parameters.scope[]` (optional) — component or interface ids to scope the threat model. Default: full system.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

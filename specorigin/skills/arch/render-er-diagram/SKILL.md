@@ -32,11 +32,11 @@ Do **not** use this skill to make data-model decisions. If the diagram reveals m
   - `attributes-key-only` *(default)* — only PK/FK attributes on each entity. Most diagrams for 10–30 entities should use this.
   - `entities-only` — entity boxes + relationships only, no attributes shown. Best for executive-overview diagrams or models > 30 entities.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 
-**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + Chen's entity-relationship modeling (the foundational ER notation). When the data model includes DDD aggregates (composed from `tech/_fragments/ddd-bounded-contexts`), aggregate boundaries are rendered as Mermaid subgraphs. Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + Chen's entity-relationship modeling (the foundational ER notation). When the data model includes DDD aggregates (composed from `tech/_fragments/ddd-bounded-contexts`), aggregate boundaries are rendered as Mermaid subgraphs. Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure:
 

@@ -28,7 +28,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.code_review_policy_path` — from `dev/code-review-policy`.
 - `parameters.policy_path` (optional) — `configs/dev/governance.yaml`. v2 default policies (below) used otherwise.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

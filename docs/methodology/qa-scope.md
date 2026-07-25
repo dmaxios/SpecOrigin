@@ -62,13 +62,13 @@ The per-skill mapping table below records each qa/ skill's primary methodology c
 
 ## Delivery-style overlay
 
-`qa/test-plan` is style-aware as of v4. It reads `parameters.delivery_style` (passed by `qa/planner` from the meta-orchestrator's resolution summary) and adjusts its *artifact-template overlay* — plan structure, entry/exit criteria framing (phase gates vs. Definition of Ready/Done), and schedule shape. The **methodology grounding stays ISTQB CTFL §5 + §1 regardless of `delivery_style`**; the overlay only changes which artifact templates and conventions the skill emits.
+`qa/test-plan` is style-aware as of v4. It reads `parameters.delivery_style` (passed by `qa/plan` from the orchestrator's resolution summary) and adjusts its *artifact-template overlay* — plan structure, entry/exit criteria framing (phase gates vs. Definition of Ready/Done), and schedule shape. The **methodology grounding stays ISTQB CTFL §5 + §1 regardless of `delivery_style`**; the overlay only changes which artifact templates and conventions the skill emits.
 
 Two-layer division (parallel to pm/ and dev/):
 
 | Concern | Owner | Example |
 | ------- | ----- | ------- |
-| Action sequence + cadence | `qa/planner` | Classical: full QA artifact bootstrap, then re-runs at stage gates. Agile: bootstrap, then continuous test-cases / coverage-analysis / regression-set per sprint. Hybrid: phase + sprint cadence layered. |
+| Action sequence + cadence | `qa/plan` | Classical: full QA artifact bootstrap, then re-runs at stage gates. Agile: bootstrap, then continuous test-cases / coverage-analysis / regression-set per sprint. Hybrid: phase + sprint cadence layered. |
 | Artifact emit shape | Style-aware SKILL.md (currently `qa/test-plan`) | Classical: full IEEE 829 plan with phase entry/exit. Agile: lightweight plan with DoR/DoD per level. Hybrid: phase plan + sprint refinement. |
 
 Other qa/ skills (`acceptance-criteria`, `test-cases`, `coverage-analysis`, `test-data-strategy`, `regression-set`, `governance-check`) are not yet style-aware in v4; their artifact shapes are largely style-neutral (e.g. acceptance criteria are testable conditions regardless of how the project is sequenced; coverage analysis is the same math). Future waves may extend style-awareness to `qa/regression-set` (selection criteria differ — comprehensive at stage end vs. risk-prioritized per sprint) and `qa/governance-check` (gate variants per style, mirroring `pm/governance-check`).

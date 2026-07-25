@@ -45,7 +45,7 @@ Do **not** use this skill to **author** API contracts. Authoring happens in `arc
 - `parameters.openapi_version` (optional) — `3.0.3 | 3.1.0`. Default `3.1.0`.
 - `parameters.asyncapi_version` (optional) — `3.0.0`. Default `3.0.0`.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

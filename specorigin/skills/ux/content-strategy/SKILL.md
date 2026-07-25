@@ -29,7 +29,7 @@ Skip this skill (or emit a minimal strategy) for data-heavy / B2B-internal proje
 - `parameters.accessibility_path` — `AccessibilitySpec` (WCAG 2.1 plain-language requirements)
 - `parameters.error_catalog_path` (optional) — `ErrorCatalog` (provides default error messages that content strategy may refine for UX)
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

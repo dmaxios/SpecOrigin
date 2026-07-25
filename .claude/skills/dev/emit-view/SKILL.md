@@ -30,11 +30,11 @@ Use this skill to emit **top-level view code** — a complete navigable destinat
 
 Distinct from `dev/emit-ui` (which emits reusable building-block components used *inside* views). emit-view produces routes/pages; emit-ui produces buttons/modals/cards.
 
-Subagent-delegated. The Wave B subagent contract established by [`dev/emit-api`](../emit-api/SKILL.md#wave-b-subagent-contract-established) applies — `brief.md` is canonical, emitted source is downstream-derived, split quality gates.
+Subagent-delegated. The Wave B subagent contract established by [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md#wave-b-subagent-contract-established) applies — `brief.md` is canonical, emitted source is downstream-derived, split quality gates.
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Brief sections (view-specific)
 
@@ -75,4 +75,4 @@ Manifest follows the Wave B subagent contract: `delegation: "subagent"`, `brief_
 4. Routing wired up: the view is reachable from its IA-parent navigation
 5. Quality gates ran (both checks)
 
-See [`dev/emit-api`](../emit-api/SKILL.md) for shared Wave B subagent contract details (iteration caps, error handling, manifest shape, audit trail).
+See [`dev/emit-api`](../../../../specorigin/skills/dev/emit-api/SKILL.md) for shared Wave B subagent contract details (iteration caps, error handling, manifest shape, audit trail).

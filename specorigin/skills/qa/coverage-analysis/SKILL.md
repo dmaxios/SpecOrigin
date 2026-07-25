@@ -31,7 +31,7 @@ Do **not** use this skill to score test *quality* — coverage is breadth, quali
 - `parameters.interfaces_path` — `InterfaceContracts`.
 - `parameters.fitness_specs_path` — `FitnessSpecs`.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

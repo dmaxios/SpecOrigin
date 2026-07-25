@@ -39,11 +39,11 @@ Do **not** use this skill to make wireframe-design decisions. If the rendered pa
   - `sketch` — slightly more illustrative; rounded corners, dashed borders, sketch-style typography
   - `typed-skeleton` — uses real HTML5 form fields / buttons / lists for action regions (closest to a real page)
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 
-**Methodology** — primary baselines: UXQB CPUX-F (information architecture + visual hierarchy patterns) + WCAG 2.1 AA semantic-landmark conventions (every wireframe uses proper HTML5 landmarks per `ux/accessibility-spec`). The rendered output is low-fidelity by design; it answers "what's on the page and how is it arranged," not "what does it look like." Full catalog: [`docs/methodology/ux-scope.md`](../../../../docs/methodology/ux-scope.md).
+**Methodology** — primary baselines: UXQB CPUX-F (information architecture + visual hierarchy patterns) + WCAG 2.1 AA semantic-landmark conventions (every wireframe uses proper HTML5 landmarks per `ux/accessibility-spec`). The rendered output is low-fidelity by design; it answers "what's on the page and how is it arranged," not "what does it look like." Full catalog: `docs/methodology/ux-scope.md`.
 
 Procedure:
 

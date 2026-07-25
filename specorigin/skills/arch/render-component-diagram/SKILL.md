@@ -31,11 +31,11 @@ Do **not** use this skill to make architectural decisions. If the diagram sugges
 - `parameters.run_id` — active run id.
 - `parameters.style` (optional) — `flowchart | c4` (default: `flowchart`). The `c4` style uses Mermaid's C4Component syntax; the `flowchart` style is broadly compatible and is the default since not every Mermaid renderer supports C4 yet.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 
-**Methodology** — primary baselines: C4 §Component (level-3 component view) + iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques). C4 was promoted to a co-baseline 2026-05-11 because it pairs naturally with CPSA-F's view-type vocabulary and is the diagramming convention this skill emits. Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: C4 §Component (level-3 component view) + iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques). C4 was promoted to a co-baseline 2026-05-11 because it pairs naturally with CPSA-F's view-type vocabulary and is the diagramming convention this skill emits. Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure:
 

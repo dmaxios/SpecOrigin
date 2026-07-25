@@ -39,7 +39,7 @@ function parse(text: string): { fm: Record<string, unknown>; body: string } {
 }
 
 function expandIncludes(body: string): string {
-  return body.replace(/<!-- include: (_shared\/[a-z0-9_-]+\.md) -->/g, (_m, rel: string) =>
+  return body.replace(/<!-- include: ([a-z0-9_-]+\.md) -->/g, (_m, rel: string) =>
     readFileSync(join(SPECORIGIN, "templates", rel), "utf-8").trimEnd(),
   );
 }

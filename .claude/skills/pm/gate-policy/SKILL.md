@@ -35,7 +35,7 @@ Do **not** use this skill to *enforce* gates — enforcement is the meta's job (
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Skill Execution
 
@@ -70,7 +70,7 @@ When `delivery_style` conflicts with a requested cadence, surface the conflict i
 | Governance envelope | `<run-dir>/pm/gate-policy/governance-envelope.json` |
 | Summary | `<run-dir>/pm/gate-policy/summary.md` |
 
-`governance-envelope.json` validates against [`GovernanceEnvelope.schema.yaml`](../../../schemas/GovernanceEnvelope.schema.yaml). The JSON is canonical and is consumed by the orchestrator as a policy overlay over its default inline gates (default-floor + overlay model, ADR-008 §Decision). There is no bridge/render form — this artifact is policy for the runtime, not a human deliverable, though `summary.md` narrates it for review.
+`governance-envelope.json` validates against [`GovernanceEnvelope.schema.yaml`](../../../../specorigin/schemas/GovernanceEnvelope.schema.yaml). The JSON is canonical and is consumed by the orchestrator as a policy overlay over its default inline gates (default-floor + overlay model, ADR-008 §Decision). There is no bridge/render form — this artifact is policy for the runtime, not a human deliverable, though `summary.md` narrates it for review.
 
 ## Error Handling
 

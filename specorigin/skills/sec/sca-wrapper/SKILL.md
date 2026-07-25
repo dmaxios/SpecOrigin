@@ -28,7 +28,7 @@ This skill is a **tool wrapper** for SCA tooling (Trivy, Snyk Open Source, OWASP
 - `parameters.severity_threshold` (optional, default `medium`) — discard findings below this severity.
 - `parameters.include_dev_dependencies` (optional, default `false`) — whether dev/test deps are in scope. Production-only by default.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

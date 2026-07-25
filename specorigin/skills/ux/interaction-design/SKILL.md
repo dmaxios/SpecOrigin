@@ -25,7 +25,7 @@ Do **not** use this skill to author visual designs (colors, typography, exact sp
 - `parameters.interfaces_path` (optional) — `InterfaceContracts`. Each user-facing interface has at least one interaction.
 - `parameters.fitness_specs_path` (optional) — `FitnessSpecs` related to performance / response-time anchor interaction-design feedback timings.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

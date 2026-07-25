@@ -37,7 +37,7 @@ PM is the most cross-cutting scope: a charter touches every other scope's stakeh
 - **`scope_config`** — `<framework-root>/specorigin/configs/pm/*.yaml` if any.
 - **`delivery_style`** — `classical | agile | hybrid` from the orchestrator's resolution summary (sourced from `<framework-root>/specorigin/configs/project.yaml`). Drives both action *sequence* (this planner's responsibility) and per-action artifact *shape* (each style-aware skill's responsibility — passed through as `parameters.delivery_style`). Default `hybrid` when unset.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Output you emit
 

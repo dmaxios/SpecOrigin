@@ -27,7 +27,7 @@ This is a **gate**, not a fix-it pass. If governance fails, the planner re-invok
 - `parameters.integrations_path` (optional) — integration designs (required if any boundary contracts exist).
 - `parameters.policy_path` (optional) — `configs/arch/governance.yaml`. Default policies (below) used otherwise.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

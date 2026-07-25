@@ -33,7 +33,7 @@ Do **not** use this skill to:
 - `parameters.data_model_path` — `DataModel` (from `arch/data-architecture`).
 - `parameters.scope[]` (optional) — BUC ids or names to derive SUCs for. Default: all primary BUC flows + critical alternative flows.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

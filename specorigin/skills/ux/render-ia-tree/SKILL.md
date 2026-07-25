@@ -34,11 +34,11 @@ Do **not** use this skill to make IA decisions. If the rendered tree reveals org
 - `parameters.run_id` — active run id.
 - `parameters.depth_limit` (optional) — maximum depth to render. Default `5`. Trees deeper than this are truncated with a "..." node and a flag in the manifest.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 
-**Methodology** — primary baselines: UXQB CPUX-F (information-architecture conventions: card-sorting / tree-testing artifacts; Rosenfeld + Morville organization-scheme taxonomy) + standard sitemap visualization conventions (top-down hierarchy with utility nav split out). Full catalog: [`docs/methodology/ux-scope.md`](../../../../docs/methodology/ux-scope.md).
+**Methodology** — primary baselines: UXQB CPUX-F (information-architecture conventions: card-sorting / tree-testing artifacts; Rosenfeld + Morville organization-scheme taxonomy) + standard sitemap visualization conventions (top-down hierarchy with utility nav split out). Full catalog: `docs/methodology/ux-scope.md`.
 
 Procedure:
 

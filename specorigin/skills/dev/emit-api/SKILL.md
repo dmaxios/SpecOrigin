@@ -50,7 +50,7 @@ Do **not** use this skill for:
 - `parameters.scaffold_project_path` — `dev/scaffold-project/manifest.json` (locate the project skeleton the emitted code lands in)
 - `parameters.target_dir` (optional) — where to emit code. Default: derived from scaffold-project's resolved language conventions.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

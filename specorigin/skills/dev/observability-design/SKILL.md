@@ -23,7 +23,7 @@ Do **not** use this skill to author actual logging/metrics code — that's downs
 - `parameters.fitness_specs_path` — `FitnessSpecs`. Fitness functions with `measurement_method: runtime-monitor` map directly to metrics.
 - `parameters.interfaces_path` (optional) — `InterfaceContracts`. Async contracts often warrant span-on-emit and span-on-consume tracing.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

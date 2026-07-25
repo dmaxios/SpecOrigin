@@ -37,11 +37,11 @@ Do **not** use this skill to make IA decisions. If the rendered tree reveals org
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Skill Execution
 
-**Methodology** — primary baselines: UXQB CPUX-F (information-architecture conventions: card-sorting / tree-testing artifacts; Rosenfeld + Morville organization-scheme taxonomy) + standard sitemap visualization conventions (top-down hierarchy with utility nav split out). Full catalog: [`docs/methodology/ux-scope.md`](../../../../docs/methodology/ux-scope.md).
+**Methodology** — primary baselines: UXQB CPUX-F (information-architecture conventions: card-sorting / tree-testing artifacts; Rosenfeld + Morville organization-scheme taxonomy) + standard sitemap visualization conventions (top-down hierarchy with utility nav split out). Full catalog: `docs/methodology/ux-scope.md`.
 
 Procedure:
 

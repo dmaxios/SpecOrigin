@@ -22,7 +22,7 @@ This skill replaces the `heatmap.md` previously emitted by `pm/risk-register` it
 
 Position: after `pm/risk-register`. Composable with `pm/render-status-report` (status reports embed an excerpt of the heatmap).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Brief sections
 

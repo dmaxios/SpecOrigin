@@ -35,11 +35,11 @@ Do **not** use this skill to make data-model decisions. If the diagram reveals m
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Skill Execution
 
-**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + Chen's entity-relationship modeling (the foundational ER notation). When the data model includes DDD aggregates (composed from `tech/_fragments/ddd-bounded-contexts`), aggregate boundaries are rendered as Mermaid subgraphs. Full catalog: [`docs/methodology/arch-scope.md`](../../../../docs/methodology/arch-scope.md).
+**Methodology** — primary baselines: iSAQB CPSA-F §3 (specifying and communicating SWA via view techniques) + Chen's entity-relationship modeling (the foundational ER notation). When the data model includes DDD aggregates (composed from `tech/_fragments/ddd-bounded-contexts`), aggregate boundaries are rendered as Mermaid subgraphs. Full catalog: `docs/methodology/arch-scope.md`.
 
 Procedure:
 

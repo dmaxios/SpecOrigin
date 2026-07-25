@@ -24,7 +24,7 @@ Do **not** use this skill mid-project for routine status updates — that's `pm/
 - `parameters.delivery_style` (optional) — `classical | agile | hybrid`. Default `hybrid`. Sourced from `<framework-root>/specorigin/configs/project.yaml` via the orchestrator's resolution summary; can be overridden per-run. Drives the emit-shape per the Delivery-style sensitivity subsection below.
 - `parameters.target_release_date` (optional) — informs schedule narrative.
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Skill Execution
 

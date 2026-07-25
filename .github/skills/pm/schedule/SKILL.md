@@ -27,7 +27,7 @@ Do **not** use this skill for sprint-level planning (operational PM tooling), fo
 
 **Path discipline.** Read only the paths explicitly listed above as parameters. Do not browse the filesystem for "relevant" context — even if other paths exist and seem related, they are not your input. In particular, do not read `tests/fixtures/expected/<scope>/<fixture>/` (measurement ground truth) or unrelated artifact / run paths. Trust the parameters; browsing risks short-circuiting the skill's actual job and invalidating any measurement run.
 
-**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root.
+**Path tokens.** `<run-dir>`, `<sources-dir>`, `<artifacts-dir>`, `<audit-dir>` resolve via `specorigin/scripts/resolve-roots.ts` per `specorigin/configs/paths.yaml`; the orchestrator supplies concrete paths at dispatch (`parameters.output_dir`). Never hardcode a data root. Emitted *code* only stages under `<run-dir>` — it reaches the workspace source tree via governed integration, never `<artifacts-dir>`.
 
 ## Skill Execution
 
@@ -81,7 +81,7 @@ The methodology body underwriting this skill is **IPMA ICB 4.0 §4.13 (Time) reg
 
 `schedule.json` shape: `{ run_id, generated_at, delivery_style, milestones: [...], critical_path: [milestone_ids], buffer: { size, rationale } }`. Agile-style schedules add `release_plan: [...]` and `sprint_plan_seed: [...]` siblings; classical-style schedules add `wbs: [...]` and `baseline: { ... }`. Hybrid carries the union of phase + sprint fields.
 
-The JSON is canonical. The Mermaid Gantt / sprint-roadmap visualization is produced by the bridge skill [`pm/render-gantt`](../render-gantt/SKILL.md) downstream — this spec skill emits only the structured artifact.
+The JSON is canonical. The Mermaid Gantt / sprint-roadmap visualization is produced by the bridge skill [`pm/render-gantt`](../../../../specorigin/skills/pm/render-gantt/SKILL.md) downstream — this spec skill emits only the structured artifact.
 
 ## Error Handling
 

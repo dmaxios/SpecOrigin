@@ -34,7 +34,7 @@ Position: typically after `confluence/read-pages` (which identifies which pages 
 - `parameters.max_file_size_mb` (optional; default `50`) — per-file size cap; larger files are recorded in the manifest with `status: skipped_too_large`.
 - Config: `integrations.confluence.base_url` in `<framework-root>/specorigin/configs/project.yaml`. Auth via the Atlassian Remote MCP Server (see `../client/README.md`).
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## Operations
 

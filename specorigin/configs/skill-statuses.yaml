@@ -173,6 +173,9 @@
 "integration/jira/read-tickets":         v4 (integration)
 "integration/jira/read-comments":        v4 (integration)
 "integration/confluence/read-pages":     v4 (integration)
+"integration/git/create-branch":         v4 (integration)
+"integration/git/commit-artifacts":      v4 (integration)
+"integration/git/open-pr":               v4 (integration)
 "integration/confluence/read-attachments": v4 (integration)
 
 # pm/ skills ---------------------------------------------------------------

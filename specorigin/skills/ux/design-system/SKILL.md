@@ -13,7 +13,7 @@ promotes_to: design-system
 ---
 # `ux/design-system`
 
-<!-- include: _shared/path-discipline.md -->
+<!-- include: path-discipline.md -->
 
 ## When to Use
 
