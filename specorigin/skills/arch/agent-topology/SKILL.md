@@ -4,6 +4,7 @@ description: The agent view for promptware targets — which agents exist, what 
 kind: capability
 exec: llm
 requires_aspects: [agent_runtime]
+standalone: true
 consumes:
   - re/extract-requirements/requirements.json
   - arch/component-design/component-set.json
@@ -50,3 +51,7 @@ Missing requirements or component set → structured error. A delegation depth e
 ## Definition of Done
 
 Every agent has exactly one responsibility statement, a dispatch mode with rationale, and an explicit tool grant; every delegation edge is within the declared cap and grant-monotonic; isolation is stated per agent; at least one entry records work deliberately left non-agentic.
+
+## Standalone
+
+Invoked without a plan: elicit the agent set interactively (a pasted sketch of "orchestrator plus these delegates" suffices), take the depth cap and dispatch vocabulary from the named runtime rather than a resolved profile, default the output root sensibly, and emit the view directly. The depth-cap and grant-monotonicity checks still apply — they are safety properties, not envelope conveniences. What is advisory outside the envelope is *consistency with a component set*: nothing verifies that the agents and the system's ordinary components agree.

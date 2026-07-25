@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-25T18:29:26.046Z",
-  "framework_root_hash": "0b048fa02c2d1d11754a5956b1262d91c859d6933d08146c51855560f3ddb8c6",
+  "computed_at": "2026-07-25T18:56:26.776Z",
+  "framework_root_hash": "b874ebf0568bb87691dd5ba63438ad73c070e7d592d48fdfe0dcecf910dbd674",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -65,7 +65,7 @@
     },
     {
       "path": "specorigin/skills/arch/agent-topology/SKILL.md",
-      "sha256": "921670e7f2cff9b89fba840c8870459d7ad9b4ac2625f097c5378af0517985b8",
+      "sha256": "2b46b7baa566b5ae5345702903eb1a1e0acc5862e4c0ddd65223edbbd8cbd145",
       "scope": "skill"
     },
     {
@@ -345,7 +345,7 @@
     },
     {
       "path": "specorigin/skills/dev/prompt-standard/SKILL.md",
-      "sha256": "f67372ef0ee23e6fa4fa923e5bf326ff5ea453e3e26be1bf0d2d6a74f3fcc36e",
+      "sha256": "211c42c696f8eb106fb32c90fca60f2cef49886b779d3d0b814c1c5b6b1829bc",
       "scope": "skill"
     },
     {
@@ -555,7 +555,7 @@
     },
     {
       "path": "specorigin/skills/qa/eval-design/SKILL.md",
-      "sha256": "636e356cbf391e8f4d880f36455d2af19976562378d3bbdce5ad265598886d66",
+      "sha256": "9efb8c187957cf1e3b71f54b4181974ff0a7830d4389f3ba12dae1a08c3c4d02",
       "scope": "skill"
     },
     {

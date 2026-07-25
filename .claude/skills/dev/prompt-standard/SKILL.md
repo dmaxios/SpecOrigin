@@ -7,6 +7,7 @@ metadata:
   exec: llm
   requires_aspects:
   - agent_runtime
+  standalone: true
   consumes:
   - arch/agent-topology/topology.json
   - arch/quality-attributes/quality.json
@@ -56,3 +57,7 @@ Missing topology or quality attributes → structured error. A project conventio
 ## Definition of Done
 
 Packaging contract and required metadata are fixed and consistent with the runtime fragment; section structure is defined per artifact type including the not-for rule; voice, length, and delimiting rules are stated; versioning and review rules name the prompt-change-implies-eval-change expectation; every per-type budget traces to a cost target; anti-patterns are project-specific.
+
+## Standalone
+
+Invoked without a plan: ask which runtime the prompts target — that one answer supplies the packaging floor, which is the load-bearing input — plus any conventions the project already follows; default the output root sensibly; emit the standard directly. Per-type budgets are omitted rather than invented when no cost target exists: a budget with no quality attribute behind it is a number pretending to be a decision.
