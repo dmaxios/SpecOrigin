@@ -5,7 +5,9 @@ tools: [bash, read]
 ---
 # `/spor:promote`
 
-Promote user-accepted artifacts from a run into the durable docs tree (`docs/specorigin/…` in anchored targets; the artifacts dir in embedded mode). Promotion is what makes an artifact **current truth** — it is consent-gated and executes only the user's JUDGE decision.
+<!-- include: _shared/path-tokens.md -->
+
+Promote user-accepted artifacts from a run into the durable docs tree (`<artifacts-dir>/…`). Promotion is what makes an artifact **current truth** — it is consent-gated and executes only the user's JUDGE decision.
 
 ## Usage
 

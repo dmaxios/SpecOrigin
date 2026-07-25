@@ -128,7 +128,8 @@ function mapTools(
   return tools.map(t => vocab[t]?.[runtime] ?? t);
 }
 
-function transformCommand(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
+function transformCommand(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
+  art = { ...art, body: expandIncludes(art.body, repoRoot) };
   const fm = { ...art.frontmatter };
   const name = (fm.name as string | undefined) ?? art.relPath.split(sep).pop()!.replace(/\.md$/, "");
   const description = (fm.description as string | undefined) ?? "";
@@ -238,7 +239,8 @@ function transformAgent(
   return outputs;
 }
 
-function transformMeta(art: Artifact, cfg: BuildConfig, _repoRoot: string): OutputFile[] {
+function transformMeta(art: Artifact, cfg: BuildConfig, repoRoot: string): OutputFile[] {
+  art = { ...art, body: expandIncludes(art.body, repoRoot) };
   return transformAgent(art, cfg, "orchestrator");
 }
 

@@ -1,0 +1,29 @@
+# Central path/placement declaration (ADR-010 D1/D2).
+#
+# THE single place layout defaults change. Consumed by
+# scripts/resolve-roots.ts (executable authority); prompt surfaces speak
+# tokens only (defined in templates/_shared/path-tokens.md, inlined at
+# build). Per-target overrides live in each target's own anchor
+# declaration, never here.
+
+version: "1"
+
+# Token → path defaults per mode. <workspace> = workspace root.
+tokens:
+  anchored:                       # a .specorigin/ anchor is present
+    runs-root: .specorigin/state/runs
+    archive-dir: .specorigin/state/archive
+    audit-dir: .specorigin/audit
+    artifacts-dir: docs/specorigin
+    sources-dir: docs/specorigin/sources
+  embedded:                       # legacy fallback (no anchor; data_root config)
+    runs-root: spor/runs
+    archive-dir: spor/archive
+    audit-dir: spor/audit
+    artifacts-dir: spor/artifacts
+    sources-dir: spor/sources
+
+# Derived, not configured:
+#   <run-dir> = <runs-root>/<run-id>
+#   promoted artifacts are scope-organized: <artifacts-dir>/<scope>/<promotes_to>/
+#   (promote-artifacts.ts inserts the scope; promotes_to stays scope-local).

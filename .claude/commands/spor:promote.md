@@ -6,7 +6,9 @@ allowed-tools:
 ---
 # `/spor:promote`
 
-Promote user-accepted artifacts from a run into the durable docs tree (`docs/specorigin/…` in anchored targets; the artifacts dir in embedded mode). Promotion is what makes an artifact **current truth** — it is consent-gated and executes only the user's JUDGE decision.
+**Path tokens.** Prompt surfaces never hardcode data paths (ADR-010 D1). Tokens resolve via `specorigin/scripts/resolve-roots.ts` from the defaults in [`specorigin/configs/paths.yaml`](../../configs/paths.yaml) — anchored targets map to the `.specorigin/` placement map, legacy embedded to the `data_root` layout: `<runs-root>` (all runs), `<run-dir>` (= `<runs-root>/<run-id>`), `<sources-dir>`, `<artifacts-dir>` (promoted, human-facing), `<audit-dir>` (WORM), `<archive-dir>`. The orchestrator resolves once at bootstrap and supplies concrete paths at dispatch.
+
+Promote user-accepted artifacts from a run into the durable docs tree (`<artifacts-dir>/…`). Promotion is what makes an artifact **current truth** — it is consent-gated and executes only the user's JUDGE decision.
 
 ## Usage
 

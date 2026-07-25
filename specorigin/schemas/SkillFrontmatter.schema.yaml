@@ -154,8 +154,9 @@ properties:
     type: string
     pattern: "^[a-z][a-z0-9/_-]*$"
     description: >
-      Destination directory (relative to the docs artifact root) for this
-      skill's promoted artifact, e.g. "requirements" or "architecture/diagrams".
+      Scope-local destination directory for this skill's promoted artifact —
+      promotion writes to <artifacts-dir>/<scope>/<promotes_to>/ (the scope is
+      inserted automatically). E.g. "requirements" or "diagrams".
 
   # Adjacent files the skill MAY read in addition to its declared consumes
   # set — typically framework-level configs or context files (project.yaml,

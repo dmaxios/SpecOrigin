@@ -92,7 +92,9 @@ function main(): number {
 
   const content = readFileSync(artifactPath);
   const hash = sha256(content);
-  const destDir = join(roots.docs_artifacts, destRel);
+  // Scope-organized artifacts tree (<artifacts-dir>/<scope>/<promotes_to>/):
+  // the scope comes from the run path; --dest is scope-local like promotes_to.
+  const destDir = join(roots.docs_artifacts, scope ?? "", destRel);
   const destPath = join(destDir, basename(artifactPath));
   mkdirSync(destDir, { recursive: true });
 

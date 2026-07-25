@@ -58,8 +58,8 @@ else for (const p of offenders) fail(`<action-id> folder reference in ${p.replac
 // 2. spor:execute records output to the skill-name folder.
 // ----------------------------------------------------------------------
 const executeBody = readFileSync(join(SPECORIGIN, "commands", "execute.md"), "utf-8");
-if (executeBody.includes(".specorigin/state/runs/<run-id>/<scope>/<skill-name>/"))
-  ok("spor:execute records output to <scope>/<skill-name>/");
+if (executeBody.includes("<run-dir>/<scope>/<skill-name>/"))
+  ok("spor:execute records output to <run-dir>/<scope>/<skill-name>/");
 else fail("spor:execute does not cite the <scope>/<skill-name>/ output path");
 if (/action ids name plan-graph nodes, never folders/i.test(executeBody))
   ok("spor:execute pins the action-ids-are-not-folders admonition");

@@ -6,6 +6,8 @@ tools: [bash]
 
 # `/spor:watch`
 
+<!-- include: _shared/path-tokens.md -->
+
 Watch `specorigin/` for file changes and automatically re-run the build step on every save. Intended for development; not run in CI.
 
 ## Usage

@@ -94,7 +94,7 @@ try {
   writeFileSync(join(runDir, "run.lock.json"), JSON.stringify({ root_hash: "b".repeat(64) }));
 
   const p1 = run(`npx tsx ${PROMOTE} ${artifact}`);
-  const destPath = join(target, "docs", "specorigin", "requirements", "requirements.md");
+  const destPath = join(target, "docs", "specorigin", "re", "requirements", "requirements.md");
   if (p1.code === 0 && existsSync(destPath) && readFileSync(destPath, "utf-8") === "# Requirements v1\n")
     ok("promotion: byte-identical copy landed via the skill's promotes_to");
   else fail(`promotion failed (code ${p1.code}): ${p1.out.slice(0, 200)}`);
