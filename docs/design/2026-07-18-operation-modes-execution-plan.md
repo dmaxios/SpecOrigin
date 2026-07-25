@@ -74,3 +74,7 @@ Governed writes to the separated workspace: branch → commit → PR under full 
 - `governance-check` advisory default ruleset content (WP3) — product decision on what a policy-less check should assert.
 - Whether `sources/` defaults under `docs/specorigin/sources/` or stays user-located (WP2, placement-map detail).
 - Node-runtime prerequisite vs. full bundling for the plugin pack (WP5).
+
+## Post-plan addendum (2026-07-25)
+
+- **First frozen workflow candidate:** the brownfield-opening chain (map → inventory → recovery ∥ hotspots ∥ data-model-recovery, + intake-triage/glossary/sec scans). After the first real brownfield run executes it, freeze that plan as `workflows/arch/brownfield-opening.workflow.yaml` — which legitimately resurrects `spor:freeze` (retired 2026-07-25 until a workflow existed).

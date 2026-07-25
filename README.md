@@ -10,7 +10,7 @@ This is an **early pre-1.0 release**. Honest framing of what this version assert
 
 | | Status |
 |---|---|
-| **Architecture** | Schema-validated; 12 schemas / 133 SKILL frontmatters / 176 fully-declared producer-consumer DAG edges; 31 CI jobs / 24 doctrine-property tests; tamper-evident bootstrap lock + run-lock hash chain + append-only integration ledger; tri-surface build (Claude Code, Copilot Agent Mode, Copilot CLI via auto-generated `.github/copilot-instructions.md`) smoke-tested. |
+| **Architecture** | Schema-validated; 12 schemas / 140 SKILL frontmatters / 181 fully-declared producer-consumer DAG edges; 31 CI jobs / 24 doctrine-property tests; tamper-evident bootstrap lock + run-lock hash chain + append-only integration ledger; tri-surface build (Claude Code, Copilot Agent Mode, Copilot CLI via auto-generated `.github/copilot-instructions.md`) smoke-tested. |
 | **Provenance** | Independent original work in the AI-SDLC field; ADR-001 §Provenance is the binding source. MIT licensed. |
 | **Cost claim (≥30 % token savings, net of envelope)** | **Unverified.** Phase 1 measurement is deliberately deferred per ADR-005 — instrumentation is in place; the run has not yet fired against the demo fixture. |
 | **End-to-end demo run** | **Not yet recorded.** Demo fixture exists at [`docs/specorigin/sources/re/demo-fixture/`](docs/specorigin/sources/re/demo-fixture/); harness exists; a green E2E run on a fresh checkout is the next milestone. |
