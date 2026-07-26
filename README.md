@@ -10,7 +10,8 @@ This is an **early pre-1.0 release**. Honest framing of what this version assert
 
 | | Status |
 |---|---|
-| **Architecture** | Schema-validated; 12 schemas / 157 SKILL frontmatters / 210 fully-declared producer-consumer DAG edges; 32 CI jobs / 25 doctrine-property tests; tamper-evident bootstrap lock + run-lock hash chain + append-only integration ledger; tri-surface build (Claude Code, Copilot Agent Mode, Copilot CLI via auto-generated `.github/copilot-instructions.md`) smoke-tested. |
+| **Architecture** | Schema-validated; 12 schemas / 167 SKILL frontmatters / 232 fully-declared producer-consumer DAG edges; 9 CI jobs / 27 doctrine-property tests; tamper-evident bootstrap lock (CI-enforced) + append-only integration ledger; tri-surface build (Claude Code, Copilot Agent Mode, Copilot CLI via auto-generated `.github/copilot-instructions.md`) smoke-tested. |
+| **Run-lock hash chain** | **Instrumented, not exercised.** The schema, the `compute-run-lock.ts` script, and the orchestrator's instruction to emit a lock all exist and are CI-pinned — but **no run has ever produced a `run.lock.json`** (0 across 9 runs), and nothing fails when one is absent: the doctrine test covers the contract's presence, not per-run generation. So no recorded run is currently attestable. Found by the framework's own analysis of itself; making it a requirement is tracked as an issue. |
 | **Provenance** | Independent original work in the AI-SDLC field; ADR-001 §Provenance is the binding source. MIT licensed. |
 | **Cost claim (≥30 % token savings, net of envelope)** | **Unverified.** Phase 1 measurement is deliberately deferred per ADR-005 — instrumentation is in place; the run has not yet fired against the demo fixture. |
 | **End-to-end demo run** | **Not yet recorded.** Demo fixture exists at [`docs/specorigin/sources/re/demo-fixture/`](docs/specorigin/sources/re/demo-fixture/); harness exists; a green E2E run on a fresh checkout is the next milestone. |
