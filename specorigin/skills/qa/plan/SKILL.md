@@ -108,6 +108,8 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 `qa/eval-design` then `qa/eval-dataset`: correctness is a score over a sample, so the eval pair is required, not an alternative to `test-plan`/`test-cases` — deterministic parts of the target still get tests. Sequence after acceptance-criteria + `arch/agent-topology`; pass `sec/agentic-threat-model` output by parameter so the adversarial slice is system-specific rather than generic. Thresholds are advisory (no gate enforcement yet).
 
+`qa/adversarial-suite` — after `sec/agentic-threat-model` lands: one case per testable finding, asserting the *effect* rather than refusal wording. `qa/emit-evals` — last, and only when `eval_runner` is pinned; it declares both aspects because a suite needs a runner to exist in.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
