@@ -28,11 +28,11 @@ const failures: string[] = [];
 function ok(m: string): void { process.stderr.write(`  ✓ ${m}\n`); }
 function fail(m: string): void { failures.push(m); process.stderr.write(`  ✗ ${m}\n`); }
 
-function validate(doc: unknown, dir: string, name: string): number {
+function validate(doc: unknown, dir: string, name: string, schema = "FitnessSpecs"): number {
   const p = join(dir, `${name}.json`);
   writeFileSync(p, JSON.stringify(doc));
   try {
-    execFileSync("npx", ["tsx", VALIDATOR, p, "--schema", "FitnessSpecs"], {
+    execFileSync("npx", ["tsx", VALIDATOR, p, "--schema", schema], {
       cwd: REPO_ROOT, stdio: "pipe",
     });
     return 0;
@@ -101,6 +101,64 @@ try {
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
+}
+
+// ---------------------------------------------------------------------------
+// The other scope-artifact schemas. Each encodes a hard fail its skill already mandates,
+// so the assertion that matters is that the constraint CAN fail — a schema which only
+// ever passes is shape documentation wearing a validator's costume.
+// ---------------------------------------------------------------------------
+const tmp2 = mkdtempSync(join(tmpdir(), "wp-r3-scope-"));
+try {
+  // RequirementsSet — provenance is the scope's claim to be extraction, not generation.
+  const req = (extra: Record<string, unknown>) => ({
+    requirements: [{ id: "RE-0001", text: "The system shall do a thing", kind: "functional", ...extra }],
+  });
+  if (validate(req({ source_ref: { path: "docs/x.md", locator: "L1-2" } }), tmp2, "req-ok", "RequirementsSet") === 0) {
+    ok("RequirementsSet: a cited requirement is valid");
+  } else fail("RequirementsSet rejected a properly cited requirement");
+
+  if (validate(req({}), tmp2, "req-nosrc", "RequirementsSet") === 1) {
+    ok("RequirementsSet: a requirement with NO source_ref is rejected (extraction vs generation)");
+  } else fail("RequirementsSet accepted an uncited requirement — the anti-hallucination property is unenforced");
+
+  if (validate(req({ source_ref: { locator: "L1" } }), tmp2, "req-nopath", "RequirementsSet") === 1) {
+    ok("RequirementsSet: source_ref without a path is rejected (a locator into nothing)");
+  } else fail("RequirementsSet accepted a source_ref with no path");
+
+  // ContextArchitecture — an unstated eviction policy means "whatever falls off the end".
+  const surf = (extra: Record<string, unknown>) => ({
+    context_surfaces: [{ id: "CS-01", budget: { resident_cap_tokens: 1000 }, ...extra }],
+  });
+  if (validate(surf({ eviction: { policy: "never-evict-fail-loudly" } }), tmp2, "ctx-ok", "ContextArchitecture") === 0) {
+    ok("ContextArchitecture: a surface with an eviction policy is valid");
+  } else fail("ContextArchitecture rejected a surface with a stated policy");
+
+  if (validate(surf({}), tmp2, "ctx-noevict", "ContextArchitecture") === 1) {
+    ok("ContextArchitecture: a surface with NO eviction policy is rejected");
+  } else fail("ContextArchitecture accepted an unbudgeted-at-the-limit surface");
+
+  // EvalDesign — a threshold VALUE needs its n; a PENDING threshold is the honest shape.
+  const met = (threshold: unknown, corpus: unknown) => ({
+    metrics: [{ id: "MET-1", checker: { type: "deterministic" }, threshold, corpus }],
+  });
+  if (validate(met({ value: 1.0 }, { n: 170 }), tmp2, "eval-ok", "EvalDesign") === 0) {
+    ok("EvalDesign: a threshold value with its sample is valid");
+  } else fail("EvalDesign rejected a calibrated threshold");
+
+  if (validate(met({ value: 0.9 }, { n_intended: 25 }), tmp2, "eval-non", "EvalDesign") === 1) {
+    ok("EvalDesign: a threshold VALUE with no n is rejected (the bogus-gate shape)");
+  } else fail("EvalDesign accepted a threshold with no sample size");
+
+  // The case the first draft of this schema got wrong: declining to state a number is
+  // the behaviour the rule exists to produce, and must not be punished.
+  if (validate(met({ value: null, status: "PENDING" }, { n_intended: 25 }), tmp2, "eval-pending", "EvalDesign") === 0) {
+    ok("EvalDesign: a PENDING threshold with no n is valid (honest absence, not a gap)");
+  } else {
+    fail("EvalDesign rejected a PENDING threshold — that punishes the honest shape and rewards inventing a figure");
+  }
+} finally {
+  rmSync(tmp2, { recursive: true, force: true });
 }
 
 if (failures.length > 0) {

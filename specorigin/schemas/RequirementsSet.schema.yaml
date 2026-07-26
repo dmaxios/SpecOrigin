@@ -1,0 +1,64 @@
+# RequirementsSet — validates the artifact emitted by re/extract-requirements.
+#
+# Closes the one dangling schema reference in the catalog: re/extract-requirements'
+# SKILL.md has pointed at `schemas/re/RequirementsSet.schema.yaml` since v1, marked a
+# "Phase 1+ deliverable". Authored flat, matching the twelve schemas that preceded it.
+#
+# The constraint below is why this file is worth more than shape documentation:
+# `source_ref` is the anti-hallucination property the whole re/ scope rests on. A
+# requirement with no provenance is indistinguishable from one the model invented, and
+# groundedness-check can only verify a citation that exists.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:RequirementsSet:1"
+title: RequirementsSet
+description: >
+  Structured requirements extracted from source documents or recovered from code, each
+  carrying provenance back to where it came from.
+type: object
+required: [requirements]
+additionalProperties: true
+
+properties:
+  run_id: { type: string }
+  generated_at: { type: string }
+  requirements:
+    type: array
+    items:
+      type: object
+      # source_ref is required, not optional-with-a-warning: the citation IS the artifact's
+      # claim to be extraction rather than generation.
+      required: [id, text, kind, source_ref]
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+          pattern: "^RE-"
+        text:
+          type: string
+          minLength: 3
+        kind:
+          type: string
+          enum: [functional, non-functional, constraint, interface]
+        priority:
+          type: string
+          enum: [must, should, could, wont]
+        source_ref:
+          type: object
+          required: [path]
+          additionalProperties: true
+          properties:
+            path:
+              type: string
+              minLength: 1
+            locator:
+              type: string
+          description: >
+            Where this requirement came from. `locator` is a line range, page+section or
+            transcript timestamp; its absence is tolerated, a missing `path` is not —
+            without it nothing downstream can check the claim against its source.
+        rationale: { type: string }
+        notes: { type: string }
+        related_ids:
+          type: array
+          items: { type: string }
