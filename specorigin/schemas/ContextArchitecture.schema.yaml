@@ -1,0 +1,55 @@
+# ContextArchitecture — validates the artifact emitted by arch/context-architecture.
+#
+# The constraint below is the skill's own hard fail, made structural: every context
+# surface declares an eviction policy. The skill states the reason plainly — an unstated
+# eviction policy means the real answer is "whatever falls off the end", which is a silent
+# correctness failure rather than a documentation gap. "Never evict, fail loudly" is a
+# valid policy; silence is not.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:ContextArchitecture:1"
+title: ContextArchitecture
+description: >
+  The context view of a promptware target: per-surface token budget, load order,
+  instruction/data separation, memory and retrieval strategy, and eviction policy.
+type: object
+required: [context_surfaces]
+additionalProperties: true
+
+properties:
+  run_id: { type: string }
+  generated_at: { type: string }
+  context_surfaces:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      # budget and eviction are both required. A surface with a budget and no eviction
+      # policy declares a limit with no stated behaviour at the limit.
+      required: [id, budget, eviction]
+      additionalProperties: true
+      properties:
+        id: { type: string }
+        name: { type: string }
+        owner_agent: { type: string }
+        budget:
+          type: object
+          additionalProperties: true
+          description: >
+            Token allocation for this surface. Shape is deliberately loose — resident caps,
+            per-instance allocations and prefix splits differ per runtime — but its
+            presence is not optional: an unbudgeted surface is the growth nobody notices.
+        load_order: { }
+        instruction_bearing: { }
+        untrusted_content: { }
+        eviction:
+          type: object
+          required: [policy]
+          additionalProperties: true
+          properties:
+            policy:
+              type: string
+              minLength: 3
+              description: >
+                What is removed first as the surface approaches its budget, or an explicit
+                refusal to evict. The skill makes an absent policy a hard fail.

@@ -1,11 +1,21 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-26T20:41:48.410Z",
-  "framework_root_hash": "afd0c3fda98ce984cf05f8694ed2012f7cfb599c4d4cdba3ad1294389976a723",
+  "computed_at": "2026-07-26T20:53:09.379Z",
+  "framework_root_hash": "e08a910b107a95eb5f71393415816e115ea0faba641310e48cad366814cac229",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
       "sha256": "3d603dfa06e59c0a9fd46923a092f3ef01d7233c0b41da3699deb915b3acd66b",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/ContextArchitecture.schema.yaml",
+      "sha256": "9e8527549d3a1f679c179c0786c5504274574b2a953eae97d588e8a6fde6313b",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/EvalDesign.schema.yaml",
+      "sha256": "a16aef9feac6d36a2701736d12092d628549c7753f32fad5ba5b76dd52f9ba2d",
       "scope": "schema"
     },
     {
@@ -46,6 +56,11 @@
     {
       "path": "specorigin/schemas/ProjectConfig.schema.yaml",
       "sha256": "7d868d0d193f71982b46bde516599f83b913d1f4dffe7a408c6d50e9768d4079",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/RequirementsSet.schema.yaml",
+      "sha256": "6f0f3386ef89f81a81b962eaa281e943919c56b34fef1d42c77cb9082478974e",
       "scope": "schema"
     },
     {
@@ -655,7 +670,7 @@
     },
     {
       "path": "specorigin/skills/re/extract-requirements/SKILL.md",
-      "sha256": "ffdd242f0e20e89418e2dbd19577817dcb7f20f85df14496aea741aeaf901603",
+      "sha256": "a8dc2011225580ec9308d6281bff419cbc288c523c3e68e1e16d2b1ec6775dee",
       "scope": "skill"
     },
     {
