@@ -1,6 +1,6 @@
 # ADR-013: Delegation depth — chain-from-root semantics, cap 2, and where the number lives
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Date:** 2026-07-26
 - **Deciders:** Project author
 - **Supersedes:** —
@@ -147,7 +147,7 @@ Records what is *possible* rather than what is *designed*. **Rejected**: depth 3
 1. **Phase 1 (this ADR).** Semantics, value, placement, D4's grant narrowing, doctrine tests. Cap becomes checkable; `arch/agent-topology` re-run should report compliance at depth 2.
 2. **Phase 2 (brokering, separate issue).** Conductor brokers consultations and code generation; D4's mitigating control is replaced by a structural one; cap returns to 1 by amendment.
 
-**○ Promote ADR-013 to Accepted** when **every part of the contract is authored and composes** — semantics, value, placement in the always-resolving fragment, the grant-narrowing instruction, and the doctrine tests — **with the structural enforcement path explicitly identified and deferred** (D5, Phase 2). Gate type: **design-completeness**, per [PROMOTION.md](PROMOTION.md) — this ADR authors a contract for multi-target composition, and its live-system verification is deferred with the path named, which that gate type permits.
+**✓ Promoted to Accepted 2026-07-26.** The gate was: **every part of the contract is authored and composes** — semantics, value, placement in the always-resolving fragment, the grant-narrowing instruction, and the doctrine tests — **with the structural enforcement path explicitly identified and deferred** (D5, Phase 2). Gate type: **design-completeness**, per [PROMOTION.md](PROMOTION.md) — this ADR authors a contract for multi-target composition, and its live-system verification is deferred with the path named, which that gate type permits.
 
 ## References
 
@@ -158,3 +158,4 @@ Records what is *possible* rather than what is *designed*. **Rejected**: depth 3
 ## Amendment history
 
 - **2026-07-26** — Initial draft. Raised from HF-001, the first hard fail produced by SpecOrigin's promptware skills running against SpecOrigin itself.
+- **2026-07-26 (Accepted)** — Design-completeness gate fired. Every part of the contract is authored and composing: semantics with a stated unit (D1), value and its rationale (D2), placement in the always-resolving baseline so the bound survives any composition (D3), the grant-narrowing instruction (D4), and `tests/delegation-depth-cap.test.ts` pinning all of it across four runtime × composition combinations. The structural enforcement path is identified and deferred with its in-repo precedent named (D5), tracked as issue #31 — which is what PROMOTION.md's design-completeness gate permits, and the reason the gate type fits: the claim this ADR makes is about a contract, not about a measurement.

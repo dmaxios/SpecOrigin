@@ -49,7 +49,7 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 | ADR-010 (operation modes) | Draft | Wave-completion | Live read-only workbench run (Phase A gate) |
 | ADR-011 (planning as skills) | Accepted | Adoption-confirmation | — (migration landed green 2026-07-18) |
 | ADR-012 (promptware as tech-profile domain) | Draft | Wave-completion | Wave 1 shipped + first promptware run end-to-end on the self-fixture |
-| ADR-013 (delegation depth cap) | Draft | Design-completeness | Contract authored + composing; structural enforcement (brokering) explicitly deferred |
+| ADR-013 (delegation depth cap) | Accepted | Design-completeness | — (promoted 2026-07-26; structural enforcement deferred to issue #31) |
 
 ## Why this is not "any-gate-goes"
 
