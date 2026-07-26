@@ -128,7 +128,23 @@ Second defect found independently: consecutive-duplicate usage tuples (`baseline
 `arch/architecture-recovery` recorded 11 `style_contradictions` alongside 26 module concepts and 20 specialities. These are as-found inconsistencies in the framework's own architecture.
 
 - **Approach:** triage into (a) genuine contradictions to resolve, (b) deliberate exceptions to document, (c) artifacts of the recovery's own inference. Expect all three; the third category is why this is not simply a fix list.
-- **Gate:** every contradiction resolved, documented as deliberate, or refuted with evidence.
+- **Gate:** every contradiction resolved, documented as deliberate, or refuted with evidence. **◐ Partially landed 2026-07-26.**
+
+**Triage first: 11 → 6 real.** Three were refuted rather than fixed — **C5** is already answered in ADR-011's amendment history (the D6 factoring commit was *empty*: no planner section is verbatim-identical, so there was nothing to extract; the recovery read the decision but not the amendment), **C8** is a discoverability judgment rather than a contradiction, and **C2** needs re-reading (ADR-009 §2 *prescribes* a path-based folder⇔`kind` lint, so "tools infer from path" may be reading a prescribed validation as a forbidden inference). Two are deliberate and stay documented: **C6** (manifest omits `kind`/`exec` for token economy) and **C11** (path discipline audits rather than prevents; the reads-vs-writes asymmetry is intentional).
+
+**Resolved:**
+
+| | | |
+| --- | --- | --- |
+| **C3** | prompt caps claimed CI-enforced, enforced by nothing | Wired as FF-0015/FF-0016 (PR #49) |
+| **C9** | plugin channel had no drift gate | Closed by the pack-completeness assertion (PR #35) + full-chain parity (PR #49) |
+| **C4** | the configs governing the gates were themselves unschema'd | `SpecoriginConfig.schema.yaml` authored and wired into `validate:schemas`. Closes a **second dangling schema reference**: `specorigin.yaml` had cited this schema since it was written. Negative case verified — the exact typo C4 named (`sec/plan: bock`) now fails validation, where it previously converted a security-consultation timeout into an unrecognised value silently. |
+| **C7** | the `exec: deterministic` migration backlog was invisible to CI | ADR-009 §4 specifies the warning verbatim — *"that warning IS the migration backlog"* — and nothing emitted it. `validate:schemas` now lists it: **19 skills** declare `exec: deterministic` with no `scripts/*.ts`. |
+| **C10** | `--help/` directory at the repo root | Directory removed. It was created by a script treating `--help` as a positional argument — and it was **this session's own artifact**, which is the most direct possible evidence for the defect C10 names. |
+
+**C10's remaining surface, recorded rather than half-fixed:** 11 scripts still parse `process.argv` manually with no guard against a flag landing in a positional slot (`load-profile`, `scan-sources`, `build-manifest`, `bootstrap-anchor`, `compute-run-lock`, `validate-artifact`, `validate-run-layout`, `read-profile-section`, `resolve-project-profiles`, `append-integration-ledger`, plus `per-artifact-security-gate`'s local parser). Four already guard; two use `node:util` `parseArgs`. Fixing eleven argument parsers at speed is how a weak proxy ships, so the count is written down instead.
+
+**Still open — and a decision, not a task:** **C1**. `kind: pattern` is expressible in frontmatter but a pattern skill **cannot be named**: the `name` pattern is `^(re|arch|sec|dev|qa|ux|pm|integration)/…`, which matches neither `_patterns/…` nor `pattern/…`, and `skills/_patterns/` does not exist though ADR-009's Phase 1 says to create it. So one half of a two-value taxonomy axis is unreachable. Either extend the regex and ship the folder, or amend ADR-009 to drop the cluster — leaving a taxonomy whose second value cannot be written down is the same shape as HF-001's capless cap.
 
 ### WP-R7 — The 7 staged ADRs *(small each; JUDGE decisions)*
 
