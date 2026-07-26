@@ -38,6 +38,7 @@
  *   `timestamp` field). Useful when one transcript contains multiple measurement
  *   runs back-to-back: bracket each run with timestamps.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -59,6 +60,15 @@ interface TurnRecord {
 
 interface TalliedReport {
   source_transcript: string;
+  /** SHA-256 of the transcript this tally was computed from.
+   *
+   * The path alone is not evidence: ~/.claude session files are rotated and deleted, and
+   * every one of the six historical tallies in measurement/runs/ now points at a file
+   * that no longer exists — so those figures can be trusted or re-run, but never
+   * re-verified. Recording the digest does not rescue them; it stops the next corpus
+   * evaporating the same way, and lets a reader tell "same transcript, re-tallied" from
+   * "different transcript, similar numbers". */
+  source_transcript_sha256: string;
   /** Streaming duplicates skipped; see tallyTranscript. Reported, never silent. */
   duplicate_records_skipped: number;
   label: string;
@@ -158,6 +168,7 @@ function tallyTranscript(
 
   return {
     source_transcript: transcriptPath,
+    source_transcript_sha256: createHash("sha256").update(raw).digest("hex"),
     label,
     turn_count: turns.length,
     duplicate_records_skipped: duplicateRecordsSkipped,

@@ -142,6 +142,23 @@ Four items surfaced by `qa/eval-design` running against `dev/emit-skill`. Filed 
 
 Method note carried forward: the catalog-wide conformance figure (70.6%) was accurate and its framing was not. Decomposing by artifact class turned "29.4% drift" into "one requirement over-asserting across three classes." **Rate findings by class before scheduling repair** — the same caution as counts-are-not-backlogs, one level down.
 
+## WP-R5 — correction to the landed claim (2026-07-26, same day)
+
+PR #44 stated that *"every token figure this framework has recorded is inflated 104–162%."* **That is wrong for the measurement corpus, and the correction matters because it changes what blocks ADR-004 and ADR-005.**
+
+Measured directly on the recorded tallies: `baseline-iter-2` (243 turns) and `specorigin-iter-2` (156 turns) contain **zero duplicates** — every turn record carries a unique timestamp and a unique full token tuple, under both consecutive-collapse and full-tuple de-duplication. The inflation is real but confined to the **session files sampled** (May 28 onward); the iter-2 tallies predate it. The generalisation from sampled sessions to unchecked records was mine.
+
+Two consequences:
+
+- **The corpus is not invalidated by the de-duplication defect.** ADR-004 and ADR-005 are blocked by what `measurement/runs/comparison.md` already states plainly — *"one valid iteration per arm … not the firing-the-gate figure"*, with iter-3 not run. The README's "Unverified" and the comparison's "preliminary" are **consistent**; they had been read here as a contradiction.
+- **The run's own "85.6% duplicates in `baseline-iter-2`" finding is likewise not reproducible** — measured 0%. It fed the same overstatement and should not be carried forward.
+
+What survives unchanged: the de-duplication fix itself (recent transcripts genuinely duplicate 2–2.6×, verified as identical repeats rather than cumulative partials), and the attribution gap (`subagent_turns_attributable: false`).
+
+**What is separately true and was not the headline:** all six recorded tallies reference `~/.claude` session files that **no longer exist**. iter-2 can therefore be trusted or re-run, but never re-verified. The tally now records a `source_transcript_sha256` alongside the path — that does not rescue the historical corpus, it stops the next one evaporating, and it lets a reader distinguish "same transcript, re-tallied" from "different transcript, similar numbers".
+
+**Method note, and the reason this section exists rather than a quiet edit:** the defect was verified on three session files and the conclusion was applied to six tallies that were never checked. Sampling establishes existence, not extent. The same caution the plan already states for finding *counts* applies to finding *scope* — check the population you intend to make a claim about.
+
 ## Cross-cutting rules
 
 - **Every WP converts an instruction into a mechanism, or states why it cannot.** A remediation that ends in new prose has not remediated the theme — it has added to it.
