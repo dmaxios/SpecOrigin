@@ -8,7 +8,7 @@
  *   schemas:            specorigin/schemas/*.schema.yaml
  *   skill_frontmatters: specorigin/skills/<...>/SKILL.md (frontmatter slice)
  *   profiles:           specorigin/profiles/<...>/profile.yaml
- *   configs:            specorigin/configs/*.yaml
+ *   configs:            specorigin/configs/ — every .yaml, recursively
  *   meta:               specorigin/orchestrator/orchestrator.md
  *
  * Two modes:
@@ -93,7 +93,12 @@ async function collectEntries(): Promise<BootstrapEntry[]> {
     entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "profile" });
   }
 
-  for (const rel of (await glob("configs/*.yaml", { cwd: SPECORIGIN_ROOT })).sort()) {
+  // Recursive: configs/ has subdirectories (configs/sec/artifact-gates.yaml — the
+  // rule table deciding which security gates are `block` vs `warn`). A non-recursive
+  // glob left that file OUTSIDE the tamper-evidence envelope, so downgrading a gate
+  // tripped no drift check. Found by the framework's own run against itself
+  // (20260725-200734) and verified: 0 occurrences in the lock before this change.
+  for (const rel of (await glob("configs/**/*.yaml", { cwd: SPECORIGIN_ROOT })).sort()) {
     const abs = join(SPECORIGIN_ROOT, rel);
     entries.push({ path: relative(REPO_ROOT, abs), sha256: sha256(readFileSync(abs, "utf-8")), scope: "config" });
   }

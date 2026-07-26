@@ -145,6 +145,37 @@ function assertTrue(cond: boolean, msg: string): void {
   else fail(msg);
 }
 
+// --------------------------------------------------------------------------
+// Coverage: every config .yaml is inside the tamper-evidence envelope.
+//
+// The lock globbed `configs/*.yaml` non-recursively, so
+// configs/sec/artifact-gates.yaml — the rule table deciding which security gates are
+// `block` vs `warn` — was never hashed. Downgrading a gate tripped no drift check.
+// Found by the framework's own run against itself (20260725-200734) and verified: 0
+// occurrences in the lock. A glob that silently under-collects is the same defect
+// class as the empty tier-2 cache boundaries; both passed every gate by producing
+// less rather than by producing something wrong.
+// --------------------------------------------------------------------------
+{
+  const lockPaths = new Set(
+    (JSON.parse(readFileSync(join(REPO_ROOT, "specorigin", "bootstrap.lock.json"), "utf-8"))
+      .entries as { path: string }[]).map(e => e.path),
+  );
+  const onDisk = execSync("find specorigin/configs -name '*.yaml'", { cwd: REPO_ROOT, encoding: "utf-8" })
+    .trim().split("\n").filter(Boolean).sort();
+  const missing = onDisk.filter(p => !lockPaths.has(p));
+  assertTrue(
+    onDisk.length > 0 && missing.length === 0,
+    missing.length === 0
+      ? `every config yaml is hashed (${onDisk.length} file(s), incl. nested)`
+      : `config yaml OUTSIDE the tamper-evidence envelope: ${missing.join(", ")} — the glob under-collects`,
+  );
+  assertTrue(
+    lockPaths.has("specorigin/configs/sec/artifact-gates.yaml"),
+    "the security-gate rule table specifically is hashed (regression guard)",
+  );
+}
+
 process.stderr.write(`\n${failures.length === 0 ? "PASS" : `FAIL (${failures.length} failures)`}\n`);
 if (failures.length > 0) {
   process.exit(1);
