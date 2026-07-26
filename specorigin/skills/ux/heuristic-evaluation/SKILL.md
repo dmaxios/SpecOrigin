@@ -47,3 +47,5 @@ Every supplied screen evaluated against all ten heuristics or listed not-evaluab
 ## Standalone
 
 Invoked without a plan: ask what UI evidence the user can supply (screenshots/URLs/description), evaluate directly, report; advisory outside the envelope.
+
+<!-- include: standalone-substitution.md -->

@@ -47,3 +47,5 @@ Every top-level directory classified or explicitly `unclassified`; entry points 
 ## Standalone
 
 Invoked without a plan: ask for the workspace root (default: CWD), survey, and emit the map directly. Governance is advisory outside the envelope.
+
+<!-- include: standalone-substitution.md -->

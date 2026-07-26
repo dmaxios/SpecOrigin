@@ -48,3 +48,5 @@ Every to-be delta assigned to an increment or explicitly deferred; every increme
 ## Standalone
 
 Invoked without a plan: accept as-found/to-be descriptions interactively; emit an advisory transition sketch.
+
+<!-- include: standalone-substitution.md -->

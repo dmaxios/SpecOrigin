@@ -48,3 +48,5 @@ Every discovered schema source parsed or listed unparseable; every entity carrie
 ## Standalone
 
 Invoked without a plan: ask for the workspace root (default: CWD), locate schema sources directly (no map required — noted as reduced targeting), and emit the model; findings advisory outside the envelope.
+
+<!-- include: standalone-substitution.md -->

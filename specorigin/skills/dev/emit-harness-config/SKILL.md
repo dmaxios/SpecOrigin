@@ -65,3 +65,5 @@ Every agent in the topology has an explicit grant set; declared caps are emitted
 ## Standalone
 
 Invoked without a plan: ask which runtime and for the agent-and-grant picture (a sketch suffices), default the output root sensibly, and emit the config directly. The structural-control mapping is what degrades: with no threat model there is nothing to map, so emit grants and caps only and state plainly that no control mapping was performed — an unqualified config implies a completeness that was never checked.
+
+<!-- include: standalone-substitution.md -->

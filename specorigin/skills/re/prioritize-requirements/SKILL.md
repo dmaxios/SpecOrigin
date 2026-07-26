@@ -47,3 +47,5 @@ Every requirement ranked or listed open with reason; scheme + criteria recorded;
 ## Standalone
 
 Invoked without a plan: ask for the requirements (path or pasted list) and scheme, rank interactively, emit directly.
+
+<!-- include: standalone-substitution.md -->

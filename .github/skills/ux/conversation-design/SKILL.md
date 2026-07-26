@@ -60,3 +60,7 @@ Every user-facing surface has a turn design with an ask-vs-proceed rule and inte
 ## Standalone
 
 Invoked without a plan: ask which surfaces the user talks to and which actions the agent can take irreversibly — those two answers supply the turn inventory and the approval set — then elicit voice when no content strategy exists. Completeness degrades outside the envelope: with no declared grant set, the approval coverage check rests on what the user listed, so say so rather than implying the effects were enumerated.
+
+**Declared inputs, outside the envelope.** In envelope dispatch the `consumes:` paths are the contract and this skill's *Error Handling* failures apply as written. Standalone there is no plan to produce them, so a declared input may be satisfied by an **equivalent the user supplies or names** — a pasted artifact, an existing file, or a documented convention set that plays the same role. That substitution is legitimate; refusing to run because the declared path is absent is not.
+
+**Record which source was used.** Name the substitute in the output. Without it, an artifact produced against an improvised input is indistinguishable later from one produced against the real thing — and the difference is exactly what a reader needs to judge it.

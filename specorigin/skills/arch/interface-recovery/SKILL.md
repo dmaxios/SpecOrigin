@@ -46,3 +46,5 @@ Every mapped interface surface enumerated; auth recorded per surface (unauthenti
 ## Standalone
 
 Invoked without a plan: ask for the repo root, locate surfaces directly (reduced targeting noted), report.
+
+<!-- include: standalone-substitution.md -->

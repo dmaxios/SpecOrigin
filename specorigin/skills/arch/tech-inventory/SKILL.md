@@ -45,3 +45,5 @@ Every discovered manifest parsed or listed as unparseable; every aspect field fi
 ## Standalone
 
 Invoked without a plan: ask for the workspace root (default: CWD) and emit the inventory + suggested pinning directly; pinning confirmation stays with the user.
+
+<!-- include: standalone-substitution.md -->

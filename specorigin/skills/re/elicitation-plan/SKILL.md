@@ -45,3 +45,5 @@ Every stakeholder group has technique + guide; every known gap mapped to a sessi
 ## Standalone
 
 Invoked without a plan: elicit the stakeholder list interactively and emit the plan directly.
+
+<!-- include: standalone-substitution.md -->

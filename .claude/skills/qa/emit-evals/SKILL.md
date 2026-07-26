@@ -72,3 +72,7 @@ Every case in the dataset and adversarial suite is emitted or recorded as a gap;
 ## Standalone
 
 Invoked without a plan: ask for the cases and the runner, default the output root sensibly, and emit the suite directly. Thresholds are the one thing not to improvise — with no design to carry them from, emit the suite with thresholds left explicitly open and say so, rather than seeding plausible numbers a reader will mistake for decisions.
+
+**Declared inputs, outside the envelope.** In envelope dispatch the `consumes:` paths are the contract and this skill's *Error Handling* failures apply as written. Standalone there is no plan to produce them, so a declared input may be satisfied by an **equivalent the user supplies or names** — a pasted artifact, an existing file, or a documented convention set that plays the same role. That substitution is legitimate; refusing to run because the declared path is absent is not.
+
+**Record which source was used.** Name the substitute in the output. Without it, an artifact produced against an improvised input is indistinguishable later from one produced against the real thing — and the difference is exactly what a reader needs to judge it.

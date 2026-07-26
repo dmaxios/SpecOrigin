@@ -48,3 +48,5 @@ Every component placed or explicitly external; environment deltas complete; ever
 ## Standalone
 
 Invoked without a plan: elicit the component list and drivers interactively; emit the view directly.
+
+<!-- include: standalone-substitution.md -->

@@ -69,3 +69,5 @@ The package validates against the runtime's packaging contract; the description 
 ## Standalone
 
 Invoked without a plan: ask for the capability request and the target runtime — those two answers supply the packaging floor and the placement — plus any house conventions already in force; default the output root sensibly; emit the package directly. Neighbour-distinguishing degrades outside the envelope: with no catalog to compare against, collision and overlap checks rest on what the user tells you, so say so rather than implying the check was performed.
+
+<!-- include: standalone-substitution.md -->

@@ -51,3 +51,7 @@ Every supplied screen evaluated against all ten heuristics or listed not-evaluab
 ## Standalone
 
 Invoked without a plan: ask what UI evidence the user can supply (screenshots/URLs/description), evaluate directly, report; advisory outside the envelope.
+
+**Declared inputs, outside the envelope.** In envelope dispatch the `consumes:` paths are the contract and this skill's *Error Handling* failures apply as written. Standalone there is no plan to produce them, so a declared input may be satisfied by an **equivalent the user supplies or names** — a pasted artifact, an existing file, or a documented convention set that plays the same role. That substitution is legitimate; refusing to run because the declared path is absent is not.
+
+**Record which source was used.** Name the substitute in the output. Without it, an artifact produced against an improvised input is indistinguishable later from one produced against the real thing — and the difference is exactly what a reader needs to judge it.

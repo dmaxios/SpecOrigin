@@ -45,3 +45,5 @@ Rankings reproducible from the stated parameters; every figure traceable to raw 
 ## Standalone
 
 Invoked without a plan: ask for the repo root (default: CWD), run the analysis, report directly.
+
+<!-- include: standalone-substitution.md -->
