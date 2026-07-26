@@ -3,8 +3,6 @@ name: pm-plan
 description: Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers.
 allowed-tools:
 - Read
-- Glob
-- Grep
 - Agent
 metadata:
   canonical_name: pm/plan

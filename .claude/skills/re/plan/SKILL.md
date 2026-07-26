@@ -3,8 +3,6 @@ name: re-plan
 description: Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions.
 allowed-tools:
 - Read
-- Glob
-- Grep
 - Agent
 metadata:
   canonical_name: re/plan

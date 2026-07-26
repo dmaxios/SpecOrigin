@@ -3,8 +3,6 @@ name: qa-plan
 description: Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers.
 allowed-tools:
 - read_file
-- file_search
-- grep_search
 - run_subagent
 metadata:
   canonical_name: qa/plan

@@ -4,7 +4,7 @@ description: Stateless planner for the requirements-engineering scope. Emits ord
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: sec/plan
     when: data-sensitivity, regulatory, authN/Z, external-integration, or trust-boundary signals
