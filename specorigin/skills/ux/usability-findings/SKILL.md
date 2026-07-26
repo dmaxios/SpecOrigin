@@ -48,3 +48,5 @@ Every planned task has a verdict or an insufficient-data entry; every issue carr
 ## Standalone
 
 Invoked without a plan: ask for the session records and what was tested, synthesize directly; advisory findings note the missing plan baseline.
+
+<!-- include: standalone-substitution.md -->

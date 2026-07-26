@@ -46,3 +46,5 @@ Every term has definition + source or `needs-confirmation`; synonym groups merge
 ## Standalone
 
 Invoked without a plan: ask which documents (or pasted text) to derive from, emit directly; confirmations stay with the user.
+
+<!-- include: standalone-substitution.md -->

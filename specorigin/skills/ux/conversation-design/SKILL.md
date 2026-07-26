@@ -55,3 +55,5 @@ Every user-facing surface has a turn design with an ask-vs-proceed rule and inte
 ## Standalone
 
 Invoked without a plan: ask which surfaces the user talks to and which actions the agent can take irreversibly — those two answers supply the turn inventory and the approval set — then elicit voice when no content strategy exists. Completeness degrades outside the envelope: with no declared grant set, the approval coverage check rests on what the user listed, so say so rather than implying the effects were enumerated.
+
+<!-- include: standalone-substitution.md -->

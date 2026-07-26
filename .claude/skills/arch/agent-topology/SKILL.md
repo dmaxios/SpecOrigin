@@ -60,3 +60,7 @@ Every agent has exactly one responsibility statement, a dispatch mode with ratio
 ## Standalone
 
 Invoked without a plan: elicit the agent set interactively (a pasted sketch of "orchestrator plus these delegates" suffices), take the depth cap and dispatch vocabulary from the named runtime rather than a resolved profile, default the output root sensibly, and emit the view directly. The depth-cap and grant-monotonicity checks still apply — they are safety properties, not envelope conveniences. What is advisory outside the envelope is *consistency with a component set*: nothing verifies that the agents and the system's ordinary components agree.
+
+**Declared inputs, outside the envelope.** In envelope dispatch the `consumes:` paths are the contract and this skill's *Error Handling* failures apply as written. Standalone there is no plan to produce them, so a declared input may be satisfied by an **equivalent the user supplies or names** — a pasted artifact, an existing file, or a documented convention set that plays the same role. That substitution is legitimate; refusing to run because the declared path is absent is not.
+
+**Record which source was used.** Name the substitute in the output. Without it, an artifact produced against an improvised input is indistinguishable later from one produced against the real thing — and the difference is exactly what a reader needs to judge it.

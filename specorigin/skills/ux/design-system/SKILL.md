@@ -48,3 +48,5 @@ Every wireframe component appears in the inventory; every token carries rational
 ## Standalone
 
 Invoked without a plan: elicit brand constraints and the component list interactively (screenshots or pasted wireframe notes suffice), emit directly; advisory outside the envelope.
+
+<!-- include: standalone-substitution.md -->

@@ -74,3 +74,7 @@ The package validates against the runtime's packaging contract; the description 
 ## Standalone
 
 Invoked without a plan: ask for the capability request and the target runtime — those two answers supply the packaging floor and the placement — plus any house conventions already in force; default the output root sensibly; emit the package directly. Neighbour-distinguishing degrades outside the envelope: with no catalog to compare against, collision and overlap checks rest on what the user tells you, so say so rather than implying the check was performed.
+
+**Declared inputs, outside the envelope.** In envelope dispatch the `consumes:` paths are the contract and this skill's *Error Handling* failures apply as written. Standalone there is no plan to produce them, so a declared input may be satisfied by an **equivalent the user supplies or names** — a pasted artifact, an existing file, or a documented convention set that plays the same role. That substitution is legitimate; refusing to run because the declared path is absent is not.
+
+**Record which source was used.** Name the substitute in the output. Without it, an artifact produced against an improvised input is indistinguishable later from one produced against the real thing — and the difference is exactly what a reader needs to judge it.

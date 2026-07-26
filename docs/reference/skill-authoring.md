@@ -54,6 +54,17 @@ npm run ci                        # the whole doctrine suite
 
 CI will catch: schema violations, missing `kind`/`exec`, missing path-discipline include, literal data roots, DAG mismatches, lock drift, standalone-contract violations, and stale emissions.
 
-## 4. Land it
+## 4. Invoking what you just authored
+
+Two emitted forms, and only one is registry-invocable:
+
+| Form | Shape | How it is reached |
+|---|---|---|
+| In-repo runtime tree (`.claude/skills/<scope>/<name>/`) | nested, unprefixed | **File read.** The orchestrator opens the SKILL.md and executes its procedure ([`orchestrator.md`](../../specorigin/orchestrator/orchestrator.md) §Dispatch). Deliberately *not* registered as a host skill — ADR-010's 2026-07-19 amendment. |
+| Plugin pack (`dist/plugin/spor/skills/spor-<scope>-<name>/`) | flat, `spor-` prefixed | **Registry.** This is the à-la-carte form the `standalone:` contract targets (ADR-010 D5/D6). |
+
+So a nested skill will not appear in a host's skill list, and asking an agent to "use the `<scope>/<name>` skill" fails unless it reads the file. That is by design, not a gap — but it surprised the D7 probe, so it is written down here.
+
+## 5. Land it
 
 One branch, one commit including the regenerated lock + emissions, full CI green, merge to `develop`. Worked example: the `re/groundedness-check` commit.

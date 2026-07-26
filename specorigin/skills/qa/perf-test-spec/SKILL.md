@@ -46,3 +46,5 @@ Every performance scenario mapped to profile(s) + threshold or listed uncovered;
 ## Standalone
 
 Invoked without a plan: elicit the performance requirements interactively (expected load, response targets, growth), specify against those; advisory thresholds clearly marked as elicited, not derived.
+
+<!-- include: standalone-substitution.md -->

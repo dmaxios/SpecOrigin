@@ -56,3 +56,5 @@ Packaging contract and required metadata are fixed and consistent with the runti
 ## Standalone
 
 Invoked without a plan: ask which runtime the prompts target — that one answer supplies the packaging floor, which is the load-bearing input — plus any conventions the project already follows; default the output root sensibly; emit the standard directly. Per-type budgets are omitted rather than invented when no cost target exists: a budget with no quality attribute behind it is a number pretending to be a decision.
+
+<!-- include: standalone-substitution.md -->

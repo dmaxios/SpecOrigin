@@ -47,3 +47,5 @@ Every meaningful transition specified or listed as a no-motion decision; every e
 ## Standalone
 
 Invoked without a plan: ask for the screens/interactions in scope and any brand motion language, specify against an elicited token scale; advisory outside the envelope.
+
+<!-- include: standalone-substitution.md -->

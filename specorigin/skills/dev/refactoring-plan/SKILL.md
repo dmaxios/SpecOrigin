@@ -47,3 +47,5 @@ Every increment gated + rollback-noted; ordering rationale explicit; blocked-on-
 ## Standalone
 
 Invoked without a plan: accept supplied hotspot/recovery summaries (or derive coarsely from a walkthrough), emit an advisory backlog.
+
+<!-- include: standalone-substitution.md -->

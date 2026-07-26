@@ -58,3 +58,5 @@ Every applicable metric family is selected or dropped with rationale; every beha
 ## Standalone
 
 Invoked without a plan: ask for the behaviours to evaluate (a pasted requirement list or a description of what the agent should do), and for the eval runner if one is already chosen; default the output root sensibly; emit the design directly. Thresholds are advisory here as they are inside the envelope — nothing enforces them either way (ADR-012 D8), so the standalone form loses nothing on that axis. What it does lose: requirement→metric coverage cannot be checked against a real requirements set, so gaps are the user's to spot.
+
+<!-- include: standalone-substitution.md -->

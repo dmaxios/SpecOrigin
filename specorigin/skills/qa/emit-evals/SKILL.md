@@ -66,3 +66,5 @@ Every case in the dataset and adversarial suite is emitted or recorded as a gap;
 ## Standalone
 
 Invoked without a plan: ask for the cases and the runner, default the output root sensibly, and emit the suite directly. Thresholds are the one thing not to improvise — with no design to carry them from, emit the suite with thresholds left explicitly open and say so, rather than seeding plausible numbers a reader will mistake for decisions.
+
+<!-- include: standalone-substitution.md -->

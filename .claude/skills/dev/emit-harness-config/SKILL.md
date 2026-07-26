@@ -70,3 +70,7 @@ Every agent in the topology has an explicit grant set; declared caps are emitted
 ## Standalone
 
 Invoked without a plan: ask which runtime and for the agent-and-grant picture (a sketch suffices), default the output root sensibly, and emit the config directly. The structural-control mapping is what degrades: with no threat model there is nothing to map, so emit grants and caps only and state plainly that no control mapping was performed — an unqualified config implies a completeness that was never checked.
+
+**Declared inputs, outside the envelope.** In envelope dispatch the `consumes:` paths are the contract and this skill's *Error Handling* failures apply as written. Standalone there is no plan to produce them, so a declared input may be satisfied by an **equivalent the user supplies or names** — a pasted artifact, an existing file, or a documented convention set that plays the same role. That substitution is legitimate; refusing to run because the declared path is absent is not.
+
+**Record which source was used.** Name the substitute in the output. Without it, an artifact produced against an improvised input is indistinguishable later from one produced against the real thing — and the difference is exactly what a reader needs to judge it.
