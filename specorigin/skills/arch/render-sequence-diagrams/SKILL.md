@@ -9,6 +9,7 @@ consumes:
 produces:
   - arch/render-sequence-diagrams/index.md
   - arch/render-sequence-diagrams/manifest.json
+promotes_to: diagrams
 kind: capability
 exec: llm
 ---

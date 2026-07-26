@@ -3,6 +3,7 @@ name: pm/gate-policy
 description: Author the governance envelope — the PM-owned gate policy (HITL pause points, acceptance gates, risk-threshold rules, decision authority) the orchestrator enforces.
 produces:
   - pm/gate-policy/governance-envelope.json
+promotes_to: gate-policy
 consumes:
   - pm/charter/charter.json
   - pm/risk-register/register.json

@@ -1,5 +1,6 @@
 ---
 name: arch/decision-record
+promotes_to: decisions
 description: Author or update an Architecture Decision Record (ADR) for a non-trivial architectural choice.
 kind: capability
 exec: llm

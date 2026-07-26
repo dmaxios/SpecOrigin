@@ -3,6 +3,7 @@ name: pm/schedule
 description: Derive the project schedule (milestones, critical path, buffer allocation) from the dev PRP and risk register.
 produces:
   - pm/schedule/schedule.json
+promotes_to: schedule
 kind: capability
 exec: llm
 ---

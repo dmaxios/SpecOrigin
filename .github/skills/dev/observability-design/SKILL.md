@@ -6,6 +6,7 @@ metadata:
   produces:
   - dev/observability-design/design.json
   - dev/observability-design/schema/
+  promotes_to: observability
   kind: capability
   exec: llm
 ---

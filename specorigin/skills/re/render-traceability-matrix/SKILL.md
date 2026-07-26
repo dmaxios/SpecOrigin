@@ -10,6 +10,7 @@ produces:
   - re/render-traceability-matrix/brief.md
   - re/render-traceability-matrix/traceability-matrix.md
   - re/render-traceability-matrix/manifest.json
+promotes_to: traceability
 kind: capability
 exec: llm
 ---

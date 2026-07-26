@@ -6,6 +6,7 @@ metadata:
   produces:
   - arch/interface-contract/coverage.json
   - arch/interface-contract/interfaces.json
+  promotes_to: interfaces
   kind: capability
   exec: llm
 ---

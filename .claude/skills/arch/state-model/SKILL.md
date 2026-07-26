@@ -6,6 +6,7 @@ metadata:
   produces:
   - arch/state-model/coverage.json
   - arch/state-model/state-models.json
+  promotes_to: state-models
   kind: capability
   exec: llm
 ---

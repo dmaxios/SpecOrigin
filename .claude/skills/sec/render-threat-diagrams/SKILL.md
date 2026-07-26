@@ -13,6 +13,7 @@ metadata:
   - sec/render-threat-diagrams/dfd.mmd
   - sec/render-threat-diagrams/manifest.json
   - sec/render-threat-diagrams/threats.md
+  promotes_to: diagrams
   kind: capability
   exec: llm
 ---

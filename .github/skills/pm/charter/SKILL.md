@@ -5,6 +5,7 @@ metadata:
   canonical_name: pm/charter
   produces:
   - pm/charter/charter.json
+  promotes_to: charter
   kind: capability
   exec: llm
 ---

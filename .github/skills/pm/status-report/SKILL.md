@@ -6,6 +6,7 @@ metadata:
   produces:
   - pm/status-report/report.json
   - pm/status-report/template.json
+  promotes_to: status
   kind: capability
   exec: llm
 ---

@@ -14,6 +14,7 @@ metadata:
   - pm/render-status-report/manifest.json
   - pm/render-status-report/report.md
   - pm/render-status-report/template.md
+  promotes_to: status
   kind: capability
   exec: llm
 ---

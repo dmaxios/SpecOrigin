@@ -4,6 +4,7 @@ description: Derive testable acceptance criteria for each BUC using Given-When-T
 produces:
   - qa/acceptance-criteria/coverage.json
   - qa/acceptance-criteria/criteria.json
+promotes_to: acceptance
 kind: capability
 exec: llm
 ---

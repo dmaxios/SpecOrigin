@@ -3,6 +3,7 @@ name: dev/decompose-tasks
 description: Decompose work units from the PRP into implementable tasks (≤ 1-day granularity).
 produces:
   - dev/decompose-tasks/tasks.json
+promotes_to: tasks
 kind: capability
 exec: llm
 ---

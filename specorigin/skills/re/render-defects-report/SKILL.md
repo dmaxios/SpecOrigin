@@ -9,6 +9,7 @@ produces:
   - re/render-defects-report/brief.md
   - re/render-defects-report/defects-report.md
   - re/render-defects-report/manifest.json
+promotes_to: defects
 kind: capability
 exec: llm
 ---

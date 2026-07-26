@@ -4,6 +4,7 @@ description: Plan usability testing against acceptance criteria, journey maps, a
 produces:
   - ux/usability-test-plan/tasks.json
   - ux/usability-test-plan/test-plan.json
+promotes_to: usability-test
 kind: capability
 exec: llm
 ---

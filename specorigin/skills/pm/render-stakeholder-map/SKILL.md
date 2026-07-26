@@ -10,6 +10,7 @@ produces:
   - pm/render-stakeholder-map/manifest.json
   - pm/render-stakeholder-map/power-interest.md
   - pm/render-stakeholder-map/raci-matrix.md
+promotes_to: stakeholders
 kind: capability
 exec: llm
 ---

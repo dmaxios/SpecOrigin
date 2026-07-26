@@ -5,6 +5,7 @@ metadata:
   canonical_name: pm/schedule
   produces:
   - pm/schedule/schedule.json
+  promotes_to: schedule
   kind: capability
   exec: llm
 ---

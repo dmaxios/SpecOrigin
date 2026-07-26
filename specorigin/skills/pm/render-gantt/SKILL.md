@@ -10,6 +10,7 @@ produces:
   - pm/render-gantt/manifest.json
   - pm/render-gantt/schedule.md
   - pm/render-gantt/schedule.mmd
+promotes_to: schedule
 kind: capability
 exec: deterministic
 ---

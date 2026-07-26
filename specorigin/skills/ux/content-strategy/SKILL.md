@@ -5,6 +5,7 @@ produces:
   - ux/content-strategy/content-strategy.json
   - ux/content-strategy/microcopy.json
   - ux/content-strategy/terminology.json
+promotes_to: content-strategy
 kind: capability
 exec: llm
 ---

@@ -3,6 +3,7 @@ name: ux/research-plan
 description: Plan user research (interviews, observations, surveys, card sorts) tied to BUC actors and research questions.
 produces:
   - ux/research-plan/research-plan.json
+promotes_to: research
 kind: capability
 exec: llm
 ---

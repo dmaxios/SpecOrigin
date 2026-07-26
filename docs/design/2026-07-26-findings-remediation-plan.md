@@ -167,7 +167,17 @@ Two explanations were floated and both are refuted by the data. It is **not sema
 - **Deliverables:** the field on qualifying skills; a recorded exclusion list with reasons; a doctrine test asserting every skill with a `produces:` entry either declares `promotes_to:` or appears on that list.
 - **Gate:** the doctrine test passes, and a promotion from a previously-uncovered scope (`pm/charter` is the natural probe) succeeds without `--dest`.
 - **Why the test is not optional:** without it the same drift returns, and the drift is invisible until someone tries to promote — which is this plan's whole theme in miniature.
-- **Sequencing:** its own PR. It touches ~70 `SKILL.md` files and must not ride along with anything else.
+- **Sequencing:** its own PR. It touches ~70 `SKILL.md` files and must not ride along with anything else. **✓ Landed 2026-07-26.**
+
+**What landed.** 68 skills backfilled; coverage 38 → **105 declared, 64 excluded**. `integration/` stays at zero as Decision 2 anticipated — those manifests are audit records of external side effects, not documentation. Destination naming followed the existing convention (short noun matching the artifact) rather than inventing one.
+
+`tests/promotes-to-coverage.test.ts` enforces the contract: a skill with `produces:` either declares `promotes_to` or appears in an exclusion list **with its reason**. Nine categories, each carrying why it is an intermediate — planner outputs, integration manifests, bridge briefs, governance verdicts, clarification changelogs, defect/coverage readings, point-in-time scans, workspace manifests, and previewed deltas.
+
+The test also **guards the guard**: it fails if exclusions ever outnumber declarations. An exclusion list that swallowed the catalog would satisfy the first assertion while restoring the original problem exactly.
+
+**One judgment call worth surfacing:** `re/change-request` is excluded. Its `post-cr-requirements.json` is a *previewed delta pending acceptance* — promoting it would create a second, competing requirements set, and the accepted result becomes current truth through the requirements artifact itself. That is the one exclusion argued rather than obvious.
+
+**Gate met:** a promotion from a previously-uncovered scope now resolves its destination without `--dest` (verified on `qa/eval-design` → `docs/specorigin/qa/evals/`; the test promotion was reverted, since promotion is the operator's JUDGE act).
 
 ## Additions from the 2026-07-26 eval-design run
 

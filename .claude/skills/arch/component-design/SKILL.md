@@ -6,6 +6,7 @@ metadata:
   produces:
   - arch/component-design/component-set.json
   - arch/component-design/coverage.json
+  promotes_to: components
   kind: capability
   exec: llm
 ---
