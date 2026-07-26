@@ -128,7 +128,7 @@ try {
 
   // ContextArchitecture — an unstated eviction policy means "whatever falls off the end".
   const surf = (extra: Record<string, unknown>) => ({
-    context_surfaces: [{ id: "CS-01", budget: { resident_cap_tokens: 1000 }, ...extra }],
+    context_surfaces: [{ id: "CS-01", budget: { resident_cap_tokens: 1000 }, separation: "by_construction", ...extra }],
   });
   if (validate(surf({ eviction: { policy: "never-evict-fail-loudly" } }), tmp2, "ctx-ok", "ContextArchitecture") === 0) {
     ok("ContextArchitecture: a surface with an eviction policy is valid");
@@ -137,6 +137,19 @@ try {
   if (validate(surf({}), tmp2, "ctx-noevict", "ContextArchitecture") === 1) {
     ok("ContextArchitecture: a surface with NO eviction policy is rejected");
   } else fail("ContextArchitecture accepted an unbudgeted-at-the-limit surface");
+
+  // ADR-arch-006 retargeted. It proposed realising untrusted-content delimiting
+  // assembler-side; the same run's adversarial pass established there is no assembler.
+  // The declaration therefore lives in the artifact and is checked at the boundary that
+  // does exist — a smaller change than the ADR proposed, and one that can actually run.
+  const noSeparation = {
+    context_surfaces: [{ id: "CS-01", budget: { resident_cap_tokens: 1000 }, eviction: { policy: "never-evict" } }],
+  };
+  if (validate(noSeparation, tmp2, "ctx-nosep", "ContextArchitecture") === 1) {
+    ok("ContextArchitecture: a surface with no declared separation is rejected (the control the threat model rests on)");
+  } else {
+    fail("ContextArchitecture accepted a surface leaving the instruction/data boundary unstated");
+  }
 
   // EvalDesign — a threshold VALUE needs its n; a PENDING threshold is the honest shape.
   const met = (threshold: unknown, corpus: unknown) => ({

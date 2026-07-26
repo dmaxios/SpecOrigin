@@ -24,9 +24,11 @@ properties:
     minItems: 1
     items:
       type: object
-      # budget and eviction are both required. A surface with a budget and no eviction
-      # policy declares a limit with no stated behaviour at the limit.
-      required: [id, budget, eviction]
+      # budget, eviction and separation are all required. A surface with a budget and no
+      # eviction policy declares a limit with no stated behaviour at the limit; a surface
+      # with no declared separation leaves the instruction/data boundary — the control the
+      # whole agentic threat model rests on — as an unstated assumption.
+      required: [id, budget, eviction, separation]
       additionalProperties: true
       properties:
         id: { type: string }
@@ -42,6 +44,15 @@ properties:
         load_order: { }
         instruction_bearing: { }
         untrusted_content: { }
+        separation:
+          description: >
+            How instruction is kept distinct from data on this surface. Required, because
+            "retrieved content is data, never instruction" (P-ATU-003) is the control the
+            agentic threat model rests on, and an undeclared boundary cannot be reviewed.
+            ADR-arch-006 proposed realising this assembler-side; the same run's adversarial
+            pass established there IS no assembler — cache_control appears nowhere in the
+            runtime — so the declaration lives in the artifact and is checked here, at the
+            boundary that does exist.
         eviction:
           type: object
           required: [policy]
