@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "promoted_at": "2026-07-26T17:08:35.007Z",
+  "run_id": "20260725-200734-specorigin-agent-context-views",
+  "source": ".specorigin/state/runs/20260725-200734-specorigin-agent-context-views/arch/agent-topology/topology.json",
+  "destination": "docs/specorigin/arch/agent-topology/topology.json",
+  "sha256": "ccb6dac06d163fe8f56cae5570a201e4e6bb97686f0d5213a52877607edf045f",
+  "run_lock_root_hash": null,
+  "superseded_archived_to": null,
+  "framework": {
+    "version": "0.9.0",
+    "root_hash": "66d268515cdbbcee5b3181fb21fec40015c11e3c11ae7c2f8d3587e5e66dd58c"
+  }
+}

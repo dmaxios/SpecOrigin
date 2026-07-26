@@ -1,0 +1,1837 @@
+{
+  "run_id": "20260725-200734-specorigin-agent-context-views",
+  "generated_at": "2026-07-25T20:07:34Z",
+  "skill": "re/extract-requirements",
+  "target": "SpecOrigin framework (self-target, anchored at .specorigin/)",
+  "source_origin_legend": {
+    "document": "extracted from an ADR or design document routed route-to-extract by re/intake-triage",
+    "framework-config": "numeric threshold stated only in specorigin/configs/specorigin.yaml, which the ADRs reference as the configuration-driven home for limits (ADR-001 principle 5); no code was read"
+  },
+  "requirements": [
+    {
+      "id": "RE-0001",
+      "text": "The orchestrator shall own the user conversation, the PLAN & APPROVE flow, cross-scope manifest reading, plan composition, dispatch-mode selection, inline cross-cutting gate enforcement, and project-data bootstrap.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L44-47 (Decision > Roles-and-contracts > Meta-orchestrator)"
+      },
+      "source_origin": "document",
+      "rationale": "Three roles, three explicit contracts; each role exists in exactly one canonical location.",
+      "notes": "Bundled: seven owned responsibilities are facets of one conductor role, not seven requirements. The canonical file was renamed meta-orchestrator -> orchestrator (ADR-011 amendment 2026-07-18); 'orchestrator' is used throughout this set.",
+      "related_ids": [
+        "RE-0002",
+        "RE-0003",
+        "RE-0069"
+      ]
+    },
+    {
+      "id": "RE-0002",
+      "text": "The orchestrator shall not own scope-specific planning logic; scope-specific cognition lives in the per-scope planning skills.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L46 (Meta-orchestrator > Does not own)"
+      },
+      "source_origin": "document",
+      "rationale": "If the prompt cap is exceeded, the architecture has leaked planning logic upward; the fix is moving responsibilities back into a planning skill, not raising the cap.",
+      "notes": "The prompt-size cap (RE-0069) is the detector for a breach of this constraint.",
+      "related_ids": [
+        "RE-0001",
+        "RE-0069"
+      ]
+    },
+    {
+      "id": "RE-0003",
+      "text": "The framework shall present exactly one conductor and one user-facing surface; no component beside the orchestrator may decide what runs next, re-plan, arbitrate, or dispatch.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Decision 2 (The framework keeps one conductor) + Alternatives B2/C"
+      },
+      "source_origin": "document",
+      "rationale": "A governance component that decides would be a second conductor, violating ADR-001's single-user-facing-surface doctrine.",
+      "notes": "Load-bearing for arch/agent-topology: caps the agent set at one conductor plus non-deciding executors. Reaffirmed for pattern-skills in ADR-009 §3.",
+      "related_ids": [
+        "RE-0012",
+        "RE-0014",
+        "RE-0015"
+      ]
+    },
+    {
+      "id": "RE-0004",
+      "text": "Each scope shall have exactly one planning skill that, given the user goal, phase context, and the skills available in that scope, emits an ordered action list as a schema-valid PlannerOutput artifact.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-011-planning-as-skills.md",
+        "locator": "D1 (Repackage) + ADR-001 L52"
+      },
+      "source_origin": "document",
+      "rationale": "A planner is, in ADR-009 terms, a capability that produces a PlannerOutput artifact (kind: capability, exec: llm).",
+      "notes": "Packaging moved from planners/<scope>.planner.md to skills/<scope>/plan/SKILL.md (ADR-011 D1); the role split of ADR-001 is unchanged. Eight planning skills exist (seven scope + integration).",
+      "related_ids": [
+        "RE-0019",
+        "RE-0041",
+        "RE-0044"
+      ]
+    },
+    {
+      "id": "RE-0005",
+      "text": "Planning skills shall be stateless: invoked at PLAN time only, emitting data rather than control flow, and shall not execute skills.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L53 (Scope-planner > Stateless)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Bundled: statelessness and the no-execution prohibition are facets of the same cognition/mechanism separation.",
+      "related_ids": [
+        "RE-0004",
+        "RE-0003"
+      ]
+    },
+    {
+      "id": "RE-0006",
+      "text": "A planning skill shall not consult another instance of itself, and its tool surface shall be restricted by an explicit declarative `agents:` allowlist rather than an inferred capability set.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L55 (Scope-planner > Tool surface)"
+      },
+      "source_origin": "document",
+      "rationale": "Declarative allowlists make the consultation graph auditable and enforce the recursion cap structurally.",
+      "notes": "Bundled: both clauses are restrictions carried by the same allowlist mechanism. The 1-hop cap (RE-0030) is enforced by the same field.",
+      "related_ids": [
+        "RE-0030",
+        "RE-0020"
+      ]
+    },
+    {
+      "id": "RE-0007",
+      "text": "Each skill shall own the execution of exactly one well-scoped capability.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L60 (Skill > Owns)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "",
+      "related_ids": [
+        "RE-0008"
+      ]
+    },
+    {
+      "id": "RE-0008",
+      "text": "Every SKILL.md shall conform to the mandatory six-section skeleton: When to Use, Prerequisites, Skill Execution, Outputs, Error Handling, Definition of Done.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L61 (Skill > Skeleton)"
+      },
+      "source_origin": "document",
+      "rationale": "The six-section skeleton is the smaller, more disciplined contract compared to a full agent definition (Alternative C).",
+      "notes": "ADR-001 states frontmatter has exactly two keys (name, description); ADR-009/010/012 later add kind, exec, composes, layer, consumes, produces, standalone, requires_aspects, promotes_to. AMBIGUITY: ADR-001's two-key statement is stale and no ADR retracts it explicitly.",
+      "related_ids": [
+        "RE-0044",
+        "RE-0046"
+      ]
+    },
+    {
+      "id": "RE-0009",
+      "text": "Skills shall be self-contained: domain methodology lives inside the skill body or, when shared, in a referenced file under `specorigin/templates/`, with no separate instructions/ indirection layer.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L62 (Skill > Self-contained)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "",
+      "related_ids": [
+        "RE-0008"
+      ]
+    },
+    {
+      "id": "RE-0010",
+      "text": "The same canonical SKILL.md shall run unchanged under both Copilot Agent Mode and Claude Code.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L64 (Skill > Runtime-agnostic)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Verified by the dual-runtime CI equivalence gate (RE-0067).",
+      "related_ids": [
+        "RE-0067"
+      ]
+    },
+    {
+      "id": "RE-0011",
+      "text": "The orchestrator shall resolve cross-layer dependencies, sequencing spec skills before bridge skills within a scope and bridge skills before the integration skills that consume their output.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Decision > Planner architecture under the three-layer model"
+      },
+      "source_origin": "document",
+      "rationale": "Meta-orchestrator sequences planners as it does today; it now also resolves cross-layer dependencies.",
+      "notes": "",
+      "related_ids": [
+        "RE-0019",
+        "RE-0046"
+      ]
+    },
+    {
+      "id": "RE-0012",
+      "text": "The `pm/` scope shall author the governance envelope as a machine-readable policy artifact and shall never enforce, sequence, or dispatch.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Decision 1 + 2; pm/planner reframe (What you must not do)"
+      },
+      "source_origin": "document",
+      "rationale": "PM expresses governance as data, never as control flow; the guard against drifting into a second conductor.",
+      "notes": "Policy content: HITL pause points, per-artifact acceptance gates, risk-threshold pause rules, decision-authority mapping.",
+      "related_ids": [
+        "RE-0003",
+        "RE-0013",
+        "RE-0018"
+      ]
+    },
+    {
+      "id": "RE-0013",
+      "text": "The orchestrator shall read the governance envelope at run start and enforce it procedurally, with its built-in default gate policy as the floor and the PM-authored envelope as an overlay that enriches or overrides it when present.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Decision 1 + 3 (Default-floor + overlay)"
+      },
+      "source_origin": "document",
+      "rationale": "Avoids a hard dependency of v1 on a v3 deliverable; pipelines without an active PM scope run correctly on the default floor.",
+      "notes": "The floor policy is hand-authored YAML under configs/pm/; the per-run envelope is a JSON run artifact (ADR-008 Phase-2 constraint 4).",
+      "related_ids": [
+        "RE-0012",
+        "RE-0075"
+      ]
+    },
+    {
+      "id": "RE-0014",
+      "text": "Continuous governance shall be realized only procedurally -- deterministic hooks, inline procedural checks at gate points, and the append-only artifact graph plus run-lock/audit ledger -- and never as a second cognition surface or a per-gate planner consultation.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Decision 4 (Continuous governance is procedural, never an agent)"
+      },
+      "source_origin": "document",
+      "rationale": "Both target harnesses are turn-based, not daemon-based; a per-gate governance step would cost a planner envelope each time and still not be continuous.",
+      "notes": "This is the harness constraint that bounds the whole solution space -- directly relevant to any proposed always-on agent in the topology.",
+      "related_ids": [
+        "RE-0003",
+        "RE-0074",
+        "RE-0063"
+      ]
+    },
+    {
+      "id": "RE-0015",
+      "text": "The governance enforcement module shall be reactive only: it renders admit / pause / block on a step the orchestrator has already initiated, and shall never decide what runs next, sequence, or initiate an action.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Phase 2 design constraints, item 3 (Referee, not driver)"
+      },
+      "source_origin": "document",
+      "rationale": "The safety test: does it ever initiate, or only ever judge what was initiated? A hook that sequenced or re-planned would be a second conductor by another name.",
+      "notes": "",
+      "related_ids": [
+        "RE-0003",
+        "RE-0014"
+      ]
+    },
+    {
+      "id": "RE-0016",
+      "text": "Structural and deterministic policy rules shall be enforced by script and cannot be skipped, while semantic acceptance criteria that require judgment shall remain model-enforced.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Phase 2 design constraints, item 2 (Deterministic -> script; semantic -> model)"
+      },
+      "source_origin": "document",
+      "rationale": "Phase 2 enforces the mechanizable subset deterministically; it does not pretend to mechanize judgment.",
+      "notes": "This is ADR-001 principle 8 (script-first) at the enforcement grain, and the basis for ADR-009's `exec` axis.",
+      "related_ids": [
+        "RE-0080",
+        "RE-0044"
+      ]
+    },
+    {
+      "id": "RE-0017",
+      "text": "The enforcement script shall be an interpreter over a small, stable vocabulary of primitives so that adding or removing an individual rule instance is a data change touching no script and no test; only extending the vocabulary touches code.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Phase 2 design constraints, item 1 (Interpreter over a vocabulary)"
+      },
+      "source_origin": "document",
+      "rationale": "The high-frequency change stays declarative; the low-frequency new-kind-of-enforcement pays the code+test tax by design.",
+      "notes": "",
+      "related_ids": [
+        "RE-0016",
+        "RE-0082"
+      ]
+    },
+    {
+      "id": "RE-0018",
+      "text": "PM shall be invoked only to establish the governance envelope before the lifecycle, to re-author it on a material change, and to verify it at the end -- never per gate during execution.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Phase 2 design constraints, item 5 (PM call timing)"
+      },
+      "source_origin": "document",
+      "rationale": "Preserves the never-an-envelope-cost-per-gate guarantee.",
+      "notes": "PM artifacts split by dependency: charter, risk-register, gate-policy run up front; schedule and status-report interleave with the flow.",
+      "related_ids": [
+        "RE-0074",
+        "RE-0012"
+      ]
+    },
+    {
+      "id": "RE-0019",
+      "text": "A single `integration/plan` planning skill shall handle all integration-layer dispatch cross-scope, giving eight planning skills in total (seven scope planners plus one integration planner).",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Decision > Planner architecture; ADR-006 > Planner architecture (locked 2026-05-11)"
+      },
+      "source_origin": "document",
+      "rationale": "Integration skills are cross-cutting -- most consume artifacts from multiple scopes -- so a scope-prefixed owner would mislead.",
+      "notes": "integration/plan is end-of-chain with an empty `agents:` allowlist and safety defaults (dry_run: true on first invocation; never raise max_operations; never pass secret-bearing parameters).",
+      "related_ids": [
+        "RE-0004",
+        "RE-0020",
+        "RE-0053"
+      ]
+    },
+    {
+      "id": "RE-0020",
+      "text": "Scope planning skills shall not consult `integration/plan` directly; they signal produced bridge artifacts via `metadata.bridge_artifacts_produced[]` and the orchestrator hands those to the integration planner.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Amendment history, 2026-05-11 (Phase B prerequisites)"
+      },
+      "source_origin": "document",
+      "rationale": "Preserves the 1-hop planner-planner consultation cap.",
+      "notes": "Integration PLAN & APPROVE happens separately from the scope chain.",
+      "related_ids": [
+        "RE-0030",
+        "RE-0019"
+      ]
+    },
+    {
+      "id": "RE-0021",
+      "text": "Each scope's `governance-check` skill shall validate that scope's bridge artifacts against their source specs, and shall flag as advisory info when bridge artifacts exist that an integration skill would normally consume but none ran.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Decision > Quality gates for bridge artifacts; ADR-007 > Governance integration"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Bundled: pre-push advisory and post-push validation are two modes of one governance obligation. Examples given per scope (arch: every component in component-set.json must appear in the rendered diagram; qa: every test-case id must have a test file).",
+      "related_ids": [
+        "RE-0022",
+        "RE-0028"
+      ]
+    },
+    {
+      "id": "RE-0022",
+      "text": "For a skill that delegates to a subagent, governance shall validate two things separately: brief completeness (an incomplete brief is a framework defect) and code consistency against the brief (divergent output is a downstream-agent defect).",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Brief-as-canonical-artifact; Decision > Quality gates under the brief-as-canonical-artifact model"
+      },
+      "source_origin": "document",
+      "rationale": "Separating the two failure modes makes diagnosis tractable.",
+      "notes": "",
+      "related_ids": [
+        "RE-0036",
+        "RE-0021"
+      ]
+    },
+    {
+      "id": "RE-0023",
+      "text": "Bridge skills shall introduce no new methodology; they apply the tech profile's conventions to methodology already pinned in their input specs.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Decision > Bridge-skill contract (Methodology grounding)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "",
+      "related_ids": [
+        "RE-0047",
+        "RE-0093"
+      ]
+    },
+    {
+      "id": "RE-0024",
+      "text": "The orchestrator shall present the composed cross-scope action list to the user before any skill executes, treat the user's approval as the fire act, run the approved list autonomously, and re-engage the user only at the deliberate post-run judge act.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "PLAN & APPROVE; FIRE & JUDGE (L75-91)"
+      },
+      "source_origin": "document",
+      "rationale": "Design collaboratively, execute autonomously, evaluate deliberately. PLAN & APPROVE is the HITL gate; FIRE is the HOTL period; JUDGE is the explicit re-entry point.",
+      "notes": "Revision at JUDGE may be scoped to named artifacts rather than whole-run, opening a new PLAN & APPROVE cycle with accepted artifacts as fixed context.",
+      "related_ids": [
+        "RE-0078",
+        "RE-0079",
+        "RE-0065"
+      ]
+    },
+    {
+      "id": "RE-0025",
+      "text": "The orchestrator's dispatch switch shall be keyed on the (`kind`, `exec`) pair: capability+llm dispatches to the model; capability+deterministic runs the script when present and otherwise model-emulates; pattern+llm dispatches to the model with `composes` expanded for approval; pattern+deterministic runs the composition script with `composes` expanded.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "§5 Dispatch and planning consequences"
+      },
+      "source_origin": "document",
+      "rationale": "The planner stays lean because actions[] can reference a pattern plus arguments instead of a long ordered list; the orchestrator stays lean because exec: deterministic pushes mechanism out of the prompt into scripts.",
+      "notes": "Every emitted artifact is gated in all four cells. This is the most direct single input for an agent-set derivation.",
+      "related_ids": [
+        "RE-0044",
+        "RE-0026",
+        "RE-0028"
+      ]
+    },
+    {
+      "id": "RE-0026",
+      "text": "A pattern shall declare the skills it composes statically in `composes:` and the orchestrator shall expand the pattern at PLAN & APPROVE time; runtime-discovered dispatch is forbidden.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "§3.1 Static composition (approval transparency); Design constraint 4"
+      },
+      "source_origin": "document",
+      "rationale": "The user approves the real fan-out, not a black box. A pattern that must decide what to compose at runtime is exercising planner cognition and must be a planner, not a skill.",
+      "notes": "Bundled with design-constraint 4 (patterns declare, they do not discover) -- same prohibition stated twice.",
+      "related_ids": [
+        "RE-0025",
+        "RE-0027"
+      ]
+    },
+    {
+      "id": "RE-0027",
+      "text": "A pattern may compose capability skills but shall not invoke another pattern; pattern recursion is capped at one level.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "§3.2 Bounded recursion"
+      },
+      "source_origin": "document",
+      "rationale": "Mirrors the 1-hop planner-consultation cap.",
+      "notes": "Numeric threshold: 1 level. Enforced by a validation rule rejecting a pattern whose composes[] names another pattern.",
+      "related_ids": [
+        "RE-0030",
+        "RE-0026"
+      ]
+    },
+    {
+      "id": "RE-0028",
+      "text": "The orchestrator's schema, per-artifact-security, and path-discipline gates shall fire on every artifact that lands under the run directory, regardless of which component produced it.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "§3.3 Orchestrator gates remain the floor"
+      },
+      "source_origin": "document",
+      "rationale": "Invariant: anything that lands gets gated, regardless of who produced it. A pattern's own internal verification is additive, never a substitute.",
+      "notes": "",
+      "related_ids": [
+        "RE-0013",
+        "RE-0015"
+      ]
+    },
+    {
+      "id": "RE-0029",
+      "text": "A cross-planner consultation shall always be an isolated subagent dispatch reasoning in a fresh context, and shall never be inlined.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-011-planning-as-skills.md",
+        "locator": "D3 Consultations are always isolated dispatches (doctrine)"
+      },
+      "source_origin": "document",
+      "rationale": "The independent-verdict property -- and sec's block-on-timeout authority specifically -- lives entirely in the consulted scope reasoning in a fresh context; inline consultation is the plan judging itself.",
+      "notes": "Pinned as a sentence in the orchestrator body and by a doctrine test; ADR-011 notes this test is load-bearing, not decorative, because isolation now rests on doctrine rather than packaging impossibility.",
+      "related_ids": [
+        "RE-0032",
+        "RE-0034"
+      ]
+    },
+    {
+      "id": "RE-0030",
+      "text": "A consulted planning skill shall not consult further; cross-planner consultation is capped at one hop, enforced declaratively by giving consulted planners an empty `agents:` allowlist.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Cross-Planner-Consultation > Recursion cap (L117); configs/specorigin.yaml consultation.recursion_hops"
+      },
+      "source_origin": "document",
+      "rationale": "Prevents consultation chains that blow envelope cost.",
+      "notes": "Numeric threshold: recursion_hops = 1 (configs/specorigin.yaml).",
+      "related_ids": [
+        "RE-0006",
+        "RE-0031",
+        "RE-0027"
+      ]
+    },
+    {
+      "id": "RE-0031",
+      "text": "A primary planning skill shall issue at most 2 consultations per PLAN round; triggers beyond that cap must be batched.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "specorigin/configs/specorigin.yaml",
+        "locator": "consultation.max_consultations_per_round"
+      },
+      "source_origin": "framework-config",
+      "rationale": "Bounds the worst-case planning envelope so a poorly-shaped charter does not pay five consultation envelopes.",
+      "notes": "Numeric threshold: 2. Stated in framework config, not in any ADR -- ADR-001 states the mechanism but not this cap.",
+      "related_ids": [
+        "RE-0030",
+        "RE-0068"
+      ]
+    },
+    {
+      "id": "RE-0032",
+      "text": "A consultation that times out shall default to a `warning` verdict, except for `sec/plan` and `integration/plan`, whose timeout verdict shall be `block`.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "specorigin/configs/specorigin.yaml",
+        "locator": "consultation.default_verdict_on_timeout + consultation.per_planner_timeout_verdict"
+      },
+      "source_origin": "framework-config",
+      "rationale": "Security and integration consultations are too consequential to silently degrade to warning: a latency-injecting input or a hung process would otherwise convert STOP into PROCEED.",
+      "notes": "Pinned by tests/integration-safety-defaults.test.ts so the override cannot drift. Also restated in ADR-010 D3 for integration/git writes.",
+      "related_ids": [
+        "RE-0029",
+        "RE-0062"
+      ]
+    },
+    {
+      "id": "RE-0033",
+      "text": "Cross-planner consultation shall fire only on explicit, declarative trigger rules of at most 10 lines per planner, not on free-form judgment.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Cross-Planner-Consultation > Trigger rules (L107-115)"
+      },
+      "source_origin": "document",
+      "rationale": "Without explicit triggers, planners tend to consult on every goal just to be safe, doubling envelope cost. Declarative triggers are the load-bearing constraint that keeps consultation cost bounded.",
+      "notes": "Numeric threshold: <= 10 lines per planner. v1 triggers: data-sensitivity signals, regulatory-framework mentions, authn/authz in scope, external integrations, user-tier or trust-boundary changes. ADR-011 D5 moves these declarations into structured `consults:` frontmatter.",
+      "related_ids": [
+        "RE-0031",
+        "RE-0030"
+      ]
+    },
+    {
+      "id": "RE-0034",
+      "text": "Primary planning dispatch shall select its mode by weight: inline for light, single-scope goals and single-shot subagent for state-rich planning.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-011-planning-as-skills.md",
+        "locator": "D4 Dispatch mode by weight"
+      },
+      "source_origin": "document",
+      "rationale": "Everything a planner reads would otherwise land in the orchestrator's context and be re-paid every subsequent turn.",
+      "notes": "`spor:plan` documents the same inline/subagent criteria `spor:execute` uses for skills. Risk recorded in ADR-011: inline planning done carelessly on heavy goals bloats the orchestrator context.",
+      "related_ids": [
+        "RE-0035",
+        "RE-0029"
+      ]
+    },
+    {
+      "id": "RE-0035",
+      "text": "Heavy skills shall be dispatched as single-shot subagent replicas, fanned out to N parallel replicas when the input partitions into N independent units, while light skills run inline.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "L63 (Skill > Dispatched directly)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Each SKILL.md carries a per-skill dispatch-mode hint; re/extract-requirements declares `heavy`.",
+      "related_ids": [
+        "RE-0034",
+        "RE-0025"
+      ]
+    },
+    {
+      "id": "RE-0036",
+      "text": "Bridge skills that emit code or tests shall not write source files directly; they shall assemble a structured `brief.md`, dispatch a downstream code-generation subagent, and capture the emitted source flagged `downstream_derived: true` in the run manifest.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Brief-as-canonical-artifact; Decision > Subagent delegation policy"
+      },
+      "source_origin": "document",
+      "rationale": "The framework's differentiated value is upstream methodology; code emission is well-served by existing AI coding tools, so wrapping rather than duplicating them keeps the framework focused and tool-agnostic.",
+      "notes": "Per-skill delegation is declared in a table: inline for render/config/fixture skills, subagent-per-task for the eight dev/emit-* skills and qa/emit-tests. An incomplete brief is a framework defect; bad code from a complete brief is a subagent defect.",
+      "related_ids": [
+        "RE-0022",
+        "RE-0037",
+        "RE-0038"
+      ]
+    },
+    {
+      "id": "RE-0037",
+      "text": "Each code- or test-emitting bridge skill shall bound its downstream subagent loop with a per-skill `max_iterations` cap.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Brief-as-canonical-artifact (What's guaranteed)"
+      },
+      "source_origin": "document",
+      "rationale": "Failure modes for subagent delegation include partial completions, infinite compile-fix loops, and runaway costs.",
+      "notes": "GAP: no numeric value for max_iterations is stated in any source document. arch/fitness-spec will need one supplied or derived.",
+      "related_ids": [
+        "RE-0036",
+        "RE-0076"
+      ]
+    },
+    {
+      "id": "RE-0038",
+      "text": "Prompt-shaped emissions (`dev/emit-skill`, `dev/emit-prompt`, `dev/emit-agent-definition`) shall default to `delegation: inline`; `delegation: subagent` is justified only where the target project ships a prompt validator worth iterating against.",
+      "kind": "constraint",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-012-promptware-as-tech-profile-domain.md",
+        "locator": "D7 Prompt-shaped emissions default to delegation: inline"
+      },
+      "source_origin": "document",
+      "rationale": "Brief/output convergence: the brief for 'author a SKILL.md that does X' nearly is the SKILL.md, so the two-stage split pays an envelope cost for a boundary that no longer separates failure modes.",
+      "notes": "OPEN: ADR-012 D7 is recorded as an untested hypothesis; the promptware execution plan requires a single dev/emit-skill dispatch as a probe before four further emit skills are authored. SpecOrigin itself qualifies for subagent delegation because `npm run ci` is a genuine compile-loop equivalent.",
+      "related_ids": [
+        "RE-0036",
+        "RE-0022"
+      ]
+    },
+    {
+      "id": "RE-0039",
+      "text": "Subagent transcripts, each bridge skill's brief, and its emitted output shall be captured into the run directory so the methodology-to-brief-to-code chain is traceable without conflating canonical and downstream-derived layers.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Decision > Subagent delegation policy; Consequences > Positive"
+      },
+      "source_origin": "document",
+      "rationale": "The upstream-to-downstream handoff must be explicit, auditable, and reproducible.",
+      "notes": "",
+      "related_ids": [
+        "RE-0036",
+        "RE-0063"
+      ]
+    },
+    {
+      "id": "RE-0040",
+      "text": "Every boundary between roles shall be mediated by an explicit schema under `specorigin/schemas/`; free-form data exchange between roles is forbidden and adding a new boundary starts with the schema.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Design-Principles-Reference > Architecture principles, item 4 (Contract-driven)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Uniform constraint, not a trade-off rule: deviations require an ADR amendment.",
+      "related_ids": [
+        "RE-0041",
+        "RE-0042",
+        "RE-0043"
+      ]
+    },
+    {
+      "id": "RE-0041",
+      "text": "`PlannerOutput` shall be the common output shape every planning skill emits, carrying `actions[]` (skill reference, parameters, dependencies, rationale), `clarifications_needed[]`, `confidence`, and `metadata`.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Roles-and-contracts > Schemas (L70)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "This is the planner/executor interface arch/agent-topology must respect. Schema at specorigin/schemas/PlannerOutput.schema.yaml. Identity patterns accept legacy `<scope>/planner` refs so recorded runs stay valid (ADR-011 migration note).",
+      "related_ids": [
+        "RE-0004",
+        "RE-0043",
+        "RE-0075"
+      ]
+    },
+    {
+      "id": "RE-0042",
+      "text": "Cross-planner consultation shall use `PlannerConsultationRequest` (primary planner's intent, draft action list, question asked) and `PlannerConsultationResponse` (recommended skills, dependencies, rationale, optional veto or warning), with the primary integrating the response into its own PlannerOutput.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Roles-and-contracts > Schemas (L71-72); §Cross-Planner-Consultation > Consultation contract"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "",
+      "related_ids": [
+        "RE-0029",
+        "RE-0041"
+      ]
+    },
+    {
+      "id": "RE-0043",
+      "text": "`WorkflowDescriptor` shall be the frozen subset of `PlannerOutput` (dropping `clarifications_needed[]` and `confidence`), and the orchestrator shall dispatch against live and frozen forms with uniform retry, error, and clarification handling -- no separate state-machine engine.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Workflows-as-Planner-Output (L121-134)"
+      },
+      "source_origin": "document",
+      "rationale": "One schema, two states (live vs frozen) eliminates a parallel state-machine format.",
+      "notes": "A deterministic pattern is a reusable parameterized engine; a frozen workflow is a saved concrete instance (ADR-009 §4 engine-vs-instance boundary).",
+      "related_ids": [
+        "RE-0041",
+        "RE-0058",
+        "RE-0076"
+      ]
+    },
+    {
+      "id": "RE-0044",
+      "text": "Every SKILL.md shall declare `kind: capability | pattern` and `exec: deterministic | llm` in frontmatter; both fields are authoritative and tooling shall never infer them from path.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "Decision (headline) + Design constraints, item 1"
+      },
+      "source_origin": "document",
+      "rationale": "`kind` governs packaging and the single-conductor guards; `exec` governs the executor and envelope cost. The two questions are independent and all four cells are meaningful.",
+      "notes": "Optional `composes[]` applies to patterns only. All existing skills were backfilled kind: capability, exec: llm.",
+      "related_ids": [
+        "RE-0025",
+        "RE-0045",
+        "RE-0080"
+      ]
+    },
+    {
+      "id": "RE-0045",
+      "text": "`skills/<scope>/` shall hold only `kind: capability` skills and `skills/_patterns/` only `kind: pattern` skills, enforced by lint; `exec` shall never be encoded by directory location.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "§2 Patterns cluster; capabilities stay scope-nested"
+      },
+      "source_origin": "document",
+      "rationale": "Patterns are scope-agnostic by nature, so clustering them is the structural signature of 'this carries mechanism, not domain'; exec is an executor property, not a scope.",
+      "notes": "`_patterns/` stays flat until a real threshold and a natural axis emerge from the actual population (design constraint 6; realistic ceiling ~6-12 patterns).",
+      "related_ids": [
+        "RE-0044",
+        "RE-0058"
+      ]
+    },
+    {
+      "id": "RE-0046",
+      "text": "Every skill shall declare its `layer:` as `spec`, `bridge`, or `integration`, and bridge skills shall declare which spec skills they consume; the build step validates both and planners filter by layer to make sequencing decisions.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Decision > Layer encoding via metadata"
+      },
+      "source_origin": "document",
+      "rationale": "The layer is a property of a skill, not its location; encoding it in frontmatter lets tooling reason about it without parsing paths.",
+      "notes": "",
+      "related_ids": [
+        "RE-0011",
+        "RE-0044"
+      ]
+    },
+    {
+      "id": "RE-0047",
+      "text": "A bridge skill shall take one or more scope specs plus the project's effective industry, tech, and delivery profiles (and an optional `target_path`) as input, and shall emit files at scope-canonical run paths plus a single `manifest.json` listing every emitted file, its source specs, the conventions applied, and any caveats.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-006-implementation-bridge.md",
+        "locator": "Decision > Bridge-skill contract"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "For skills with downstream-derived output the manifest distinguishes canonical (the brief) from downstream-derived (emitted code).",
+      "related_ids": [
+        "RE-0023",
+        "RE-0036",
+        "RE-0093"
+      ]
+    },
+    {
+      "id": "RE-0048",
+      "text": "Integration-layer skills shall declare `target_system`, `emits_external`, `idempotency`, and `audit_trail` as mandatory frontmatter, with presence validated by the build step.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Decision > Skill frontmatter contract"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Validated by SkillFrontmatter.schema.yaml with conditional per-layer requirements; spec-layer skills require only name + description.",
+      "related_ids": [
+        "RE-0046",
+        "RE-0049",
+        "RE-0050"
+      ]
+    },
+    {
+      "id": "RE-0049",
+      "text": "Every external operation of an integration skill shall be idempotent under exactly one declared strategy per skill -- `keyed-by-source-id`, `keyed-by-content-hash`, or `upsert-by-natural-key`; mixed strategies within one skill are not allowed.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Decision > Idempotency (mandatory)"
+      },
+      "source_origin": "document",
+      "rationale": "Re-running an integration skill must not create duplicate external entities.",
+      "notes": "`keyed-by-source-id` is the preferred strategy.",
+      "related_ids": [
+        "RE-0048",
+        "RE-0052"
+      ]
+    },
+    {
+      "id": "RE-0050",
+      "text": "An integration skill shall emit a single `manifest.json` per run recording, for every external operation, the operation type, idempotency key, parameters, result (status, entity id, url), and timestamp, plus a created/exists/failed/skipped summary.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Decision > Outputs"
+      },
+      "source_origin": "document",
+      "rationale": "The framework records what was created but does not own the resulting external state.",
+      "notes": "",
+      "related_ids": [
+        "RE-0048",
+        "RE-0052",
+        "RE-0053"
+      ]
+    },
+    {
+      "id": "RE-0051",
+      "text": "Integration skills shall treat their inputs as read-only and shall never modify upstream artifacts.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Decision > Inputs"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "",
+      "related_ids": [
+        "RE-0048"
+      ]
+    },
+    {
+      "id": "RE-0052",
+      "text": "On a mid-run external failure an integration skill shall continue processing remaining operations, record every outcome including failures in the manifest, exit non-zero so the run-level governance check catches it, and support a re-run that skips successes via idempotency keys and retries only failures.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Decision > Partial-success semantics"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Bundled: four clauses of one partial-success obligation. A run with 100 operations and 3 failures emits 97 created/exists plus 3 failed; re-running retries only the 3. Partial-success failures do not trigger replanning (orchestrator safety default).",
+      "related_ids": [
+        "RE-0049",
+        "RE-0079"
+      ]
+    },
+    {
+      "id": "RE-0053",
+      "text": "Auth secrets shall never appear in `manifest.json`, `summary.md`, or any other framework output, and the operator may cap external writes per run via `parameters.max_operations`, which the framework shall never raise automatically.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-007-integration-layer.md",
+        "locator": "Decision > Authentication; Rate limiting + retry; Adoption plan item 5 (safety defaults)"
+      },
+      "source_origin": "document",
+      "rationale": "Safety against runaway loops and secret leakage on the one path with irreversible external effects.",
+      "notes": "Bundled: both are output-side safety obligations on the same external-write boundary. Five orchestrator-enforced safety defaults: dry_run true on first push, manifest summary before live re-run, no auto-raising max_operations, secret-leak spot-check on first manifest, partial-success is not a backward signal.",
+      "related_ids": [
+        "RE-0050",
+        "RE-0062",
+        "RE-0076"
+      ]
+    },
+    {
+      "id": "RE-0054",
+      "text": "A skill may declare `standalone: true` only if it is `kind: capability` and does not set `emits_external: true`; governance-check and integration write skills are hard-excluded, and every standalone skill must pass a doctrine test that dispatches it with zero context.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D5 Standalone-skill contract; Amendment 2026-07-19 (WP3 landed)"
+      },
+      "source_origin": "document",
+      "rationale": "`standalone: true` asserts the skill degrades gracefully without the envelope: it derives parameters interactively, defaults its output root sensibly, and downgrades governance checks to advisory.",
+      "notes": "The eligibility discriminator applied in practice: does the output stay useful when its upstream is a sentence the user types rather than an artifact on disk.",
+      "related_ids": [
+        "RE-0044",
+        "RE-0055",
+        "RE-0066"
+      ]
+    },
+    {
+      "id": "RE-0055",
+      "text": "A standalone planning skill invoked à la carte shall produce an advisory plan with no PLAN & APPROVE and no dispatch authority, labelled as advisory in its output; in envelope mode plans bind only through the orchestrator's approval flow.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-011-planning-as-skills.md",
+        "locator": "D7 Standalone planning for M3"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "",
+      "related_ids": [
+        "RE-0054",
+        "RE-0024"
+      ]
+    },
+    {
+      "id": "RE-0056",
+      "text": "A skill may declare `requires_aspects: [...]` naming the tech-profile aspects it requires; an absent field means universally applicable, every named aspect must exist in `ASPECT_REGISTRY`, and a planning skill shall not emit actions for skills whose aspects are unmet -- saying so rather than omitting silently.",
+      "kind": "interface",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-012-promptware-as-tech-profile-domain.md",
+        "locator": "D3 requires_aspects -- applicability as declaration; Design constraints 1-3"
+      },
+      "source_origin": "document",
+      "rationale": "Replaces the categorization a promptware/ folder would have provided, and closes a latent gap for every domain (embedded, headless) rather than only for promptware.",
+      "notes": "The field is additive and defaults open. Applicability is a planning-time routing filter, inert à la carte, and never a safety property -- anything that must hold regardless belongs in the skill's Definition of Done. Manifest carry is a per-aspect index block, not a table column, to protect the tier-1 prefix budget.",
+      "related_ids": [
+        "RE-0054",
+        "RE-0085",
+        "RE-0092"
+      ]
+    },
+    {
+      "id": "RE-0057",
+      "text": "A skill that produces a promotable artifact shall declare `promotes_to:` naming where its accepted form lives in the docs tree.",
+      "kind": "interface",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D7 Promotion mechanism, third bullet"
+      },
+      "source_origin": "document",
+      "rationale": "The per-scope-ness of promotion is expressed as declaration rather than as seven per-scope skills.",
+      "notes": "",
+      "related_ids": [
+        "RE-0065",
+        "RE-0046"
+      ]
+    },
+    {
+      "id": "RE-0058",
+      "text": "A pattern shall be created only when two or more scopes, or two or more distinct compositions, would invoke it; a single planner's logic relocated into `_patterns/`, or a one-composition deterministic pattern, does not qualify.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "Design constraints, item 2 (Promotion test) + item 5"
+      },
+      "source_origin": "document",
+      "rationale": "A one-composition pattern is really a frozen workflow; a relocated planner bulge is just a bulge plus a layer.",
+      "notes": "Numeric threshold: >= 2 invoking scopes or compositions. One-off sequencing stays in the orchestrator or becomes a frozen workflow.",
+      "related_ids": [
+        "RE-0043",
+        "RE-0045"
+      ]
+    },
+    {
+      "id": "RE-0059",
+      "text": "All paths shall resolve through a single resolver module against three distinguished roots -- framework root (read-only canonical tree), workspace root(s) (code under analysis), and data root (project declaration, state, artifacts) -- and no script or skill body shall reconstruct or hardcode a data root.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D1 Three roots, resolved by configuration; Implementation notes"
+      },
+      "source_origin": "document",
+      "rationale": "There is no mode enum and no second code path: a mode is the resolved configuration vector. Embedded mode is the degenerate case where all three roots coincide.",
+      "notes": "The framework repo holds zero project state and is a read-only, tag-pinnable tool; all project persistence lives with the project so evidence stays co-versioned with the code it attests.",
+      "related_ids": [
+        "RE-0060",
+        "RE-0062",
+        "RE-0075"
+      ]
+    },
+    {
+      "id": "RE-0060",
+      "text": "The orchestrator and any standalone skill shall discover a target by walking up from the current working directory for `.specorigin/project.yaml`, applying the resolution order explicit `--config` then anchor then embedded fallback, and shall record the chosen `config_source` in the run's resolution summary.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D2 Target anchor; Amendment 2026-07-25 (D2 resolution order actually implemented)"
+      },
+      "source_origin": "document",
+      "rationale": "data_root is declared in project.yaml, so project.yaml cannot live at a location the config itself defines; a run's provenance must state where its pinning was declared, not only what it was.",
+      "notes": "DEFECT HISTORY: this order was documented but not built until 2026-07-25; the same fix repaired tier-1 cache boundaries hashing the wrong config and tier-2 boundaries silently empty since the ADR-011 migration.",
+      "related_ids": [
+        "RE-0059",
+        "RE-0071",
+        "RE-0073"
+      ]
+    },
+    {
+      "id": "RE-0061",
+      "text": "When no target anchor is found, SpecOrigin shall offer to create `.specorigin/project.yaml` plus the default layout only with explicit user confirmation, never as a silent side effect of being pointed at a repository.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D2 > Bootstrap on absence"
+      },
+      "source_origin": "document",
+      "rationale": "Creating files in a target one was asked to analyze is a write, and writes get consent.",
+      "notes": "",
+      "related_ids": [
+        "RE-0060",
+        "RE-0062"
+      ]
+    },
+    {
+      "id": "RE-0062",
+      "text": "Writes under the placement map (`.specorigin/...`, `docs/specorigin/...`) shall be permitted directly, while any other write into the target tree shall go exclusively through an `integration/git` target (branch, commit, PR) under the full integration safety envelope: PLAN & APPROVE, dry-run first, per-write manifests, append-only ledger, `max_attempts: 1`, and consultation timeout means block.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D3 Write boundary: data root direct, workspace via integration"
+      },
+      "source_origin": "document",
+      "rationale": "Writes to targets inherit the best-governed path in the framework instead of creating a new risk surface.",
+      "notes": "Numeric threshold: max_attempts = 1 for these writes. Bridge skills write briefs and generated code to the data root; landing that code in the workspace is an integration action. Reads need only declared read mounts.",
+      "related_ids": [
+        "RE-0053",
+        "RE-0076",
+        "RE-0032"
+      ]
+    },
+    {
+      "id": "RE-0063",
+      "text": "Append-only WORM audit ledgers shall live at `.specorigin/audit/`, outside `.specorigin/state/`, and shall never inherit safe-to-wipe semantics or be wiped; all variable working state nests under `state/`.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D2 > Placement map; Amendment 2026-07-19 (author review 4)"
+      },
+      "source_origin": "document",
+      "rationale": "audit/ is evidence, not state.",
+      "notes": "Anchor root stays a one-glance surface (declaration plus evidence only); cleanup is a single command and the gitignore is one line.",
+      "related_ids": [
+        "RE-0039",
+        "RE-0064",
+        "RE-0014"
+      ]
+    },
+    {
+      "id": "RE-0064",
+      "text": "Every run lock shall record `framework_ref` -- the framework repo's git SHA plus its `framework_root_hash` at run start -- and the target anchor shall carry a committed framework pin as the declaration-side counterpart.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D4 Run provenance binds the framework state"
+      },
+      "source_origin": "document",
+      "rationale": "A run that cannot state which framework version produced it is not attestable.",
+      "notes": "Enables spor:upgrade and the CI-gate action to check compatibility without a run.",
+      "related_ids": [
+        "RE-0060",
+        "RE-0063",
+        "RE-0066"
+      ]
+    },
+    {
+      "id": "RE-0065",
+      "text": "Promotion shall perform zero content transformation -- copy the artifact to its mapped destination, move the superseded version to archive, stamp provenance (run id plus run-lock root hash), and append a promotion record to the audit ledger -- and selecting what to promote shall remain the user's consent-gated judge decision, never a model's.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D7 Promotion mechanism"
+      },
+      "source_origin": "document",
+      "rationale": "Promotion that edits content breaks the attestation chain: promoted bytes must equal attested bytes.",
+      "notes": "Promotion is kind: capability, exec: deterministic and therefore one script, not a per-scope skill. Assembly into human-readable form is the render-* bridge skills' job, before judge.",
+      "related_ids": [
+        "RE-0057",
+        "RE-0063",
+        "RE-0080"
+      ]
+    },
+    {
+      "id": "RE-0066",
+      "text": "Distribution channels -- the standalone plugin pack, the CI-gate action, and the MCP adapter -- shall be `specorigin build` targets emitting generated, never-hand-edited artifacts subject to the build-sync CI gate; forking the framework per channel is forbidden.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D6 Distribution channels are build targets, never forks"
+      },
+      "source_origin": "document",
+      "rationale": "Separate repos or forks per mode guarantee drift, triple maintenance, and abandon the framework's own core move (canonical source to generated forms).",
+      "notes": "",
+      "related_ids": [
+        "RE-0067",
+        "RE-0098"
+      ]
+    },
+    {
+      "id": "RE-0067",
+      "text": "Runtime neutrality shall be a tested invariant: one hand-edited canonical source under `specorigin/`, committed generated runtime artifacts, CI failing when generated artifacts drift from canonical, and a dual-runtime CI gate asserting artifact equivalence across Copilot and Claude Code.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Runtime-Neutrality (L136-151)"
+      },
+      "source_origin": "document",
+      "rationale": "Runtime neutrality is a tested invariant, not a documentation claim.",
+      "notes": "Canonical files use generic tool verbs (read, edit, bash, agent) mapped by a build vocabulary table. Irreducible hook-lifecycle asymmetry is exposed via explicit runtime tags rather than hidden.",
+      "related_ids": [
+        "RE-0010",
+        "RE-0066",
+        "RE-0097"
+      ]
+    },
+    {
+      "id": "RE-0068",
+      "text": "Token consumption versus the state-machine baseline shall meet a >= 30% savings floor at Phase 1 (>= 50% stretch) and a >= 50% floor at Phase 3 end-to-end (>= 65% stretch), measured net of planner envelope cost and with cache hits explicitly accounted for.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Design-Principles-Reference > Quality principles, item 1 (Performance); configs/specorigin.yaml token_gates"
+      },
+      "source_origin": "document",
+      "rationale": "Performance is a measured gate predicate, not an aspirational target. Without cache instrumentation the Phase 1 numbers are an upper bound, not a verdict.",
+      "notes": "Numeric thresholds: phase_1_floor 0.30, phase_1_stretch 0.50, phase_3_floor 0.50, phase_3_stretch 0.65. GAP: the Phase 1 measurement has not been run; ADR-005 remains Draft pending it.",
+      "related_ids": [
+        "RE-0071",
+        "RE-0074",
+        "RE-0083"
+      ]
+    },
+    {
+      "id": "RE-0069",
+      "text": "The orchestrator prompt shall stay within 250 lines (target) and 400 lines (hard cap), and a breach shall be resolved by moving responsibilities back into a planning skill rather than by raising the cap.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Roles-and-contracts > Meta-orchestrator > Prompt size cap; configs/specorigin.yaml caps.orchestrator"
+      },
+      "source_origin": "document",
+      "rationale": "Bounded prompt size by construction: each role's responsibilities are narrow and well-separated, so the cap is a CI lint rule rather than a permanent engineering discipline.",
+      "notes": "Numeric thresholds: target_lines 250, hard_lines 400. CI-enforced. Caps may be revisited only via ADR amendment, never by decision drift.",
+      "related_ids": [
+        "RE-0002",
+        "RE-0070"
+      ]
+    },
+    {
+      "id": "RE-0070",
+      "text": "Each planning skill body shall stay within 200 lines; a scope whose planning legitimately needs more shall be split into sub-specialists rather than raising the cap.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Roles-and-contracts > Scope-planner > Prompt size cap; configs/specorigin.yaml caps.scope_planner"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Numeric threshold: target_lines 200. Carried over onto the planning-skills by ADR-011 D6 together with the `user-invocable: false` invocability doctrine.",
+      "related_ids": [
+        "RE-0069",
+        "RE-0004"
+      ]
+    },
+    {
+      "id": "RE-0071",
+      "text": "The system prompt shall be assembled in three nested cache tiers with a breakpoint at each boundary: Tier 1 run-stable (orchestrator body, cross-scope manifest, project declaration, effective profiles, framework config), Tier 2 planner-stable (planning-skill body plus per-scope manifest slice), Tier 3 skill-stable (SKILL.md plus shared templates).",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-005-prompt-cache-strategy.md",
+        "locator": "Decision > three-tier diagram; Why three tiers rather than one or two"
+      },
+      "source_origin": "document",
+      "rationale": "Three tiers is the minimum that captures the actual reuse curves the architecture produces; a single tier collapses tier 2 and 3 reuse into tier 1 misses.",
+      "notes": "Expected reuse: Tier 1 ~20-50x per full SDLC pass, Tier 2 ~3-10x per planner, Tier 3 ~1-8x per skill. CONFLICT (resolved): ADR-005's Tier-2 boundary named the retired planners/<scope>.planner.md path, leaving Tier 2 silently empty after the ADR-011 migration until fixed 2026-07-25.",
+      "related_ids": [
+        "RE-0072",
+        "RE-0073",
+        "RE-0060"
+      ]
+    },
+    {
+      "id": "RE-0072",
+      "text": "The user goal, conversation history, PlannerOutput action lists, per-action parameters, working state under `.specorigin/state/runs/`, and tool-call results shall never be cached.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-005-prompt-cache-strategy.md",
+        "locator": "Decision > What stays uncached"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "",
+      "related_ids": [
+        "RE-0071"
+      ]
+    },
+    {
+      "id": "RE-0073",
+      "text": "Each cache tier's key shall be a stable SHA-256 content hash over that tier's file set in sorted order, and the documented invalidation table shall hold so a contributor can predict exactly which tier an edit invalidates.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-005-prompt-cache-strategy.md",
+        "locator": "Decision > Cache invalidation triggers; Cache-key construction"
+      },
+      "source_origin": "document",
+      "rationale": "Measurement is meaningless without controlled cache boundaries, and contributors otherwise have no doctrine telling them which content is stable.",
+      "notes": "Provider breakpoints carry a 5-minute TTL; runs pausing longer re-pay cold reads (a token cost, not a correctness issue). Implementation defects surface as silent cache misses, not incorrect output.",
+      "related_ids": [
+        "RE-0071",
+        "RE-0068"
+      ]
+    },
+    {
+      "id": "RE-0074",
+      "text": "Governance shall never cost a planner envelope per gate.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-008-pm-governance-envelope.md",
+        "locator": "Decision 4; Alternatives D (Per-gate planner consultation)"
+      },
+      "source_origin": "document",
+      "rationale": "A governance step waking per gate would cost a planner envelope each time and still not be continuous; it is the same wall the cost-DoS circuit breaker exists to prevent.",
+      "notes": "Cited as binding doctrine by ADR-008 and ADR-009. Originates in ADR-005.",
+      "related_ids": [
+        "RE-0014",
+        "RE-0018",
+        "RE-0075"
+      ]
+    },
+    {
+      "id": "RE-0075",
+      "text": "After 2 consecutive invalid PlannerOutputs from the same primary planner within a run, the orchestrator shall halt the retry loop and surface to the operator; the counter resets on the first valid output for that planner.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "specorigin/configs/specorigin.yaml",
+        "locator": "circuit_breaker.max_invalid_outputs"
+      },
+      "source_origin": "framework-config",
+      "rationale": "Without a cap the backward-signal replan loop is unbounded: a malicious or hung planner can burn unbounded envelope tokens by cycling invalid outputs.",
+      "notes": "Numeric threshold: 2. Sourced from framework config plus its inline rationale; no ADR states the number. Invalid means schema-invalid, unknown producer referenced, or dependency cycle.",
+      "related_ids": [
+        "RE-0079",
+        "RE-0076"
+      ]
+    },
+    {
+      "id": "RE-0076",
+      "text": "The uniform retry policy shall be `max_attempts: 2` with backoff `[1, 4]` seconds, overridden for integration write skills to `max_attempts: 1` with no backoff unless the skill explicitly declares `safe_retry: true`.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "specorigin/configs/specorigin.yaml",
+        "locator": "retry.max_attempts, retry.backoff_seconds, retry.per_layer.integration_write"
+      },
+      "source_origin": "framework-config",
+      "rationale": "The 'API returned 502 after our write succeeded' case can double-create even with idempotency keys if key derivation is not perfectly stable; the runtime never silently retries an external write.",
+      "notes": "Numeric thresholds: 2 attempts default, 1 for integration writes. ADR-001 states the uniform-retry mechanism; the numbers live only in config. A second failure escalates as a structured error for replan.",
+      "related_ids": [
+        "RE-0049",
+        "RE-0062",
+        "RE-0079"
+      ]
+    },
+    {
+      "id": "RE-0077",
+      "text": "A single integration PlannerOutput shall address at most 3 distinct target systems and at most 12 total actions per round.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "specorigin/configs/specorigin.yaml",
+        "locator": "integration.max_targets_per_round, integration.max_actions_per_round"
+      },
+      "source_origin": "framework-config",
+      "rationale": "Bounds the operator approval surface: without a chain cap a single plan could fan out to 20+ actions across 5 targets and overwhelm the approval loop.",
+      "notes": "Numeric thresholds: 3 targets, 12 actions. Config-only; no ADR states these numbers.",
+      "related_ids": [
+        "RE-0019",
+        "RE-0053"
+      ]
+    },
+    {
+      "id": "RE-0078",
+      "text": "Execution after approval shall be non-interactive: any clarification unresolved at PLAN & APPROVE time shall block the dependent action as an explicit recorded blocker rather than becoming a live mid-run prompt.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "FIRE & JUDGE > Non-interactive execution contract (L85)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Environment-level prompts (tool installation, container OAuth, vault unlock, credential refresh) are explicitly outside this contract -- they are operator setup concerns.",
+      "related_ids": [
+        "RE-0024",
+        "RE-0079",
+        "RE-0094"
+      ]
+    },
+    {
+      "id": "RE-0079",
+      "text": "A failed inline gate, a governance rejection, a malformed subagent output, or a skill timeout shall trigger re-invocation of the relevant planning skill with the failure context and a new PLAN & APPROVE round; the orchestrator shall never make mid-run judgment calls or surface mid-run questions.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "Failures trigger replanning, not improvisation (L87)"
+      },
+      "source_origin": "document",
+      "rationale": "Failures route through the same gate that the user already trusts.",
+      "notes": "Bounded by the circuit breaker (RE-0075). Integration partial-success failures are explicitly not a backward signal.",
+      "related_ids": [
+        "RE-0075",
+        "RE-0052",
+        "RE-0078"
+      ]
+    },
+    {
+      "id": "RE-0080",
+      "text": "Deterministic transformations -- parsing, validation, templating, format conversion, file moves, manifest aggregation, schema validation, build transforms, and promotion -- shall be implemented as scripts; model round-trips are reserved for genuine domain reasoning, judgment-bearing generation, and user-facing dialogue.",
+      "kind": "non-functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Design-Principles-Reference > Implementation principles, item 8 (Script-first)"
+      },
+      "source_origin": "document",
+      "rationale": "'But this could be done with an LLM call' is not a justification when a script suffices.",
+      "notes": "Operationalized per skill by `exec: deterministic`, which should ship a scripts/*.ts; until it does the validator warns 'exec: deterministic without script -- pending graduation', and that warning is the migration backlog.",
+      "related_ids": [
+        "RE-0016",
+        "RE-0044",
+        "RE-0081"
+      ]
+    },
+    {
+      "id": "RE-0081",
+      "text": "Graduating a skill from model-emulated to script under `exec: deterministic` shall not change its inputs, outputs, or Definition of Done; if it would, the output required judgment and the skill is `exec: llm`.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-009-skill-taxonomy.md",
+        "locator": "Design constraints, item 3 (Graduation is contract-preserving); §4"
+      },
+      "source_origin": "document",
+      "rationale": "Callers -- planner action, orchestrator dispatch -- are unaffected; only the engine changes, and the model envelope cost drops to zero.",
+      "notes": "",
+      "related_ids": [
+        "RE-0080",
+        "RE-0044"
+      ]
+    },
+    {
+      "id": "RE-0082",
+      "text": "Paths, limits, thresholds, and policies shall live in `specorigin/configs/` and behaviour shall be parameterized at runtime; hardcoding a value that could sensibly differ across projects is the exception and requires explicit justification.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Design-Principles-Reference > items 5 (Configuration-driven) and 6 (No hardcoded fields)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Bundled: configuration-driven and no-hardcoded-fields are the same commitment stated at architecture and implementation grain. This is why the consultation, circuit-breaker, retry, and integration caps live in configs/specorigin.yaml rather than in the ADRs.",
+      "related_ids": [
+        "RE-0068",
+        "RE-0075",
+        "RE-0076",
+        "RE-0077"
+      ]
+    },
+    {
+      "id": "RE-0083",
+      "text": "Design trade-offs shall resolve as: performance versus simplicity favours simplicity unless measurement shows a > 30% gain; simplicity versus usability favours usability; performance versus usability favours usability; and a quality trade-off shall never override an architecture commitment without an ADR amendment.",
+      "kind": "non-functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Design-Principles-Reference > Trade-off rules; Composition"
+      },
+      "source_origin": "document",
+      "rationale": "Quality principles are trade-off rules applied per decision; architecture and implementation principles are uniform constraints.",
+      "notes": "Numeric threshold: > 30% measured gain. Every ADR and new mechanism must cite which principles drive the change and which are compromised.",
+      "related_ids": [
+        "RE-0068",
+        "RE-0082"
+      ]
+    },
+    {
+      "id": "RE-0084",
+      "text": "No artifact in the framework may be copied or paraphrased from a proprietary source, no proprietary terminology may be used, and the ADR sequence shall start fresh from ADR-001; every deliverable violating these rules is not accepted into the repository.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-001-specorigin-architecture.md",
+        "locator": "§Provenance (L185-207)"
+      },
+      "source_origin": "document",
+      "rationale": "Independent original authoring allows public OSS publication without licensing entanglement.",
+      "notes": "Allowed: idea-level reuse of general architectural patterns, industry-standard methodologies, the author's own ideas, public-domain ideas. GAP flagged in triage: the enforcement tooling (bootstrap-check / drafts-rejection) is referenced but not specified in the ADR.",
+      "related_ids": [
+        "RE-0075"
+      ]
+    },
+    {
+      "id": "RE-0085",
+      "text": "Tier-1 prompt-prefix budget consumption shall be tracked and reported on every change that alters tier-1 content.",
+      "kind": "non-functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "Amendment 2026-07-25 (Consequence to watch); ADR-012 amendment 2026-07-25"
+      },
+      "source_origin": "document",
+      "rationale": "Composing the self-target from promptware fragments grew tech-profile-effective.json from 8.2 KB to 13.9 KB and the tier-1 prefix from 86.6% to 90.9% of budget.",
+      "notes": "Numeric observations: 84.2% -> 86.6% -> 90.9% of budget across recent changes. GAP: no ceiling or alert threshold is declared anywhere -- arch/fitness-spec has an observed trend but no stated limit.",
+      "related_ids": [
+        "RE-0071",
+        "RE-0056"
+      ]
+    },
+    {
+      "id": "RE-0086",
+      "text": "`arch/agent-topology` shall specify the agent and subagent set, dispatch modes, delegation depth caps, isolation obligations, and authority, and shall run alongside `arch/component-design` rather than instead of it.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-012-promptware-as-tech-profile-domain.md",
+        "locator": "D4 The skill delta lands in existing scopes; promptware-overlay §Per-scope overlay (arch/ row)"
+      },
+      "source_origin": "document",
+      "rationale": "A promptware system generally also has ordinary components (retrieval service, storage, API) that component-design handles correctly today; iSAQB has no equivalent view.",
+      "notes": "This is the target deliverable's own contract. Declares `requires_aspects: [agent_runtime]` and `standalone: true`; consumes requirements and component-set.",
+      "related_ids": [
+        "RE-0087",
+        "RE-0088",
+        "RE-0056"
+      ]
+    },
+    {
+      "id": "RE-0087",
+      "text": "`arch/agent-topology` shall hard-fail on a delegation depth exceeding its declared cap and on non-monotonic authority grants.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/design/2026-07-25-promptware-execution-plan.md",
+        "locator": "Status addendum, implementation note 2 (Hard fails were chosen over open items)"
+      },
+      "source_origin": "document",
+      "rationale": "Hard fails were chosen where the alternative would let a safety property degrade into a preference.",
+      "notes": "GAP: the numeric delegation-depth cap value is not stated in any source document. Related caps that exist: consultation 1 hop, pattern recursion 1 level.",
+      "related_ids": [
+        "RE-0086",
+        "RE-0027",
+        "RE-0030"
+      ]
+    },
+    {
+      "id": "RE-0088",
+      "text": "`arch/context-architecture` shall specify context budget per surface, load order, cache-prefix layout, memory and retrieval, and eviction policy, and shall hard-fail on a surface with no eviction policy.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/design/2026-07-25-promptware-execution-plan.md",
+        "locator": "WP-P4 table; Status addendum, implementation note 2"
+      },
+      "source_origin": "document",
+      "rationale": "Context engineering is treated as an architecture concern -- what occupies the window, in what order, at what cost, evicted by what policy -- rather than a prompt-authoring trick.",
+      "notes": "Authoring order: agent-topology first, context-architecture consuming it -- topology decides who has a context, architecture decides what is in it. ADR-005 is this artifact written by hand before a skill existed to produce it.",
+      "related_ids": [
+        "RE-0086",
+        "RE-0071"
+      ]
+    },
+    {
+      "id": "RE-0089",
+      "text": "Eval artifacts shall be produced but shall not enforce any gate until the statistical-gate ADR lands, and every artifact that mentions an eval threshold shall state that nothing enforces it.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-012-promptware-as-tech-profile-domain.md",
+        "locator": "D8 Statistical gates are out of scope here; Design constraints item 5"
+      },
+      "source_origin": "document",
+      "rationale": "An eval gate is not deterministic, not idempotent, and not cheap -- re-runs may legitimately differ, block/warn needs a confidence interval, and evaluation costs tokens. The gate contract is not stretched silently.",
+      "notes": "GAP: the interim state (produce, do not enforce) is weaker than the framework's usual guarantee and must be communicated as such, not as parity. A threshold declared without a sample size is the shape that silently becomes a bogus gate once enforcement lands.",
+      "related_ids": [
+        "RE-0013",
+        "RE-0068"
+      ]
+    },
+    {
+      "id": "RE-0090",
+      "text": "A candidate domain shall earn a new scope only if all three hold: it has its own methodology body and practitioner role, it produces load-bearing artifacts no existing scope's discipline would own, and its planner would predominantly consult existing planners rather than re-implement their sequencing.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-012-promptware-as-tech-profile-domain.md",
+        "locator": "D2 The scope-admission test (binding for future domain questions)"
+      },
+      "source_origin": "document",
+      "rationale": "Earn structure from observed pressure, not speculation -- ADR-009's promotion test applied to scopes rather than patterns.",
+      "notes": "Binding for the questions that will recur: mobile, data engineering, ML training pipelines. Promptware fails criteria 2 and 3 and is therefore carried on the tech-profile axis as a target material.",
+      "related_ids": [
+        "RE-0058",
+        "RE-0092"
+      ]
+    },
+    {
+      "id": "RE-0091",
+      "text": "No skill may assume a SpecOrigin-shaped target; the self-fixture is a validation target, not a dependency.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-012-promptware-as-tech-profile-domain.md",
+        "locator": "Design constraints, item 6 (Self-hosting is a fixture, not a dependency)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Restated as a cross-cutting rule in the promptware execution plan.",
+      "related_ids": [
+        "RE-0059",
+        "RE-0086"
+      ]
+    },
+    {
+      "id": "RE-0092",
+      "text": "A run may apply zero or one profile per orthogonal axis -- industry, technology, delivery, and audience -- each held in a separate file so the axes compose freely.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-004-profiles.md",
+        "locator": "Decision > Four orthogonal axes; Pinning semantics"
+      },
+      "source_origin": "document",
+      "rationale": "A finance app can be web or embedded; a medical device can be firmware or cloud-hosted; an agile team can run on either stack.",
+      "notes": "Fragments cannot be pinned as a project profile. Promptware is carried on the tech axis via four aspects (agent_runtime, agent_composition, retrieval, eval_runner), not as a scope.",
+      "related_ids": [
+        "RE-0090",
+        "RE-0093",
+        "RE-0096"
+      ]
+    },
+    {
+      "id": "RE-0093",
+      "text": "Planning skills shall read the resolved profile paths from the run's resolution summary and inject `parameters.industry_profile_path`, `parameters.tech_profile_path`, and where relevant `parameters.delivery_style` into every action they emit, keeping skills profile-agnostic.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-004-profiles.md",
+        "locator": "Planner integration; Skill consumption"
+      },
+      "source_origin": "document",
+      "rationale": "The decision which profiles to apply is a planner concern, not a skill concern.",
+      "notes": "For the delivery axis the planner additionally owns action-sequence and cadence decisions per delivery_style, while skills own the per-style emit shape.",
+      "related_ids": [
+        "RE-0092",
+        "RE-0041",
+        "RE-0004"
+      ]
+    },
+    {
+      "id": "RE-0094",
+      "text": "When a structurally-expected industry or tech profile is absent, the resolver and planner shall emit a `clarifications_needed[]` entry and pass the corresponding parameter as null rather than proceeding silently; the delivery axis defaults silently to `hybrid` and the audience axis to `small-team`.",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-004-profiles.md",
+        "locator": "Pinning semantics; Planner integration"
+      },
+      "source_origin": "document",
+      "rationale": "A run never proceeds silently when a profile is structurally expected; delivery and audience are the two exceptions because both have safe defaults.",
+      "notes": "",
+      "related_ids": [
+        "RE-0093",
+        "RE-0041",
+        "RE-0078"
+      ]
+    },
+    {
+      "id": "RE-0095",
+      "text": "Profile conflicts on the same key shall resolve in the fixed order: explicit parameters, industry `must` principles, merged industry defaults, merged tech defaults, merged delivery defaults, industry `should` principles, then the skill's own default -- with industry winning ties unless the tech profile sets `precedence.industry_over_tech: false`.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-004-profiles.md",
+        "locator": "Conflict resolution"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "A resolved delivery-axis conflict is recorded as a `metadata.profile_conflicts[]` entry so reviewers see the divergence.",
+      "related_ids": [
+        "RE-0092",
+        "RE-0096"
+      ]
+    },
+    {
+      "id": "RE-0096",
+      "text": "The profile loader shall fail fast, before any action runs, on a missing include target, an include cycle, a fragment pinned as a project profile, or a delivery profile lacking `delivery_style`.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/decisions/ADR-004-profiles.md",
+        "locator": "Cycle detection + missing-include handling"
+      },
+      "source_origin": "document",
+      "rationale": "These are loader-level errors, not skill-level ones -- they fail the planner before any action runs.",
+      "notes": "",
+      "related_ids": [
+        "RE-0092",
+        "RE-0095"
+      ]
+    },
+    {
+      "id": "RE-0097",
+      "text": "Cross-scope, runtime-neutral capabilities -- schema validation, manifest aggregation, run-id allocation, artifact cataloguing, and telemetry sinks -- shall be served over MCP rather than emitted per runtime, while runtime built-ins (file IO, terminal, search, subagent dispatch, web access) stay runtime-specific and are bridged by the build step's vocabulary table.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-002-mcp-migration-scope.md",
+        "locator": "Decision > Categorization framework; v1 classification"
+      },
+      "source_origin": "document",
+      "rationale": "A tool is MCP-v1 when it is invoked by two or more scopes, or its semantics are identical across runtimes and the bridge is non-trivial, or it is a custom capability with no built-in equivalent.",
+      "notes": "Status is Proposed and declarative: the classification is a target, and the adoption-confirmation gate (first real client consuming the server in production work) has not fired.",
+      "related_ids": [
+        "RE-0067",
+        "RE-0098"
+      ]
+    },
+    {
+      "id": "RE-0098",
+      "text": "The MCP adapter shall expose standalone and planning skills as MCP prompts -- with plans labelled advisory -- and deterministic scripts as MCP tools, over the same dispatch layer used elsewhere.",
+      "kind": "functional",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/decisions/ADR-010-operation-modes.md",
+        "locator": "D6 third bullet; Amendment 2026-07-19 (WP6 landed)"
+      },
+      "source_origin": "document",
+      "rationale": "The honest ADR-009 mapping: prompts carry cognition, tools carry deterministic mechanism.",
+      "notes": "Shipped as a dependency-free stdio server exposing resolve_roots, validate_run_layout, and target_gate as tools.",
+      "related_ids": [
+        "RE-0055",
+        "RE-0066",
+        "RE-0097"
+      ]
+    },
+    {
+      "id": "RE-0099",
+      "text": "For an agentic target, correctness shall be expressed as a score over a sample with declared variance rather than a single-run predicate: a metric family set is declared per system, deterministic checks run before model-graded ones, the judge's rubric is version-controlled prompt text whose own reliability is measurable, and adversarial cases form a labelled slice reported separately from task success.",
+      "kind": "non-functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/methodology/promptware-overlay.md",
+        "locator": "§Evaluation -- the weakest anchor, and the largest delta"
+      },
+      "source_origin": "document",
+      "rationale": "The underlying assumption of ISTQB's model -- a test passes or fails, reproducibly -- does not hold; averaging adversarial cases into task success hides regressions in the slice where a single failure matters most.",
+      "notes": "Bundled: five facets of one verification model. GAP: evaluation and context engineering have no standards body; the overlay states plainly that an auditor reviewing promptware output has a weaker standard to audit against.",
+      "related_ids": [
+        "RE-0089",
+        "RE-0088",
+        "RE-0100"
+      ]
+    },
+    {
+      "id": "RE-0100",
+      "text": "Requirements for an agentic target shall express acceptance criteria in rubric shape rather than binary form, and refusal and escalation boundaries shall be recorded as derived constraint requirements even though sources rarely state them.",
+      "kind": "constraint",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/methodology/promptware-overlay.md",
+        "locator": "§Per-scope overlay, re/ row"
+      },
+      "source_origin": "document",
+      "rationale": "Requirements are the root of the re/ to qa/ traceability chain, so a refusal owned by sec/ would leave every eval case tracing to it with no requirement to trace to.",
+      "notes": "Delivered by `re/refusal-boundaries`, a wave-3 skill not yet authored; authority-derived denials remain with `sec/access-control-model`.",
+      "related_ids": [
+        "RE-0099",
+        "RE-0086"
+      ]
+    },
+    {
+      "id": "RE-0101",
+      "text": "Every change that touches canonical framework files shall recompute the bootstrap lock and regenerate runtime emissions in the same commit, enforced by a pre-commit gate.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/design/2026-07-18-operation-modes-execution-plan.md",
+        "locator": "Cross-cutting rules"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Restated identically in the 2026-07-25 promptware execution plan; the two plans carry near-identical cross-cutting rules without cross-referencing each other (redundancy flagged by triage as a consolidation candidate).",
+      "related_ids": [
+        "RE-0067",
+        "RE-0066"
+      ]
+    },
+    {
+      "id": "RE-0102",
+      "text": "A doctrine test shall land in the same commit as the behaviour it pins, never afterwards.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/design/2026-07-18-operation-modes-execution-plan.md",
+        "locator": "Cross-cutting rules"
+      },
+      "source_origin": "document",
+      "rationale": "Silent loss of a discipline during a file move is the failure mode; the migrated test is the guard.",
+      "notes": "Applies to the consultation-isolation doctrine, standalone zero-context dispatch, applicability contract, promotion determinism, and anchor discovery.",
+      "related_ids": [
+        "RE-0029",
+        "RE-0054",
+        "RE-0056"
+      ]
+    },
+    {
+      "id": "RE-0103",
+      "text": "Governed writes into a separated workspace shall be delivered as `integration/git/{client, create-branch, commit-artifacts, open-pr}` skills whose ledger entry cites the approved plan hash and which never silently retry.",
+      "kind": "interface",
+      "priority": "should",
+      "source_ref": {
+        "path": "docs/design/2026-07-18-operation-modes-execution-plan.md",
+        "locator": "WP4 -- ADR-010 Phase B: integration/git"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "Not yet shipped: ADR-010 Phase B is open, so workbench mode is read-only toward the workspace -- an explicit, communicated limitation rather than a gap.",
+      "related_ids": [
+        "RE-0062",
+        "RE-0076",
+        "RE-0049"
+      ]
+    },
+    {
+      "id": "RE-0104",
+      "text": "Skills that produce no viewable or executable artifact -- gates, clarification handlers, and routing or triage skills -- shall remain spec-layer only and shall have no bridge counterpart.",
+      "kind": "constraint",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/design/bridge-skill-audit.md",
+        "locator": "Audit method; per-scope tables (n/a rows)"
+      },
+      "source_origin": "document",
+      "rationale": "",
+      "notes": "22 of the 62 skills audited in 2026-05 fell in this class. The audit is an explicit point-in-time snapshot, not a contract; its counts are stale against the current 164-skill catalogue.",
+      "related_ids": [
+        "RE-0046",
+        "RE-0011"
+      ]
+    },
+    {
+      "id": "RE-0105",
+      "text": "`dev/decompose-tasks` shall emit a `target_type` per task, driving which sibling `dev/emit-*` bridge skill the planner dispatches; the family is locked at eight skills (seven target types plus `scaffold-project`).",
+      "kind": "functional",
+      "priority": "must",
+      "source_ref": {
+        "path": "docs/design/bridge-skill-audit.md",
+        "locator": "dev/ per-scope table; ADR-006 Subagent delegation policy"
+      },
+      "source_origin": "document",
+      "rationale": "The split is by target rather than by frontend/backend because modern full-stack frameworks blur that line while each target type stays distinct, and a tighter per-target brief means a smaller Tier-3 cache footprint per call.",
+      "notes": "Ten optional dev/ extensions (emit-auth, emit-migration, emit-api-client, emit-middleware, emit-i18n-config, emit-styles, emit-config, emit-cli, emit-mobile-screen, emit-iac) are deferred to profile-fragment demand.",
+      "related_ids": [
+        "RE-0036",
+        "RE-0047",
+        "RE-0071"
+      ]
+    }
+  ]
+}

@@ -65,6 +65,12 @@ Two emitted forms, and only one is registry-invocable:
 
 So a nested skill will not appear in a host's skill list, and asking an agent to "use the `<scope>/<name>` skill" fails unless it reads the file. That is by design, not a gap — but it surprised the D7 probe, so it is written down here.
 
+### Checking frontmatter — grep the canonical tree, never the emissions
+
+Runtime emissions fold non-standard frontmatter under `metadata:` (Agent Skills spec), so `^promotes_to:` matches in `specorigin/skills/…/SKILL.md` and **does not match** in `.claude/skills/…/SKILL.md`. A field that looks absent in an emission is usually present canonically. The same applies to `kind`, `exec`, `standalone`, `requires_aspects`, `consumes`, `produces`.
+
+Related trap: `dist/plugin/` is gitignored and only rebuilt on demand, so a stale pack reads as missing skills. Regenerate before concluding anything from it.
+
 ## 5. Land it
 
 One branch, one commit including the regenerated lock + emissions, full CI green, merge to `develop`. Worked example: the `re/groundedness-check` commit.
