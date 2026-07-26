@@ -82,7 +82,21 @@ Original state, for the record: **the rule table had 4 gates, and only 2 were cl
 
 **Not wired into `npm run ci`, and why.** There is nothing committed to validate: run artifacts are gitignored, and the one committed fitness spec (`tests/fixtures/expected/`) is measurement ground truth for `--compare-ground-truth`, frozen at a contract that predates `method_status`. Validating it would fail on legacy shape rather than on a defect; editing it would move the baseline the cost claim is measured against. The constraint is therefore proven on synthetic fixtures and applied on demand — the same opt-in shape as WP-R2's `--require-coverage`, for the same reason.
 
-**Still open, and still a decision:** the 11 existing violations. Implement the measurement, downgrade the severity honestly, or delete the function — all three legitimate, per function. What is no longer possible is emitting a new one silently.
+**The 11, dispositioned (author rulings, 2026-07-26).**
+
+| Disposition | Functions | Note |
+| --- | --- | --- |
+| **Already wired** by this week's work | FF-0043 (lock coverage), FF-0028 (grant monotonicity) | PR #32/#35 closed the configs glob; PR #48 requires a `monotonicity_verdict`. The shared-block glob caveat is now asserted too. |
+| **Wired here** | FF-0015, FF-0016 (prompt caps), FF-0064 (chain↔gate parity), FF-0080 (audit placement) | `tests/framework-fitness.test.ts` |
+| **Threshold corrected, then wired** | FF-0027 | Said `depth ≤ 1`; **ADR-013 set the cap to 2** under chain-from-root semantics. Enforcing it as written would have applied a rule the project overturned. |
+| **Kept at `block`, method `manual`** | FF-0073 (provenance) | Author ruling. Not automatable — ADR-001 §Provenance references tooling it never specifies. A manual gate still stops a release. |
+| **Downgraded to `warn`** | FF-0051, FF-0074, FF-0087 | Runtime/semantic properties. A static proxy would pass while the property was violated — the defect this package exists to remove. |
+
+**The ruling exposed a flaw in the schema shipped hours earlier.** `wired | pending | absent` could not express "deliberately human-reviewed", so keeping FF-0073 at `block` was impossible without misrepresenting it as `absent`. `manual` is now a permitted method at block severity — and requires `method_ref`, because naming who reviews and when is what stops `manual` becoming the new hiding place.
+
+**FF-0064 found the sharpest thing in this package.** **15 of 37 `npm run ci` steps never ran in the merge gate**, including five doctrine tests added the same week. Every "checks pass" badge on every PR in this effort attested **59%** of the chain run locally. The workflow now runs the full chain as one job — kept as one job deliberately, since splitting it is how the two drifted apart.
+
+And the check caught its own author first: an off-by-one in line counting reported every file one line over cap. It failed on itself before it failed on anything real, which is the only reason to prefer a check that can fail.
 
 - **Depends on:** nothing. Pairs naturally with WP-R2 (same "declared but undetectable" shape).
 

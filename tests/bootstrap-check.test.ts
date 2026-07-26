@@ -174,6 +174,20 @@ function assertTrue(cond: boolean, msg: string): void {
     lockPaths.has("specorigin/configs/sec/artifact-gates.yaml"),
     "the security-gate rule table specifically is hashed (regression guard)",
   );
+
+  // FF-0043 (share of security-relevant files inside the lock's coverage) also names the
+  // shared-block glob at bootstrap-check.ts:111 (`*.md`, non-recursive). templates/ is
+  // flat today so coverage is complete — but unasserted, which is the same fragility the
+  // configs glob had before it broke.
+  const sharedFiles = execSync("find specorigin/templates -name '*.md'", { cwd: REPO_ROOT, encoding: "utf-8" })
+    .trim().split("\n").filter(Boolean).sort();
+  const unhashedShared = sharedFiles.filter(p => !lockPaths.has(p));
+  assertTrue(
+    sharedFiles.length > 0 && unhashedShared.length === 0,
+    unhashedShared.length === 0
+      ? `every shared block is hashed (${sharedFiles.length}, incl. any nested)`
+      : `shared block outside the tamper-evidence envelope: ${unhashedShared.join(", ")}`,
+  );
 }
 
 // --------------------------------------------------------------------------
