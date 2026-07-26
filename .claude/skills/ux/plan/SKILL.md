@@ -105,6 +105,10 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 - `ux/usability-findings` — after sessions from `ux/usability-test-plan` have run: synthesize operator-supplied session records into severity-rated findings; feeds the clarification/replan loop.
 - `ux/motion-spec` — after interaction-design + design-system when transitions carry meaning: motion entries token-bound with reduced-motion fallbacks throughout.
 
+### Promptware surface (aspect-gated: `agent_runtime`)
+
+- `ux/conversation-design` — when the goal involves an agent, chat, or assistant surface: turn design, disclosure ladders, uncertainty expression, approval affordances. Order it after `arch/agent-topology` (its grant set is what makes approval coverage checkable) and after `ux/content-strategy` (voice). Sequence before `sec/agentic-threat-model` when both are in scope — the threat model reasons about approvals as controls.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
