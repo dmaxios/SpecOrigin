@@ -132,7 +132,13 @@ interface ResolutionSummary {
   generated_at: string;
 }
 
-const SCOPES = ["re", "arch", "sec", "dev", "qa", "ux", "pm"] as const;
+// Eight, not seven: integration/ has a planning skill and a manifest slice like every
+// other scope, so it has a planner-stable prefix to cache. It was excluded by a constant
+// that predates the integration layer, and the tier-2 repair in PR #28 restored the
+// boundary computation while inheriting that constant — so integration/plan paid its
+// prefix at full rate with no boundary computed at all. Raised as ADR-arch-003 by the
+// framework's own decision-record skill.
+const SCOPES = ["re", "arch", "sec", "dev", "qa", "ux", "pm", "integration"] as const;
 
 function hashFiles(paths: string[]): CacheBoundary {
   const sorted = [...paths].sort();
