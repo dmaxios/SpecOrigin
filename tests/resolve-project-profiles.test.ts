@@ -516,7 +516,7 @@ profiles:
     } else {
       const tier2 = JSON.parse(r.stdout).cache_boundaries.tier_2 as Record<string, unknown>;
       const keys = Object.keys(tier2).sort();
-      assertEq(keys.length, 7, "case 15: one tier-2 boundary per scope");
+      assertEq(keys.length, 8, "case 15: one tier-2 boundary per scope, integration included");
       assertEq(
         keys.every(k => k.endsWith("/plan")),
         true,
