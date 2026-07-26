@@ -24,10 +24,10 @@ principles:
     rationale: "A composition discovered at runtime cannot be reviewed, approved, or bounded — the user approves a black box instead of a fan-out."
 
   - id: P-MULTI-002
-    statement: "Delegation depth is capped and the cap is declared. One level of delegation is the default; deeper chains require explicit justification."
+    statement: "Delegation depth is capped, and the cap names its unit. Depth counts nested execution contexts in the longest chain rooted at the conductor — not packaging, and not per-hop. The value is declared in the agentic baseline (ADR-013 D3) so it resolves whatever the composition; raising it requires an ADR amendment, never a profile edit."
     binds_to: [arch.agent-topology]
     severity: must
-    rationale: "Unbounded delegation is how a fan-out becomes a runaway; each level also multiplies the cost and dilutes the originating intent."
+    rationale: "Unbounded delegation is how a fan-out becomes a runaway; each level also multiplies cost and dilutes the originating intent. A cap without a stated unit can only be complied with by accident — the defect ADR-013 was raised to fix, found by the framework analysing itself (HF-001)."
 
   - id: P-MULTI-003
     statement: "Each delegate runs in an isolated context and returns a typed result. A delegate that needs the caller's whole context is not a delegate — it is the caller."
@@ -56,7 +56,8 @@ principles:
 defaults:
   arch.agent-topology:
     composition: static
-    max_delegation_depth: 1
+    # max_delegation_depth deliberately NOT set here — it lives in agentic-tool-use so
+    # the bound resolves for single-agent targets too (ADR-013 D3).
     delegate_context: isolated
     fan_out_budget_required: true
     verification_dispatch: independent

@@ -75,6 +75,17 @@ defaults:
       - task_success_rate
     non_determinism: acknowledged
 
+  arch.agent-topology:
+    # ADR-013 D1/D2/D3. Depth = nested execution contexts in the longest chain rooted
+    # at the conductor; a dispatch through the agent tool creates one, inline execution
+    # does not. Packaging is not counted — a dispatched skill nests exactly as a
+    # dispatched agent would. Compliance is assessed against the worst PERMITTED chain,
+    # not the observed one. Lives here rather than in agentic-multi-agent so the bound
+    # resolves for every agent_runtime value: a single-agent system still delegates.
+    max_delegation_depth: 2
+    delegation_depth_unit: nested-dispatch-contexts-from-conductor
+    consultation_dispatch_grants: narrowed   # no `agent` tool — closes depth 3 (D4)
+
   arch.context-architecture:
     budget_declaration_required: true
     eviction_policy_required: true

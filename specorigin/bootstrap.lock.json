@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-26T09:33:46.884Z",
-  "framework_root_hash": "3a5d245ada9ad268c1bfba3e5bf31eb31df2f5c8ee671c6481335d478057046a",
+  "computed_at": "2026-07-26T09:59:46.460Z",
+  "framework_root_hash": "f3154506adc0d949541e98c0d14ef47fd6ff079655202506f290fd58912f352c",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -65,7 +65,7 @@
     },
     {
       "path": "specorigin/skills/arch/agent-topology/SKILL.md",
-      "sha256": "2b46b7baa566b5ae5345702903eb1a1e0acc5862e4c0ddd65223edbbd8cbd145",
+      "sha256": "4d828cf10bcc30029246f878573ec7082d6ef948bdf9470150a2ff8a94fb1604",
       "scope": "skill"
     },
     {
@@ -970,7 +970,7 @@
     },
     {
       "path": "specorigin/profiles/tech/_fragments/agentic-multi-agent/profile.yaml",
-      "sha256": "7ce2afcb632f651722e634a790579fd39a8993688095593b52194daf32840617",
+      "sha256": "eaf271d0149bf53400cb37e6025de8b53c53810977717741c0bc15e03db4e8cf",
       "scope": "profile"
     },
     {
@@ -980,7 +980,7 @@
     },
     {
       "path": "specorigin/profiles/tech/_fragments/agentic-tool-use/profile.yaml",
-      "sha256": "ae18eb2da91e7315eb8233ed8e9c733dc34352327888b30f1bed5df699391ad2",
+      "sha256": "ed5c2f964ffc062902e92fca0a516928eb8b63aa08091f9c58cd3220fbc6265b",
       "scope": "profile"
     },
     {
@@ -1090,7 +1090,7 @@
     },
     {
       "path": "specorigin/orchestrator/orchestrator.md",
-      "sha256": "781c418e5fa108fa3922dfdd2a33d5a5a258f71896cd0b387e2880226791ebb8",
+      "sha256": "3e7638c0e61a5bd53c40a49959009be1c4d23493cda50a08a63acfc97197bd78",
       "scope": "orchestrator"
     },
     {

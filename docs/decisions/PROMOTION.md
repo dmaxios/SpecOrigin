@@ -33,7 +33,7 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 3. **Record the firing event in Amendment history.** When you flip the status field, add an amendment dated to that day with the specific evidence the gate fired (the measurement run id, the wave commit, the integration first-use). Do not edit the original Adoption-plan checklist's `○` to `✓` silently — both updates land in the same commit.
 4. **Defer-not-ignore.** A design-completeness or wave-completion gate may explicitly defer live-system verification. Deferral is fine; *omission* of the verification path is not. If the ADR doesn't say how its claim will eventually be checked, the gate is not legitimate.
 
-## Current ADR statuses (as of 2026-07-25)
+## Current ADR statuses (as of 2026-07-26)
 
 | ADR | Status | Gate type | Awaiting |
 |---|---|---|---|
@@ -49,6 +49,7 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 | ADR-010 (operation modes) | Draft | Wave-completion | Live read-only workbench run (Phase A gate) |
 | ADR-011 (planning as skills) | Accepted | Adoption-confirmation | — (migration landed green 2026-07-18) |
 | ADR-012 (promptware as tech-profile domain) | Draft | Wave-completion | Wave 1 shipped + first promptware run end-to-end on the self-fixture |
+| ADR-013 (delegation depth cap) | Draft | Design-completeness | Contract authored + composing; structural enforcement (brokering) explicitly deferred |
 
 ## Why this is not "any-gate-goes"
 
