@@ -130,6 +130,42 @@ properties:
       cache_read:
         type: [integer, "null"]
         minimum: 0
+      duplicate_records_skipped:
+        type: [integer, "null"]
+        minimum: 0
+        description: >
+          Streaming emits several assistant records per API response, each carrying an
+          identical copy of that response's usage block. The unit of consumption is the
+          API request, so the tally counts one block per requestId and reports how many
+          duplicates it skipped. Reported rather than silent: a format change that breaks
+          the de-dup key then surfaces as a suspicious count instead of an inflated total.
+          Measured inflation before this fix: 104-162% across this repo's session files.
+      records_without_response_key:
+        type: [integer, "null"]
+        minimum: 0
+        description: >
+          Usage-bearing records carrying neither requestId nor message.id. Counted but
+          not de-dupable; a non-zero value bounds how much of the total is unverifiable.
+      by_skill:
+        type: [object, "null"]
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          properties:
+            turns: { type: integer, minimum: 0 }
+            output: { type: integer, minimum: 0 }
+        description: >
+          Per-skill attribution from the transcript's `attributionSkill` field, which the
+          collector previously ignored. Covers the supplied transcript only.
+      subagent_turns_attributable:
+        type: [boolean, "null"]
+        description: >
+          False whenever subagent turns exist outside the supplied transcript and cannot
+          be linked to it. Verified 2026-07-26: the transcript format carries no
+          parent-to-child session link (no parentSessionId/agentId/taskId;
+          sourceToolAssistantUUID resolves within its own file; isSidechain is uniformly
+          false; promptSource "sdk" appears in interactive sessions too). A run's figures
+          are therefore a lower bound whenever this is false, and saying so is the point.
       billable_raw:
         type: [integer, "null"]
         minimum: 0

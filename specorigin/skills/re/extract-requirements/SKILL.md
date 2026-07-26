@@ -7,6 +7,7 @@ produces:
 kind: capability
 exec: llm
 standalone: true
+promotes_to: requirements
 ---
 
 # `re/extract-requirements`
@@ -63,7 +64,7 @@ This skill does **not** depend on any prior `re/*` artifact. It is the typical f
 
    **Default to bundling.** Over-splitting fragments traceability, inflates the set without adding information, and skews MoSCoW distribution. When in doubt, keep clauses together with multiple facets in `notes`. A reader who needs to know about a facet can find it; a fragmented requirement set is harder to repair.
 5. **Cross-reference detection** — when a requirement references another by id or by paraphrase, populate `related_ids[]` (best-effort; surface uncertainty in `notes`).
-6. **Emit** the `RequirementsSet` to `<run-dir>/re/extract-requirements/requirements.json`. The shape is defined in `schemas/re/RequirementsSet.schema.yaml` (Phase 1+ deliverable; until then, the shape is the attribute set above wrapped in `{ run_id, generated_at, requirements: [] }`).
+6. **Emit** the `RequirementsSet` to `<run-dir>/re/extract-requirements/requirements.json`. The shape is defined in `schemas/RequirementsSet.schema.yaml` — `source_ref.path` is required, not advisory: the citation is what makes this artifact extraction rather than generation, and `re/groundedness-check` can only verify a citation that exists.
 
 **Dispatch mode hint:** *heavy*. The orchestrator should run this as a single-shot subagent, or as N parallel replicas when `sources[]` has N independent units.
 

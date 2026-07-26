@@ -4,12 +4,50 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # Both integration branches. develop is where feature branches actually land
+    # (develop-first workflow), so gating only `main` meant every feature PR
+    # merged ungated and the suite first fired on the develop → main PR — one
+    # hop too late to attribute a failure to the change that caused it.
+    # Deliberately not `push: [develop]`: the PR run already covers the merge,
+    # and adding it would double-run every merge for no extra signal.
+    branches: [main, develop]
 
 permissions:
   contents: read
 
 jobs:
+  # FF-0064 — the merge gate must run every step of the local chain. 15 of 37 steps
+  # previously ran only locally, so a green badge attested 59% of what the author ran.
+  # Kept as one job: the parity property is "the gate runs the chain", and splitting it
+  # across jobs is how the two drifted apart in the first place.
+  full-local-chain:
+    name: full local chain (npm run ci parity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npm run test:copilot-instructions
+      - run: npm run test:planner-invocability
+      - run: npm run test:run-telemetry
+      - run: npm run test:artifact-path-convention
+      - run: npm run test:applicability-contract
+      - run: npm run test:delegation-depth-cap
+      - run: npm run test:no-shell-interpolation
+      - run: npm run test:telemetry-dedup
+      - run: npm run test:artifact-schema
+      - run: npm run test:framework-fitness
+      - run: npm run test:promotes-to-coverage
+      - run: npm run test:declared-mechanism
+      - run: npm run test:anchor-roots-promotion
+      - run: npm run test:standalone-contract
+      - run: npm run test:write-artifact
+      - run: npm run test:integration-git
+      - run: npm run test:plugin-pack
+      - run: npm run test:wp6-gate-mcp
+
   typecheck:
     name: typecheck
     runs-on: ubuntu-latest

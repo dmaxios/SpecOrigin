@@ -3,8 +3,6 @@ name: qa-plan
 description: Stateless planner for the quality-assurance scope. Emits ordered action lists composed of `qa/*` skill invocations. Consults `dev/plan` for implementation surface and `sec/plan` for security-test triggers.
 allowed-tools:
 - read_file
-- file_search
-- grep_search
 - run_subagent
 metadata:
   canonical_name: qa/plan
@@ -112,6 +110,12 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 `qa/perf-test-spec` — when quality-attribute scenarios carry performance/scalability requirements: workload models + load profiles + SLO-derived thresholds (deployment view via parameter grounds environment requirements).
 
+### Promptware lens (`agent_runtime` pinned)
+
+`qa/eval-design` then `qa/eval-dataset`: correctness is a score over a sample, so the eval pair is required, not an alternative to `test-plan`/`test-cases` — deterministic parts of the target still get tests. Sequence after acceptance-criteria + `arch/agent-topology`; pass `sec/agentic-threat-model` output by parameter so the adversarial slice is system-specific rather than generic. Thresholds are advisory (no gate enforcement yet).
+
+`qa/adversarial-suite` — after `sec/agentic-threat-model` lands: one case per testable finding, asserting the *effect* rather than refusal wording. `qa/emit-evals` — last, and only when `eval_runner` is pinned; it declares both aspects because a suite needs a runner to exist in.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
@@ -146,6 +150,7 @@ Build a `PlannerConsultationRequest`; integrate per verdict. 1-hop cap.
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not author production code.** That's `dev/` scope (and not even there directly — `dev/*` produces *plans and policies*, code authoring is downstream tooling).
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult yourself or chain consultations.** No 2-hop chains.

@@ -10,6 +10,7 @@ metadata:
   - pm/render-risk-heatmap/brief.md
   - pm/render-risk-heatmap/heatmap.md
   - pm/render-risk-heatmap/manifest.json
+  promotes_to: risks
   kind: capability
   exec: llm
 ---

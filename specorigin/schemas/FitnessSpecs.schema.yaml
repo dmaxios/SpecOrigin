@@ -1,0 +1,107 @@
+# FitnessSpecs — validates the artifact emitted by arch/fitness-spec.
+#
+# THE FIRST SCOPE-ARTIFACT SCHEMA. The twelve schemas that preceded it all validate
+# framework *machinery* — planner output, run lock, telemetry, ledger entries, config,
+# profiles, skill frontmatter. None validated an artifact the framework exists to
+# produce, and nothing validated run artifacts at all. That gap is why the framework's
+# own analysis could emit 11 block-severity fitness functions with no measurement method
+# and have every gate pass.
+#
+# The constraint at the bottom is the point of this file: it makes
+# "a blocking condition must be detectable" a STRUCTURAL property rather than a sentence
+# in a skill body. A `severity: block` function whose `method_status` is `absent` declares
+# that a run should stop on a condition nothing can observe — the same shape as a gate
+# that passes without checking (WP-R2), one layer up.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:FitnessSpecs:1"
+title: FitnessSpecs
+description: >
+  Architecture fitness functions emitted by arch/fitness-spec: measurable + threshold +
+  measurement method + severity, one per checkable quality attribute.
+type: object
+required: [fitness_functions]
+additionalProperties: true
+
+properties:
+  run_id:
+    type: string
+  generated_at:
+    type: string
+  fitness_functions:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [id, measurable, threshold, severity]
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+          pattern: "^FF-[0-9]+$"
+        requirement_id:
+          type: string
+        characteristic:
+          type: string
+        measurable:
+          type: string
+          minLength: 3
+        threshold:
+          type: string
+          minLength: 1
+        measurement_method:
+          type: string
+        method_ref:
+          type: string
+        method_status:
+          type: string
+          enum: [wired, pending, manual, absent]
+          description: >
+            wired — an executable check evaluates this measurable against this threshold
+            and can fail a run. pending — the instrument exists or the data is captured,
+            but nothing evaluates it. manual — the method is human review, deliberately
+            and not as a placeholder; a manual gate still stops a release. absent — no
+            measurement method exists.
+        severity:
+          type: string
+          enum: [block, warn, info]
+
+      # The load-bearing rule. A blocking condition that cannot be observed is not a
+      # gate; it is a statement of intent wearing a gate's severity. Either the check
+      # gets wired, or the severity is honest about what the framework can detect.
+      #
+      # `pending` is permitted at block severity: the instrument exists and wiring it is
+      # tracked work, which differs from having no method at all. `manual` is permitted
+      # too — some properties are not automatable and saying so is honest, not a dodge
+      # (the framework's provenance rule is the case that forced this distinction: it is
+      # deliberately block-severity human review, and an earlier version of this schema
+      # could not express that without lying about it).
+      #
+      # `absent` is not permitted, and neither is OMITTING method_status — absence of the
+      # field must not be the escape hatch, which is the mistake the security gate made by
+      # treating "no applicable rule" as a pass.
+      #
+      # `manual` additionally requires method_ref: naming WHO reviews and WHEN is what
+      # stops "manual" becoming the new hiding place for anything inconvenient to check.
+      allOf:
+        - if:
+            properties:
+              severity:
+                const: block
+            required: [severity]
+          then:
+            required: [method_status]
+            properties:
+              method_status:
+                enum: [wired, pending, manual]
+        - if:
+            properties:
+              method_status:
+                const: manual
+            required: [method_status]
+          then:
+            required: [method_ref]
+            properties:
+              method_ref:
+                type: string
+                minLength: 3

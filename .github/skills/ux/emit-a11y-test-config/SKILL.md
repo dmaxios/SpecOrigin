@@ -3,6 +3,8 @@ name: ux-emit-a11y-test-config
 description: Emit accessibility-test config (axe-core / pa11y / lighthouse-a11y / Playwright-a11y) per WCAG level from ux/accessibility-spec. Inline.
 metadata:
   canonical_name: ux/emit-a11y-test-config
+  requires_aspects:
+  - frontend
   layer: bridge
   consumes:
   - ux/accessibility-spec/spec.json

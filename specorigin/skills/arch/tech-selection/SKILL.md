@@ -49,3 +49,5 @@ Drivers explicit and traced to requirements; every candidate evaluated against e
 ## Standalone
 
 Invoked without a plan: elicit drivers and constraints interactively (pasted requirements suffice), evaluate, and emit the recommendation directly; pinning and the ADR remain the user's acts.
+
+<!-- include: standalone-substitution.md -->

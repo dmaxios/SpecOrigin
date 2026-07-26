@@ -4,6 +4,7 @@ description: Produce the project's system-wide error catalog — a unified taxon
 produces:
   - arch/error-catalog/coverage.json
   - arch/error-catalog/error-catalog.json
+promotes_to: errors
 kind: capability
 exec: llm
 ---

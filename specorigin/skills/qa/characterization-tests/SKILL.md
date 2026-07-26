@@ -46,3 +46,5 @@ Every selected unit has pinned behaviors with probes; every suspicious behavior 
 ## Standalone
 
 Invoked without a plan: ask which code to pin (paths or pasted), derive probes interactively, emit the spec directly.
+
+<!-- include: standalone-substitution.md -->

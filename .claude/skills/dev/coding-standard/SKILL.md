@@ -6,6 +6,7 @@ metadata:
   produces:
   - dev/coding-standard/standard.json
   - dev/coding-standard/configs/
+  promotes_to: coding-standard
   kind: capability
   exec: llm
 ---

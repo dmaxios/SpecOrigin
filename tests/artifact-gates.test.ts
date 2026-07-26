@@ -27,6 +27,7 @@ import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import { minimatch } from "minimatch";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const RUNNER = join(REPO_ROOT, "specorigin", "scripts", "per-artifact-security-gate.ts");
@@ -197,11 +198,15 @@ try {
   const synthRulesPath = join(tmp, "synth-gates.yaml");
   writeFileSync(synthRulesPath, yaml.dump(synthGates));
 
-  function runRunner(artifact: string, rulesPath: string = synthRulesPath): { exit: number; out: string } {
+  function runRunner(
+    artifact: string,
+    rulesPath: string = synthRulesPath,
+    extra = "",
+  ): { exit: number; out: string } {
     let exit = 0;
     let out = "";
     try {
-      out = execSync(`npx tsx ${RUNNER} ${artifact} --rules ${rulesPath}`, {
+      out = execSync(`npx tsx ${RUNNER} ${artifact} --rules ${rulesPath} ${extra}`.trim(), {
         cwd: REPO_ROOT, encoding: "utf-8",
       });
     } catch (err) {
@@ -285,6 +290,97 @@ try {
   } else {
     fail(`real rule table missed the inline GitHub PAT: exit=${realFail.exit}, out=${realFail.out.slice(0, 300)}`);
   }
+
+  // ------------------------------------------------------------------
+  // WP-R2: absence of checking must not render as checking.
+  //
+  // The framework's own run executed this gate over a security artifact and printed
+  // "✓ SG-NO-INLINE-SECRETS (block) — 1 gate(s) applied, 1 pass, 0 block", exit 0,
+  // without examining a single claim the artifact made. The line was accurate and read
+  // as coverage. A catch-all gate (applies_to "**/…") matches every artifact in the repo
+  // and therefore says nothing about THIS artifact's class.
+  // ------------------------------------------------------------------
+  const catchAllOnly = {
+    version: "1",
+    gates: [
+      {
+        gate_id: "SG-SYNTH-CATCHALL",
+        description: "catch-all, matches everything",
+        severity: "block",
+        applies_to: ["**/*.json"],
+        check_type: "text-forbidden",
+        spec: { substrings: ["nonexistent-marker-xyz"] },
+        rationale: "fixture",
+      },
+    ],
+  };
+  const catchAllPath = join(tmp, "catchall-gates.yaml");
+  writeFileSync(catchAllPath, yaml.dump(catchAllOnly));
+  writeFileSync(join(tmp, "uncovered.json"), JSON.stringify({ anything: true }));
+
+  const uncovered = runRunner(join(tmp, "uncovered.json"), catchAllPath);
+  if (/NOT COVERED/.test(uncovered.out)) {
+    ok("catch-all-only match reports NOT COVERED, not a clean pass");
+  } else {
+    fail(`catch-all-only match still reads as coverage: ${uncovered.out.slice(0, 220)}`);
+  }
+
+  const strict = runRunner(join(tmp, "uncovered.json"), catchAllPath, "--require-coverage");
+  if (strict.exit === 1) ok("--require-coverage fails an artifact class no rule covers");
+  else fail(`--require-coverage returned ${strict.exit}, expected 1`);
+
+  // And the gate must still be able to FAIL on content — the property that makes a pass
+  // mean anything. Without this assertion the two above could be satisfied by a runner
+  // that never inspects anything.
+  writeFileSync(join(tmp, "covered-bad.json"), JSON.stringify({ leaked: "nonexistent-marker-xyz" }));
+  const canFail = runRunner(join(tmp, "covered-bad.json"), catchAllPath);
+  if (canFail.exit === 1) ok("the gate can fail on content (a pass is therefore informative)");
+  else fail(`gate did not fail on violating content: exit=${canFail.exit}`);
+
+
+  // ------------------------------------------------------------------
+  // Reachability: a rule that can never match is not a rule.
+  //
+  // SG-INTERFACE-AUTH-DECLARED is severity: block and NEVER FIRED. Its applies_to was
+  // written run-relative ("arch/interface-contract/interfaces.json") while the runner
+  // matches repo-relative paths (".specorigin/state/runs/<id>/arch/..."). Both
+  // class-specific gates in the original table were unreachable, which is why the runner
+  // only ever reported the catch-all secret scan — the coverage gap WP-R2 surfaced was
+  // partly this, not merely missing rules.
+  //
+  // Constructing the probe path from the pattern's own tail is deliberate: the defect was
+  // that patterns assumed the wrong path ROOT, so a probe carrying the real root is
+  // exactly what detects it.
+  // ------------------------------------------------------------------
+  {
+    const liveRules = yaml.load(readFileSync(join(REPO_ROOT, "specorigin", "configs", "sec", "artifact-gates.yaml"), "utf-8")) as {
+      gates: { gate_id: string; applies_to: string[] }[];
+    };
+    const isCatchAll = (pattern: string): boolean => {
+      const tail = pattern.replace(/^\*\*\//, "");
+      return !tail.includes("/") && tail.startsWith("*");
+    };
+    let unreachable = 0;
+    let classSpecific = 0;
+    for (const g of liveRules.gates) {
+      for (const pattern of g.applies_to) {
+        if (isCatchAll(pattern)) continue;
+        classSpecific++;
+        const tail = pattern.replace(/^\*\*\//, "").replace(/\*/g, "x");
+        const probe = `.specorigin/state/runs/20260101-000000-probe/${tail}`;
+        if (!minimatch(probe, pattern, { dot: true })) {
+          fail(`${g.gate_id}: pattern "${pattern}" cannot match a real run path (${probe})`);
+          unreachable++;
+        }
+      }
+    }
+    if (classSpecific === 0) {
+      fail("no class-specific gates in the rule table — every artifact would report NOT COVERED");
+    } else if (unreachable === 0) {
+      ok(`all ${classSpecific} class-specific gate pattern(s) can match a real run path`);
+    }
+  }
+
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

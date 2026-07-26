@@ -7,6 +7,7 @@ metadata:
   - re/reverse-engineering/coverage.json
   - re/reverse-engineering/requirements.json
   - re/reverse-engineering/signals.json
+  promotes_to: requirements
   kind: capability
   exec: llm
 ---

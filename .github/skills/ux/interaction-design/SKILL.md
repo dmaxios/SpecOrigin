@@ -6,6 +6,7 @@ metadata:
   produces:
   - ux/interaction-design/interactions.json
   - ux/interaction-design/state-coverage.json
+  promotes_to: interactions
   kind: capability
   exec: llm
 ---

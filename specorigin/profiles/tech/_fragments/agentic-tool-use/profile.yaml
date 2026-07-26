@@ -1,0 +1,143 @@
+$id: "urn:specorigin:profiles:agentic-tool-use:1"
+kind: tech-fragment
+name: agentic-tool-use
+version: 1.0.0
+title: "Agentic system baseline — tool contracts, authority, context hygiene (runtime-neutral)"
+
+description: >
+  Runtime-neutral baseline for promptware targets: systems whose primary artifacts are
+  prompts, tool surfaces, and agent definitions rather than compiled modules. Asserts tool
+  contract discipline, least-authority grants, context budgeting, untrusted-content
+  handling, and cost/latency as first-class quality attributes. Included by every runtime
+  fragment; resolved directly for `agent_runtime: generic`.
+
+applies_to:
+  - arch
+  - sec
+  - dev
+  - qa
+  - ux
+
+principles:
+  - id: P-ATU-001
+    statement: "Every tool the agent can call declares typed inputs, typed outputs, and a side-effect class (read / write / external-write). A tool whose side-effect class is undeclared is treated as external-write."
+    binds_to: [arch.interface-contract, arch.tool-authority-matrix, dev.emit-harness-config]
+    severity: must
+    rationale: "The tool surface is the agent's entire blast radius. Undeclared effects cannot be reasoned about at design time, so the safe default is the most dangerous class."
+
+  - id: P-ATU-002
+    statement: "Tool grants are least-authority and per-agent: an agent receives only the tools its declared responsibility requires. Broad grants (all-tools, unrestricted shell) require an explicit ADR."
+    binds_to: [arch.agent-topology, sec.access-control-model, sec.agentic-threat-model]
+    severity: must
+    rationale: "In promptware the unit of least privilege is the tool grant, not the file permission; a wide grant silently widens every downstream injection's impact."
+
+  - id: P-ATU-003
+    statement: "Content retrieved from tools, files, or the network is untrusted data, never instruction. Instruction-bearing surfaces (system prompt, skill body, harness config) are separated from data surfaces by construction."
+    binds_to: [sec.agentic-threat-model, arch.context-architecture]
+    severity: must
+    rationale: "Prompt injection is the inversion of the classic trust boundary: instructions arrive inside data. Separation by construction is the only durable control; filtering is best-effort."
+
+  - id: P-ATU-004
+    statement: "Every context surface declares a token budget and a load order. What is loaded eagerly, what is loaded on demand, and what is evicted are design decisions, not emergent behavior."
+    binds_to: [arch.context-architecture, dev.prompt-standard]
+    severity: must
+    rationale: "Context is the scarce engineered resource of a promptware system; unbudgeted growth degrades both cost and accuracy, and does so silently."
+
+  - id: P-ATU-005
+    statement: "Cost (tokens) and latency are quality attributes with declared targets, tracked alongside functional correctness."
+    binds_to: [arch.quality-attributes, qa.eval-design]
+    severity: must
+    rationale: "Token cost constrains architecture, implementation, and verification simultaneously — no classic NFR is load-bearing in all three at once."
+
+  - id: P-ATU-006
+    statement: "Correctness is measured as a score over a sample with declared variance, not as a single pass/fail run. Every behavioral requirement carries an eval, not only a test case."
+    binds_to: [qa.eval-design, qa.eval-dataset, qa.test-plan]
+    severity: must
+    rationale: "Non-deterministic output makes single-run assertions unsound; a threshold over a sample is the only honest statement of correctness."
+
+  - id: P-ATU-007
+    statement: "Refusal and escalation are specified behavior: what the agent declines, what it hands to a human, and what it must never attempt are stated as requirements and evaluated."
+    binds_to: [re.refusal-boundaries, qa.adversarial-suite]
+    severity: should
+    rationale: "Unspecified refusal behavior is discovered in production. Stating it makes it traceable and testable like any other requirement."
+
+  - id: P-ATU-008
+    statement: "Agent runs are observable: dispatch decisions, tool calls, and their arguments are recorded in a form a human can audit after the fact."
+    binds_to: [dev.observability-design, sec.agentic-threat-model]
+    severity: should
+    rationale: "A non-deterministic system that cannot be replayed or inspected cannot be debugged or attested."
+
+defaults:
+  arch.quality-attributes:
+    mandatory_attributes:
+      - token_cost_per_task
+      - latency_p95
+      - task_success_rate
+    non_determinism: acknowledged
+
+  arch.agent-topology:
+    # ADR-013 D1/D2/D3. Depth = nested execution contexts in the longest chain rooted
+    # at the conductor; a dispatch through the agent tool creates one, inline execution
+    # does not. Packaging is not counted — a dispatched skill nests exactly as a
+    # dispatched agent would. Compliance is assessed against the worst PERMITTED chain,
+    # not the observed one. Lives here rather than in agentic-multi-agent so the bound
+    # resolves for every agent_runtime value: a single-agent system still delegates.
+    max_delegation_depth: 2
+    delegation_depth_unit: nested-dispatch-contexts-from-conductor
+    consultation_dispatch_grants: narrowed   # no `agent` tool — closes depth 3 (D4)
+
+  arch.context-architecture:
+    budget_declaration_required: true
+    eviction_policy_required: true
+    instruction_data_separation: by_construction
+
+  sec.agentic-threat-model:
+    frames:
+      - prompt-injection
+      - excessive-agency
+      - tool-misuse
+      - memory-poisoning
+      - sensitive-information-disclosure
+    baseline_catalog: "OWASP Top 10 for LLM Applications"
+
+  qa.eval-design:
+    default_metric_families:
+      - task-success
+      - groundedness
+      - refusal-correctness
+      - format-adherence
+      - cost-latency
+    single_run_assertions: forbidden
+    variance_reporting_required: true
+
+  dev.prompt-standard:
+    imperative_voice: required
+    structure_enforced: true
+    untrusted_content_delimiting: required
+
+  qa.regression-set:
+    # A "failing" run may be noise. A regression is a threshold breach across the
+    # declared sample, never a single red result.
+    variance_budget_required: true
+    regression_definition: threshold-breach-over-sample
+
+  sec.access-control-model:
+    unit_of_least_privilege: tool-grant-per-agent
+
+  pm.gate-policy:
+    # ADR-012 D8 — eval thresholds inform gates; they do not enforce them until the
+    # statistical-gate contract is decided.
+    eval_thresholds: advisory
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: OWASP Top 10 for LLM Applications
+    url: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+  - name: OWASP Agentic Security Initiative
+    url: https://genai.owasp.org/initiatives/
+  - name: NIST AI RMF — Generative AI Profile (NIST AI 600-1)
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+  - name: MITRE ATLAS
+    url: https://atlas.mitre.org/

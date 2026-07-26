@@ -4,7 +4,7 @@ description: Stateless planner for the architecture scope. Emits ordered action 
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: sec/plan
     when: security-relevant architectural decisions (trust boundaries, authN/Z components, data flows, external exposure)
@@ -91,6 +91,10 @@ When no tech pinning exists and requirements + quality attributes are on disk, e
 
 When the goal targets an existing codebase and no project context exists on disk (no promoted map/inventory/recovery), open with the context chain before any design or recovery work: 1. `arch/project-map` → 2. `arch/tech-inventory` (suggested pinning; user confirms) → 3. `arch/architecture-recovery` (consumes 1+2), with 4. `arch/change-hotspots` 5. `arch/data-model-recovery` and 6. `arch/interface-recovery` (both consume 1) parallel to 3. Cross-scope companions the orchestrator sequences: `re/intake-triage` on in-repo docs, `re/glossary` (seeded from 3), `ux/heuristic-evaluation` (existing UI), `sec/secret-scan` + `sec/sca-wrapper`. Downstream actions consume the promoted context by parameter injection — never preloaded. **Acting on it:** `arch/migration-plan` (as-found → to-be transition; pairs with `qa/characterization-tests` + `dev/refactoring-plan` for code-level work) once recovery + a target direction exist.
 
+### Promptware lens (`agent_runtime` pinned)
+
+`arch/agent-topology` then `arch/context-architecture` (the latter consumes the former): the agent view before the context view — topology decides *who* has a context, context architecture decides *what is in it*. Both run **alongside** `component-design` + `quality-attributes`, never instead: a promptware target still has ordinary components. Feeds `sec/agentic-threat-model` (via `sec/plan`), `qa/eval-design`, `dev/prompt-standard`.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
@@ -128,6 +132,7 @@ You **cannot** consult further (1-hop limit). If the response references a third
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult yourself or chain consultations.** No self-recursion; no 2-hop chains.
 - **Do not pre-load SKILL.md bodies.** Plan against the manifest.

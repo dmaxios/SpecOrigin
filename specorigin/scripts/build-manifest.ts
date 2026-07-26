@@ -47,6 +47,8 @@ interface Entry {
   name: string;
   description: string;
   status: string;
+  /** ADR-012 D3 — tech-profile aspects gating this skill's applicability. Empty = universal. */
+  requiresAspects: string[];
 }
 
 interface Frontmatter {
@@ -84,7 +86,38 @@ function loadEntry(absPath: string, expectedName?: string): Entry | null {
       `  WARN: ${absPath} has frontmatter name '${fm.name}' but expected '${expectedName}'\n`,
     );
   }
-  return { name: fm.name, description: fm.description, status: "" };
+  const declared = fm.requires_aspects;
+  return {
+    name: fm.name,
+    description: fm.description,
+    status: "",
+    requiresAspects: Array.isArray(declared) ? declared.filter(a => typeof a === "string") : [],
+  };
+}
+
+/** ADR-012 D3 — the applicability block. Rendered as a compact per-aspect index rather than
+ * a fourth table column: the gated set is small and a mostly-empty column across 157 rows
+ * would cost tier-1 prefix budget for no signal. Planners route on this without opening any
+ * SKILL.md, the same way they route on the description column. */
+function renderApplicability(entries: Entry[], heading = "## Applicability"): string {
+  const byAspect = new Map<string, string[]>();
+  for (const e of entries) {
+    for (const aspect of e.requiresAspects) {
+      if (!byAspect.has(aspect)) byAspect.set(aspect, []);
+      byAspect.get(aspect)!.push(e.name);
+    }
+  }
+  if (byAspect.size === 0) return "";
+
+  let out = `${heading}\n\n`;
+  out += "Skills below are **aspect-gated** (ADR-012 D3): applicable only when the project's effective tech profile declares the named aspect with a value other than `none`. Every skill not listed here is universally applicable.\n\n";
+  out += "Do not emit an action for a gated skill whose aspect is unmet. When the user's goal implies one, surface that it was skipped and why — a silent omission reads as \"nothing to do here\".\n\n";
+  for (const aspect of [...byAspect.keys()].sort()) {
+    const names = byAspect.get(aspect)!.sort();
+    out += `- \`${aspect}\` — ${names.map(n => `\`${n}\``).join(", ")}\n`;
+  }
+  out += "\n";
+  return out;
 }
 
 function loadAllEntries(statuses: Record<string, string>): { planners: Entry[]; skills: Map<Scope, Entry[]> } {
@@ -164,6 +197,7 @@ function renderCrossScopeManifest(planners: Entry[], skills: Map<Scope, Entry[]>
     out += renderTable(["Skill", "Description", "Status"], rows);
     out += "\n\n";
   }
+  out += renderApplicability([...planners, ...SCOPES.flatMap(s => skills.get(s)!)]);
   out += "## Update protocol\n\n";
   out += "- **Generated.** This file is emitted by `<framework-root>/specorigin/scripts/build-manifest.ts` from each SKILL.md / planner.md frontmatter plus statuses sidecar `<framework-root>/specorigin/configs/skill-statuses.yaml`. Hand-editing is detected by `npm run build:check` and fails CI.\n";
   out += "- Adding a skill/planner: author the SKILL.md/planner.md, register its status in `skill-statuses.yaml`, run `npm run build` (or specifically `npm run build:manifest`).\n";
@@ -188,6 +222,7 @@ function renderScopeSlice(scope: Scope, planner: Entry | undefined, skills: Entr
     skills.map(e => [`\`${e.name}\``, e.description, e.status]),
   );
   out += "\n\n";
+  out += renderApplicability(planner ? [planner, ...skills] : skills);
   out += "## Update protocol\n\n";
   out += "Generated from each SKILL.md / planner.md frontmatter + `<framework-root>/specorigin/configs/skill-statuses.yaml`. See the cross-scope [`MANIFEST.md`](../MANIFEST.md) for the update workflow.\n";
   return out;

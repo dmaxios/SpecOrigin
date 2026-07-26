@@ -54,3 +54,5 @@ Recommended whenever sources are on disk; essential for brownfield and document-
 ## Standalone
 
 Invoked without a plan: ask for the requirements set and the sources; when no provenance map exists, derive citations interactively (locate each requirement's supporting passage in the supplied sources before judging entailment). Verdicts are advisory outside the envelope; remediation stays a human decision.
+
+<!-- include: standalone-substitution.md -->

@@ -4,6 +4,7 @@ description: Specify low-fidelity wireframes (page-level layout, content blockin
 produces:
   - ux/wireframe-spec/coverage.json
   - ux/wireframe-spec/wireframes.json
+promotes_to: wireframes
 kind: capability
 exec: llm
 ---

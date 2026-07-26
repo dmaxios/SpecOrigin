@@ -45,3 +45,5 @@ Every mapped test surface classified; assertion character sampled per suite; mod
 ## Standalone
 
 Invoked without a plan: ask for the repo root, locate tests directly (reduced targeting noted), report.
+
+<!-- include: standalone-substitution.md -->

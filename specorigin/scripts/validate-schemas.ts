@@ -8,13 +8,14 @@
  *   - Has a well-formed $id and $schema declaration
  *   - Cross-file $ref values resolve (file exists, anchor is reachable)
  */
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { glob } from "glob";
 import yaml from "js-yaml";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { DECLARABLE_ASPECTS } from "./load-profile.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const SCHEMA_DIR = join(REPO_ROOT, "specorigin", "schemas");
@@ -191,8 +192,65 @@ async function main(): Promise<number> {
       if (validationErrors && validationErrors.length > 0) {
         errors.push(`skill ${rel}: ${dataAjv.errorsText(validationErrors)}`);
       }
+      // ADR-012 D3 + §Design-constraint 3: aspect names are registry-bound. The schema
+      // checks shape; the registry is the authority, so membership is checked here
+      // against the same list the resolver composes from — one vocabulary, no drift.
+      const declared = (fm as { requires_aspects?: unknown }).requires_aspects;
+      if (Array.isArray(declared)) {
+        for (const aspect of declared) {
+          if (typeof aspect === "string" && !DECLARABLE_ASPECTS.includes(aspect)) {
+            errors.push(
+              `skill ${rel}: requires_aspects names '${aspect}', which is not in ASPECT_REGISTRY ` +
+                `(declarable: ${DECLARABLE_ASPECTS.join(", ")}). Register the aspect + author its ` +
+                `fragment, or fix the name.`,
+            );
+          }
+        }
+      }
       skillCount++;
     }
+  }
+
+  // C4 — the config governing gates, caps and consultation policy was itself unvalidated,
+  // in a framework whose thesis is schema validation. specorigin.yaml has referenced this
+  // schema since it was written; it did not exist until now.
+  let configCount = 0;
+  const configSchema = docs["SpecoriginConfig.schema.yaml"];
+  const configPath = join(REPO_ROOT, "specorigin", "configs", "specorigin.yaml");
+  if (configSchema !== undefined && existsSync(configPath)) {
+    const dataAjv = new Ajv2020({ strict: false, allErrors: true });
+    addFormats(dataAjv);
+    const validate = dataAjv.compile(configSchema as object);
+    validate(yaml.load(readFileSync(configPath, "utf-8")));
+    if (validate.errors && validate.errors.length > 0) {
+      errors.push(`config specorigin.yaml: ${dataAjv.errorsText(validate.errors)}`);
+    }
+    configCount++;
+  }
+
+  // C7 — ADR-009 §4: "`exec: deterministic` without script — pending graduation. That
+  // warning IS the migration backlog." The backlog was invisible: nothing read the field,
+  // so a deliberate debt marker was discoverable only by grepping frontmatter.
+  const pendingGraduation: string[] = [];
+  for (const rel of [
+    ...(await glob("*/*/SKILL.md", { cwd: SKILLS_DIR })),
+    ...(await glob("*/*/*/SKILL.md", { cwd: SKILLS_DIR })),
+  ].sort()) {
+    const abs = join(SKILLS_DIR, rel);
+    const fm = parseFrontmatter(readFileSync(abs, "utf-8")) as { exec?: string; name?: string } | null;
+    if (!fm || fm.exec !== "deterministic") continue;
+    const hasScript = (await glob("scripts/*.ts", { cwd: dirname(abs) })).length > 0;
+    if (!hasScript) pendingGraduation.push(fm.name ?? rel);
+  }
+  if (pendingGraduation.length > 0) {
+    process.stderr.write(
+      `\nexec: deterministic without a script — pending graduation (${pendingGraduation.length}):\n`,
+    );
+    for (const n of pendingGraduation) process.stderr.write(`  · ${n}\n`);
+    process.stderr.write(
+      "  This list is the ADR-009 §4 migration backlog. Model-emulated until a scripts/*.ts\n" +
+        "  lands; graduation is contract-preserving, so callers are unaffected.\n",
+    );
   }
 
   if (errors.length > 0) {
@@ -202,7 +260,7 @@ async function main(): Promise<number> {
   }
 
   process.stderr.write(
-    `schema validation OK (${Object.keys(docs).length} schema(s) checked, ${profileCount} profile(s), ${skillCount} skill frontmatter(s) validated)\n`,
+    `schema validation OK (${Object.keys(docs).length} schema(s) checked, ${profileCount} profile(s), ${configCount} config(s), ${skillCount} skill frontmatter(s) validated)\n`,
   );
   return 0;
 }

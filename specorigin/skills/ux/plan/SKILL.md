@@ -4,7 +4,7 @@ description: Stateless planner for the user-experience scope. Emits ordered acti
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: re/plan
     when: requirements-impact triggers
@@ -97,6 +97,10 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 - `ux/usability-findings` — after sessions from `ux/usability-test-plan` have run: synthesize operator-supplied session records into severity-rated findings; feeds the clarification/replan loop.
 - `ux/motion-spec` — after interaction-design + design-system when transitions carry meaning: motion entries token-bound with reduced-motion fallbacks throughout.
 
+### Promptware surface (aspect-gated: `agent_runtime`)
+
+- `ux/conversation-design` — when the goal involves an agent, chat, or assistant surface: turn design, disclosure ladders, uncertainty expression, approval affordances. Order it after `arch/agent-topology` (its grant set is what makes approval coverage checkable) and after `ux/content-strategy` (voice). Sequence before `sec/agentic-threat-model` when both are in scope — the threat model reasons about approvals as controls.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
@@ -133,6 +137,7 @@ Build a `PlannerConsultationRequest`; integrate per verdict. 1-hop cap.
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not author pixel-perfect mockups or design-system code.** Out of scope.
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult yourself or chain consultations.** No 2-hop chains.

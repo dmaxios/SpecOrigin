@@ -9,6 +9,7 @@ produces:
   - pm/render-charter/brief.md
   - pm/render-charter/charter.md
   - pm/render-charter/manifest.json
+promotes_to: charter
 kind: capability
 exec: llm
 ---

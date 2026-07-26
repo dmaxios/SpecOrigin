@@ -73,12 +73,17 @@ interface Args {
   artifactPath: string;
   rulesPath: string;
   selectedGates: string[] | null;
+  /** Fail an artifact no class-specific gate covers. Opt-in: today most artifact classes
+   * have no rule, so defaulting this on would fail nearly every run. The report is
+   * unconditional — enforcement waits until the coverage it reveals is authored. */
+  requireCoverage: boolean;
 }
 
 function parseArgs(argv: string[]): Args {
   let artifactPath: string | null = null;
   let rulesPath = DEFAULT_RULES_PATH;
   let selectedGates: string[] | null = null;
+  let requireCoverage = false;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--rules" && i + 1 < argv.length) {
       rulesPath = resolve(argv[i + 1]);
@@ -86,9 +91,12 @@ function parseArgs(argv: string[]): Args {
     } else if (argv[i] === "--gates" && i + 1 < argv.length) {
       selectedGates = argv[i + 1].split(",").map(s => s.trim()).filter(Boolean);
       i++;
+    } else if (argv[i] === "--require-coverage") {
+      requireCoverage = true;
     } else if (argv[i] === "--help" || argv[i] === "-h") {
       process.stdout.write(
-        "usage: per-artifact-security-gate.ts <artifact-path> [--rules <path>] [--gates <ids>]\n",
+        "usage: per-artifact-security-gate.ts <artifact-path> [--rules <path>] [--gates <ids>] " +
+          "[--require-coverage]\n",
       );
       process.exit(0);
     } else if (!artifactPath) {
@@ -96,7 +104,7 @@ function parseArgs(argv: string[]): Args {
     }
   }
   if (!artifactPath) throw new Error("artifact-path is required");
-  return { artifactPath, rulesPath, selectedGates };
+  return { artifactPath, rulesPath, selectedGates, requireCoverage };
 }
 
 function pathMatchesGlob(path: string, pattern: string): boolean {
@@ -294,9 +302,28 @@ function main(): number {
     applicable = applicable.filter(g => set.has(g.gate_id));
   }
 
+  // A gate whose applies_to is a catch-all (**/…) covers every artifact in the repo and
+  // therefore says nothing about THIS artifact's class. Counting it as coverage is how
+  // "1 gate(s) applied, 1 pass" came to read as "security-gated" when the only thing
+  // checked was that a threat model contained no passwords.
+  // A catch-all matches every artifact regardless of class. Every pattern now carries a
+  // `**/` prefix (artifact paths are repo-relative, patterns are run-relative), so the
+  // prefix itself no longer distinguishes anything: what matters is whether the REMAINDER
+  // names a path — `**/*.json` is a catch-all, `**/arch/agent-topology/topology.json` is
+  // not.
+  const isCatchAll = (pattern: string): boolean => {
+    const tail = pattern.replace(/^\*\*\//, "");
+    return !tail.includes("/") && tail.startsWith("*");
+  };
+  const isUniversal = (g: Gate): boolean => g.applies_to.every(isCatchAll);
+  const specific = applicable.filter(g => !isUniversal(g));
+  const covered = specific.length > 0;
+
   if (applicable.length === 0) {
-    process.stdout.write(`per-artifact-security-gate: ${artifactRel} — no applicable gates\n`);
-    return 0;
+    process.stdout.write(
+      `per-artifact-security-gate: ${artifactRel} — NOT COVERED (no gate matches this artifact class)\n`,
+    );
+    return args.requireCoverage ? 1 : 0;
   }
 
   const results = applicable.map(g => applyGate(g, args.artifactPath, content));
@@ -313,10 +340,15 @@ function main(): number {
       warnFails++;
     }
   }
+  const coverageNote = covered
+    ? `${specific.length} class-specific`
+    : "NOT COVERED — only catch-all gates matched; nothing checked this artifact's class";
   process.stdout.write(
-    `\nper-artifact-security-gate: ${applicable.length} gate(s) applied — ${results.filter(r => r.pass).length} pass, ${blockFails} block, ${warnFails} warn\n`,
+    `\nper-artifact-security-gate: ${applicable.length} gate(s) applied (${coverageNote}) — ` +
+      `${results.filter(r => r.pass).length} pass, ${blockFails} block, ${warnFails} warn\n`,
   );
-  return blockFails > 0 ? 1 : 0;
+  if (blockFails > 0) return 1;
+  return !covered && args.requireCoverage ? 1 : 0;
 }
 
 const isMain =

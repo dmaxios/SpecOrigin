@@ -46,3 +46,5 @@ Every PII category mapped end-to-end or listed open; every activity risk-rated w
 ## Standalone
 
 Invoked without a plan: elicit the data landscape interactively; emit advisory analysis with the same legal-confirmation discipline.
+
+<!-- include: standalone-substitution.md -->

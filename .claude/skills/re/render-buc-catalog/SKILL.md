@@ -11,6 +11,7 @@ metadata:
   - re/render-buc-catalog/brief.md
   - re/render-buc-catalog/buc-catalog.md
   - re/render-buc-catalog/manifest.json
+  promotes_to: buc
   kind: capability
   exec: llm
 ---

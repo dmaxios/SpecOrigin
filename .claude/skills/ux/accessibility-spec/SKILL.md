@@ -6,6 +6,7 @@ metadata:
   produces:
   - ux/accessibility-spec/spec.json
   - ux/accessibility-spec/wcag-coverage.json
+  promotes_to: accessibility
   kind: capability
   exec: llm
 ---

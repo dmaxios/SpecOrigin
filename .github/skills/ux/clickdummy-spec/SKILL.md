@@ -6,6 +6,7 @@ metadata:
   produces:
   - ux/clickdummy-spec/clickdummies.json
   - ux/clickdummy-spec/coverage.json
+  promotes_to: clickdummy
   kind: capability
   exec: llm
 ---

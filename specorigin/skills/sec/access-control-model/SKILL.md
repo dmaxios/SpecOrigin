@@ -4,6 +4,7 @@ description: Specify the project's explicit access-control model — actors, rol
 produces:
   - sec/access-control-model/access-control.json
   - sec/access-control-model/coverage.json
+promotes_to: access-control
 kind: capability
 exec: llm
 ---
@@ -26,6 +27,7 @@ Why it exists: today access control is implicit and distributed — `arch/interf
 - `parameters.interfaces_path` — `InterfaceContracts` (each interface's auth requirement)
 - `parameters.system_use_cases_path` — `SystemUseCaseSet` (SUC primary_actor + supporting_actors)
 - `parameters.threat_model_path` — `ThreatModel` (auth-bypass threats identify model gaps)
+- `parameters.tech_profile_effective_path` (optional) — when the profile declares `agent_runtime`, the unit of least privilege is the **tool grant per agent** (`sec.access-control-model.unit_of_least_privilege`), propagating subset-only down delegation edges. Model the grant matrix here; `sec/agentic-threat-model` reasons about its blast radius.
 
 <!-- include: path-discipline.md -->
 

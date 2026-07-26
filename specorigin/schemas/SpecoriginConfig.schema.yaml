@@ -1,0 +1,107 @@
+# SpecoriginConfig — validates specorigin/configs/specorigin.yaml.
+#
+# The file has referenced this schema since it was written ("Schema: see
+# schemas/SpecoriginConfig.schema.yaml (added in Phase 1+)"), and it did not exist. That
+# left the single most consequential config in the framework unvalidated: it carries the
+# prompt-size caps, the token-savings gate thresholds, the consultation recursion cap, the
+# per-planner timeout verdicts, the integration chain budget, the circuit breaker and the
+# retry policy. A typo — `sec/plan: bock` instead of `block` — would have converted a
+# security consultation timeout from STOP into an unrecognised value, and nothing but one
+# hand-written test asserted otherwise.
+#
+# Recorded as contradiction C4 by the framework's own architecture recovery: "in a
+# framework whose thesis is 'everything is schema-validated', the configs that govern the
+# gates are themselves unschema'd."
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:SpecoriginConfig:1"
+title: SpecoriginConfig
+description: >
+  Framework-wide defaults consumed by the orchestrator, planning skills and the build
+  step. Per-project pinning lives in ProjectConfig; this file is cross-project.
+type: object
+required: [version]
+additionalProperties: true
+
+properties:
+  version:
+    type: string
+    enum: ["1"]
+
+  caps:
+    type: object
+    additionalProperties: true
+    description: Prompt-size caps, enforced by tests/framework-fitness.test.ts (FF-0015/FF-0016).
+    properties:
+      orchestrator:
+        type: object
+        additionalProperties: true
+        properties:
+          target_lines: { type: integer, minimum: 1 }
+          hard_lines: { type: integer, minimum: 1 }
+      scope_planner:
+        type: object
+        additionalProperties: true
+        properties:
+          target_lines: { type: integer, minimum: 1 }
+          hard_lines: { type: integer, minimum: 1 }
+
+  token_gates:
+    type: object
+    additionalProperties: true
+    description: >
+      Savings gate predicates, net of planner envelope cost. Proportions, not percentages
+      — a value above 1 would silently make a gate unreachable.
+    properties:
+      phase_1_floor: { type: number, minimum: 0, maximum: 1 }
+      phase_1_stretch: { type: number, minimum: 0, maximum: 1 }
+      phase_3_floor: { type: number, minimum: 0, maximum: 1 }
+      phase_3_stretch: { type: number, minimum: 0, maximum: 1 }
+
+  consultation:
+    type: object
+    additionalProperties: true
+    properties:
+      recursion_hops:
+        type: integer
+        minimum: 0
+        maximum: 1
+        description: >
+          Capped at 1 by ADR-011 D3 and ADR-013: a consulted planner cannot consult
+          further. A value above 1 would express a chain the framework forbids.
+      default_verdict_on_timeout:
+        type: string
+        enum: [warning, block, proceed]
+      max_consultations_per_round: { type: integer, minimum: 0 }
+      per_planner_timeout_verdict:
+        type: object
+        description: >
+          Per-planner override. The enum is the point of this schema: `sec/plan` and
+          `integration/plan` are pinned to `block` because a latency-injecting input must
+          not convert STOP into PROCEED, and an unrecognised value here would have been
+          accepted silently.
+        additionalProperties:
+          type: string
+          enum: [warning, block, proceed]
+
+  integration:
+    type: object
+    additionalProperties: true
+    properties:
+      max_targets_per_round: { type: integer, minimum: 1 }
+      max_actions_per_round: { type: integer, minimum: 1 }
+
+  circuit_breaker:
+    type: object
+    additionalProperties: true
+    properties:
+      max_invalid_outputs: { type: integer, minimum: 1 }
+
+  retry:
+    type: object
+    additionalProperties: true
+    properties:
+      max_attempts: { type: integer, minimum: 1 }
+      backoff_seconds:
+        type: array
+        items: { type: number, minimum: 0 }

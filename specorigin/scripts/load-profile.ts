@@ -306,6 +306,13 @@ export interface ProjectDescription {
   iam?: "keycloak" | "okta" | "auth0" | "entra-id" | "cognito" | "none";
   database?: "postgres" | "mysql" | "mssql" | "oracle" | "mongodb" | "dynamodb" | "none";
   deployment?: ("cloud" | "on-prem")[];
+  // ADR-012 D5 — promptware aspects. A project declaring agent_runtime other than
+  // "none" is a promptware target; the remaining three refine its topology,
+  // context sourcing, and verification harness.
+  agent_runtime?: "claude-code" | "mcp" | "generic" | "none";
+  agent_composition?: "single" | "multi" | "none";
+  retrieval?: "vector" | "hybrid" | "none";
+  eval_runner?: "promptfoo" | "inspect" | "none";
 }
 
 /** Authoritative aspect → fragment-path registry. Source of truth for which fragments
@@ -355,7 +362,40 @@ const ASPECT_REGISTRY: Record<string, Record<string, string | string[]>> = {
     cloud: "tech/_fragments/deploy-cloud",
     "on-prem": "tech/_fragments/deploy-onprem",
   },
+  // ADR-012 D5 — promptware aspects. `generic` resolves to the runtime-neutral
+  // baseline directly; the runtime fragments include that baseline transitively.
+  agent_runtime: {
+    "claude-code": "tech/_fragments/runtime-claude-code",
+    mcp: "tech/_fragments/runtime-mcp",
+    generic: "tech/_fragments/agentic-tool-use",
+    none: "",  // sentinel — not a promptware target
+  },
+  agent_composition: {
+    multi: "tech/_fragments/agentic-multi-agent",
+    single: "",  // single-agent inherits only the runtime baseline
+    none: "",
+  },
+  retrieval: {
+    // Both values compose the same obligations; the vector-vs-hybrid choice is
+    // recorded by arch/data-architecture, not by a second fragment.
+    vector: "tech/_fragments/agentic-rag-retrieval",
+    hybrid: "tech/_fragments/agentic-rag-retrieval",
+    none: "",
+  },
+  eval_runner: {
+    promptfoo: "tech/_fragments/eval-harness-promptfoo",
+    inspect: "tech/_fragments/eval-harness-inspect",  // not yet authored
+    none: "",
+  },
 };
+
+/** Aspect names the applicability contract (`requires_aspects:` in SKILL.md frontmatter,
+ * ADR-012 D3) may reference. Derived from the registry so the applicability vocabulary and
+ * the composition vocabulary cannot drift apart. `backend_language_framework` is the
+ * resolver's internal composite key, not a declarable project aspect — it is excluded. */
+export const DECLARABLE_ASPECTS: readonly string[] = Object.keys(ASPECT_REGISTRY).filter(
+  (a) => a !== "backend_language_framework",
+);
 
 export class ResolverError extends Error {
   constructor(message: string) {
@@ -430,6 +470,19 @@ export function resolveProjectAspects(
       }
       if (typeof p === "string" && p.length > 0) paths.push(p);
     }
+  }
+
+  // Promptware aspects (ADR-012 D5), resolved last and in this order: the runtime
+  // baseline first, then composition on top of it, then context sourcing, then the
+  // verification harness — most-specific last, matching the rule above.
+  for (const aspect of ["agent_runtime", "agent_composition", "retrieval", "eval_runner"] as const) {
+    const value = project[aspect];
+    if (!value) continue;
+    const p = ASPECT_REGISTRY[aspect][value];
+    if (p === undefined) {
+      throw new ResolverError(`unknown ${aspect} value: ${value}`);
+    }
+    if (typeof p === "string" && p.length > 0 && !paths.includes(p)) paths.push(p);
   }
 
   // Verify each resolved path exists on disk; surface missing fragments as ResolverError

@@ -4,6 +4,7 @@ description: Define fitness functions — measurable thresholds for architecture
 produces:
   - arch/fitness-spec/coverage.json
   - arch/fitness-spec/fitness-specs.json
+promotes_to: fitness
 kind: capability
 exec: llm
 ---

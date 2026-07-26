@@ -5,8 +5,50 @@ version: "1"
 
 project:
   name: specorigin
+  description: Runtime-neutral, spec-driven SDLC framework.
+
+# --- Profile pinning -------------------------------------------------------
+# Migrated from specorigin/configs/project.yaml when the resolver gained
+# anchor-first resolution (ADR-010 D2). The anchor is now the authoritative
+# declaration for this target; the embedded config is the fallback for
+# un-anchored targets only.
+#
+# NOTE: no `profiles.tech` here. The tech axis for SpecOrigin-as-target is the
+# project_description block below (promptware aspects) — the two are mutually
+# exclusive. The demo fixture is a *different* project (a web SPA) and pins its
+# stack per-run via parameters.tech_profile_path; conflating the two in one
+# declaration is exactly what ADR-010 D1's three-roots model separates.
+profiles:
+  industry: small-business-saas
+  delivery: hybrid       # milestone-driven phases, rolling-wave detail inside
+  audience: solo         # flip to small-team when contributors join
+
+# Default fixture used by measurement/baseline/run.ts to locate ground truth.
+fixture: demo-fixture
+
+# SpecOrigin is itself promptware, so the self-target declares the promptware
+# aspects (ADR-012 D5). Without this the six wave-1 skills are aspect-gated off
+# for this repo and no promptware arc can be planned against it — the
+# applicability contract working as designed (ADR-012 D3).
+#
+# Honest self-description, not aspiration:
+#   agent_runtime     claude-code — the orchestrator, planning skills, and skill
+#                     catalog are Claude Code artifacts (emitted for Copilot too,
+#                     but the canonical packaging is the Agent Skills contract).
+#   agent_composition multi — the orchestrator dispatches planning skills and
+#                     capability skills as isolated subagents.
+#   retrieval         none — context is assembled from declared consumes sets and
+#                     manifests, never from an index.
+#   eval_runner       none — nothing adopted yet. Flip when qa/emit-evals lands
+#                     (WP-P6); declaring one now would assert suites that do not
+#                     exist.
+project_description:
+  agent_runtime: claude-code
+  agent_composition: multi
+  retrieval: none
+  eval_runner: none
 
 # Framework pin — self-referential by definition; refreshed at release cuts.
 framework:
   version: "0.9.0"
-  root_hash: "4c9e48d734c50452f48238394a6650c5105503f9cffd20c09c3c09d2d27ebdac"
+  root_hash: "b874ebf0568bb87691dd5ba63438ad73c070e7d592d48fdfe0dcecf910dbd674"

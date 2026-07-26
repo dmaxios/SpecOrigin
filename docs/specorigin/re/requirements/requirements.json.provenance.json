@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "promoted_at": "2026-07-26T17:11:16.459Z",
+  "run_id": "20260725-200734-specorigin-agent-context-views",
+  "source": ".specorigin/state/runs/20260725-200734-specorigin-agent-context-views/re/extract-requirements/requirements.json",
+  "destination": "docs/specorigin/re/requirements/requirements.json",
+  "sha256": "4c92ad868077d2cba788ace26d10f02b9df3a3b59f338b64179e10b9fef6c7e7",
+  "run_lock_root_hash": null,
+  "superseded_archived_to": null,
+  "framework": {
+    "version": "0.9.0",
+    "root_hash": "69b48dae7ccbc9aa882a043766ed2cd69249430caae1f8b6dc1e3d92699c09b3"
+  }
+}

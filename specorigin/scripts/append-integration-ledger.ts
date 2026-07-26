@@ -23,8 +23,7 @@
  *   1  schema-invalid entry, IO failure, or hash-chain integrity violation
  */
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, openSync, closeSync, writeSync, readFileSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
@@ -152,10 +151,10 @@ function main(): number {
     return 1;
   }
 
-  // Ensure parent dir exists. Using execSync for portability vs. mkdirSync
-  // when the audit subdir may need to be created relative to a non-default
-  // data_root.
-  execSync(`mkdir -p ${dir}`);
+  // Ensure parent dir exists. This previously shelled out to mkdir -p "for
+  // portability" — but mkdirSync has been recursive since Node 10, so the shell
+  // bought nothing and cost an interpolation into a command line.
+  mkdirSync(dir, { recursive: true });
 
   const line = canonicalize(entry) + "\n";
   const fd = openSync(ledgerPath, "a"); // O_APPEND

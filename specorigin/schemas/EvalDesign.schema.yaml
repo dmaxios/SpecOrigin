@@ -1,0 +1,83 @@
+# EvalDesign — validates the artifact emitted by qa/eval-design.
+#
+# The constraint below is the skill's own hard fail, made structural: a metric carrying a
+# threshold must carry the sample it was set against. A number with no `n` reads as a
+# measurement and is an assertion — and it is the exact shape that silently becomes a
+# bogus gate once eval thresholds are enforced (ADR-012 D8). The same property is checked
+# at the artifact boundary by SG-EVAL-THRESHOLD-HAS-SAMPLE; this catches it at emission.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:EvalDesign:1"
+title: EvalDesign
+description: >
+  The evaluation regime for a non-deterministic target: metric families, checkers, sample
+  sizes, thresholds and variance handling.
+type: object
+required: [metrics]
+additionalProperties: true
+
+properties:
+  run_id: { type: string }
+  generated_at: { type: string }
+  metrics:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [id, checker]
+      additionalProperties: true
+      properties:
+        id: { type: string }
+        name: { type: string }
+        family: { type: string }
+        bucket: { type: string }
+        checker:
+          type: object
+          required: [type]
+          additionalProperties: true
+          properties:
+            type:
+              type: string
+              description: >
+                deterministic or judged. Recorded so the deterministic-first rule is
+                auditable rather than asserted — a judge where a parser would do is the
+                choice this field exposes.
+        threshold: { }
+        corpus:
+          type: object
+          additionalProperties: true
+          properties:
+            n:
+              type: [integer, "null"]
+              minimum: 0
+            n_semantics:
+              type: string
+              description: >
+                What `n` counts — a population, a sample, or a coverage count (e.g. the
+                number of contract-mandated refusals). Distinguishing these is what stops
+                a coverage count being read as a sample statistic.
+        gate_eligible: { type: boolean }
+        variance: { }
+
+      # The hard fail, structural — and scoped to what the rule actually means. A
+      # threshold carrying a VALUE must carry the sample it was set against. A threshold
+      # recording `value: null, status: PENDING` is the opposite case: it is the artifact
+      # declining to write a number it cannot justify, which is the behaviour the rule
+      # exists to produce. Requiring `n` there would punish the honest shape and reward
+      # inventing a figure — the schema's first draft did exactly that, and the artifact
+      # caught it.
+      allOf:
+        - if:
+            required: [threshold]
+            properties:
+              threshold:
+                type: object
+                required: [value]
+                properties:
+                  value:
+                    not: { type: "null" }
+          then:
+            required: [corpus]
+            properties:
+              corpus:
+                required: [n]

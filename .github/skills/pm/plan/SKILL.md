@@ -3,8 +3,6 @@ name: pm-plan
 description: Stateless planner for the project-management scope. Emits ordered action lists composed of `pm/*` skill invocations. Consults all v1+v2 planners on cross-cutting triggers.
 allowed-tools:
 - read_file
-- file_search
-- grep_search
 - run_subagent
 metadata:
   canonical_name: pm/plan
@@ -149,6 +147,7 @@ The consultation list is broad but each consultation should be *narrowly scoped*
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not author scope-specific deliverables.** PM produces *project artifacts* (charter, register, schedule), not scope deliverables (architecture decisions, test cases). When PM needs a scope deliverable, consult that scope's planner.
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult yourself or chain consultations.** No 2-hop chains.

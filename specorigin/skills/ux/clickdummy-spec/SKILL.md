@@ -4,6 +4,7 @@ description: Specify clickable prototype scenarios (click paths, transitions, st
 produces:
   - ux/clickdummy-spec/clickdummies.json
   - ux/clickdummy-spec/coverage.json
+promotes_to: clickdummy
 kind: capability
 exec: llm
 ---

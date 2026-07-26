@@ -50,3 +50,5 @@ Every mapped module has a concept entry; style characterized with evidence and c
 ## Standalone
 
 Invoked without a plan: derive the map and inventory interactively first (or accept supplied paths), then recover; findings are advisory outside the envelope.
+
+<!-- include: standalone-substitution.md -->

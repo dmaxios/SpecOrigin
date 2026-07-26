@@ -1,0 +1,79 @@
+$id: "urn:specorigin:profiles:agentic-multi-agent:1"
+kind: tech-fragment
+name: agentic-multi-agent
+version: 1.0.0
+title: "Multi-agent composition — delegation, isolation, bounded recursion"
+
+description: >
+  Conventions for promptware whose topology involves more than one agent: static
+  composition, bounded delegation depth, context isolation per delegate, typed result
+  contracts, and fan-out budgeting. Composed on top of a runtime fragment, never instead
+  of one.
+
+applies_to:
+  - arch
+  - sec
+  - dev
+  - qa
+
+principles:
+  - id: P-MULTI-001
+    statement: "Composition is declared statically: which agent may dispatch which delegate is visible before the run, never discovered at runtime."
+    binds_to: [arch.agent-topology, sec.agentic-threat-model]
+    severity: must
+    rationale: "A composition discovered at runtime cannot be reviewed, approved, or bounded — the user approves a black box instead of a fan-out."
+
+  - id: P-MULTI-002
+    statement: "Delegation depth is capped, and the cap names its unit. Depth counts nested execution contexts in the longest chain rooted at the conductor — not packaging, and not per-hop. The value is declared in the agentic baseline (ADR-013 D3) so it resolves whatever the composition; raising it requires an ADR amendment, never a profile edit."
+    binds_to: [arch.agent-topology]
+    severity: must
+    rationale: "Unbounded delegation is how a fan-out becomes a runaway; each level also multiplies cost and dilutes the originating intent. A cap without a stated unit can only be complied with by accident — the defect ADR-013 was raised to fix, found by the framework analysing itself (HF-001)."
+
+  - id: P-MULTI-003
+    statement: "Each delegate runs in an isolated context and returns a typed result. A delegate that needs the caller's whole context is not a delegate — it is the caller."
+    binds_to: [arch.agent-topology, arch.context-architecture]
+    severity: must
+    rationale: "Isolation is the property that makes delegation worth its envelope cost; without it the split adds latency and loses nothing."
+
+  - id: P-MULTI-004
+    statement: "Independent verification is dispatched separately from the work it verifies. A delegate that judges its own output is not a verification step."
+    binds_to: [qa.eval-design, arch.agent-topology]
+    severity: must
+    rationale: "Self-assessment in one context is the plan judging itself; the independent verdict property lives entirely in the fresh context."
+
+  - id: P-MULTI-005
+    statement: "Fan-out width is bounded by a declared budget (concurrency and total delegates), and any truncation of a work-list is reported, never silent."
+    binds_to: [arch.agent-topology, dev.observability-design]
+    severity: should
+    rationale: "Silent truncation reads as full coverage; a bounded sweep that says so is honest, one that does not is misleading."
+
+  - id: P-MULTI-006
+    statement: "Authority does not accumulate down a delegation chain: a delegate's tool grants are a subset of its caller's, never a superset."
+    binds_to: [sec.access-control-model, arch.tool-authority-matrix]
+    severity: must
+    rationale: "Privilege escalation via delegation is the multi-agent form of setuid; the subset rule makes the blast radius monotonically shrink."
+
+defaults:
+  arch.agent-topology:
+    composition: static
+    # max_delegation_depth deliberately NOT set here — it lives in agentic-tool-use so
+    # the bound resolves for single-agent targets too (ADR-013 D3).
+    delegate_context: isolated
+    fan_out_budget_required: true
+    verification_dispatch: independent
+
+  sec.access-control-model:
+    authority_propagation: subset-only
+
+  qa.eval-design:
+    per_agent_evals: required
+    end_to_end_evals: required
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: OWASP Agentic Security Initiative — Agentic AI Threats and Mitigations
+    url: https://genai.owasp.org/initiatives/
+  - name: NIST AI RMF — Generative AI Profile (NIST AI 600-1)
+    url: https://www.nist.gov/itl/ai-risk-management-framework

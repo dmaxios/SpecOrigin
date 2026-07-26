@@ -9,6 +9,7 @@ metadata:
   produces:
   - arch/render-er-diagram/entities.mmd
   - arch/render-er-diagram/manifest.json
+  promotes_to: diagrams
   kind: capability
   exec: deterministic
 ---

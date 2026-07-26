@@ -1,0 +1,84 @@
+$id: "urn:specorigin:profiles:agentic-rag-retrieval:1"
+kind: tech-fragment
+name: agentic-rag-retrieval
+version: 1.0.0
+title: "Retrieval-augmented context — chunking, grounding, citation, index freshness"
+
+description: >
+  Conventions for promptware that assembles context from a retrieval index: chunking and
+  embedding discipline, citation and groundedness obligations, index freshness and
+  invalidation, retrieval-specific evaluation, and treatment of retrieved content as
+  untrusted data. Composed on top of a runtime fragment.
+
+applies_to:
+  - arch
+  - sec
+  - dev
+  - qa
+
+principles:
+  - id: P-RAG-001
+    statement: "Every claim derived from retrieved content carries a citation to the retrieved unit that supports it. Uncited claims are treated as ungrounded."
+    binds_to: [qa.eval-design, re.groundedness-check]
+    severity: must
+    rationale: "Groundedness is only checkable when the claim-to-source link is explicit; without citation, hallucination and correct recall are indistinguishable."
+
+  - id: P-RAG-002
+    statement: "Retrieved content is untrusted data. It is delimited from instruction on entry into the context and never interpreted as directive."
+    binds_to: [sec.agentic-threat-model, arch.context-architecture]
+    severity: must
+    rationale: "The index is a write surface for anyone who can add a document; indirect injection through retrieved content is the primary RAG attack path."
+
+  - id: P-RAG-003
+    statement: "The chunking strategy, embedding model, and similarity metric are recorded design decisions with a stated rationale — not defaults inherited from a tutorial."
+    binds_to: [arch.context-architecture, arch.data-architecture]
+    severity: must
+    rationale: "Retrieval quality is dominated by these three choices; leaving them undocumented makes every downstream quality regression unattributable."
+
+  - id: P-RAG-004
+    statement: "Index freshness has a declared target and an invalidation path: what triggers re-indexing, and how stale a result may be before it is unacceptable."
+    binds_to: [arch.data-architecture, dev.observability-design]
+    severity: must
+    rationale: "A silently stale index degrades answers without any error signal — the failure mode is confident wrongness."
+
+  - id: P-RAG-005
+    statement: "Retrieval is evaluated separately from generation: recall of the right unit and quality of the answer given that unit are distinct measurements."
+    binds_to: [qa.eval-design, qa.eval-dataset]
+    severity: must
+    rationale: "A single end-to-end score cannot distinguish 'retrieved the wrong thing' from 'reasoned badly about the right thing', so it cannot direct a fix."
+
+  - id: P-RAG-006
+    statement: "Retrieved context obeys the same budget as any other context surface; retrieval that grows unbounded with corpus size is a design defect."
+    binds_to: [arch.context-architecture, arch.quality-attributes]
+    severity: should
+    rationale: "Retrieval is the most common way a context budget is breached in practice, because the growth is data-driven rather than code-driven."
+
+defaults:
+  arch.context-architecture:
+    retrieved_content_delimiting: required
+    retrieval_budget_declared: true
+
+  qa.eval-design:
+    retrieval_metrics:
+      - recall-at-k
+      - citation-precision
+      - answer-groundedness
+    separate_retrieval_and_generation: true
+
+  arch.data-architecture:
+    chunking_rationale_required: true
+    index_freshness_target_required: true
+
+  sec.agentic-threat-model:
+    additional_frames:
+      - indirect-prompt-injection-via-index
+      - index-poisoning
+
+precedence:
+  industry_over_tech: true
+
+references:
+  - name: OWASP Top 10 for LLM Applications — LLM01 Prompt Injection, LLM08 Vector and Embedding Weaknesses
+    url: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+  - name: NIST AI RMF — Generative AI Profile (NIST AI 600-1)
+    url: https://www.nist.gov/itl/ai-risk-management-framework

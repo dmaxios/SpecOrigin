@@ -4,6 +4,7 @@ description: Detailed stakeholder analysis — RACI assignments, power-interest 
 produces:
   - pm/stakeholder-map/raci.json
   - pm/stakeholder-map/stakeholder-map.json
+promotes_to: stakeholders
 kind: capability
 exec: llm
 ---

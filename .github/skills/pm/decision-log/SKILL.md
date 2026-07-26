@@ -5,6 +5,7 @@ metadata:
   canonical_name: pm/decision-log
   produces:
   - pm/decision-log/decisions-delta.json
+  promotes_to: decisions
   kind: capability
   exec: llm
 ---

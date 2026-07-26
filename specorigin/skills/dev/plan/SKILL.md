@@ -4,7 +4,7 @@ description: Stateless planner for the development scope. Emits ordered action l
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: arch/plan
     when: architectural-precommit triggers
@@ -149,6 +149,12 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 
 `dev/emit-ci-config` — once coding-standard + code-review-policy + test-strategy exist: the pipeline enforces what the policies state.
 
+### Promptware lens (`agent_runtime` pinned)
+
+- `dev/prompt-standard` — the `coding-standard` analogue, emitted **alongside** it (a promptware target generally also contains ordinary code), once `arch/agent-topology` + `arch/quality-attributes` exist. The runtime fragment's packaging contract is its floor.
+- **Prompt-shaped emissions**, all inline by default (ADR-012 D7, confirmed by probe), all one-per-invocation — a goal naming N is N actions: `dev/emit-skill` (a capability package, after prompt-standard), `dev/emit-agent-definition` (a role from the topology; needs `parameters.agent_id`), `dev/emit-prompt` (anything something *loads* rather than discovers — system prompts, judge rubrics). Pass `parameters.delegation: subagent` + `max_iterations` only when the target ships a prompt validator worth iterating against.
+- `dev/emit-harness-config` — after agent-topology and, where available, `sec/agentic-threat-model`: where a structural control stops being advice. Emit without the threat model too, but say the control mapping was skipped.
+
 ## When to ask for clarification
 
 Add to `clarifications_needed[]`:
@@ -182,6 +188,7 @@ Build a `PlannerConsultationRequest`; integrate the `PlannerConsultationResponse
 
 ## What you must not do
 
+- **Do not emit aspect-gated skills whose aspects are unmet.** The manifest's Applicability block names them; when the goal implies one, say it was skipped and why — silent omission reads as "nothing to do here".
 - **Do not author code or test artifacts.** Code is downstream of this scope; concrete test cases belong in `qa/test-cases`.
 - **Do not execute skills.** Output is data, not control flow.
 - **Do not consult yourself or chain consultations.** No self-recursion; no 2-hop chains.

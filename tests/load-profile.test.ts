@@ -24,6 +24,7 @@ import {
   composeProjectTechProfile,
   ResolverError,
   ProjectDescription,
+  DECLARABLE_ASPECTS,
 } from "../specorigin/scripts/load-profile.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
@@ -366,6 +367,113 @@ assertEq(
   "cloud-native",
   "composed: deployment_topology=cloud-native (from deploy-cloud)",
 );
+
+// --------------------------------------------------------------------------
+// Test 8: promptware aspects (ADR-012 D5)
+// --------------------------------------------------------------------------
+process.stderr.write("\ntest 8: promptware aspects resolve, sentinel, transitive baseline\n");
+
+// The vetted combination resolves its three fragments in registry order.
+assertEq(
+  resolveProjectAspects({
+    agent_runtime: "claude-code",
+    agent_composition: "multi",
+    eval_runner: "promptfoo",
+  }),
+  [
+    "tech/_fragments/runtime-claude-code",
+    "tech/_fragments/agentic-multi-agent",
+    "tech/_fragments/eval-harness-promptfoo",
+  ],
+  "resolver: claude-code + multi + promptfoo → 3 fragments in aspect order",
+);
+
+// `generic` resolves the runtime-neutral baseline directly.
+assertEq(
+  resolveProjectAspects({ agent_runtime: "generic", retrieval: "vector" }),
+  ["tech/_fragments/agentic-tool-use", "tech/_fragments/agentic-rag-retrieval"],
+  "resolver: generic runtime → agentic-tool-use baseline directly",
+);
+
+// vector and hybrid deliberately share one fragment.
+assertEq(
+  resolveProjectAspects({ retrieval: "hybrid" }),
+  ["tech/_fragments/agentic-rag-retrieval"],
+  "resolver: retrieval hybrid maps to the same fragment as vector",
+);
+
+// The `none` sentinel means "not a promptware target" — no fragment, no error.
+assertEq(
+  resolveProjectAspects({
+    agent_runtime: "none",
+    agent_composition: "none",
+    retrieval: "none",
+    eval_runner: "none",
+  }),
+  [],
+  "resolver: none sentinels resolve to zero fragments",
+);
+
+// single-agent inherits only the runtime baseline.
+assertEq(
+  resolveProjectAspects({ agent_runtime: "mcp", agent_composition: "single" }),
+  ["tech/_fragments/runtime-mcp"],
+  "resolver: agent_composition single adds no fragment",
+);
+
+// A registered-but-unauthored fragment fails on the disk check, not as unknown-value.
+assertThrows(
+  () => resolveProjectAspects({ eval_runner: "inspect" }),
+  "doesn't exist on disk",
+  "resolver: registered-but-unauthored eval runner fails with the missing-fragment message",
+);
+
+assertThrows(
+  () => resolveProjectAspects({ agent_runtime: "langgraph" } as unknown as ProjectDescription),
+  "unknown agent_runtime value",
+  "resolver: rejects unknown agent_runtime value",
+);
+
+// The applicability vocabulary (ADR-012 D3) is derived from the registry, so it cannot
+// drift from the composition vocabulary. The composite backend key is not declarable.
+for (const aspect of ["agent_runtime", "agent_composition", "retrieval", "eval_runner", "frontend"]) {
+  assertEq(
+    DECLARABLE_ASPECTS.includes(aspect),
+    true,
+    `declarable aspects include ${aspect}`,
+  );
+}
+assertEq(
+  DECLARABLE_ASPECTS.includes("backend_language_framework"),
+  false,
+  "declarable aspects exclude the resolver's internal composite key",
+);
+
+// Composition merges the transitive baseline: runtime-claude-code includes agentic-tool-use.
+const promptwareComposed: MergedProfile = composeProjectTechProfile({
+  agent_runtime: "claude-code",
+  agent_composition: "multi",
+  eval_runner: "promptfoo",
+});
+const pwPrincipleIds = (promptwareComposed.principles ?? []).map(p => p.id);
+for (const prefix of ["ATU", "RTCC", "MULTI", "EVAL"]) {
+  assertEq(
+    pwPrincipleIds.some(id => id.startsWith(`P-${prefix}-`)),
+    true,
+    `composed: principles include at least one P-${prefix}-*` +
+      (prefix === "ATU" ? " (arrives transitively via runtime-claude-code)" : ""),
+  );
+}
+
+// Deep merge across fragments on one defaults key: the runtime fragment contributes
+// dispatch isolation, the multi-agent fragment contributes static composition, and the
+// baseline contributes the delegation cap. The cap moved to the baseline in ADR-013 D3
+// precisely so it also resolves for single-agent targets — the depth semantics and value
+// themselves are pinned in tests/delegation-depth-cap.test.ts.
+const topology = promptwareComposed.defaults?.["arch.agent-topology"] as Record<string, unknown>;
+assertEq(topology?.isolation_default, "fresh-context-per-subagent", "composed: dispatch isolation from runtime fragment");
+assertEq(topology?.composition, "static", "composed: static composition from multi-agent fragment");
+assertEq(topology?.max_delegation_depth, 2, "composed: delegation cap from the agentic baseline (ADR-013 D3)");
 
 // --------------------------------------------------------------------------
 // Summary

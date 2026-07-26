@@ -1,0 +1,168 @@
+# ADR-015: Planning effort — S/M/L/custom, enforced caps, and hierarchical resolution
+
+- **Status:** Draft
+- **Date:** 2026-07-26
+- **Deciders:** Project author
+- **Supersedes:** —
+- **Superseded by:** —
+- **Related:** [ADR-014](ADR-014-dependency-modes-and-coverage.md) (soft edges — without them tiers are cosmetic) · [ADR-004](ADR-004-profiles.md) (the include/override resolution pattern this copies) · [ADR-010](ADR-010-operation-modes.md) (owns the term *operation mode*; this axis is deliberately named differently) · [ADR-011](ADR-011-planning-as-skills.md) (planners as skills — the unit effort attaches to) · [plan-size study](../studies/2026-07-26-plan-size-and-runtime-analysis.md) §4.1, §4.4, §4.8
+
+## Context
+
+The framework has never given a planner an input meaning *"cheap"*. [`PlannerOutput.schema.yaml`](../../specorigin/schemas/PlannerOutput.schema.yaml) requires `planner`, `actions`, `confidence`, `metadata` — no budget, no effort, no per-action cost. No skill declares a cost class.
+
+Meanwhile every incentive in the prompt surface points the other way:
+
+- *"Do not emit aspect-gated skills whose aspects are unmet… silent omission reads as 'nothing to do here'"* — `arch/plan`
+- *"Append bridge actions when the user goal … asks for 'the full set'"* — same file
+- A **Definition of Done** section in all 170 `SKILL.md` files
+- Governance skills whose entire purpose is coverage completeness
+
+**Not one instruction anywhere in the framework rewards a shorter plan.** The observed result: a two-artifact goal produced 23 actions and 29.6 M billable tokens, and the planner was right to do so under the contracts it was given.
+
+Effort is the missing input. It is not, on its own, sufficient — [ADR-014](ADR-014-dependency-modes-and-coverage.md) is what makes a short plan *legal* — but without it there is nothing for the operator to say.
+
+## Decision
+
+**A single `effort` axis with values `S` / `M` / `L` / `custom`, defaulting per run and overridable per scope, enforced by per-tier action caps rather than expressed as prompt guidance.**
+
+### D1 — The axis is named `effort`, and its values are sizes
+
+Not *operation mode*: [ADR-010](ADR-010-operation-modes.md) owns that term for the three-roots model, and colliding would make every future search ambiguous.
+
+`S` / `M` / `L` in preference to `basic` / `intermediate` / `advanced`. The latter reads as a claim about the **user's** expertise, which reliably invites the wrong selection ("I am not a beginner"); `S/M/L` reads as a claim about **this task**, which is the choice actually being made.
+
+### D2 — Effort is enforced by caps, not expressed as guidance
+
+A tier that exists only as a prompt adjective will be ignored within two turns, because the incentive gradient described in Context is unchanged by an adjective. The enforcement pattern already exists and is validated — [`specorigin.yaml`](../../specorigin/configs/specorigin.yaml) caps integration plans at `max_actions_per_round: 12` with an explicit rationale about bounding the operator's approval surface. This ADR extends that shape to scope chains:
+
+```yaml
+effort:
+  S:      { max_actions: 5,  soft_deps: degrade, consultation: skip, verify: batched }
+  M:      { max_actions: 12, soft_deps: degrade, consultation: 1,    verify: batched }
+  L:      { max_actions: 30, soft_deps: require, consultation: 2,    verify: per-phase }
+  custom: { source: frozen-workflow }
+```
+
+`soft_deps: require` at `L` means a `prefer` edge is treated as hard — which is why `L`, and only `L`, can reach `coverage: complete`.
+
+**A plan exceeding its tier's cap is a planner bug**, rejected exactly as an over-broad integration plan is today, and counted against the existing `circuit_breaker.max_invalid_outputs`.
+
+### D3 — Contract changes
+
+- `effort` joins the planner input contract alongside `user_goal`, `phase_context`, `available_skills`, `scope_config`.
+- `PlannerOutput` gains a `budget` block: the declared cost of the emitted plan **and what was dropped and why**. The second half is load-bearing — a tier that silently omits work reproduces the silent-omission failure `arch/plan` already warns against.
+- Each skill gains an optional `cost_class: cheap | medium | heavy` in frontmatter, calibrated from [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) durations rather than guessed.
+
+### D4 — Resolution is hierarchical: per-run default, per-scope override
+
+One axis resolved hierarchically, **not** two independent dials — two dials can contradict and would need a precedence rule regardless. This is the resolution shape ADR-004 already uses for profiles:
+
+```yaml
+effort: M                 # run default
+effort_overrides:
+  sec: L                  # this scope pinned higher
+```
+
+`effective_effort(scope) = effort_overrides[scope] ?? effort`. The common case is one word; contradiction is unrepresentable.
+
+Per-scope is the correct **unit** because the planner is per-scope (ADR-011) and the integration cap this copies is already a per-planner-output cap.
+
+**A lower effort on a consulted scope than on the primary (`arch: L`, `sec: S`) is permitted, not forbidden.** The fix for a shallow security pass is visibility, not prohibition: `effective_effort` is recorded per scope in the verdict, and any scope below `L` forces `coverage: partial` via ADR-014 D6 reason 3. A shallow pass is therefore *visibly* shallow — which is a stronger guarantee than a prohibition the operator can route around by lowering the run default instead.
+
+### D5 — `custom` is the frozen-workflow mechanism
+
+`custom` does not introduce a fifth concept; it references the existing frozen workflow ([`WorkflowDescriptor.schema.yaml`](../../specorigin/schemas/WorkflowDescriptor.schema.yaml)), under two conditions:
+
+- A frozen workflow MUST pin the `effort` it was frozen at, plus its expected degradations. Otherwise a replay silently inherits whatever defaults exist at replay time, and the replay is not the artifact that was approved.
+- Replay MUST re-run ADR-014 D3's absence resolution rather than reuse the frozen answers. **The plan is frozen; the disk is not.** An artifact present at freeze time may be absent, stale, or foreign-run at replay.
+
+### D6 — Approval presents the cheap plan and offers the expensive one
+
+A 23-item checklist with every box pre-checked is approved as-is nearly every time; the anchor does the deciding. PLAN & APPROVE presents the **S plan checked**, with an expandable *"+N more that L would add"*. Same information, opposite default.
+
+Deselection is dependency-aware: `dependencies[]` is already in `plan.json`, so unchecking an action reports its cascade — *"also drops a9, a10, a14, a15 — you lose your target artifact."* Without the cascade an operator deselects scaffolding and receives a plan that cannot run.
+
+### D7 — Approval may be staged at phase boundaries
+
+Approve *prepare + execute*, inspect what returns, then decide whether *validate + verify* is warranted. This composes with [ADR-016](ADR-016-scheduled-verification-checkpoints.md)'s phase model and makes even an `L` plan feel short without shortening it.
+
+### D8 — Accepted consequence: `S` runs end in `pass-with-gaps` by construction
+
+ADR-014 D6's reasons 1 and 3 together mean an `S`-tier run can never reach `coverage: complete`. **This is intended.** Under `S` only the cheap subset was scheduled, so a clean `pass` would be false.
+
+The consequence — `pass` becomes a genuinely rare outcome reserved for full-effort runs — is accepted deliberately. The rejected alternative was to scope coverage to *"whatever this tier defines as complete"*, which would make `pass` mean four different things depending on a dial invisible from the verdict, reintroducing precisely the vacuity ADR-014 exists to remove.
+
+## Interaction with the existing token-reduction decisions
+
+Two prior decisions are about token consumption, and this ADR touches both.
+
+**[ADR-005](ADR-005-prompt-cache-strategy.md) — prompt-cache strategy.** The `effort:` config block lands in `configs/specorigin.yaml`, which is **Tier 1** (run-stable, re-read by every model call). Tier 1 measured 122,820 / 131,072 bytes on 2026-07-26 — 93.7 %, 8,252 bytes of headroom. The block is small (~600 bytes) but it is not free, and D3's `cost_class` frontmatter must **not** widen the cross-scope `MANIFEST.md`, which is already 45.5 % of Tier 1.
+
+`effort` as a *runtime value* is unaffected: it is a per-invocation planner input and therefore sits in ADR-005's uncached DYNAMIC tier alongside the user goal and per-action parameters. Only the *config* is cached.
+
+**`token_gates` in [`specorigin.yaml`](../../specorigin/configs/specorigin.yaml)** — `phase_1_floor: 0.30`, `phase_3_floor: 0.50`. **These are a different measurement from this ADR's gate and must not be conflated.** The token gates measure *SpecOrigin versus a non-SpecOrigin baseline*, net of planner envelope cost. This ADR's gate measures *effort `S` versus the observed `L`-equivalent run of the same goal, inside SpecOrigin*. A future reader comparing "60 %" against "phase_3_stretch: 0.65" would be comparing unrelated quantities.
+
+**The relationship is nonetheless positive, and worth recording.** ADR-004 and ADR-005 are both Draft awaiting Phase 1 measurement. The observed run spent 28.4 M of 29.6 M raw tokens on cache reads — 174 conductor turns at ~163 k each — because every completed action's result joins the conductor's context and is re-billed on every subsequent turn. Fewer actions means fewer turns means less context growth, so a working effort axis **reduces the quantity ADR-005's own gate measures** and makes the Phase 1 measurement cheaper to run. This ADR does not claim that reduction as its own; it notes the direction so the two gates are not read as competing.
+
+## Implementation notes
+
+- Cap enforcement belongs in the conductor's plan-validation step, next to the existing schema check, so an over-cap plan takes the same path as a schema-invalid one.
+- The `budget` block's "what was dropped" list is the input to D6's *"+N more that L would add"* rendering; both read the same data.
+- `cost_class` is advisory at first. It becomes load-bearing only once telemetry across several runs supports a calibration; until then the caps are action counts, which are exact.
+
+## Alternatives considered
+
+**A. Per-run effort only.** Simpler, but a run that legitimately wants a deep architecture pass with a quick security screen has no way to say so, and the operator's workaround is to lower the whole run.
+
+**B. Per-scope effort only, no run default.** Forces the operator to name every scope on every run for the common case where one word suffices.
+
+**C. Two independent dials (run *and* scope, both authoritative).** Rejected: contradiction is representable and requires a precedence rule anyway — which is D4 with extra steps.
+
+**D. `basic` / `intermediate` / `advanced` / `customized`.** Rejected per D1: the vocabulary describes the operator rather than the task.
+
+**E. Token or wall-clock budget instead of tiers.** Attractive, and D3's `budget` block is the hook for it, but it cannot be the primary interface yet: the framework has one run's worth of per-skill cost data. Tiers are the coarse proxy that can ship now; a budget-first interface is a plausible successor once `cost_class` is calibrated.
+
+**F. Forbid a consulted scope from running below the primary's effort.** Rejected per D4: it is routable-around, and visibility is the stronger guarantee.
+
+## Consequences
+
+### Positive
+
+- The operator gains the input the framework has never had, and the default becomes the cheap plan rather than the exhaustive one.
+- Plan length becomes a bounded quantity with an explicit, per-tier ceiling rather than an emergent property of the dependency graph.
+- The approval anchor moves from "23 items, all checked" to "3 items, with the rest offered" — a change in what gets approved by default, not merely in what is displayed.
+- `custom` gives the frozen-workflow mechanism its first user-facing entry point.
+
+### Negative / risks
+
+- **Effort is a quality dial an operator will under-set.** `S` is the default precisely because it should be, but a project that only ever runs `S` will discover less than the framework can find — the 23-action run is what produced HF-001, HF-C001, and the vacuous-gate thesis. Mitigations: `L` stays one word away; the plan surfaces what the cheaper tier declines to examine; and D8 makes the shortfall visible in every verdict rather than silent.
+- **`pass` becomes rare** (D8), re-basing what a clean verdict means for every downstream reader.
+- **Cap values are guesses.** `S: 5` / `M: 12` / `L: 30` are anchored on one observed run. They are config, not schema, and are expected to move.
+- **Tier-shopping.** An operator who dislikes a `fail` can re-run at a lower effort and obtain `pass-with-gaps`. The verdict records `effective_effort`, so the downgrade is visible — but it is visible only to a reader who looks.
+
+## Adoption plan
+
+1. `effort` config block + resolution function (WP-E5).
+2. Planner input contract + `PlannerOutput.budget` (WP-E5).
+3. Cap enforcement in the conductor's plan validation (WP-E5).
+4. Approval-surface changes: select-up, cascade, staged approval (WP-E6).
+5. `custom` → frozen-workflow binding, with the two D5 conditions (WP-E6).
+
+**○ Promote ADR-015 to Accepted** when the same goal that produced run `20260725-200734` is re-run at effort `S` against the demo fixture and yields **≤ 5 actions and ≥ 60 % fewer billable tokens** than the 23-action / 29.6 M baseline, while still terminating in a well-formed `pass-with-gaps` with a non-empty `gaps[]` naming what `L` would have added.
+
+*(This is an S-vs-L comparison inside SpecOrigin. It is **not** the `token_gates` metric, which compares SpecOrigin against a non-SpecOrigin baseline — see §Interaction above.)*
+
+*(Gate type: empirical measurement, per [PROMOTION.md](PROMOTION.md). The ADR's entire claim is quantitative — that a tier materially shortens a plan — so a design-completeness gate would accept the contract without ever testing the claim.)*
+
+## References
+
+- [Plan-size and runtime study, 2026-07-26](../studies/2026-07-26-plan-size-and-runtime-analysis.md) §4.1, §4.4, §4.8, §9 Q1/Q3
+- [`specorigin.yaml`](../../specorigin/configs/specorigin.yaml) — `integration.max_actions_per_round`, `circuit_breaker`
+- [`PlannerOutput.schema.yaml`](../../specorigin/schemas/PlannerOutput.schema.yaml), [`WorkflowDescriptor.schema.yaml`](../../specorigin/schemas/WorkflowDescriptor.schema.yaml)
+
+## Amendment history
+
+| Date | Change |
+| --- | --- |
+| 2026-07-26 | Authored. |

@@ -5,6 +5,7 @@ metadata:
   canonical_name: sec/threat-model
   produces:
   - sec/threat-model/threat-model.json
+  promotes_to: threats
   kind: capability
   exec: llm
   standalone: true

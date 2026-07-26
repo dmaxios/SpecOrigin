@@ -5,6 +5,7 @@ metadata:
   canonical_name: dev/error-handling-policy
   produces:
   - dev/error-handling-policy/policy.json
+  promotes_to: error-handling
   kind: capability
   exec: llm
 ---

@@ -48,9 +48,28 @@ interface Tally {
   cacheRead: number;
   firstTurnAt: string | null;
   lastTurnAt: string | null;
+  /** Streaming duplicates skipped (see tallyTranscript). Reported, never silent. */
+  duplicateRecordsSkipped: number;
+  /** Records with neither requestId nor message.id — counted, but not de-dupable. */
+  recordsWithoutResponseKey: number;
+  /** Per-skill attribution from the transcript's `attributionSkill` field. */
+  bySkill: Record<string, { turns: number; output: number }>;
 }
 
 /** Same counting rules as measurement/tally-transcript.ts. */
+/**
+ * Streaming emits SEVERAL assistant records per API response, each carrying an
+ * IDENTICAL copy of that response's usage block (verified: same input/output/cache
+ * figures repeated 2-3x under one requestId, not cumulative partials). Counting every
+ * record therefore multiplies real consumption — measured at 104-162% inflation across
+ * this repo's session files, i.e. 2-2.6x over-report.
+ *
+ * The unit of consumption is the API REQUEST, so tally one usage block per requestId
+ * (falling back to message.id, then to the record itself when neither is present, which
+ * is the pre-2.x transcript shape). Records skipped as duplicates are counted and
+ * reported, so a future format change that breaks the key shows up as a suspicious
+ * duplicate count rather than as silence.
+ */
 function tallyTranscript(path: string, since: string | null, until: string | null): Tally {
   const tally: Tally = {
     turnCount: 0,
@@ -60,7 +79,11 @@ function tallyTranscript(path: string, since: string | null, until: string | nul
     cacheRead: 0,
     firstTurnAt: null,
     lastTurnAt: null,
+    duplicateRecordsSkipped: 0,
+    recordsWithoutResponseKey: 0,
+    bySkill: {},
   };
+  const seenResponses = new Set<string>();
   for (const line of readFileSync(path, "utf-8").split("\n")) {
     if (!line.trim()) continue;
     let entry: unknown;
@@ -70,13 +93,35 @@ function tallyTranscript(path: string, since: string | null, until: string | nul
       continue;
     }
     if (typeof entry !== "object" || entry === null) continue;
-    const e = entry as { type?: string; timestamp?: string; message?: { usage?: UsageBlock } };
+    const e = entry as {
+      type?: string;
+      timestamp?: string;
+      requestId?: string;
+      message?: { id?: string; usage?: UsageBlock };
+      attributionSkill?: string;
+    };
     if (e.type !== "assistant") continue;
     const usage = e.message?.usage;
     if (!usage) continue;
     const ts = e.timestamp ?? "";
     if (since && ts && ts < since) continue;
     if (until && ts && ts > until) continue;
+    const responseKey = e.requestId ?? e.message?.id ?? null;
+    if (responseKey !== null) {
+      if (seenResponses.has(responseKey)) {
+        tally.duplicateRecordsSkipped += 1;
+        continue;
+      }
+      seenResponses.add(responseKey);
+    } else {
+      tally.recordsWithoutResponseKey += 1;
+    }
+    if (e.attributionSkill) {
+      const cur = tally.bySkill[e.attributionSkill] ?? { turns: 0, output: 0 };
+      cur.turns += 1;
+      cur.output += usage.output_tokens ?? 0;
+      tally.bySkill[e.attributionSkill] = cur;
+    }
     tally.turnCount += 1;
     tally.input += usage.input_tokens ?? 0;
     tally.output += usage.output_tokens ?? 0;
@@ -204,6 +249,19 @@ function main(): number {
             Math.round(tally.cacheCreation * 1.25),
           cache_hit_rate:
             cacheableSurface > 0 ? Number((tally.cacheRead / cacheableSurface).toFixed(4)) : null,
+          // Reported so a format change that breaks the de-dup key surfaces as a
+          // suspicious count rather than as a silently inflated total.
+          duplicate_records_skipped: tally.duplicateRecordsSkipped,
+          records_without_response_key: tally.recordsWithoutResponseKey,
+          by_skill: tally.bySkill,
+          // Verified 2026-07-26: the transcript format carries NO parent->child session
+          // link (no parentSessionId/agentId/taskId; sourceToolAssistantUUID resolves
+          // within its own file; isSidechain is uniformly false; promptSource: "sdk"
+          // appears in interactive sessions too). Subagent turns therefore live in
+          // session files this collector cannot attribute, and the figures above cover
+          // the supplied transcript only. Stated rather than left for a reader to assume
+          // completeness.
+          subagent_turns_attributable: false,
         }
       : {
           available: false,

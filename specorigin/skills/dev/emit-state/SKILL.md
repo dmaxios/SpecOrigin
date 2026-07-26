@@ -1,5 +1,6 @@
 ---
 name: dev/emit-state
+requires_aspects: [frontend]
 description: Emit FE state-management code (Redux / Zustand / Pinia / Signals / Compose state holders / SwiftUI ObservableObjects) from state-models + interactions + IA. Subagent-delegated.
 layer: bridge
 consumes:

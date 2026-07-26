@@ -64,6 +64,25 @@ for (const s of standalone) {
 
   if (/\n## Standalone\n/.test(s.text)) ok(`${name}: documents its zero-context contract (## Standalone section)`);
   else fail(`${name}: missing the ## Standalone body section`);
+
+  // A standalone skill that also declares `consumes:` states two things that
+  // contradict each other: Error Handling hard-fails on a missing declared input,
+  // while Standalone says to elicit it. Nothing arbitrated, so the reader had to
+  // guess — and during the D7 probe the emitting agent guessed (correctly, but
+  // unrecorded). The shared block arbitrates it once: substitution is legitimate
+  // outside the envelope, and the substitute must be named in the output.
+  const declaresConsumes = Array.isArray((s.fm as { consumes?: unknown }).consumes);
+  if (declaresConsumes) {
+    if (/<!-- include: standalone-substitution\.md -->/.test(s.text)) {
+      ok(`${name}: standalone + consumes carries the substitution clause`);
+    } else {
+      fail(
+        `${name}: declares standalone: true AND consumes:, but omits ` +
+          `<!-- include: standalone-substitution.md -->. Its Error Handling and Standalone ` +
+          `sections contradict each other on whether a declared input is mandatory.`,
+      );
+    }
+  }
 }
 
 // ADR-009 full adoption: every skill carries kind + exec (promotion invariant).

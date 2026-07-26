@@ -8,6 +8,7 @@ consumes:
 produces:
   - arch/render-dependency-graph/dependencies.mmd
   - arch/render-dependency-graph/manifest.json
+promotes_to: diagrams
 kind: capability
 exec: deterministic
 ---

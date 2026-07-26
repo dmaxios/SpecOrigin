@@ -4,6 +4,7 @@ description: Assemble and validate the component dependency graph; detect cycles
 produces:
   - arch/dependency-graph/defects.json
   - arch/dependency-graph/graph.json
+promotes_to: dependencies
 kind: capability
 exec: llm
 ---

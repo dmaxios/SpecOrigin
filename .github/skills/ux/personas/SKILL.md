@@ -6,6 +6,7 @@ metadata:
   produces:
   - ux/personas/evidence-map.json
   - ux/personas/persona-set.json
+  promotes_to: personas
   kind: capability
   exec: llm
 ---

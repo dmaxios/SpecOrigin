@@ -51,3 +51,5 @@ Every policy rule mapped to a job or listed not-enforceable; thresholds verbatim
 ## Standalone
 
 Invoked without a plan: accept pasted/derived policies, emit directly for the stated flavor.
+
+<!-- include: standalone-substitution.md -->

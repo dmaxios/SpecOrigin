@@ -6,6 +6,7 @@ metadata:
   produces:
   - arch/system-use-cases/coverage.json
   - arch/system-use-cases/system-use-cases.json
+  promotes_to: system-use-cases
   kind: capability
   exec: llm
 ---
