@@ -1,0 +1,121 @@
+# Findings remediation — execution plan
+
+- **Date:** 2026-07-26
+- **Type:** execution plan (dependency-ordered work packages)
+- **Source:** run `20260725-200734-specorigin-agent-context-views` — SpecOrigin's promptware skills analysing SpecOrigin. 23 actions, all complete, governance verdict FAIL.
+- **Related:** [ADR-013](../decisions/ADR-013-delegation-depth-cap.md) (raised by HF-001 from this run) · issue #31 (brokering) · issue #33 (run-lock enforcement) · [promptware execution plan](2026-07-25-promptware-execution-plan.md) §Follow-on (the inventory this replaces)
+
+## The theme
+
+The run's own summary named it, and it survives scrutiny:
+
+> **SpecOrigin characterises far more than it enforces, and its gates pass vacuously.**
+
+This is not a list of unrelated defects. Every item below is one shape: **a rule stated in prose that no mechanism checks.** Four instances were closed in the two days after the run — and each was found by accident, not by a gate:
+
+| Closed | What it was |
+| --- | --- |
+| PR #28 | Tier-2 cache boundaries silently empty since the ADR-011 migration — a stale path behind an `existsSync` guard |
+| PR #32 | The security-gate rule table outside the tamper-evidence envelope — a non-recursive glob |
+| PR #34 | README advertising a run-lock hash chain with 0 instances across 9 runs |
+| PR #35 | Skill discovery depth-coded in five places, plugin-pack completeness unasserted |
+
+Three of those four passed **by collecting less**. Nothing was asserting completeness, so producing nothing looked exactly like producing everything.
+
+That is the organising principle for this plan: **each work package must convert an instruction into a mechanism, or state explicitly why it cannot** — using the structural-vs-mitigating vocabulary `sec/agentic-threat-model` established and [ADR-013](../decisions/ADR-013-delegation-depth-cap.md) D4 already applies to itself.
+
+## Triage method, and two cautions
+
+Findings are rated by **(security value × enforceability)**, not by count. Two cautions carried over from the promptware plan's §Follow-on, both load-bearing:
+
+1. **The run's counts are inventories, not backlogs.** 46 agentic threats and 69 STRIDE threats include entries recorded as *not-a-threat, deliberately* — ATM-0001 documents the single-trust-zone assumption precisely so a reader can tell it was considered. Reading a count as a defect count inflates this work by a large factor.
+2. **Some findings are decisions, not fixes.** HF-001 was one, and it produced an ADR rather than a patch. Items marked **decision** below must be answered before they can be scheduled.
+
+## Work packages
+
+### WP-R1 — `execSync` → `execFileSync` *(small; highest value per hour)*
+
+Five interpolation sites. The run rated converting them *"the highest-value single remediation"*, closing 4 of the 10 top risks. Verified, and the picture is sharper than recorded: **three of the five interpolate MCP tool arguments** (`a.start_dir`, `a.run_dir`, `a.target_dir`) directly into a shell string, and MCP arguments are attacker-influenceable in a way the other two are not.
+
+| Site | Interpolates |
+| --- | --- |
+| `mcp-server.ts` ×3 | MCP tool arguments |
+| `target-gate.ts` | a constructed run path |
+| `append-integration-ledger.ts` | `mkdir -p ${dir}` — replace with `mkdirSync(dir, {recursive:true})`, no shell at all |
+
+- **Gate:** no `execSync` with an interpolated argument remains in `specorigin/scripts/`; a doctrine test pins that (a grep-based assertion is adequate and honest here — the property is syntactic).
+- **Depends on:** nothing. **Do this first.**
+
+### WP-R2 — Make the per-artifact security gate non-vacuous *(medium; the thesis's sharpest instance)*
+
+The run executed `per-artifact-security-gate.ts` against its own artifacts. It printed `✓ SG-NO-INLINE-SECRETS (block) — 1 gate(s) applied, 1 pass, 0 block`, exit 0, **without examining a single claim**. Absence of checking rendered as positive evidence of checking.
+
+The sharpest detail: the gate *did* fire once — it blocked `sec/agentic-threat-model`'s first emission for quoting the gate's own token prefixes while describing it. Rewording produced a pass. That was its complete observable behaviour over a security artifact.
+
+- **Deliverables:** the gate distinguishes *"no applicable rule"* from *"rule applied and passed"*, and says which; a run where zero rules matched reports that as a coverage gap, not a pass. Extend `artifact-gates.yaml` coverage to the artifact classes that currently match nothing.
+- **Gate:** a fixture artifact that should fail actually fails; a fixture with no applicable rule reports `not-covered`, not `pass`.
+- **Depends on:** nothing.
+
+### WP-R3 — The 11 undetectable block-severity fitness functions *(medium; decision inside)*
+
+31 of 93 fitness functions have no measurement method; **11 of those are `severity: block`**. The architecture declares 11 conditions that should stop a run and can detect none of them.
+
+- **Decision required:** for each of the 11 — implement the measurement, downgrade the severity honestly, or delete the function. All three are legitimate; leaving `block` with no detector is not.
+- **Gate:** no `severity: block` fitness function lacks a measurement method; a validator enforces it.
+- **Depends on:** nothing. Pairs naturally with WP-R2 (same "declared but undetectable" shape).
+
+### WP-R4 — Tool grants: make monotonicity mean something *(large; schema change)*
+
+156 of 165 units declare no tool grants and inherit the conductor's full 7-tool set, so the grant-monotonicity check passes **vacuously**. The run recorded the counterfactual: declaring those grants would make the check *start* failing — which is the point.
+
+Compounding it: the `agents:` allowlist named as the enforcement mechanism for the 1-hop consultation cap is not merely unenforced, it is **inexpressible** — verified: `SkillFrontmatter.schema.yaml` is `additionalProperties: false` and has no `agents:` property.
+
+- **Deliverables:** an `agents:`/grant field in the frontmatter schema; grants declared per unit (staged by scope, not big-bang); monotonicity check re-run and the resulting failures triaged.
+- **Gate:** the monotonicity check is non-vacuous — i.e. it *can* fail — demonstrated by a fixture.
+- **Depends on:** interacts with [issue #31](https://github.com/dmaxios/pre-specorigin/issues/31) (brokering) — brokering changes who holds which grant, so sequence R4 **after** the #31 decision or accept re-work.
+
+### WP-R5 — Telemetry attribution across session files *(medium; unblocks the cost claim)*
+
+The run dispatched 22 subagents whose turns live in a **different session file** with a different `sessionId`; `isSidechain` is `false` there too. So the recorded remediation ("read `isSidechain`/`parentUuid`") would not have worked. Correct attribution needs multi-file correlation via `sourceToolAssistantUUID`/`parentUuid`.
+
+Second defect found independently: consecutive-duplicate usage tuples (`baseline-iter-2` is 85.6% duplicates), so the historical corpus may be smaller than the assumed two-of-four comparable runs.
+
+- **Why it matters beyond tidiness:** this is the precondition for validating `arch/context-architecture`'s budgets **and** for ADR-005's ≥30% savings claim, which the README still lists as Unverified. A cost claim cannot be settled by a collector that under-reports its own run.
+- **Gate:** a run's telemetry accounts for its subagents' turns; the duplicate-tuple defect is fixed and the historical corpus re-tallied.
+
+### WP-R6 — Architecture-recovery's 11 style contradictions *(medium; the author's explicit target)*
+
+`arch/architecture-recovery` recorded 11 `style_contradictions` alongside 26 module concepts and 20 specialities. These are as-found inconsistencies in the framework's own architecture.
+
+- **Approach:** triage into (a) genuine contradictions to resolve, (b) deliberate exceptions to document, (c) artifacts of the recovery's own inference. Expect all three; the third category is why this is not simply a fix list.
+- **Gate:** every contradiction resolved, documented as deliberate, or refuted with evidence.
+
+### WP-R7 — The 7 staged ADRs *(small each; JUDGE decisions)*
+
+`arch/decision-record` staged ADR-arch-002…008, all Draft, deliberately **not** written into `docs/specorigin/arch/decisions/` because the historical direct-write path bypassed the promotion pipeline.
+
+ADR-arch-002 (delegation cap) is **already superseded** by ADR-013. The rest need accept/reject decisions: 003 (planner-stable cache boundary — *partially supersedes ADR-005*, and overlaps the tier-2 fix in PR #28), 004 (`exec: deterministic` graduation), 005 (path discipline as a harness hook), 006 (delimit untrusted content), 007 (declare the 156 grants — the WP-R4 decision), 008 (no governance artifact ships unvalidated).
+
+- **Open defect D-A16-01:** ADR-005's Status needs *"Superseded in part by ADR-arch-003"*; the cross-link is one-directional until promotion.
+- **Gate:** each staged ADR promoted, rejected with reason, or folded into an existing ADR.
+
+## Cross-cutting rules
+
+- **Every WP converts an instruction into a mechanism, or states why it cannot.** A remediation that ends in new prose has not remediated the theme — it has added to it.
+- **Prefer "can it fail?" over "does it pass?"** Each gate above is specified as a demonstration that the check *can* fail on a fixture. Three of the four already-closed defects passed while doing nothing.
+- Doctrine tests land in the same commit as the behaviour they pin.
+- Bootstrap lock recompute + rebuild in the same commit where canonical files change.
+
+## Sequencing
+
+**R1 → R2 ∥ R3 → R5 → R6 ∥ R7**, with **R4 after the #31 decision**.
+
+R1 first because it is hours of work against attacker-influenceable input. R2 and R3 next because they are the same shape and share a validator pattern. R4 is the largest and is entangled with brokering. R5 unblocks a public claim. R6 and R7 are independent and can run whenever there is capacity.
+
+**Explicitly not in scope here:** run-lock enforcement ([#33](https://github.com/dmaxios/pre-specorigin/issues/33)) and conductor brokering ([#31](https://github.com/dmaxios/pre-specorigin/issues/31)) — both are tracked, both are decisions with their own design work, and both belong to this theme. Referenced so the theme's inventory is complete, not to duplicate them.
+
+## What this plan does not claim
+
+It does not claim the framework is unsound. It claims something narrower and more useful: **the framework's assurances are currently weaker than its documentation implies**, and the gap is systematic rather than incidental. The evidence for that is not this plan's argument — it is four defects of one shape found in two days, three of which passed every gate while doing nothing.
+
+The framework found them itself, which is the strongest available evidence that the promptware capability is worth what it cost.
