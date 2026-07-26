@@ -197,11 +197,15 @@ try {
   const synthRulesPath = join(tmp, "synth-gates.yaml");
   writeFileSync(synthRulesPath, yaml.dump(synthGates));
 
-  function runRunner(artifact: string, rulesPath: string = synthRulesPath): { exit: number; out: string } {
+  function runRunner(
+    artifact: string,
+    rulesPath: string = synthRulesPath,
+    extra = "",
+  ): { exit: number; out: string } {
     let exit = 0;
     let out = "";
     try {
-      out = execSync(`npx tsx ${RUNNER} ${artifact} --rules ${rulesPath}`, {
+      out = execSync(`npx tsx ${RUNNER} ${artifact} --rules ${rulesPath} ${extra}`.trim(), {
         cwd: REPO_ROOT, encoding: "utf-8",
       });
     } catch (err) {
@@ -285,6 +289,53 @@ try {
   } else {
     fail(`real rule table missed the inline GitHub PAT: exit=${realFail.exit}, out=${realFail.out.slice(0, 300)}`);
   }
+
+  // ------------------------------------------------------------------
+  // WP-R2: absence of checking must not render as checking.
+  //
+  // The framework's own run executed this gate over a security artifact and printed
+  // "✓ SG-NO-INLINE-SECRETS (block) — 1 gate(s) applied, 1 pass, 0 block", exit 0,
+  // without examining a single claim the artifact made. The line was accurate and read
+  // as coverage. A catch-all gate (applies_to "**/…") matches every artifact in the repo
+  // and therefore says nothing about THIS artifact's class.
+  // ------------------------------------------------------------------
+  const catchAllOnly = {
+    version: "1",
+    gates: [
+      {
+        gate_id: "SG-SYNTH-CATCHALL",
+        description: "catch-all, matches everything",
+        severity: "block",
+        applies_to: ["**/*.json"],
+        check_type: "text-forbidden",
+        spec: { substrings: ["nonexistent-marker-xyz"] },
+        rationale: "fixture",
+      },
+    ],
+  };
+  const catchAllPath = join(tmp, "catchall-gates.yaml");
+  writeFileSync(catchAllPath, yaml.dump(catchAllOnly));
+  writeFileSync(join(tmp, "uncovered.json"), JSON.stringify({ anything: true }));
+
+  const uncovered = runRunner(join(tmp, "uncovered.json"), catchAllPath);
+  if (/NOT COVERED/.test(uncovered.out)) {
+    ok("catch-all-only match reports NOT COVERED, not a clean pass");
+  } else {
+    fail(`catch-all-only match still reads as coverage: ${uncovered.out.slice(0, 220)}`);
+  }
+
+  const strict = runRunner(join(tmp, "uncovered.json"), catchAllPath, "--require-coverage");
+  if (strict.exit === 1) ok("--require-coverage fails an artifact class no rule covers");
+  else fail(`--require-coverage returned ${strict.exit}, expected 1`);
+
+  // And the gate must still be able to FAIL on content — the property that makes a pass
+  // mean anything. Without this assertion the two above could be satisfied by a runner
+  // that never inspects anything.
+  writeFileSync(join(tmp, "covered-bad.json"), JSON.stringify({ leaked: "nonexistent-marker-xyz" }));
+  const canFail = runRunner(join(tmp, "covered-bad.json"), catchAllPath);
+  if (canFail.exit === 1) ok("the gate can fail on content (a pass is therefore informative)");
+  else fail(`gate did not fail on violating content: exit=${canFail.exit}`);
+
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

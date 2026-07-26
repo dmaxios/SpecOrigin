@@ -53,7 +53,12 @@ The run executed `per-artifact-security-gate.ts` against its own artifacts. It p
 The sharpest detail: the gate *did* fire once — it blocked `sec/agentic-threat-model`'s first emission for quoting the gate's own token prefixes while describing it. Rewording produced a pass. That was its complete observable behaviour over a security artifact.
 
 - **Deliverables:** the gate distinguishes *"no applicable rule"* from *"rule applied and passed"*, and says which; a run where zero rules matched reports that as a coverage gap, not a pass. Extend `artifact-gates.yaml` coverage to the artifact classes that currently match nothing.
-- **Gate:** a fixture artifact that should fail actually fails; a fixture with no applicable rule reports `not-covered`, not `pass`.
+- **Gate:** a fixture artifact that should fail actually fails; a fixture with no applicable rule reports `not-covered`, not `pass`. **✓ Landed 2026-07-26.**
+
+**What landed, and what it revealed.** The runner now separates catch-all gates (`applies_to: "**/…"`, which match every artifact and therefore say nothing about any artifact's class) from class-specific ones, and reports `NOT COVERED` when only catch-alls matched. `--require-coverage` turns that into a failure; it is opt-in because switching it on today would fail nearly every artifact in the repo, and a gate that always fails teaches people to pass `--no-verify`.
+
+The report is the prerequisite for the rule-authoring half, not a substitute for it: **the rule table has 4 gates, and only 2 are class-specific** (`arch/interface-contract/interfaces.json`, `arch/data-architecture/data-model.json`, plus an integration-manifest warn). Every other artifact class in a 170-skill catalog — threat models, topologies, eval designs, requirements sets — matches nothing but the secret scan. That is the coverage to author, and it can now be enumerated by running the gate rather than by reading the table.
+
 - **Depends on:** nothing.
 
 ### WP-R3 — The 11 undetectable block-severity fitness functions *(medium; decision inside)*
