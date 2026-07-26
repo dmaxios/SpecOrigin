@@ -65,7 +65,14 @@ try {
   const target = join(sandbox, "t");
   mkdirSync(target);
   run("git init -q -b main .", target);
-  run('git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init', target);
+  // Configure identity ON THE SANDBOX REPO rather than per-command. The product code
+  // commits without -c flags, so a per-command identity here made the test pass on a
+  // machine with a global git identity and fail on one without — which is exactly what
+  // happened the first time this test ran in CI, after the FF-0064 parity fix added it to
+  // the merge gate. Self-contained now.
+  run("git config user.email t@t", target);
+  run("git config user.name t", target);
+  run("git commit -q --allow-empty -m init", target);
 
   // namespace enforcement
   const r0 = run(`npx tsx ${CLIENT} ensure-branch --target ${target} --branch feature/x`);

@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-26T21:48:42.516Z",
-  "framework_root_hash": "b2949f8e3257c4bce6de3a2a0169a2a976e38e77891df7222520185eade8a8ad",
+  "computed_at": "2026-07-26T22:00:47.502Z",
+  "framework_root_hash": "3fff21a0c647e66b0e027086a031e747813a9605b476004048ec46f671bb3fdf",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -1290,7 +1290,7 @@
     },
     {
       "path": "specorigin/skills/integration/git/client/git-client.ts",
-      "sha256": "7d041b7dc36324e185226ebd5a2b1aef0a8a45df391e82f56e245810a49409a0",
+      "sha256": "2ad6086d21a8ec971429950a94ec8747db101e6a0701daf23f6881586b1245c8",
       "scope": "script"
     }
   ]

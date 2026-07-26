@@ -105,6 +105,30 @@ function main(): number {
           emit({ target_system: "git", operation: op, dry_run: false, idempotency_key: `${branch}:${paths.join("|")}`, outcome: "skipped", detail: "no content change (idempotent by content)" });
           return 0;
         }
+        // A commit needs an author. Without a configured identity git fails with a raw
+        // "Command failed", which reaches the ledger as an opaque `failed` record — the
+        // shape this client exists to avoid. Deliberately NOT defaulted to a synthetic
+        // identity: this writes into someone else's repository, and inventing an author
+        // there is a decision the operator makes, not the framework.
+        const identity = execSync(
+          `git -C ${targetDir} config user.email >/dev/null 2>&1 && ` +
+            `git -C ${targetDir} config user.name >/dev/null 2>&1 && echo ok || echo missing`,
+          { stdio: "pipe", shell: "/bin/bash" },
+        ).toString().trim();
+        if (identity !== "ok") {
+          emit({
+            target_system: "git",
+            operation: op,
+            dry_run: false,
+            idempotency_key: `${branch}:${paths.join("|")}`,
+            outcome: "failed",
+            detail:
+              "no git identity configured for this repository — set user.name and user.email " +
+              "(git -C <target> config user.email …). Not defaulted: committing under an " +
+              "invented author in a target repository is the operator's decision.",
+          });
+          return 1;
+        }
         git(targetDir, `commit -q -m ${JSON.stringify(message)}`);
         const sha = git(targetDir, "rev-parse HEAD");
         emit({ target_system: "git", operation: op, dry_run: false, idempotency_key: `${branch}:${paths.join("|")}`, outcome: "created", detail: `commit ${sha.slice(0, 12)} on ${branch}` });
