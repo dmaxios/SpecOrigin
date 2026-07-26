@@ -57,7 +57,13 @@ The sharpest detail: the gate *did* fire once — it blocked `sec/agentic-threat
 
 **What landed, and what it revealed.** The runner now separates catch-all gates (`applies_to: "**/…"`, which match every artifact and therefore say nothing about any artifact's class) from class-specific ones, and reports `NOT COVERED` when only catch-alls matched. `--require-coverage` turns that into a failure; it is opt-in because switching it on today would fail nearly every artifact in the repo, and a gate that always fails teaches people to pass `--no-verify`.
 
-The report is the prerequisite for the rule-authoring half, not a substitute for it: **the rule table has 4 gates, and only 2 are class-specific** (`arch/interface-contract/interfaces.json`, `arch/data-architecture/data-model.json`, plus an integration-manifest warn). Every other artifact class in a 170-skill catalog — threat models, topologies, eval designs, requirements sets — matches nothing but the secret scan. That is the coverage to author, and it can now be enumerated by running the gate rather than by reading the table.
+**Second half landed 2026-07-26, and it found a third vacuity.** Authoring the rules revealed that the two pre-existing class-specific gates **never fired**. Their `applies_to` was written run-relative (`arch/interface-contract/interfaces.json`) while the runner matches repo-relative paths (`.specorigin/state/runs/<id>/arch/…`). `SG-INTERFACE-AUTH-DECLARED` is `severity: block` and has been unreachable since it was authored — so the coverage gap was not merely missing rules, it was that the rules which existed could not match anything.
+
+Four class-specific rules added, each asserting a property the **producing skill already mandates in its Definition of Done** — requirement provenance, agentic-threat blast radius + control classification, declared tool grants + monotonicity verdict, and eval thresholds carrying their sample size. That grounding is what makes a violation a real defect rather than a shape mismatch between gate and skill. All patterns corrected to `**/` form; all seven now fire on real artifacts.
+
+The durable guard is a **reachability test**: every class-specific pattern must match a realistic run path. Verified by hand that reverting one pattern to its original form fails the test by name. A rule that can never match is not a rule, and nothing was checking.
+
+Original state, for the record: **the rule table had 4 gates, and only 2 were class-specific** (`arch/interface-contract/interfaces.json`, `arch/data-architecture/data-model.json`, plus an integration-manifest warn). Every other artifact class in a 170-skill catalog — threat models, topologies, eval designs, requirements sets — matches nothing but the secret scan. That is the coverage to author, and it can now be enumerated by running the gate rather than by reading the table.
 
 - **Depends on:** nothing.
 

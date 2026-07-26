@@ -27,6 +27,7 @@ import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import { minimatch } from "minimatch";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const RUNNER = join(REPO_ROOT, "specorigin", "scripts", "per-artifact-security-gate.ts");
@@ -335,6 +336,50 @@ try {
   const canFail = runRunner(join(tmp, "covered-bad.json"), catchAllPath);
   if (canFail.exit === 1) ok("the gate can fail on content (a pass is therefore informative)");
   else fail(`gate did not fail on violating content: exit=${canFail.exit}`);
+
+
+  // ------------------------------------------------------------------
+  // Reachability: a rule that can never match is not a rule.
+  //
+  // SG-INTERFACE-AUTH-DECLARED is severity: block and NEVER FIRED. Its applies_to was
+  // written run-relative ("arch/interface-contract/interfaces.json") while the runner
+  // matches repo-relative paths (".specorigin/state/runs/<id>/arch/..."). Both
+  // class-specific gates in the original table were unreachable, which is why the runner
+  // only ever reported the catch-all secret scan — the coverage gap WP-R2 surfaced was
+  // partly this, not merely missing rules.
+  //
+  // Constructing the probe path from the pattern's own tail is deliberate: the defect was
+  // that patterns assumed the wrong path ROOT, so a probe carrying the real root is
+  // exactly what detects it.
+  // ------------------------------------------------------------------
+  {
+    const liveRules = yaml.load(readFileSync(join(REPO_ROOT, "specorigin", "configs", "sec", "artifact-gates.yaml"), "utf-8")) as {
+      gates: { gate_id: string; applies_to: string[] }[];
+    };
+    const isCatchAll = (pattern: string): boolean => {
+      const tail = pattern.replace(/^\*\*\//, "");
+      return !tail.includes("/") && tail.startsWith("*");
+    };
+    let unreachable = 0;
+    let classSpecific = 0;
+    for (const g of liveRules.gates) {
+      for (const pattern of g.applies_to) {
+        if (isCatchAll(pattern)) continue;
+        classSpecific++;
+        const tail = pattern.replace(/^\*\*\//, "").replace(/\*/g, "x");
+        const probe = `.specorigin/state/runs/20260101-000000-probe/${tail}`;
+        if (!minimatch(probe, pattern, { dot: true })) {
+          fail(`${g.gate_id}: pattern "${pattern}" cannot match a real run path (${probe})`);
+          unreachable++;
+        }
+      }
+    }
+    if (classSpecific === 0) {
+      fail("no class-specific gates in the rule table — every artifact would report NOT COVERED");
+    } else if (unreachable === 0) {
+      ok(`all ${classSpecific} class-specific gate pattern(s) can match a real run path`);
+    }
+  }
 
 } finally {
   rmSync(tmp, { recursive: true, force: true });

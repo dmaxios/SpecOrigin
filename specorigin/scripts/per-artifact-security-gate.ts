@@ -306,7 +306,16 @@ function main(): number {
   // therefore says nothing about THIS artifact's class. Counting it as coverage is how
   // "1 gate(s) applied, 1 pass" came to read as "security-gated" when the only thing
   // checked was that a threat model contained no passwords.
-  const isUniversal = (g: Gate): boolean => g.applies_to.some(p => p.startsWith("**/"));
+  // A catch-all matches every artifact regardless of class. Every pattern now carries a
+  // `**/` prefix (artifact paths are repo-relative, patterns are run-relative), so the
+  // prefix itself no longer distinguishes anything: what matters is whether the REMAINDER
+  // names a path — `**/*.json` is a catch-all, `**/arch/agent-topology/topology.json` is
+  // not.
+  const isCatchAll = (pattern: string): boolean => {
+    const tail = pattern.replace(/^\*\*\//, "");
+    return !tail.includes("/") && tail.startsWith("*");
+  };
+  const isUniversal = (g: Gate): boolean => g.applies_to.every(isCatchAll);
   const specific = applicable.filter(g => !isUniversal(g));
   const covered = specific.length > 0;
 
