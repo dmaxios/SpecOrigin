@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-26T16:49:44.100Z",
-  "framework_root_hash": "003d25d2af730ecceab612ab07560f0b732ebc9f7d9ba76789aa378c1a5c12d3",
+  "computed_at": "2026-07-26T17:00:04.928Z",
+  "framework_root_hash": "66d268515cdbbcee5b3181fb21fec40015c11e3c11ae7c2f8d3587e5e66dd58c",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -1135,7 +1135,7 @@
     },
     {
       "path": "specorigin/scripts/append-integration-ledger.ts",
-      "sha256": "2a28f3f48fe7334fdc353b3880c7ed781adb7390eee67716d594bccb5d960bca",
+      "sha256": "72558be38fd3cb14a11b6352b15f05b7010236c30f336a2c6379f9de707b5d8e",
       "scope": "script"
     },
     {
@@ -1190,7 +1190,7 @@
     },
     {
       "path": "specorigin/scripts/mcp-server.ts",
-      "sha256": "ea3450ad5abb8fe526e9050ef87c3416ac3e6f54b41289c69dae9987ac934b6f",
+      "sha256": "2dcd279b298f6a22e689c01dbeeea1d6e2e29a37441d8e11b4d76dc69eddc407",
       "scope": "script"
     },
     {
@@ -1225,7 +1225,7 @@
     },
     {
       "path": "specorigin/scripts/target-gate.ts",
-      "sha256": "470fc579d8f5a1f6cb5bbf83f49031b656f02199bd0d1a6188b5249e194e7850",
+      "sha256": "e83d7c268c10663d9896467840f70e3f0c4665563234a5a79634019d4798c5a3",
       "scope": "script"
     },
     {

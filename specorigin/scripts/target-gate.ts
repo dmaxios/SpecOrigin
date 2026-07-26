@@ -19,7 +19,7 @@
  * Exit 0 pass; 1 failures; 2 usage.
  */
 import { createHash } from "node:crypto";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,7 +88,11 @@ async function main(): Promise<number> {
     const runs = readdirSync(runsRoot).filter(n => !n.startsWith("."));
     for (const runId of runs) {
       try {
-        execSync(`npx tsx ${join(FRAMEWORK_ROOT, "specorigin", "scripts", "validate-run-layout.ts")} ${join(runsRoot, runId)}`, { stdio: "pipe" });
+        execFileSync(
+          "npx",
+          ["tsx", join(FRAMEWORK_ROOT, "specorigin", "scripts", "validate-run-layout.ts"), join(runsRoot, runId)],
+          { stdio: "pipe" },
+        );
         ok(`run layout OK: ${runId}`);
       } catch (e) {
         fail(`run layout violations in ${runId}: ${String((e as { stderr?: Buffer }).stderr ?? "").split("\n").slice(1, 3).join("; ")}`);

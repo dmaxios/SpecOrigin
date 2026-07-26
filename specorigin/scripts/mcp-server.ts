@@ -16,7 +16,7 @@
  *
  * Usage: npx tsx specorigin/scripts/mcp-server.ts   (stdio transport)
  */
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,13 +56,15 @@ const TOOLS = [
     name: "spor_resolve_roots",
     description: "Resolve SpecOrigin framework/workspace/data roots for a directory (anchored or embedded).",
     inputSchema: { type: "object", properties: { start_dir: { type: "string" } }, required: ["start_dir"] },
-    run: (a: Record<string, string>) => execSync(`npx tsx ${join(SPECORIGIN, "scripts", "resolve-roots.ts")} ${a.start_dir}`, { stdio: "pipe" }).toString(),
+    run: (a: Record<string, string>) =>
+      execFileSync("npx", ["tsx", join(SPECORIGIN, "scripts", "resolve-roots.ts"), a.start_dir], { stdio: "pipe" }).toString(),
   },
   {
     name: "spor_validate_run_layout",
     description: "Validate a run directory's folder layout against the declared skill tree.",
     inputSchema: { type: "object", properties: { run_dir: { type: "string" } }, required: ["run_dir"] },
-    run: (a: Record<string, string>) => execSync(`npx tsx ${join(SPECORIGIN, "scripts", "validate-run-layout.ts")} ${a.run_dir}`, { stdio: "pipe" }).toString(),
+    run: (a: Record<string, string>) =>
+      execFileSync("npx", ["tsx", join(SPECORIGIN, "scripts", "validate-run-layout.ts"), a.run_dir], { stdio: "pipe" }).toString(),
   },
   {
     name: "spor_target_gate",
@@ -70,7 +72,9 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { target_dir: { type: "string" } }, required: ["target_dir"] },
     run: (a: Record<string, string>) => {
       try {
-        execSync(`npx tsx ${join(SPECORIGIN, "scripts", "target-gate.ts")} ${a.target_dir} 2>&1`, { stdio: "pipe" });
+        // `2>&1` dropped with the shell; the catch below already reads stdout, and
+        // stderr is available on the error object when it is needed.
+        execFileSync("npx", ["tsx", join(SPECORIGIN, "scripts", "target-gate.ts"), a.target_dir], { stdio: "pipe" });
         return "PASS";
       } catch (e) {
         return `FAIL\n${String((e as { stdout?: Buffer }).stdout ?? "")}`;
