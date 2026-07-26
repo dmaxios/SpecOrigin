@@ -9,6 +9,7 @@ metadata:
   kind: capability
   exec: llm
   standalone: true
+  promotes_to: requirements
 ---
 # `re/extract-requirements`
 

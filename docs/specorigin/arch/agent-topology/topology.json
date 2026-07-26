@@ -1,0 +1,799 @@
+{
+  "run_id": "20260725-200734-specorigin-agent-context-views",
+  "skill": "arch/agent-topology",
+  "generated_at": "2026-07-26",
+  "target": "SpecOrigin framework repository (self-target, anchored at .specorigin/) — a promptware system built on Claude Code",
+  "status": "hard_fail",
+  "status_note": "The topology is complete and every Definition-of-Done element is present. `status: hard_fail` records that SKILL.md Error Handling fired on the delegation-depth safety property (HF-001). A hard fail is not a reason to withhold the view — it is the view's most load-bearing finding, and it is not downgradeable to an open item.",
+
+  "consumed": {
+    "requirements_path": "<run-dir>/re/extract-requirements/requirements.json",
+    "reverse_engineered_path": "<run-dir>/re/reverse-engineering/requirements.json",
+    "component_set_path": "<run-dir>/arch/component-design/component-set.json",
+    "component_coverage_path": "<run-dir>/arch/component-design/coverage.json",
+    "recovery_path": "<run-dir>/arch/architecture-recovery/architecture-recovery.json",
+    "divergence_signals_path": "<run-dir>/re/reverse-engineering/signals.json",
+    "tech_profile_effective_path": "<run-dir>/_context/tech-profile-effective.json"
+  },
+
+  "scope_note": "Agent units only, per ADR-012 D4 and RE-0086. Runs alongside arch/component-design (a10), never instead of it. The 12 ordinary components CMP-0001..CMP-0012 are not re-modelled here; they are referenced where an agent's authority is bounded by one. This action owns the 39 requirements a10 deferred and resolves all 7 units a10 flagged as ambiguous.",
+
+  "profile_constraints_applied": {
+    "source": "<run-dir>/_context/tech-profile-effective.json defaults[\"arch.agent-topology\"], resolved from tech/_fragments/runtime-claude-code + tech/_fragments/agentic-multi-agent",
+    "treated_as": "constraints, not suggestions (SKILL.md Prerequisites)",
+    "values": {
+      "dispatch_modes": ["inline", "subagent", "parallel"],
+      "isolation_default": "fresh-context-per-subagent",
+      "composition": "static",
+      "max_delegation_depth": 1,
+      "delegate_context": "isolated",
+      "fan_out_budget_required": true,
+      "verification_dispatch": "independent"
+    },
+    "compliance": {
+      "dispatch_modes": "satisfied — the orchestrator's Dispatch rules section declares exactly these three and no others (verified: specorigin/orchestrator/orchestrator.md:100-102).",
+      "isolation_default": "partially satisfied — fresh context holds for every subagent dispatch, but inline dispatch is a first-class mode for both planning (RE-0034) and light skills, and inline runs in the conductor's context by construction. See ISO-BOUNDARY notes.",
+      "composition": "satisfied — every delegation edge is declared statically in frontmatter (`consults:`, `delegation:`) or in the orchestrator body. No edge is discovered at runtime. See OI-006 for the one qualification.",
+      "max_delegation_depth": "VIOLATED — observed static depth 2 on two independent chains, declared-permitted depth 3 on one. See HF-001.",
+      "delegate_context": "satisfied for consultation (always isolated, doctrine-tested) and for downstream code generation (brief-only context). Not satisfied where a delegate is dispatched inline.",
+      "fan_out_budget_required": "NOT satisfied — no budget bounds parallel replica width. See OI-002.",
+      "verification_dispatch": "NOT satisfied by the framework as built — six verification agents exist but nothing requires their dispatch to be independent of the work they judge. This action declares the constraint binding on AGT-07. See OI-003."
+    }
+  },
+
+  "agent_set": {
+    "note": "Agency is assigned at the level of role, not file. 164 SKILL.md files do not make 164 agents; they instantiate nine agent roles with distinct authority and judgment. Modelling each file as its own agent would be the over-agentification SKILL.md step 6 exists to prevent, and would make the grant lattice unreadable. Instance counts are exact and verified against the catalog.",
+    "agents": [
+      {
+        "id": "AGT-01",
+        "name": "Orchestrator",
+        "instances": 1,
+        "instance_refs": ["specorigin/orchestrator/orchestrator.md"],
+        "responsibility": "Conduct the run: it is the only agent that speaks to the user and the only agent that decides what executes next.",
+        "responsibility_note": "RE-0001 bundles seven owned facets (conversation, PLAN & APPROVE, cross-scope manifest reading, plan composition, dispatch-mode selection, inline gate enforcement, project-data bootstrap) as one conductor role. They are facets of a single statement — conducting — not seven responsibilities. RE-0003 caps the agent set at one conductor: no other unit may decide what runs next, re-plan, arbitrate, or dispatch.",
+        "owns_requirements": ["RE-0001", "RE-0003", "RE-0011", "RE-0024", "RE-0025", "RE-0034", "RE-0035", "RE-0069", "RE-0075", "RE-0076", "RE-0078", "RE-0079", "RE-0020"],
+        "must_not": [
+          "Own scope-specific planning logic (RE-0002). The 250/400-line prompt cap (RE-0069) is the declared detector for a breach; C3 records that no CI check actually enforces it, so the detector for the framework's central structural invariant does not run.",
+          "Make mid-run judgment calls or surface mid-run questions (RE-0078, RE-0079)."
+        ],
+        "context_lifetime": "persistent for the whole run — the only context spanning PLAN, FIRE and JUDGE",
+        "is_root_of_delegation": true
+      },
+      {
+        "id": "AGT-02",
+        "name": "ScopePlanner",
+        "instances": 7,
+        "instance_refs": ["re/plan", "arch/plan", "sec/plan", "dev/plan", "qa/plan", "ux/plan", "pm/plan"],
+        "responsibility": "Given the user goal, phase context and its own scope's manifest slice, emit an ordered action list as a schema-valid PlannerOutput — data, never control flow.",
+        "responsibility_note": "One statement for seven instances: the instances differ in scope doctrine and consult triggers, not in responsibility. Splitting them into seven agents would restate the same sentence seven times and obscure that the grant lattice has exactly two planner variants. pm/plan is an ordinary instance here: RE-0012/RE-0018 (author the governance envelope, never enforce or dispatch) are discharged by pm/* capability skills, not by pm/plan's planning act.",
+        "owns_requirements": ["RE-0004", "RE-0005", "RE-0006", "RE-0029", "RE-0030", "RE-0031", "RE-0032", "RE-0033", "RE-0055", "RE-0070", "RE-0093"],
+        "must_not": [
+          "Execute skills (RE-0005). Statelessness and the no-execution prohibition are the same cognition/mechanism separation.",
+          "Consult integration/plan directly (RE-0020) — the orchestrator brokers that hand-off via metadata.bridge_artifacts_produced[].",
+          "Consult further when itself acting as a consultee (RE-0030). Verified unenforced for four of the seven; see HF-001 and OI-001."
+        ],
+        "user_invocable": false,
+        "verified": "all 8 plan/SKILL.md declare `user-invocable: false`; bodies 131-200 lines against the 200-line cap (RE-0070)",
+        "context_lifetime": "single PLAN round; stateless across rounds by contract"
+      },
+      {
+        "id": "AGT-03",
+        "name": "IntegrationPlanner",
+        "instances": 1,
+        "instance_refs": ["integration/plan"],
+        "responsibility": "Plan every integration-layer action cross-scope from the bridge artifacts already produced, as the terminal planner of the chain.",
+        "responsibility_note": "Modelled separately from AGT-02 rather than as an eighth instance because its responsibility is genuinely different: it plans across all scopes rather than within one, it is invoked in a separate PLAN & APPROVE cycle rather than inside the scope chain (RE-0019/RE-0020), and it carries its own chain budget and safety defaults that no scope planner has.",
+        "owns_requirements": ["RE-0019", "RE-0020", "RE-0077", "RE-0032"],
+        "safety_defaults": {
+          "max_targets_per_round": 3,
+          "max_actions_per_round": 12,
+          "dry_run_on_first_invocation": true,
+          "consultation_timeout_verdict": "block",
+          "timeout_verdict_rationale": "A hung integration or security planner must not read as silent assent. Verified in specorigin/configs/specorigin.yaml consultation.per_planner_timeout_verdict and pinned by tests/integration-safety-defaults.test.ts. This is the one place in the framework where absence is explicitly NOT treated as success — the direct counter-example to DIV-019.",
+          "never_raise_max_operations": true,
+          "never_pass_secret_bearing_parameters": true
+        },
+        "context_lifetime": "single integration PLAN round"
+      },
+      {
+        "id": "AGT-04",
+        "name": "SpecSkillExecutor",
+        "instances": 91,
+        "instance_derivation": "105 skills declare no `layer:` and default to spec; minus 8 planners, minus 6 governance-check. Verified counts.",
+        "responsibility": "Execute one spec-layer capability skill against its declared inputs and write its declared artifacts under the run directory.",
+        "owns_requirements": ["RE-0025", "RE-0047", "RE-0104"],
+        "authority_bound_by": ["CMP-0006 ArtifactWriteChokePoint", "CMP-0005 InlineGateRunner"],
+        "context_lifetime": "single action; fresh if dispatched as subagent, shared with the conductor if inline"
+      },
+      {
+        "id": "AGT-05",
+        "name": "BridgeSkillExecutor",
+        "instances": 39,
+        "instance_derivation": "47 skills declare `layer: bridge`; minus the 8 that declare `delegation: subagent` (AGT-06). Verified.",
+        "responsibility": "Apply the effective tech/industry/delivery profile's conventions to methodology already pinned in its input specs, and emit machine-readable output plus a manifest — introducing no new methodology of its own.",
+        "owns_requirements": ["RE-0023", "RE-0047", "RE-0038", "RE-0105"],
+        "constraint": "RE-0023 — a bridge skill that introduces methodology has become a spec skill and is misplaced.",
+        "context_lifetime": "single action"
+      },
+      {
+        "id": "AGT-06",
+        "name": "CodeEmissionDelegator",
+        "instances": 8,
+        "instance_refs": ["dev/emit-api", "dev/emit-business-logic", "dev/emit-data-access", "dev/emit-state", "dev/emit-ui", "dev/emit-view", "dev/emit-worker", "qa/emit-tests"],
+        "responsibility": "Assemble a complete, self-contained `brief.md` for one code-emission task and delegate its realization — never writing source files itself.",
+        "owns_requirements": ["RE-0036", "RE-0022", "RE-0105"],
+        "verified": "all 8 declare `delegation: subagent` and `max_iterations: 5`; the schema makes max_iterations conditionally required whenever delegation: subagent, and tests/subagent-caps.test.ts pins it including a body-reference check",
+        "note": "This is the framework's one fully-realized delegation contract: typed cap, conditional schema requirement, gate coverage and a doctrine test. DIV-003 observes that arch/agent-topology's own safety properties get none of that treatment — the precedent exists and was simply not applied here.",
+        "defect_split": "RE-0022 — an incomplete brief is a framework defect; source that diverges from a complete brief is a downstream-agent defect. Governance must validate the two separately, which requires the brief to be a first-class artifact.",
+        "context_lifetime": "single action"
+      },
+      {
+        "id": "AGT-07",
+        "name": "GovernanceCheckAgent",
+        "instances": 6,
+        "instance_refs": ["re/governance-check", "arch/governance-check", "sec/governance-check", "dev/governance-check", "qa/governance-check", "ux/governance-check"],
+        "responsibility": "Render the terminal verdict for one scope: judge that scope's artifacts against their source specs and the scope's policy config, and report — never repair.",
+        "owns_requirements": ["RE-0021", "RE-0022"],
+        "verified": "all six declare `exec: llm` and produce `<scope>/governance-check/governance-report.json`; verified by direct read of all six frontmatters",
+        "note": "This is the resolution of a10 ambiguous unit 2. It is an agent, and it is distinct from CMP-0005 InlineGateRunner: CMP-0005 is the deterministic per-artifact floor that fires after every write regardless of scope; AGT-07 is the scope-terminal judgment pass that reads a whole scope's output against its specs. A gate, not a fix-it pass.",
+        "context_lifetime": "single action; MANDATORY fresh context — see DISP-07"
+      },
+      {
+        "id": "AGT-08",
+        "name": "IntegrationWriteAgent",
+        "instances": 12,
+        "instance_split": {
+          "external_writers": 6,
+          "external_writer_refs": ["integration/jira/create-tickets", "integration/github/create-issues", "integration/confluence/publish", "integration/git/create-branch", "integration/git/open-pr", "integration/git/commit-artifacts"],
+          "read_only": 6,
+          "read_only_refs": ["integration/jira/read-tickets", "integration/jira/read-comments", "integration/github/read-prs", "integration/github/read-issues", "integration/confluence/read-pages", "integration/confluence/read-attachments"]
+        },
+        "responsibility": "Decide whether and what to push to one external target system for this run, and record every operation in the append-only ledger.",
+        "responsibility_note": "The decision is the agency; the mechanism is not. HOW a push happens — idempotency strategy, operation cap, secret-free output, reserved branch namespace, partial-success semantics — belongs entirely to CMP-0011 IntegrationTargetClients. This is the resolution of a10 ambiguous unit 4.",
+        "owns_requirements": ["RE-0077", "RE-0076", "RE-0103"],
+        "authority_bound_by": ["CMP-0011 IntegrationTargetClients", "CMP-0008 EvidenceStore (integration ledger)"],
+        "verified": "6 declare `emits_external: true`; all 12 declare `layer: integration`, `target_system`, `idempotency` and `audit_trail: required`; the three git skills declare `consumes_helper: git/client` and are `exec: llm`",
+        "highest_authority_in_system": true,
+        "authority_note": "These six are the only agents in the framework whose actions are irreversible outside the run directory, and they are among the 156 units that declare no tool grant at all. See HF-adjacent finding GRANT-DEFECT-01.",
+        "context_lifetime": "single action; retry policy max_attempts 1, no backoff, unless the skill declares safe_retry: true"
+      },
+      {
+        "id": "AGT-09",
+        "name": "ForeignPromptExecutor",
+        "instances": "37 exposed prompt surfaces (29 skills with standalone: true + exec: llm, plus all 8 planners), executed by an unknown number of foreign agent instances",
+        "responsibility": "Execute a SpecOrigin prompt surface outside the SpecOrigin envelope, under a foreign client's authority.",
+        "responsibility_note": "This is the resolution of a10 ambiguous unit 5, and it is deliberately uncomfortable. These are not agents OF this system — they are agent surfaces of this system executed BY someone else's agent. Modelling them as ordinary members of the agent set would assert authority the framework does not hold; omitting them would hide the framework's only unbounded-authority boundary. They are therefore in the set, with their grant recorded as foreign and unknowable.",
+        "owns_requirements": ["RE-0055", "RE-0098"],
+        "verified": "specorigin/scripts/mcp-server.ts:38-39 — `const isPlan = String(fm.name ?? \"\").endsWith(\"/plan\"); if (fm.standalone !== true && !isPlan) continue;`. 32 skills declare standalone: true, of which 29 are exec: llm. All 8 planners qualify via the isPlan branch.",
+        "authority": "NOT DERIVABLE — see ISO-BOUNDARY-05 and OI-004",
+        "context_lifetime": "foreign; not observable from inside the framework"
+      }
+    ],
+    "instance_reconciliation": {
+      "total_skill_files": 164,
+      "accounted": "8 planners (AGT-02 ×7, AGT-03 ×1) + 91 spec (AGT-04) + 6 governance-check (AGT-07) + 39 bridge non-delegating (AGT-05) + 8 bridge delegating (AGT-06) + 12 integration (AGT-08) = 164",
+      "plus_non_skill_agents": "AGT-01 orchestrator (1 orchestrator.md). AGT-09 is not a separate population — it is 37 of the 164 re-executed under foreign authority.",
+      "verified": true
+    }
+  },
+
+  "dispatch": {
+    "vocabulary": ["inline", "subagent", "parallel"],
+    "vocabulary_source": "profile defaults[\"arch.agent-topology\"].dispatch_modes; matched exactly by orchestrator.md §Dispatch rules",
+    "decision_owner": "AGT-01 exclusively — 'You — not the skill — own the inline-vs-subagent decision' (orchestrator.md:104). Per-skill dispatch hints exist but are advisory.",
+    "invocations": [
+      {
+        "id": "DISP-01",
+        "invocation": "AGT-01 → AGT-02 (primary planning)",
+        "mode": "inline | subagent (conditional)",
+        "selection_rule": "inline for light single-scope goals; single-shot subagent when planning is state-rich",
+        "rationale": "RE-0034 selects by weight. The subagent case is justified by isolation with a cost argument, not by conceptual separation: a state-rich planner's reads would otherwise land in the conductor's context and be re-paid every subsequent turn. That is exactly the justification P-RTCC-005 demands.",
+        "rationale_for_inline_case": "A light planner's reads are smaller than a subagent envelope. Paying the envelope to isolate three file reads buys nothing.",
+        "risk_recorded": "ADR-011 records the failure mode: inline planning done carelessly on a heavy goal bloats the conductor. The selection rule is model judgment against an adjective ('light'), with no measured threshold. See OI-005."
+      },
+      {
+        "id": "DISP-02",
+        "invocation": "AGT-02 → AGT-02 (cross-planner consultation)",
+        "mode": "subagent (mandatory, never inline)",
+        "selection_rule": "no selection — the mode is fixed",
+        "rationale": "RE-0029. 'Inline consultation is the plan judging itself.' This is the framework's strongest and best-argued isolation claim: the value of a second opinion lives entirely in the fresh context, so inlining does not weaken the consultation, it deletes it. It is pinned as a sentence in the orchestrator body and by a doctrine test, which ADR-011 explicitly flags as load-bearing rather than decorative because after the ADR-011 repackaging isolation rests on doctrine rather than on packaging impossibility.",
+        "caps": {
+          "hops": 1,
+          "max_consultations_per_round": 2,
+          "timeout_verdict": "warning, overridden to block for sec/plan and integration/plan"
+        },
+        "trigger_discipline": "RE-0033 — fires only on explicit declarative trigger rules of at most 10 lines per planner, now carried as structured `consults:` frontmatter. Verified: 6 of 8 planners declare `consults:`; sec/plan and integration/plan declare none."
+      },
+      {
+        "id": "DISP-03",
+        "invocation": "AGT-01 → AGT-03 (integration planning)",
+        "mode": "subagent",
+        "rationale": "Isolation. Integration planning happens in a separate PLAN & APPROVE cycle from the scope chain (RE-0020) and reasons over target-system configuration the scope chain never touches. Mixing it into the conductor's context also mixes irreversible-write reasoning into the same context as reversible-artifact reasoning."
+      },
+      {
+        "id": "DISP-04",
+        "invocation": "AGT-01 → AGT-04 / AGT-05 (capability skill execution)",
+        "mode": "inline | subagent | parallel",
+        "selection_rule": "inline when light per its When to Use / Prerequisites; single-shot subagent when heavy (large input volume, independent context budget needed); parallel replicas when the skill processes N independent input units",
+        "rationale": "RE-0035. Both non-inline modes are justified by the two admissible grounds: isolation (independent context budget) and parallelism (N independent units). Neither is justified by conceptual separation.",
+        "parallel_constraint": "orchestrator-dispatched fan-out, never within-skill (orchestrator.md:102). This is correct and important — within-skill fan-out would create an undeclared delegation edge and push depth to 2 for every heavy skill.",
+        "budget": "NONE DECLARED — see OI-002"
+      },
+      {
+        "id": "DISP-05",
+        "invocation": "AGT-06 → downstream code generator",
+        "mode": "subagent (mandatory)",
+        "rationale": "Isolation, and of the strongest kind: the delegate receives the brief and nothing else. RE-0036 makes the brief the entire context boundary, which is what turns 'was the output wrong?' into two separately-answerable questions (RE-0022).",
+        "caps": {"max_iterations": 5},
+        "capture": "emitted source is flagged downstream_derived: true in the run manifest; the subagent transcript is written to <run-dir>/<scope>/<skill>/<task-id>/subagent-transcript.jsonl and hash-chained into run.lock.json"
+      },
+      {
+        "id": "DISP-06",
+        "invocation": "AGT-01 → AGT-08 (integration write)",
+        "mode": "subagent",
+        "rationale": "Isolation, for a reason specific to irreversibility rather than cost: an external-write agent must not carry the conductor's accumulated context, because that context contains the artifacts and reasoning of the whole run and an injected instruction anywhere in it would reach a tool that writes outside the repository. Fresh context is the containment.",
+        "retry": "max_attempts 1, no backoff (integration_write override), unless safe_retry: true"
+      },
+      {
+        "id": "DISP-07",
+        "invocation": "AGT-01 → AGT-07 (scope governance check)",
+        "mode": "subagent (MANDATORY — declared by this action)",
+        "rationale": "The profile sets verification_dispatch: independent, and P-MULTI-004 (severity must) states that a delegate judging its own output is not a verification step. A governance-check dispatched inline runs in the same context that composed and dispatched the work it is judging — the identical failure ADR-011 D3 names for consultations ('the plan judging itself'), applied to the verdict instead of the plan.",
+        "framework_state": "The framework does NOT currently declare this. governance-check skills carry no dispatch hint and fall to the orchestrator's generic light/heavy heuristic, under which a report-shaped skill reads as light and would be dispatched inline. This action makes the constraint explicit; realizing it requires a change. See OI-003."
+      },
+      {
+        "id": "DISP-08",
+        "invocation": "foreign MCP client → AGT-09",
+        "mode": "out of envelope",
+        "rationale": "Not a SpecOrigin dispatch decision. Recorded because the surface exists and its authority is foreign.",
+        "constraint": "RE-0055 — a standalone planning skill invoked à la carte produces an advisory plan with no PLAN & APPROVE and no dispatch authority, and must label itself advisory. Verified realized: mcp-server.ts:47 appends '(advisory plan — no PLAN & APPROVE outside the envelope)' to every planner prompt description."
+      }
+    ]
+  },
+
+  "delegation": {
+    "declared_cap": 1,
+    "cap_source": "specorigin/profiles/tech/_fragments/agentic-multi-agent/profile.yaml:59 → resolved into <run-dir>/_context/tech-profile-effective.json defaults[\"arch.agent-topology\"].max_delegation_depth",
+    "cap_semantics_applied": "chain length measured from AGT-01, the single conductor. Under this reading the conductor's own dispatch is depth 1 and anything a depth-1 agent dispatches is depth 2.",
+    "cap_semantics_justification": "P-MULTI-002's stated rationale is 'Unbounded delegation is how a fan-out becomes a runaway; each level also multiplies the cost and dilutes the originating intent.' Cost multiplication and intent dilution are properties of a chain from its origin, not of a single hop. Depth is therefore chain length from the root, and RE-0003 fixes the root: exactly one conductor exists and nothing else may dispatch.",
+    "cap_semantics_caveat": "The alternative reading — 'each agent may delegate one level below itself' — is an out-degree rule, not a depth cap, and under it the framework complies. That reading is available only because DIV-002 established that no ADR states this cap at all: it arrives from a profile fragment that pins the number and never defines the unit. The hard fail below is a consequence of the missing definition as much as of the design. Both are recorded.",
+    "composition": "static — every edge below is declared in frontmatter or in the orchestrator body before the run. No edge is discovered at runtime.",
+    "edges": [
+      {
+        "id": "EDGE-01",
+        "from": "AGT-01 Orchestrator",
+        "to": "AGT-02 ScopePlanner",
+        "depth": 1,
+        "declared_in": "orchestrator.md §Your loop step 2 + §Picking the primary planner",
+        "within_cap": true
+      },
+      {
+        "id": "EDGE-02",
+        "from": "AGT-02 ScopePlanner",
+        "to": "AGT-02 ScopePlanner (consultee)",
+        "depth": 2,
+        "declared_in": "`consults:` frontmatter on 6 of 8 planners",
+        "declared_edges": [
+          "arch/plan → sec/plan",
+          "dev/plan → arch/plan, sec/plan",
+          "qa/plan → dev/plan, sec/plan",
+          "re/plan → sec/plan",
+          "ux/plan → re/plan, arch/plan, qa/plan",
+          "pm/plan → re/plan, arch/plan, sec/plan, dev/plan, qa/plan"
+        ],
+        "within_cap": false,
+        "hard_fail_ref": "HF-001"
+      },
+      {
+        "id": "EDGE-03",
+        "from": "AGT-01 Orchestrator",
+        "to": "AGT-03 IntegrationPlanner",
+        "depth": 1,
+        "within_cap": true,
+        "note": "RE-0020 deliberately routes this through the conductor instead of letting a scope planner reach integration/plan directly, explicitly to preserve the 1-hop cap. The framework already knows this remediation pattern and applies it here — see the remediation note on HF-001."
+      },
+      {
+        "id": "EDGE-04",
+        "from": "AGT-01 Orchestrator",
+        "to": "AGT-04 / AGT-05 / AGT-07 / AGT-08",
+        "depth": 1,
+        "modes": ["inline", "subagent", "parallel"],
+        "within_cap": true
+      },
+      {
+        "id": "EDGE-05",
+        "from": "AGT-06 CodeEmissionDelegator",
+        "to": "downstream code generator",
+        "depth": 2,
+        "declared_in": "`delegation: subagent` + `max_iterations: 5` on 8 skills; RE-0036",
+        "within_cap": false,
+        "hard_fail_ref": "HF-001"
+      },
+      {
+        "id": "EDGE-06",
+        "from": "foreign MCP client",
+        "to": "AGT-09 ForeignPromptExecutor",
+        "depth": "undefined — the edge originates outside the lattice",
+        "within_cap": "not assessable",
+        "note": "An edge whose depth cannot be measured is not a compliant edge; it is an unmeasured one. Recorded as OI-004 rather than folded into HF-001, because the cap governs this framework's delegation and this edge is not this framework's to bound."
+      },
+      {
+        "id": "EDGE-07",
+        "from": "AGT-02 ScopePlanner (acting as consultee)",
+        "to": "AGT-02 ScopePlanner",
+        "depth": 3,
+        "status": "declared-permitted, not observed",
+        "declared_in": "nothing prevents it — see the analysis below",
+        "within_cap": false,
+        "hard_fail_ref": "HF-001"
+      }
+    ],
+    "max_observed_depth": 2,
+    "max_declared_permitted_depth": 3,
+    "fan_out_budget": {
+      "required_by_profile": true,
+      "declared": false,
+      "what_exists": [
+        "consultation.max_consultations_per_round: 2 (bounds planner-to-planner fan-out per round)",
+        "integration.max_targets_per_round: 3 / max_actions_per_round: 12 (bounds integration action fan-out)",
+        "circuit_breaker.max_invalid_outputs: 2 (bounds replan looping)",
+        "retry.max_attempts: 2 / 1 for integration writes",
+        "max_iterations: 5 per delegating code-emission skill"
+      ],
+      "what_is_missing": "The parallel replica width N. orchestrator.md:102 says 'Spawn N replicas' with N derived from the input partition and bounded by nothing — not concurrency, not total. Truncation reporting (P-MULTI-005) is likewise unspecified, so a bounded sweep and a complete one would be indistinguishable in the run record.",
+      "open_item_ref": "OI-002"
+    }
+  },
+
+  "isolation": {
+    "default": "fresh-context-per-subagent",
+    "boundaries": [
+      {
+        "id": "ISO-BOUNDARY-01",
+        "agent": "AGT-01 Orchestrator",
+        "context": "persistent across the entire run",
+        "returns": "run summary + run.lock.json to the user at JUDGE",
+        "note": "The only accumulating context in the system. Every isolation decision below is ultimately about what does or does not enter it."
+      },
+      {
+        "id": "ISO-BOUNDARY-02",
+        "agent": "AGT-02 / AGT-03 as primary planner",
+        "context": "fresh when dispatched as subagent; SHARED with the conductor when dispatched inline",
+        "returns": "PlannerOutput — the only genuinely typed return value in the framework (PlannerOutput.schema.yaml, additionalProperties: false, required planner/actions/confidence/metadata)",
+        "isolation_holds": "conditionally",
+        "note": "A planner declares `produces: <scope>/plan/planner-output.json` but holds no `write` tool. Its artifact is therefore written by its caller. That is consistent with 'emits data, never control flow' and is arguably the cleanest expression of it in the whole design — but the mechanism is nowhere documented, and it means the typed return and the on-disk artifact are produced by two different agents."
+      },
+      {
+        "id": "ISO-BOUNDARY-03",
+        "agent": "AGT-02 as consultee",
+        "context": "fresh, unconditionally",
+        "returns": "a verdict consumed into the primary's metadata.consulted_planners",
+        "isolation_holds": "yes — the strongest guarantee in the framework",
+        "note": "Isolation here is doctrine plus a doctrine test rather than packaging impossibility. ADR-011 flags that downgrade explicitly and treats the test as load-bearing. It is the right call; the isolation property is real. What is NOT real is the 1-hop cap that was supposed to accompany it — see HF-001."
+      },
+      {
+        "id": "ISO-BOUNDARY-04",
+        "agent": "AGT-06's downstream code generator",
+        "context": "fresh; the brief is the entire context",
+        "returns": "source files flagged downstream_derived: true, plus subagent-transcript.jsonl hash-chained into run.lock.json",
+        "isolation_holds": "yes — and it is the only boundary in the framework where the delegate's whole input is a single named artifact",
+        "note": "RE-0022's defect split is only decidable because of this boundary. If the delegate could see the caller's context, 'incomplete brief' and 'divergent output' would be indistinguishable."
+      },
+      {
+        "id": "ISO-BOUNDARY-05",
+        "agent": "AGT-09 ForeignPromptExecutor",
+        "context": "foreign, unobservable",
+        "returns": "nothing to this framework",
+        "isolation_holds": "vacuously — this is not isolation, it is absence of any relationship",
+        "note": "The framework's prompt bodies leave its trust boundary here and execute under grants it neither sets nor sees. Combined with the mcp-server.ts tools/call injection (see GRANT-DEFECT-02), this is the one place where the topology's authority reasoning simply stops."
+      },
+      {
+        "id": "ISO-BOUNDARY-06",
+        "agent": "AGT-04 / AGT-05 / AGT-07 / AGT-08 when dispatched inline",
+        "context": "SHARED with the conductor",
+        "returns": "an output path plus a prose summary — not a typed result",
+        "isolation_holds": "no, by design of the inline mode",
+        "note": "P-MULTI-003 requires a delegate to return a typed result. Only planners do. Every other agent returns 'output path + structured summary' (orchestrator.md:101), where the artifact is schema-validated but the return value is not. The gap matters because the conductor makes its next dispatch decision from the return value, not from the artifact."
+      }
+    ]
+  },
+
+  "tool_grants": {
+    "principle": "least authority, recorded with what each grant excludes; subset-monotonic down every delegation edge",
+    "governing_principles": ["P-ATU-002 (must)", "P-RTCC-003 (must)", "P-MULTI-006 (must)"],
+    "canonical_vocabulary": "lowercase in specorigin/ sources (agent, read, write, edit, bash, glob, grep); mapped to the runtime's capitalized `allowed-tools` at build time",
+    "grants": [
+      {
+        "agent": "AGT-01 Orchestrator",
+        "declared": ["agent", "read", "write", "edit", "bash", "glob", "grep"],
+        "declared_at": "specorigin/orchestrator/orchestrator.md frontmatter `tools:`; emitted to .claude/agents/orchestrator.md as `tools: [Agent, Read, Write, Edit, Bash, Glob, Grep]`",
+        "verified": true,
+        "excludes": "nothing in the Claude Code core tool set except WebFetch/WebSearch and MCP tools, neither of which is granted. This is effectively a full local grant.",
+        "least_authority_assessment": "This is a broad grant and P-ATU-002 requires broad grants to carry an explicit ADR. No ADR authorizes it; ADR-001 describes the conductor role without enumerating its tool surface. The grant is defensible on its face — the conductor must dispatch (agent), read state (read/glob/grep), write approval records and run locks (write), and run gate scripts (bash) — but 'defensible on its face' is precisely what P-ATU-002 declines to accept in place of a recorded decision.",
+        "root_of_lattice": true
+      },
+      {
+        "agent": "AGT-02 ScopePlanner — re, arch, dev, qa, ux, pm",
+        "declared": ["read", "glob", "grep", "agent"],
+        "declared_at": "`tools:` frontmatter on 6 plan/SKILL.md; emitted as `allowed-tools: [Read, Glob, Grep, Agent]`",
+        "verified": true,
+        "excludes": ["write", "edit", "bash"],
+        "exclusion_significance": "This is the framework's best grant and its exclusions are exactly right. No `write` means a planner structurally cannot execute its own plan by writing an artifact (RE-0005). No `bash` means it cannot reach a script that would. No `edit` means it cannot mutate the sources it plans against. The prohibition is carried by the grant, not by prose — the only place in the framework where that is true.",
+        "monotonic_vs_caller": true,
+        "monotonicity_note": "⊂ AGT-01's grant. Strict subset."
+      },
+      {
+        "agent": "AGT-02 sec/plan and AGT-03 integration/plan",
+        "declared": ["read", "glob", "grep"],
+        "declared_at": "`tools:` frontmatter on sec/plan and integration/plan",
+        "verified": true,
+        "excludes": ["write", "edit", "bash", "agent"],
+        "exclusion_significance": "The absence of `agent` is the structural realization of the 1-hop cap for these two: an agent with no `agent` tool cannot consult, no matter what its body says. Both bodies also state it in prose ('Your `agents:` allowlist is empty by design'). The structure and the prose agree here — which is exactly why the disagreement elsewhere is visible.",
+        "monotonic_vs_caller": true
+      },
+      {
+        "agent": "AGT-02 acting as consultee (all 7 instances)",
+        "declared": "IDENTICAL to the same instance's primary-mode grant — `tools:` is static per file and has no per-invocation form",
+        "intended": "the primary-mode grant minus `agent` (RE-0006, RE-0030)",
+        "verified": "verified by direct read: there is no mechanism that narrows a grant at consultation dispatch. `tools:` is a static frontmatter array; the emitted `allowed-tools:` is likewise static.",
+        "monotonic_vs_caller": true,
+        "monotonicity_note": "Equal to its caller's grant, therefore a non-strict subset. No hard fail on monotonicity. The failure is on the cap, not the lattice — see HF-001.",
+        "defect_ref": "GRANT-DEFECT-03"
+      },
+      {
+        "agent": "AGT-04, AGT-05, AGT-06, AGT-07, AGT-08 — all 156 non-planner skills",
+        "declared": "NOTHING",
+        "verified": "exactly 8 SKILL.md files in the entire catalog declare `tools:`, and all 8 are planners. Confirmed on the emitted side: .claude/skills/arch/plan/SKILL.md carries `allowed-tools: [Read, Glob, Grep, Agent]`; .claude/skills/arch/component-design/SKILL.md carries no allowed-tools key at all.",
+        "effective": "the caller's full grant — for a skill dispatched by AGT-01 that is [agent, read, write, edit, bash, glob, grep]",
+        "excludes": "nothing",
+        "least_authority_assessment": "VIOLATED for 156 of 164 units. P-RTCC-003 (severity: must) states the case exactly: 'A definition that omits the declaration inherits the caller's grants and must be treated as a broad grant.' The framework's own principle names this outcome and the framework's own catalog produces it 156 times.",
+        "monotonic_vs_caller": true,
+        "monotonicity_note": "Equal, not greater. Monotonicity holds trivially — and vacuously: a lattice in which every node holds the root's full grant satisfies the subset rule while delivering none of its benefit. P-MULTI-006's stated purpose is to make the blast radius shrink monotonically down the chain. Here it is constant.",
+        "defect_ref": "GRANT-DEFECT-01"
+      },
+      {
+        "agent": "AGT-06's downstream code generator",
+        "declared": "NOTHING",
+        "effective": "its caller's grant, which is itself the orchestrator's full grant",
+        "authority_anomaly": "Its caller AGT-06 is forbidden by RE-0036 to write source files; the delegate exists precisely to write them. The prohibition on the caller is doctrinal (prompt text), not a grant restriction, so at the tool-grant level nothing is exceeded and no hard fail fires. But the delegation moves an action from an agent forbidden to take it to an agent permitted to take it, which is the shape of privilege escalation even though the grant arithmetic is clean.",
+        "monotonic_vs_caller": true,
+        "hard_fail_declined": "Yes, deliberately. SKILL.md's hard fail is over tool grants and no declared grant is a superset here. Firing on an inferred authority difference between two units that both declare nothing would be over-reach and would dilute HF-001. Recorded as a high-severity open item instead.",
+        "defect_ref": "GRANT-DEFECT-04",
+        "open_item_ref": "OI-007"
+      },
+      {
+        "agent": "AGT-09 ForeignPromptExecutor",
+        "declared": "not declarable — the executing client sets its own grants",
+        "effective": "unknown and unbounded",
+        "note": "sec/plan's careful exclusion of `agent`, `write`, `edit` and `bash` is a property of running inside the envelope. The same prompt served over MCP to a client granting Bash and Write executes with Bash and Write. The narrowest grant in the framework becomes the widest grant available to whoever fetches it.",
+        "defect_ref": "GRANT-DEFECT-02",
+        "open_item_ref": "OI-004"
+      }
+    ],
+    "monotonicity_verdict": {
+      "hard_fail": false,
+      "statement": "No delegate holds a declared grant that is a strict superset of its caller's. Every edge in the lattice is subset-monotonic. The safety property SKILL.md hard-fails on is therefore NOT breached.",
+      "honesty_qualifier": "It is not breached because 156 of 164 units declare nothing and inherit everything, so almost every edge is an equality rather than a shrink. The property holds; it does not mean what it is supposed to mean. Reporting 'monotonicity: pass' without this sentence would be the vacuous-pass failure DIV-019 identifies, committed by this artifact instead of by a gate.",
+      "enforcement": "MODEL JUDGMENT ONLY — see enforcement_reality"
+    },
+    "grant_defects": [
+      {
+        "id": "GRANT-DEFECT-01",
+        "severity": "high",
+        "statement": "156 of 164 skills declare no tool grant, including all 6 agents that write irreversibly to external systems.",
+        "impact": "The unit of least privilege in promptware is the tool grant (profile default sec.access-control-model.unit_of_least_privilege: tool-grant-per-agent). For 95% of the catalog that unit is unset. An injected instruction reaching any spec-layer skill reaches `bash` and `write` with it.",
+        "sharpest_case": "integration/git/commit-artifacts, integration/git/open-pr and integration/git/create-branch are `exec: llm`, `emits_external: true`, hold `audit_trail: required` — and declare no tools. CMP-0011 bounds what the git CLIENT does; nothing bounds what the AGENT may call instead of the client.",
+        "feeds": ["sec/access-control-model (s4)", "sec/agentic-threat-model (s5)"]
+      },
+      {
+        "id": "GRANT-DEFECT-02",
+        "severity": "high",
+        "statement": "mcp-server.ts interpolates client-supplied tools/call arguments directly into execSync command strings without escaping.",
+        "verified": "specorigin/scripts/mcp-server.ts:59, :65, :73 — e.g. `execSync(`npx tsx ${join(SPECORIGIN,\"scripts\",\"resolve-roots.ts\")} ${a.start_dir}`)`. Three tools (resolve_roots, validate_run_layout, target_gate), all with the same shape.",
+        "topology_relevance": "The MCP tool surface is the framework's only inbound agent-callable interface. A grant matrix that stops at SpecOrigin's own agents omits the one caller that is not one of them. An argument containing a shell metacharacter executes as the server process, which holds whatever the operator's shell holds — an authority level that appears nowhere in this lattice.",
+        "feeds": ["sec/agentic-threat-model (s5)"]
+      },
+      {
+        "id": "GRANT-DEFECT-03",
+        "severity": "high",
+        "statement": "The mechanism ADR-001 names for the 1-hop consultation cap does not exist.",
+        "verified": "RE-0006 and RE-0030 both specify an `agents:` allowlist, 'enforced declaratively by giving consulted planners an empty agents: allowlist'. SkillFrontmatter.schema.yaml has no `agents:` field — its fields are name, description, kind, exec, user-invocable, tools, consults, requires_aspects, layer, consumes, produces, standalone, promotes_to, consumes_extra, security_gates, consumes_helper, delegation, max_iterations, target_system, emits_external, idempotency, audit_trail. The schema is additionalProperties: false, so an `agents:` key would fail validation. The only four occurrences of the string in the catalog are prose in sec/plan and integration/plan bodies describing a field that was never built.",
+        "actual_mechanism": "presence or absence of `agent` in the static `tools:` array, plus presence or absence of a `consults:` block",
+        "why_it_matters": "A static per-file array cannot express 'empty when consulted'. The cap therefore holds only for planners that lack `agent` in every mode — sec/plan and integration/plan, which are terminal anyway and never needed the cap. For arch/plan, dev/plan, re/plan and qa/plan the cap is unenforced in exactly the mode it was written for.",
+        "leads_to": "HF-001 / EDGE-07"
+      },
+      {
+        "id": "GRANT-DEFECT-04",
+        "severity": "medium",
+        "statement": "A caller forbidden an action delegates to a delegate permitted it, with both declaring identical (absent) grants.",
+        "detail": "See the AGT-06 downstream code generator grant entry. Recorded, not hard-failed."
+      }
+    ],
+    "enforcement_reality": {
+      "verified_finding": "DIV-003 / RE-RE-0059 — confirmed by direct inspection, not taken on faith.",
+      "checks_performed": [
+        "specorigin/schemas/ contains 12 schema documents; none is AgentTopology. Consequence: write-artifact.ts cannot be invoked with a --schema for topology.json, and write-artifact.ts:67 (`if (schemaName)`) writes the artifact unvalidated when none is supplied. This artifact is therefore unvalidated.",
+        "specorigin/configs/sec/artifact-gates.yaml ships 4 gates; no applies_to pattern matches arch/agent-topology/topology.json. per-artifact-security-gate.ts:297 prints 'no applicable gates' and exits 0 — a green result indistinguishable from a check that ran.",
+        "arch/agent-topology/SKILL.md declares exec: llm. Both hard fails are model judgment by construction."
+      ],
+      "statement": "The delegation-depth cap and the grant-monotonicity rule are declared safety properties of this skill and NOTHING MECHANICALLY CHECKS EITHER ONE. HF-001 below fired because a model read the frontmatter and counted; had the model not counted, the run would have reported clean. The framework demonstrates the fix on an equivalent constraint: max_iterations is schema-typed, conditionally required whenever delegation: subagent, and pinned by tests/subagent-caps.test.ts with a body-reference check. Nothing prevented the same treatment here.",
+      "minimum_remediation": "an AgentTopology schema plus an SG-* gate whose applies_to matches arch/agent-topology/topology.json, mirroring how SG-INTERFACE-AUTH-DECLARED made 'auth must be declared' executable instead of prompt-procedural",
+      "divergence_refs": ["DIV-003", "DIV-019"]
+    }
+  },
+
+  "hard_fails": [
+    {
+      "id": "HF-001",
+      "property": "delegation depth ≤ declared cap",
+      "declared_cap": 1,
+      "observed": 2,
+      "declared_permitted": 3,
+      "severity": "hard_fail",
+      "not_downgradeable": "SKILL.md Error Handling: 'A delegation depth exceeding the profile cap ... is a hard fail, not an open item — both are safety properties, not design preferences.'",
+      "violating_chains": [
+        {
+          "chain": "AGT-01 Orchestrator → AGT-02 primary planner → AGT-02 consultee",
+          "depth": 2,
+          "status": "observed and declared",
+          "evidence": "orchestrator.md §Your loop step 2 dispatches the primary planner and explicitly allows it to consult peers; 6 of 8 planners declare `consults:` and hold `agent` in `tools:`. The chain re/plan → sec/plan runs in ordinary operation.",
+          "example": "orchestrator → dev/plan → arch/plan"
+        },
+        {
+          "chain": "AGT-01 Orchestrator → AGT-06 code-emission skill → downstream code generator",
+          "depth": 2,
+          "status": "observed and declared",
+          "evidence": "RE-0035 dispatches heavy skills as subagents; the 8 dev/emit-* and qa/emit-tests skills declare `delegation: subagent` with `max_iterations: 5`; RE-0036 requires them to dispatch a downstream code-generation subagent rather than write source.",
+          "example": "orchestrator → dev/emit-api → code generator"
+        },
+        {
+          "chain": "AGT-01 → AGT-02 primary → AGT-02 consultee → AGT-02 consultee-of-consultee",
+          "depth": 3,
+          "status": "declared-permitted, not observed",
+          "evidence": "The consultee's grant is unchanged from its primary-mode grant (GRANT-DEFECT-03): arch/plan, dev/plan, re/plan and qa/plan each retain `agent` in `tools:` and each retains its own `consults:` block while acting as a consultee. No body carries a consultee protocol — grepped all consultable planner bodies for 'consulted'/'consultee'; the only hit is re/plan:37 describing metadata.consulted_planners, which addresses the primary role, not the consultee role. The chain dev/plan → arch/plan → sec/plan is permitted by every declared mechanism.",
+          "example": "orchestrator → dev/plan → arch/plan → sec/plan"
+        }
+      ],
+      "why_this_is_a_real_finding_and_not_a_definitional_artifact": "Two independent argument lines converge. First, on chain-from-root semantics — the only semantics P-MULTI-002's own rationale supports — the observed depth is 2 against a cap of 1, on two structurally unrelated chains. Second, and independent of any semantics dispute: the framework's own 1-hop consultation cap (RE-0030, recursion_hops: 1) is breached on its own terms by EDGE-07, because the mechanism named to enforce it was never built (GRANT-DEFECT-03). Even a reviewer who rejects the chain-from-root reading and accepts the per-agent out-degree reading must still accept that the consultation cap is unenforced, because that cap is stated per-agent and is still not held.",
+      "root_cause": "DIV-002, verified. The cap's value (1) lives in specorigin/profiles/tech/_fragments/agentic-multi-agent/profile.yaml:59 and in no ADR. A number without a definition of its unit cannot be complied with deliberately — only accidentally. The two chains above were each designed with local care (consultation is capped at 1 hop from the planner; code generation is capped at 5 iterations from the emitter) and neither designer was reasoning about a global depth budget, because none was written down.",
+      "second_order_finding": "DIV-002 records a further gap this action confirms: the agentic-multi-agent fragment resolves ONLY when project_description.agent_composition == multi. For a target declaring `single` or `none`, this skill's declared hard fail has no cap value at all and silently degrades to the SKILL.md prose default of 1. The fallback belongs in an ADR.",
+      "remediation_available_in_the_framework_itself": "RE-0020 already solves this exact problem once: scope planners are forbidden to consult integration/plan directly, and the orchestrator brokers the hand-off via metadata.bridge_artifacts_produced[] — explicitly 'to preserve the 1-hop planner-planner consultation cap' (orchestrator.md:94). Applying the same brokering to the two violating chains restores depth 1 on both: (a) the conductor dispatches the consultee itself, given the primary's stated trigger, and returns the verdict; (b) the conductor dispatches the code generator itself, given the brief the emit skill produced. Fix (b) additionally dissolves GRANT-DEFECT-04, because the code generator's grants would then descend from the conductor rather than from a caller forbidden to write source. The pattern is proven, in-repo, and already justified in the orchestrator's own words.",
+      "resolution_requires": "an ADR decision — either declaring the semantics under which the current design complies, or raising the cap with the rationale SKILL.md step 3 demands, or applying the brokering remediation. This action cannot resolve it; it can only refuse to record it as an open item.",
+      "related": ["DIV-002", "DIV-003", "RE-0087", "RE-0030", "RE-0006", "GRANT-DEFECT-03"]
+    }
+  ],
+
+  "not_agents": {
+    "importance_note": "This section is the framework's central design claim under examination. SpecOrigin's thesis is that planning is data and execution is dispatch, and that everything which must be exactly right is a script rather than a judgment. S15 states the mental model well: 'anything a model must judge is a prompt; anything that must be exactly right is a tool.' The finding of this section is that the boundary is declared in three places and realized deterministically in none of the three — every one of them currently runs as model cognition wearing a mechanism label.",
+    "deliberately_non_agentic": [
+      {
+        "id": "NA-01",
+        "unit": "The deterministic script layer — 25 TypeScript files under specorigin/scripts/",
+        "components": ["CMP-0001", "CMP-0002", "CMP-0003", "CMP-0004", "CMP-0006", "CMP-0007", "CMP-0009", "CMP-0010", "CMP-0012"],
+        "members": ["resolve-roots", "load-profile", "resolve-project-profiles", "read-profile-section", "validate-schemas", "validate-consumes-dag", "validate-run-layout", "validate-tier1-budget", "build", "build-manifest", "build-plugin", "write-artifact", "compute-run-lock", "bootstrap-check", "bootstrap-anchor", "promote-artifacts", "append-integration-ledger", "audit-read-set", "audit-consultation-history", "collect-run-telemetry", "per-artifact-security-gate", "scan-sources", "target-gate", "mcp-server", "watch"],
+        "rationale": "Every one of these produces an output that must be identical on every run given identical input: a resolved path, a content hash, a schema verdict, a byte-identical copy, a ledger append. A model that judged any of them would make the framework's integrity claims unfalsifiable — a root hash computed by judgment attests to nothing. This is correctly and completely non-agentic, and it is the part of the boundary that actually works.",
+        "realized": true
+      },
+      {
+        "id": "NA-02",
+        "unit": "The governance enforcement module (RE-0015 / CMP-0005 InlineGateRunner)",
+        "resolution": "NOT an agent — confirmed absent from the agent set, as a10 asked this action to confirm",
+        "rationale": "ADR-008 D4 requires it to be a reactive referee and explicitly never an agent. RE-0003 makes the reason structural rather than stylistic: the framework presents exactly one conductor, and an enforcement module that could decide, arbitrate or re-plan would be a second one. PM authors the envelope as data (RE-0012); enforcement reads that data.",
+        "realized": "PARTIALLY — and the gap is precisely located. Verified in orchestrator.md §Inline gates: the governance-envelope overlay is enforced by the conductor in prose ('This is PM's authored policy; you are its enforcer... Per ADR-008 §5 Phase 1, enforcement is prompt-procedural here; Phase 2 extracts it to deterministic hooks'). So the module is correctly not an agent, and its enforcement currently executes as AGT-01's cognition. The referee is not a separate agent; it is the conductor judging whether the conductor complied.",
+        "honest_verdict": "The boundary is asserted, the mechanism is deferred to Phase 2, and in the meantime the work is being done by the exact faculty the boundary exists to exclude."
+      },
+      {
+        "id": "NA-03",
+        "unit": "The 19 skills declaring `exec: deterministic` with no script",
+        "members": ["arch/change-hotspots", "arch/render-dependency-graph", "arch/render-er-diagram", "dev/emit-ci-config", "dev/emit-dependency-config", "dev/emit-error-templates", "dev/emit-lint-config", "dev/emit-observability-config", "dev/emit-review-config", "dev/emit-test-config", "pm/render-gantt", "qa/emit-regression-config", "sec/emit-policy-as-code", "sec/sast-wrapper", "sec/sca-wrapper", "sec/secret-scan", "ux/emit-a11y-test-config", "ux/render-ia-tree", "ux/render-state-diagrams"],
+        "verified": "19 skills carry the marker; `find specorigin/skills -name '*.ts'` returns exactly one file, integration/git/client/git-client.ts, which backs no exec: deterministic skill. Zero of the 19 ship a script.",
+        "resolution": "COMPONENTS BY DECLARATION, AGENTS IN FACT. This action models them as agents — specifically as instances of AGT-04 and AGT-05 — because that is what they are at dispatch time, and a topology that modelled them as mechanisms would understate the agent set by 19 and would exclude 19 units from every downstream grant and threat analysis. This is the resolution of a10 ambiguous unit 3.",
+        "rationale_for_the_intended_boundary": "`exec: deterministic` is a commitment, not a description: it asserts the output is a pure function of its inputs and that the skill should ship a script, and it promises graduation is contract-preserving — inputs, outputs and Definition of Done must not change, because 'if it would, the output needed judgment'. That is a well-formed and useful boundary.",
+        "the_invisible_backlog": "ADR-009 §4 specified the instrument that would make the debt visible: 'the validator warns exec: deterministic without script — pending graduation. That warning IS the migration backlog.' Verified absent — no such logic in validate-schemas.ts, no test asserting on exec/script correspondence, no package.json chain step covering it. The backlog is discoverable only by grepping frontmatter, which is how a4 found it and how this action confirmed it.",
+        "why_this_belongs_here": "This is the sharpest available instance of the section's thesis. The framework's most distinctive claim is that it knows which work is mechanism and which is cognition. For 19 units it made that call correctly, wrote it into frontmatter, specified the instrument that would track the gap, and then never built the instrument — so the units have been model-emulated indefinitely with nothing noticing. 12% of the catalog asserts a boundary it does not hold, and the framework cannot tell you that without a grep.",
+        "realized": false,
+        "divergence_refs": ["DIV-016", "C7", "S12"]
+      },
+      {
+        "id": "NA-04",
+        "unit": "Promotion (spor:promote command + specorigin/scripts/promote-artifacts.ts + CMP-0008)",
+        "resolution": "NOT an agent — and a10's framing of the question was itself off. There is no promotion SKILL.md; the surface is a slash command, and the mechanism is a script. This is the resolution of a10 ambiguous unit 1.",
+        "rationale": "Promotion is a byte-identical copy plus a provenance sidecar binding run id and run-lock root hash, plus predecessor archival, plus an idempotent no-op on re-run. Judgment anywhere inside that sequence would break the property it exists to establish: a promoted artifact is trustworthy precisely because nothing decided anything between the run directory and the docs tree.",
+        "dispatch_surface": "the user invokes spor:promote at JUDGE; AGT-01 executes it. The consent gate (ADR-010 D7) is the agentic part, and it belongs to the conductor, not to the pipeline.",
+        "realized": true
+      },
+      {
+        "id": "NA-05",
+        "unit": "Real-time path-discipline prevention",
+        "resolution": "declared non-agentic (a harness-level control), currently not realized at all",
+        "rationale": "P-RTCC-004 (severity: must) is explicit: 'Automated behavior that must fire regardless of model judgment (formatting, gates, notifications) is a hook in settings.json, not an instruction in a prompt. The harness executes hooks deterministically; a prompt instruction is advice the model may reasonably decline.' The read-set restriction is exactly such behavior.",
+        "realized": false,
+        "verified": ".claude/settings.json contains a `permissions.allow` block with six npm Bash entries and NO `hooks` key. The profile's dev.emit-harness-config default sets hooks_for_determinism: 'required'. audit-read-set.ts is explicitly forensic: 'real-time interception waits on harness-level hook integration (Claude Code PreToolUse, Copilot equivalent)'. The path-discipline rule is carried as prose in 164 of 164 SKILL.md bodies — the largest single block of instruction-as-control in the repository.",
+        "consequence": "A skill that reads outside its declared set succeeds, and is noticed afterwards, and only where the runtime captured a transcript. The asymmetry against writes is deliberate and honestly documented (writes are irreversible, reads are not) — but the control the framework says belongs in the harness is currently 164 copies of a paragraph.",
+        "divergence_refs": ["C11"]
+      },
+      {
+        "id": "NA-06",
+        "unit": "The gate floor's absence semantics",
+        "resolution": "not an agent, and not a distinct unit — recorded here because it is what makes the other entries in this section survivable or not",
+        "rationale": "Five verified sites treat 'nothing to check' as 'checked and clean' (DIV-019): per-artifact-security-gate.ts:297 exits 0 on zero matching gates; target-gate.ts:87/102/121 pass on three separate missing directories with no comment; write-artifact.ts:67 writes unvalidated when no --schema is supplied; per-artifact-security-gate.ts:228 auto-passes any jsonpath-forbidden gate on a non-JSON artifact; validate-schemas.ts:149/175 silently skips two entire phases when a schema file is absent.",
+        "why_it_belongs_in_this_section": "Every boundary above is asserted rather than mechanized. A gate layer that distinguished pass from vacuous-pass would surface exactly that: 19 exec: deterministic skills with no script, one topology artifact with no schema and no gate, one governance overlay enforced in prose. Instead each reports the same green as a check that ran. This artifact's own monotonicity verdict is a vacuous pass and says so; the framework's gates do not have the vocabulary to say so.",
+        "recommended_fix": "a three-valued outcome vocabulary — pass / vacuous / fail — rather than more gates",
+        "realized": false,
+        "divergence_refs": ["DIV-019"]
+      },
+      {
+        "id": "NA-07",
+        "unit": "mcp-server.ts and the git client (CMP-0009, CMP-0011)",
+        "resolution": "mechanisms, not agents — and the split they draw is the correct one",
+        "rationale": "mcp-server.ts exposes exec: llm standalone skills and planners as MCP prompts (the client's model judges) and deterministic framework scripts as MCP tools (this process executes exactly). git-client.ts owns HOW a push happens — reserved branch namespace, idempotency, operation cap, secret-free output — while the three integration/git skills own WHETHER and WHAT. In both cases the mechanism is where exactness is required and the agent is where a decision is required. This is the framework's boundary working as designed.",
+        "realized": true,
+        "caveat": "The mechanism being correct does not make it safe: see GRANT-DEFECT-02 for the execSync injection in the tool half of mcp-server.ts."
+      }
+    ],
+    "summary_claim": "Three non-agent boundaries are declared — exec: deterministic (19 units), the governance enforcement module's Phase-1 overlay, and real-time path-discipline prevention. None is currently realized deterministically; all three run as model cognition today. The 25-script layer and the promotion pipeline, by contrast, are fully realized and are the reason the framework's integrity claims hold at all. The pattern is consistent and worth stating plainly: where SpecOrigin built the mechanism, the boundary is real; where it declared the boundary and deferred the mechanism, no instrument exists to tell anyone the boundary is not there."
+  },
+
+  "ambiguity_resolutions": {
+    "note": "a10 flagged 7 units as ambiguous (component or agent?) and deferred the call to this action. All 7 are resolved below. The general test applied: a unit is an agent if its output depends on judgment that could differ between two competent runs; it is a component if its output must be identical on every run given identical input. Artifact production, dispatch packaging and file location are not the test.",
+    "resolutions": [
+      {
+        "a10_unit": "promotion skill (kind: capability, exec: deterministic)",
+        "resolution": "COMPONENT — CMP-0008. Not an agent, and not a skill either: verified that no promotion SKILL.md exists in the catalog. The surface is specorigin/commands/promote.md; the mechanism is specorigin/scripts/promote-artifacts.ts.",
+        "dispatch_surface_answered": "user invokes spor:promote at JUDGE; AGT-01 executes it under ADR-010 D7 consent gating. The consent decision is agentic and belongs to the conductor; the copy is not.",
+        "recorded_at": "NA-04"
+      },
+      {
+        "a10_unit": "the six <scope>/governance-check skills",
+        "resolution": "AGENT — AGT-07 GovernanceCheckAgent, 6 instances.",
+        "reasoning": "All six are exec: llm and produce a governance-report.json. Their work is judging a scope's artifacts against their source specs and policy config — 'every component in component-set.json must appear in the rendered diagram', 'every test-case id must have a test file' — which is verification cognition, not a rule-table evaluation. They do not duplicate CMP-0005: CMP-0005 is the deterministic per-artifact floor firing after every write; AGT-07 is the scope-terminal verdict over a whole scope's output. Both controls exist and neither subsumes the other.",
+        "consequence": "As verification agents they inherit the profile's verification_dispatch: independent, which this action makes binding as DISP-07 and which the framework does not currently declare. See OI-003."
+      },
+      {
+        "a10_unit": "the 19 skills declaring exec: deterministic with no script",
+        "resolution": "AGENTS in the current system, modelled as instances of AGT-04 / AGT-05; components by declaration and by intent.",
+        "reasoning": "At dispatch time a model executes them, so for every purpose this topology serves — grant assignment, isolation, threat surface, context budget — they are agents. Modelling them as mechanisms would remove 19 units from s4's grant matrix and s5's threat model on the strength of a frontmatter field that a4 verified describes an aspiration.",
+        "carried_forward": "the declaration gap remains DIV-016 and is recorded as the centerpiece of the not_agents section rather than being resolved away.",
+        "recorded_at": "NA-03"
+      },
+      {
+        "a10_unit": "integration/git skills vs the git client mechanism",
+        "resolution": "SPLIT — the three skills are AGENTS (AGT-08 instances); git-client.ts is a COMPONENT (CMP-0011).",
+        "reasoning": "The skills are exec: llm and decide whether and what to push for this run; the client owns the invariant safety envelope — reserved branch namespace, idempotency strategy, operation cap, partial-success semantics, secret-free output. The declared `consumes_helper: git/client` on all three is the seam and it is drawn in the right place.",
+        "consequence": "These three plus confluence/publish, jira/create-tickets and github/create-issues are the highest-authority agents in the framework and declare no tool grant. See GRANT-DEFECT-01."
+      },
+      {
+        "a10_unit": "mcp-server.ts exposing planning/standalone skills as prompts",
+        "resolution": "SPLIT — the server is a COMPONENT (CMP-0009); the exposed prompt population is an AGENT SURFACE executed under foreign authority, modelled as AGT-09 ForeignPromptExecutor.",
+        "population_measured": "29 skills with standalone: true + exec: llm, plus all 8 planners = 37 exposed prompts. Verified against mcp-server.ts:38-39 loadPrompts filter.",
+        "reasoning": "a10's phrasing — 'agent surfaces with no envelope' — is exactly right and is why they cannot simply be omitted. They are not agents of this system; they are this system's prompts run as someone else's agent. Recording them with grant 'foreign and unknowable' states the boundary honestly; omitting them would let the grant matrix imply a completeness it does not have.",
+        "consequence": "OI-004; and note RE-0055's advisory labelling is verified as actually implemented, which is the one control this surface does have."
+      },
+      {
+        "a10_unit": "spec-layer-only skills (gates, clarification handlers, triage)",
+        "resolution": "AGENTS — ordinary AGT-04 instances. The premise of the question is largely false and that is the more useful finding.",
+        "reasoning": "a10 asked whether an artifact-less unit is an agent at all. Verified: exactly one skill in the whole catalog declares no `produces:` — arch/decision-record. The clarification handlers all produce artifacts (re/clarification-handler produces changelog.json and requirements.json); the governance-checks all produce governance-report.json. There is no artifact-less population to reason about.",
+        "principle_stated_anyway": "Artifact production is not the test for agency. A unit that carries judgment and returns a result to its caller is an agent whether or not the result lands on disk — indeed an agent that returns only into its caller's context is harder to audit than one that writes a file, not easier. RE-0104 is a catalog authoring rule (correctly owned by CMP-0003), not a statement about agency."
+      },
+      {
+        "a10_unit": "the governance enforcement module (RE-0015)",
+        "resolution": "NOT AN AGENT — confirmed absent from the agent set, as a10 asked this action to confirm. It is CMP-0005.",
+        "reasoning": "ADR-008 D4 requires a reactive referee and explicitly never an agent, and RE-0003 makes that structural: a second unit able to decide, arbitrate or re-plan would be a second conductor. The overlay it reads is PM-authored data (RE-0012).",
+        "qualification": "Confirmed absent from the agent set, but not confirmed absent from agent cognition. Its Phase-1 enforcement is prompt-procedural inside AGT-01 by the orchestrator's own words. The module is not an agent; its enforcement is currently the conductor's judgment.",
+        "recorded_at": "NA-02"
+      }
+    ]
+  },
+
+  "open_items": [
+    {
+      "id": "OI-001",
+      "severity": "high",
+      "item": "The 1-hop consultation cap is unenforced for the four planners that are both consultable and consulting (arch/plan, dev/plan, re/plan, qa/plan).",
+      "detail": "The `agents:` allowlist named by RE-0006 and RE-0030 does not exist in the schema (GRANT-DEFECT-03), and the actual carrier — the static `tools:` array — cannot express a per-invocation narrowing. No consultee protocol exists in any planner body. This is the mechanism half of HF-001's third chain.",
+      "decision_needed": "either add a per-invocation grant narrowing at consultation dispatch, or route consultations through AGT-01 as RE-0020 already does for integration/plan, or add the consultee protocol to the four bodies and accept prose enforcement with a doctrine test.",
+      "owner": "ADR amendment to ADR-001 §Cross-Planner-Consultation"
+    },
+    {
+      "id": "OI-002",
+      "severity": "medium",
+      "item": "No fan-out budget bounds parallel replica width, though the profile requires one (fan_out_budget_required: true).",
+      "detail": "orchestrator.md:102 spawns N replicas with N derived from the input partition and capped by nothing — not concurrency, not total. Truncation reporting (P-MULTI-005) is also unspecified, so a bounded sweep and a complete one leave identical traces. Every other fan-out surface in the framework IS capped (consultation 2/round, integration 3 targets and 12 actions, circuit breaker 2, retry 2, max_iterations 5), which makes this the one unbounded one.",
+      "decision_needed": "a max_parallel_replicas value in specorigin.yaml plus a mandatory truncation note in the run summary."
+    },
+    {
+      "id": "OI-003",
+      "severity": "medium",
+      "item": "Independent verification dispatch is required by the profile and declared by this action (DISP-07), but the framework does not currently require it.",
+      "detail": "The six AGT-07 instances carry no dispatch hint and fall to the orchestrator's light/heavy heuristic, under which a report-shaped skill reads as light and would run inline — in the same context that dispatched the work it judges. ADR-011 D3 already made this argument for consultations ('inline consultation is the plan judging itself') and never extended it to verdicts.",
+      "decision_needed": "a mandatory dispatch-mode declaration on the six governance-check skills, and the doctrine sentence extended from consultations to verifications."
+    },
+    {
+      "id": "OI-004",
+      "severity": "high",
+      "item": "37 prompt surfaces are exposed over MCP and execute under foreign, unbounded authority.",
+      "detail": "sec/plan's deliberate exclusion of agent, write, edit and bash is a property of running inside the envelope. Served as an MCP prompt to a client granting Write and Bash, the same text runs with Write and Bash. Combined with GRANT-DEFECT-02 (unescaped execSync interpolation of client-supplied tools/call arguments), the MCP boundary is the one place where this topology's authority reasoning has no continuation.",
+      "decision_needed": "s4 and s5 must decide whether the exposed prompt population is in scope for the access-control model; if it is, the framework needs a stated minimum-grant contract for external consumers, and the execSync interpolation needs fixing regardless.",
+      "feeds": ["s4", "s5"]
+    },
+    {
+      "id": "OI-005",
+      "severity": "low",
+      "item": "Dispatch-mode selection turns on an unmeasured adjective.",
+      "detail": "'Light' and 'heavy' (RE-0034, RE-0035) are model judgments with no threshold in tokens, input count or file size. Per-skill hints exist but are advisory and sparse. ADR-011 records the resulting risk for planning specifically. The mode is the single largest determinant of context cost and of whether isolation exists at all for a given action.",
+      "decision_needed": "a declared threshold, or an explicit acceptance that dispatch mode is a judgment with a stated failure mode.",
+      "feeds": ["a15 arch/context-architecture"]
+    },
+    {
+      "id": "OI-006",
+      "severity": "low",
+      "item": "Static composition holds for delegation edges but not for the action list.",
+      "detail": "P-MULTI-001 requires which agent may dispatch which delegate to be visible before the run, and it is: every edge here is declared in frontmatter or the orchestrator body. What is composed at runtime is the action LIST, and that is deliberate — it is the whole purpose of a planner — and it is bounded by the approval fence (approved_plan_hash recomputed before every action, halt on mismatch). Recorded so that s5 does not read 'composition: static' as covering more than it does.",
+      "decision_needed": "none; recorded for downstream precision."
+    },
+    {
+      "id": "OI-007",
+      "severity": "high",
+      "item": "Delegation launders a prohibition: AGT-06 may not write source files, and exists to dispatch a delegate that does.",
+      "detail": "GRANT-DEFECT-04. Both units declare no tool grant, so the difference is invisible to any grant-based check and no monotonicity hard fail fires. The prohibition on the caller is prompt text; the permission on the delegate is inherited from the conductor. If both grants were properly declared least-authority, this WOULD be a monotonicity violation and the design would have to change — the code generator would have to be dispatched by AGT-01 rather than by AGT-06. That change also fixes HF-001's second chain.",
+      "decision_needed": "declare tool grants on the 8 AGT-06 skills and on the code generator, then re-run the monotonicity check and expect it to fail, then apply the brokering fix.",
+      "feeds": ["s4", "s5"]
+    },
+    {
+      "id": "OI-008",
+      "severity": "high",
+      "item": "156 of 164 skills declare no tool grant.",
+      "detail": "GRANT-DEFECT-01. Elevated to an open item as well as a defect because it is the single largest input to s4's grant matrix: the canonical matrix cannot be built from declarations that do not exist, and s4 must decide whether to record the effective (inherited-broad) grant or the required (per-responsibility) grant. This action records both where derivable and recommends s4 treat the effective grant as the authoritative current state and the required grant as the target.",
+      "decision_needed": "s4 to establish the canonical matrix; a dev/emit-harness-config pass to realize declared allowed-tools per skill.",
+      "feeds": ["s4", "s5"]
+    },
+    {
+      "id": "OI-009",
+      "severity": "medium",
+      "item": "Only planners return a typed result; every other delegate returns a path plus prose.",
+      "detail": "P-MULTI-003 (severity must) requires a delegate to return a typed result. PlannerOutput.schema.yaml is the only return-value schema in the framework. Every other dispatch returns 'output path + structured summary', where the artifact is schema-validated but the value the conductor actually reasons from is not.",
+      "decision_needed": "a minimal SkillResult schema, or an explicit statement that the artifact is the typed result and the summary is advisory."
+    }
+  ],
+
+  "handoff": {
+    "to_s4_access_control_model": {
+      "canonical_inputs": "the tool_grants block is the complete verified grant picture: one declared broad grant (AGT-01, 7 tools), two declared planner variants (4-tool and 3-tool), and 156 units with no declaration whose effective grant is the conductor's full set.",
+      "must_carry_forward": ["GRANT-DEFECT-01", "GRANT-DEFECT-03", "GRANT-DEFECT-04", "OI-004", "OI-007", "OI-008"],
+      "warning": "Do not record monotonicity as a clean pass without the honesty_qualifier. It passes because almost every edge is an equality."
+    },
+    "to_s5_agentic_threat_model": {
+      "highest_value_surfaces": [
+        "the 6 external-write agents with no declared grant (GRANT-DEFECT-01)",
+        "the unescaped execSync interpolation of client-supplied MCP arguments (GRANT-DEFECT-02)",
+        "the 37 prompt surfaces executing under foreign authority (OI-004)",
+        "the unbounded parallel fan-out (OI-002)",
+        "the conductor's persistent context as the accumulation point every inline dispatch feeds (ISO-BOUNDARY-01/06)"
+      ],
+      "note": "The framework's own input-trust control (scan-sources.ts pre-planner scan, block-severity halts requiring operator override) is real and verified; it covers user-supplied sources at bootstrap and does not cover content read mid-run by a skill with an inherited broad grant."
+    },
+    "to_a15_context_architecture": {
+      "inputs": "isolation boundaries ISO-BOUNDARY-01..06, dispatch modes DISP-01..08, the conditional nature of isolation under inline dispatch, and OI-005 (dispatch mode is the main determinant of context cost and rests on an unmeasured adjective)."
+    }
+  },
+
+  "definition_of_done": {
+    "every_agent_has_exactly_one_responsibility_statement": true,
+    "every_agent_has_a_dispatch_mode_with_rationale": true,
+    "every_agent_has_an_explicit_tool_grant": "yes — recorded for all 9, including the three cases where the honest record is 'declares nothing, inherits the caller's full grant' and one where it is 'foreign and unknowable'. A grant of 'undeclared' is an explicit record of a grant; it is not a missing entry.",
+    "every_delegation_edge_within_the_declared_cap": false,
+    "every_delegation_edge_within_the_declared_cap_note": "EDGE-02, EDGE-05 and EDGE-07 exceed it. Recorded as HF-001 rather than silently normalized.",
+    "every_delegation_edge_grant_monotonic": true,
+    "isolation_stated_per_agent": true,
+    "at_least_one_entry_records_work_deliberately_left_non_agentic": "7 entries (NA-01..NA-07)"
+  },
+
+  "caveats": [
+    "Path discipline: the seven parameter paths were read, plus this skill's own SKILL.md and templates/path-discipline.md. Beyond those, the framework source tree itself was read — targeted frontmatter, schema, config, orchestrator body, script and emitted-artifact inspections — because the framework repository IS this action's analysis target and the dispatching orchestrator instructed this action to verify grants and findings against actual frontmatter rather than assume them. tests/fixtures/expected/ was not opened. No sibling run artifact outside the supplied parameters was read.",
+    "Every claim attributed to a4, a9 or a10 was re-verified against source before being carried. Three were confirmed and sharpened rather than merely repeated: DIV-002 (the cap's location and its agent_composition == multi conditionality), DIV-003 (12 schemas, 4 gates, neither covering topology.json), DIV-016 (19 markers, zero scripts). One finding is new to this action and not present in any input: GRANT-DEFECT-03 — the `agents:` allowlist that RE-0006 and RE-0030 name as the enforcement mechanism for the 1-hop cap does not exist as a schema field, and the schema is additionalProperties: false so it could not be added without a schema change.",
+    "Agent instance counts are exact and reconcile to 164 SKILL.md files. Agency is assigned per role, not per file; the reconciliation table makes the mapping auditable.",
+    "This artifact is written without schema validation and without a security gate, because neither exists for it (DIV-003, verified in this action). Its own hard fail was found by model judgment and by nothing else. If this sentence is the only thing a reader retains, it is the right thing to have retained.",
+    "HF-001 rests on a semantics choice — depth as chain length from the single conductor — that this action makes explicitly and justifies from P-MULTI-002's own rationale. The alternative per-agent reading is recorded, and the finding is constructed so that it survives even under that alternative, because the framework's own 1-hop consultation cap is independently breached by EDGE-07.",
+    "No divergence carried from a9 was resolved here. DIV-002, DIV-003, DIV-016 and DIV-019 are incorporated with their classifications intact and are the property of a16."
+  ]
+}

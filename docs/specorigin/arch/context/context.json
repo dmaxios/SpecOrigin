@@ -1,0 +1,1103 @@
+{
+  "artifact": "ContextArchitecture",
+  "skill": "arch/context-architecture",
+  "action_id": "a15",
+  "run_id": "20260725-200734-specorigin-agent-context-views",
+  "generated_at": "2026-07-26",
+  "exec": "llm",
+  "target": "SpecOrigin framework repository (self-target, anchored at .specorigin/) — a promptware system built on Claude Code",
+  "status": "hard_fail",
+  "status_note": "Every Definition-of-Done element is present: 11 surfaces, each with a declared budget, load order, instruction/data separation and eviction policy; three cache boundaries named; 9 open items each carrying a quantified shortfall. `status: hard_fail` records that SKILL.md Error Handling fired on the eviction-policy requirement for CS-11 (HF-C001). Consistent with a14, a hard fail is not a reason to withhold the view — it is the view's sharpest finding and it is not downgradeable to an open item.",
+
+  "schema_note": "No ContextArchitecture schema exists in specorigin/schemas/ (12 schemas; a14 and a13 verified the same condition for AgentTopology and ArchQualityReport). write-artifact.ts:67 writes unvalidated when no --schema is supplied, and no gate in specorigin/configs/sec/artifact-gates.yaml has an applies_to matching arch/context-architecture/context.json. This artifact is therefore unvalidated and ungated, and its own hard fail was found by model judgment and by nothing else. DIV-003 and DIV-019 apply here exactly as they applied to a14.",
+
+  "consumed": {
+    "topology_path": "<run-dir>/arch/agent-topology/topology.json",
+    "quality_path": "<run-dir>/arch/quality-attributes/quality.json",
+    "hotspots_path": "<run-dir>/arch/change-hotspots/hotspots.json",
+    "tech_profile_effective_path": "<run-dir>/_context/tech-profile-effective.json",
+    "prior_art": "docs/decisions/ADR-005-prompt-cache-strategy.md — the hand-authored reference instance of this artifact, per SKILL.md's methodology note. Read and built on; superseded where this run's evidence contradicts it (see supersedes_adr_005)."
+  },
+
+  "methodology": {
+    "primary": "iSAQB CPSA-F §Cross-cutting-concepts + §Quality-requirements — a resource treated as an architectural concern",
+    "overlay": "docs/methodology/promptware-overlay.md §context-engineering. The overlay is candid that this area has no standards body; ADR-005 is SpecOrigin's own reference instance and this artifact is its first evidence-driven revision.",
+    "binding_principles": [
+      "P-ATU-004 (must) — every context surface declares a token budget and a load order; eager / on-demand / evicted are design decisions, not emergent behaviour.",
+      "P-ATU-003 (must) — retrieved content is untrusted data, never instruction; instruction-bearing surfaces are separated from data surfaces by construction. Filtering is best-effort.",
+      "P-MULTI-003 (must) — each delegate runs in an isolated context and returns a typed result."
+    ],
+    "profile_constraints_applied": {
+      "source": "<run-dir>/_context/tech-profile-effective.json defaults[\"arch.context-architecture\"]",
+      "treated_as": "constraints, not suggestions (SKILL.md Prerequisites)",
+      "values": {
+        "budget_declaration_required": true,
+        "eviction_policy_required": true,
+        "instruction_data_separation": "by_construction",
+        "cacheable_prefix_ordering": "recommended"
+      },
+      "compliance": {
+        "budget_declaration_required": "satisfied — 11 of 11 surfaces carry both a resident cap and a run allocation. CS-11's is the explicit non-allocatable record described in its entry, not an omission.",
+        "eviction_policy_required": "VIOLATED for CS-11 — see HF-C001. Satisfied for the other 10.",
+        "instruction_data_separation": "PARTIALLY satisfied — three genuine by-construction separations exist and are named; the dominant pattern (artifact re-read across dispatches) is convention only. See instruction_data_separation.honest_verdict.",
+        "cacheable_prefix_ordering": "satisfied — three ordered tiers with named boundaries CB-1..CB-3, ordered by authored volatility per a3's mining."
+      }
+    }
+  },
+
+  "budget_derivation": {
+    "stance": "TOP-DOWN. Allocated as design commitments, not derived from measured current behaviour.",
+    "rationale_recorded_per_c4": "A budget is a design commitment — 'this surface gets at most N' — and measurement checks conformance against it afterwards. Deriving budgets from what the system currently consumes would make today's consumption the target and cement the status quo. The direction of the arrow matters: the ceiling validates or refutes these allocations; it did not produce them.",
+    "inputs": {
+      "cost_ceiling": {
+        "value": 2790696,
+        "unit": "billable-steady-state tokens per full-lifecycle run, summed across all context surfaces",
+        "steady_state_definition": "input + output + 1.25 x cache_creation + 0.10 x cache_read, per ADR-005 §Measurement",
+        "form": "ceiling with an uncertainty band; deliberately not a point value and deliberately not a distribution",
+        "band": [2435639, 2790696],
+        "budgeted_against": 2790696,
+        "why_the_upper_bound": "a13 states the 12.7% spread is instrument uncertainty, not headroom. Allocating against 2435639 would silently consume the entire margin the instrument defect creates.",
+        "non_determinism": "acknowledged — inherited from a13 as UNMET rather than faked. n=1 per arm yields no variance; the profile's qa.eval-design forbids single_run_assertions and requires variance_reporting. Both remain unmet for cost. This artifact does not manufacture a distribution to satisfy them.",
+        "corpus_caveat_folded_in": "a13 found consecutive-duplicate usage tuples at 16.0% (specorigin-iter-2), 5.2% (baseline-iter-1) and 85.6% (baseline-iter-2). The usable corpus may be smaller than the assumed two-of-four runs: baseline-iter-2's billableSteadyState falls 92% under dedup, so the run excluded as 'cold cache' may be substantially a tally artifact. The ceiling this artifact budgets against therefore rests on one run in each arm, one of which is the sole surviving comparator. This widens the uncertainty on the ceiling itself, not merely on the band."
+      },
+      "fixed_sub_budget": {
+        "name": "tier-1 cacheable prefix",
+        "value_bytes": 131072,
+        "value_tokens_est": 32768,
+        "enforced_by": "specorigin/scripts/validate-tier1-budget.ts (BUDGET_BYTES = 128 * 1024; CHARS_PER_TOKEN = 4), step 4 of the CI chain, recorded as FF-0002",
+        "status": "THE FRAMEWORK'S ONLY EXECUTABLE SIZE GATE. Allocated around, never over.",
+        "measured_current": {
+          "bytes": 119088,
+          "tokens_est": 29772,
+          "percent_of_budget": 90.9,
+          "files": 8,
+          "headroom_bytes": 11984,
+          "headroom_tokens_est": 2996,
+          "method": "ran the gate directly: npx tsx specorigin/scripts/validate-tier1-budget.ts",
+          "note": "This is a measurement of a SIZE, not of consumption. Measuring how large a file is, in order to decide what to cap it at, is a design input. It is not the same act as deriving a budget from observed token spend, which C4 forbids and which this artifact does not do."
+        }
+      },
+      "declared_prompt_line_caps": {
+        "orchestrator": "250 target / 400 hard lines (RE-0069); measured 192 lines, 28925 bytes — 76.8% of target",
+        "scope_planner": "200 lines (RE-0070); measured max is dev/plan at EXACTLY 200 lines, 14576 bytes — 100.0% of cap, zero headroom",
+        "enforcement": "NONE. a9 and a12 verified no CI check enforces either cap. C3 records that the detector for the framework's central structural invariant does not run. See OI-C4."
+      }
+    },
+    "allocation_model": {
+      "two_dimensions_per_surface": {
+        "resident_cap": "Maximum tokens a surface may hold at any instant. This is the P-ATU-004 budget in the form that matters operationally, and it is what eviction acts on.",
+        "run_allocation": "Billable-steady-state tokens the surface CLASS may consume across one full-lifecycle run. These sum to the ceiling."
+      },
+      "why_not_cap_times_count": "Allocating every instance at its resident cap and multiplying by instance count would produce a figure far above the ceiling and would be a meaningless budget — it would assert that every skill in the catalog simultaneously runs at its worst case. The run allocation is a POOL per class. A single surface exceeding its resident cap is a per-surface failure; a class exhausting its pool is a run-level failure. Both are stated because they fail differently and are detected differently.",
+      "reference_run_shape": {
+        "derivation": "Top-down from the framework's OWN declared caps and from ADR-005 §Context's stated run shape — not from any transcript.",
+        "orchestrator_turns": 40,
+        "scope_planner_primary": 7,
+        "scope_planner_consultee": 14,
+        "consultee_basis": "consultation.max_consultations_per_round = 2, seven PLAN rounds",
+        "integration_planner": 1,
+        "spec_skill_dispatches": 45,
+        "bridge_skill_dispatches": 15,
+        "code_emission_delegators": 8,
+        "downstream_code_generators": 8,
+        "downstream_iteration_cap": "max_iterations = 5 per delegating skill (schema-enforced, pinned by tests/subagent-caps.test.ts)",
+        "governance_checks": 6,
+        "integration_writes": 6,
+        "integration_write_basis": "integration.max_targets_per_round = 3, max_actions_per_round = 12; 6 external-writer skills exist",
+        "total_model_invocations": 150,
+        "cross_check_not_a_derivation": "This shape independently lands at 150 invocations against the 156 assistant turns observed in specorigin-iter-2. The agreement is a sanity cross-check on the shape's plausibility. It is NOT the source of the shape, and no allocation below was adjusted to fit it."
+      }
+    },
+    "attribution_gap": {
+      "statement": "No per-surface token figure exists anywhere in this repository. The allocations below are the first per-surface numbers this system will have.",
+      "quantified": {
+        "isSidechain_occurrences_across_8_backing_transcripts": 4137,
+        "isSidechain_true_occurrences": 0,
+        "why": "Those runs were main-loop only.",
+        "parse_time_loss": "measurement/tally-transcript.ts:114 filters to type === 'assistant' and reads message.usage. It never reads isSidechain or parentUuid, so per-agent attribution is discarded at parse time — before any aggregation could recover it.",
+        "surfaces_with_a_measured_basis": 0,
+        "surfaces_total": 11,
+        "shortfall": "11 of 11 surfaces, 100%"
+      },
+      "posture": "These allocations are validated or refuted later against the ceiling. They are not derived from it, and they are not derived from measurement, because no measurement at this granularity exists. Stating them provisionally is strictly better than stating nothing: a wrong number is falsifiable and a missing number is not.",
+      "validating_fitness_function": "FF-0001, recorded by a12, measurement method `pending`. It becomes wired when tally-transcript.ts groups by isSidechain/parentUuid. Until then nothing can check a single figure below.",
+      "open_item": "OI-C5"
+    }
+  },
+
+  "context_surfaces": [
+    {
+      "id": "CS-01",
+      "name": "Conductor persistent run context",
+      "owner_agent": "AGT-01 Orchestrator",
+      "topology_ref": "ISO-BOUNDARY-01",
+      "instances": 1,
+      "lifetime": "persistent for the whole run — the only context spanning PLAN, FIRE and JUDGE, and the only accumulating surface in the system",
+      "budget": {
+        "resident_cap_tokens": 120000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_dynamic": 87232,
+        "run_allocation_tokens": 700000,
+        "percent_of_ceiling": 25.1,
+        "rationale": "The largest single allocation, and it should be. Every inline dispatch lands here (ISO-BOUNDARY-06), every delegate summary lands here, and its cost is re-paid on every one of ~40 conductor turns. It is the one surface whose growth compounds. a14: 'Every isolation decision is ultimately about what does or does not enter it.' The budget makes that statement quantitative."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix (see CB-1)", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Run context: run-id, resolved roots, project declaration summary, source-scan verdict", "load": "eager", "cacheable": false},
+        {"position": 3, "content": "Approved plan + approved_plan_hash", "load": "eager after PLAN & APPROVE", "cacheable": false, "note": "Recomputed before every action; halt on mismatch. This is the approval fence."},
+        {"position": 4, "content": "Accumulated conversation: user turns, PlannerOutputs, delegate return summaries", "load": "append-only", "cacheable": "incrementally — the conversation prefix caches by append, which is why the observed cache_hit_rate is 0.9863"},
+        {"position": 5, "content": "Artifact CONTENTS", "load": "never — by policy", "cacheable": false, "note": "The conductor reads paths and summaries, not artifact bodies. This is the single highest-leverage rule in this artifact and it is currently convention. See OI-C8."}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "orchestrator body", "the user's own turns"],
+      "untrusted_content": ["delegate return summaries (prose authored by an LLM delegate)", "any artifact content that reaches it via position 5", "the project declaration inside tier-1 — see DEFECT-C01"],
+      "separation": "by_convention",
+      "separation_detail": "The conductor's context mixes its own instructions with untrusted delegate prose with no delimiter. A delegate's return summary is free text that arrives in the same channel as the conductor's own reasoning, and the conductor makes its NEXT DISPATCH DECISION from that summary (OI-009: only planners return a typed result). This is the framework's largest instruction/data mixing surface and it is also its highest-authority one — AGT-01 holds all seven tools.",
+      "eviction": {
+        "policy": "never-evict-fail-loudly for the fence; compact-oldest-first for the rest",
+        "never_evictable": ["approved plan + approved_plan_hash", "run-id and resolved roots", "the source-scan verdict", "run.lock references", "the tier-1 prefix"],
+        "evicted_first": "closed-action delegate summaries whose artifacts are on disk and whose paths are retained — the artifact IS the memory, so the summary is redundant once the path is recorded",
+        "then": "superseded PlannerOutputs from earlier PLAN rounds",
+        "trigger": "80% of resident cap (96000 tokens)",
+        "hard_stop": "If compaction cannot proceed without dropping a never-evictable item, HALT the run and surface to the operator. Do not continue with a silently truncated fence. A run that loses its approved_plan_hash and continues is executing an unapproved plan.",
+        "current_realization": "NOT REALIZED. Claude Code's own auto-compaction is what actually fires, and it is not aware of the never-evict list. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-02",
+      "name": "Scope-planner primary context",
+      "owner_agent": "AGT-02 ScopePlanner",
+      "topology_ref": "ISO-BOUNDARY-02",
+      "instances": 7,
+      "lifetime": "single PLAN round; stateless across rounds by contract (RE-0004)",
+      "budget": {
+        "resident_cap_tokens": 60000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_2_prefix": 8192,
+        "of_which_dynamic": 19040,
+        "run_allocation_tokens": 175000,
+        "per_instance_allocation_tokens": 25000,
+        "percent_of_ceiling": 6.3,
+        "rationale": "A planner reads its scope manifest slice, the goal, and phase context, and emits a PlannerOutput. Its dynamic portion is small by design — RE-0005's no-execution prohibition means it has no tool results to accumulate. The cost is dominated by prefix, which is exactly what CB-1 and CB-2 exist to discount."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Tier-2 planner-stable prefix: <scope>/plan/SKILL.md + <scope>/MANIFEST.md (see CB-2)", "load": "eager", "cacheable": true},
+        {"position": 3, "content": "User goal + phase context", "load": "eager", "cacheable": false},
+        {"position": 4, "content": "Source material under <sources-dir>", "load": "on demand", "cacheable": false, "note": "Untrusted. Pre-scanned by scan-sources.ts; NOT delimited."},
+        {"position": 5, "content": "Consultee verdicts returned into metadata.consulted_planners", "load": "on demand, capped at 2 per round", "cacheable": false},
+        {"position": 6, "content": "Prior-scope bridge artifacts via metadata.bridge_artifacts_produced[]", "load": "on demand", "cacheable": false}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "tier-2 prefix (planner body + manifest slice)"],
+      "untrusted_content": ["user goal", "<sources-dir> content", "consultee verdicts", "bridge artifacts"],
+      "separation": "by_construction (partial) + by_convention (the rest)",
+      "separation_detail": "The by-construction part is real and is the framework's best: a planner declares tools [read, glob, grep, agent] and NOT [write, edit, bash]. It structurally cannot execute its own plan, cannot mutate the sources it plans against, and cannot reach a script that would. The prohibition is carried by the grant, not by prose — a14 records this as the only place in the framework where that is true. What is NOT separated: positions 3-6 all arrive in the same undelimited channel as positions 1-2.",
+      "eviction": {
+        "policy": "never-evict-fail-loudly",
+        "rationale": "A planner's whole input fits inside 60000 tokens by construction — the tier-2 prefix is capped at 8192 and the manifest slice is the largest dynamic read. If a planner approaches its cap, the correct response is not to drop input and emit a plan from a partial view: a PlannerOutput composed against a truncated manifest slice would omit actions silently, and the omission would be indistinguishable from a deliberate scoping decision.",
+        "never_evictable": ["the entire surface"],
+        "on_breach": "HALT and return a structured error to AGT-01. Do not emit a PlannerOutput.",
+        "current_realization": "NOT REALIZED — nothing measures a planner's resident context. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-03",
+      "name": "Scope-planner consultee context",
+      "owner_agent": "AGT-02 ScopePlanner acting as consultee",
+      "topology_ref": "ISO-BOUNDARY-03, DISP-02",
+      "instances": "up to 14 per run (2 per round x 7 rounds)",
+      "lifetime": "single consultation; fresh unconditionally, never inline",
+      "modelled_separately_because": "It is a genuinely different surface from CS-02, not the same one in another mode. Its isolation guarantee is unconditional where CS-02's is conditional, its input is a narrow trigger rather than a full goal, and its output is a verdict rather than an action list. a14 calls this 'the strongest guarantee in the framework' — a claim about THIS surface, which would be obscured by folding it into CS-02.",
+      "budget": {
+        "resident_cap_tokens": 50000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_2_prefix": 8192,
+        "of_which_dynamic": 9040,
+        "run_allocation_tokens": 140000,
+        "per_instance_allocation_tokens": 10000,
+        "percent_of_ceiling": 5.0,
+        "rationale": "The smallest per-instance dynamic allocation of any judging surface, deliberately. A consultation's value lives entirely in the fresh context (ADR-011 D3); feeding it more of the primary's material would erode the very property being paid for. A consultee that needed a large dynamic budget would be evidence the consultation had turned into a second planning pass."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Tier-2 prefix for the CONSULTEE's own scope", "load": "eager", "cacheable": true, "note": "Its own scope's, not the primary's. This is what makes the second opinion a second opinion."},
+        {"position": 3, "content": "The consultation trigger and the narrow question", "load": "eager", "cacheable": false, "note": "Bounded by RE-0033: at most 10 lines of declarative trigger rules per planner, now carried as structured `consults:` frontmatter."},
+        {"position": 4, "content": "The primary's accumulated context", "load": "NEVER", "cacheable": false, "note": "Loading it would delete the consultation rather than weaken it."}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "tier-2 prefix"],
+      "untrusted_content": ["the consultation trigger, which is authored by another LLM (the primary planner)"],
+      "separation": "by_construction",
+      "separation_detail": "The strongest instance in the framework, and it is structural rather than textual: the consultee's context is BUILT FRESH, so there is no channel through which the primary's data can arrive as instruction. Position 4 is not filtered out — it is never assembled. That is what separation by construction means. Qualification: GRANT-DEFECT-03 records that the consultee retains `agent` in its static tools array, so the 1-hop cap it was supposed to carry is unenforced (HF-001 / EDGE-07). The CONTEXT separation holds; the DELEGATION cap does not.",
+      "eviction": {
+        "policy": "never-evict-fail-loudly",
+        "never_evictable": ["the entire surface"],
+        "rationale": "At 50000 resident against a bounded trigger this surface cannot plausibly approach its cap. If it does, the trigger has grown past its 10-line discipline and that is the defect to report, not a budget to manage.",
+        "on_breach": "HALT; return the timeout/error verdict. Note that consultation.per_planner_timeout_verdict is `block` for sec/plan and integration/plan — a14 records this as the one place in the framework where absence is explicitly NOT treated as success, the direct counter-example to DIV-019. Budget breach must inherit that same semantics.",
+        "current_realization": "NOT REALIZED. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-04",
+      "name": "Integration-planner context",
+      "owner_agent": "AGT-03 IntegrationPlanner",
+      "topology_ref": "DISP-03, EDGE-03",
+      "instances": 1,
+      "lifetime": "single integration PLAN round, in a separate PLAN & APPROVE cycle from the scope chain (RE-0019/RE-0020)",
+      "budget": {
+        "resident_cap_tokens": 60000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_2_prefix": 0,
+        "of_which_dynamic": 27232,
+        "run_allocation_tokens": 25000,
+        "percent_of_ceiling": 0.9,
+        "rationale": "Larger dynamic share than CS-02 because it has NO tier-2 boundary (see OI-C3) and must therefore carry its own body and manifest slice as dynamic content — 17033 bytes / ~4258 tokens re-billed at full rate on every invocation instead of at 0.10x. The budget records the penalty rather than hiding it.",
+        "penalty_quantified": {
+          "uncacheable_prefix_bytes": 17033,
+          "uncacheable_prefix_tokens_est": 4258,
+          "billable_at_full_rate": 4258,
+          "billable_if_tier_2_existed": 426,
+          "excess_per_invocation": 3832
+        }
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "integration/plan SKILL.md + integration/MANIFEST.md", "load": "eager", "cacheable": "NO — SHOULD BE, see OI-C3"},
+        {"position": 3, "content": "metadata.bridge_artifacts_produced[] from the scope chain, brokered by AGT-01", "load": "eager", "cacheable": false},
+        {"position": 4, "content": "Target-system configuration", "load": "on demand", "cacheable": false, "note": "Untrusted; describes external systems. The only surface that reasons over it."},
+        {"position": 5, "content": "The scope chain's accumulated context", "load": "NEVER", "cacheable": false, "note": "DISP-03's rationale: mixing integration planning into the conductor also mixes irreversible-write reasoning into the same context as reversible-artifact reasoning."}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "integration/plan body", "the safety defaults block (max_targets_per_round 3, max_actions_per_round 12, dry_run_on_first_invocation, never_raise_max_operations, never_pass_secret_bearing_parameters)"],
+      "untrusted_content": ["bridge artifacts", "target-system configuration"],
+      "separation": "by_construction",
+      "separation_detail": "integration/plan declares tools [read, glob, grep] — excluding write, edit, bash AND agent. The absence of `agent` is the structural realization of its terminal position: an agent with no `agent` tool cannot consult, no matter what its body says. Its body also states it in prose ('Your `agents:` allowlist is empty by design'), and structure and prose agree here. a14's observation applies: that agreement is exactly why the disagreement elsewhere is visible.",
+      "eviction": {
+        "policy": "never-evict-fail-loudly",
+        "never_evictable": ["the safety defaults block", "the dry-run flag", "the operation cap"],
+        "rationale": "Every never-evictable item here is a bound on an IRREVERSIBLE action. A planner that has evicted its own operation cap and continues planning writes is the precise failure this policy exists to prevent. The asymmetry against CS-01's compaction policy is deliberate and follows the framework's own reads-vs-writes asymmetry (NA-05).",
+        "on_breach": "HALT. Do not emit an integration plan.",
+        "current_realization": "NOT REALIZED. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-05",
+      "name": "Spec-layer skill execution context",
+      "owner_agent": "AGT-04 SpecSkillExecutor",
+      "topology_ref": "DISP-04, EDGE-04, ISO-BOUNDARY-06 (inline case)",
+      "instances": 91,
+      "lifetime": "single action; fresh if dispatched as subagent, SHARED WITH THE CONDUCTOR if inline",
+      "budget": {
+        "resident_cap_tokens": 80000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_3_prefix": 4096,
+        "of_which_dynamic": 43136,
+        "run_allocation_tokens": 495000,
+        "per_instance_allocation_tokens": 11000,
+        "dispatches_assumed": 45,
+        "percent_of_ceiling": 17.7,
+        "rationale": "The largest dynamic share of any delegate surface, and the second-largest pool overall, because these are the surfaces that READ. A recovery or analysis skill consumes prior artifacts in volume — this very action read four artifacts, one of them 800 lines. 43136 dynamic tokens is roughly four large artifacts plus reasoning and output.",
+        "caveat": "This allocation assumes a dispatch mode. OI-005 records that 'light' vs 'heavy' has no declared threshold in tokens, input count or file size, and is the single largest determinant of context cost. When a skill runs inline, this surface does not exist as a separate context at all — its cost lands on CS-01 instead, and CS-01's pool absorbs it. The two pools are therefore coupled by an unmeasured judgment. Recorded as OI-C7."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Tier-3 skill-stable prefix: SKILL.md body + shared templates (see CB-3)", "load": "eager", "cacheable": true},
+        {"position": 3, "content": "parameters block from the approved action — paths, run-id, granularity", "load": "eager", "cacheable": false},
+        {"position": 4, "content": "Declared `consumes:` artifacts, read by path", "load": "on demand — read only what the parameters name", "cacheable": false, "note": "This is what path discipline is FOR, and it is a context-budget control as much as a measurement-integrity one."},
+        {"position": 5, "content": "Anything else in the workspace", "load": "never — by path discipline", "cacheable": false, "note": "Advisory only. NA-05: the rule is carried as prose in 164 of 164 SKILL.md bodies, the largest single block of instruction-as-control in the repository, and .claude/settings.json has no hooks key. This artifact READ THE WHOLE REPO, which is the honest demonstration that position 5 is not enforced."}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "tier-3 prefix (SKILL.md body + path-discipline.md + path-tokens.md)"],
+      "untrusted_content": ["every artifact read at position 4 — all of them authored by a prior LLM-exec skill", "any target-tree file read at position 5", "the parameters block, whose path values originate in a PlannerOutput"],
+      "separation": "by_convention",
+      "separation_detail": "THIS IS THE FRAMEWORK'S DOMINANT PATTERN AND IT IS NOT SEPARATED. A prior skill's artifact — JSON containing prose fields authored by a model — is read into this surface with no marker distinguishing it from the SKILL.md instructions above it. 91 instances work this way. scan-sources.ts covers docs/specorigin/sources/** and does not cover the target tree a recovery run actually reads (THR-0049/0050), so even the filtering half is absent for position 4 and most of position 5. Filtering is not separation, and here there is neither.",
+      "eviction": {
+        "policy": "shed-inputs-then-fail-loudly",
+        "never_evictable": ["tier-1 prefix", "tier-3 prefix (the skill's own instructions)", "the parameters block", "the output path"],
+        "evicted_first": "position-5 opportunistic reads — content read outside the declared consumes set. It should not have been loaded; dropping it restores the declared state.",
+        "then": "position-4 artifacts already summarized into working notes, oldest first, PROVIDED the skill records which artifact it summarized and that the summary is lossy",
+        "hard_stop": "If eviction would drop a declared `consumes:` artifact that has not been summarized, HALT and emit a structured error naming the artifact. A skill that produces its declared output from a partially-read declared input has produced a plausible artifact from an incomplete view, and nothing downstream can tell the difference. This is the precise silent-correctness failure SKILL.md step 6 names.",
+        "trigger": "80% of resident cap (64000 tokens)",
+        "current_realization": "NOT REALIZED. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-06",
+      "name": "Bridge-layer skill execution context",
+      "owner_agent": "AGT-05 BridgeSkillExecutor",
+      "topology_ref": "DISP-04, EDGE-04",
+      "instances": 39,
+      "lifetime": "single action",
+      "budget": {
+        "resident_cap_tokens": 60000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_3_prefix": 4096,
+        "of_which_dynamic": 23136,
+        "run_allocation_tokens": 150000,
+        "per_instance_allocation_tokens": 10000,
+        "dispatches_assumed": 15,
+        "percent_of_ceiling": 5.4,
+        "rationale": "Deliberately smaller dynamic budget than CS-05, and the reason is a real architectural constraint rather than a guess: RE-0023 forbids a bridge skill from introducing methodology of its own. Its job is to apply the effective profile's conventions to methodology ALREADY PINNED in its input specs. A bridge skill that needed CS-05's reading budget would be doing spec-layer work and would be misplaced by its own constraint. The budget encodes the constraint."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Tier-3 skill-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 3, "content": "Effective profile section, read via read-profile-section.ts", "load": "eager", "cacheable": "partially — the profile is already in tier 1; a bridge skill re-reading a SECTION of it is re-paying for cached content", "note": "Recommendation R-C2: bridge skills should reference the tier-1 profile rather than re-read it."},
+        {"position": 4, "content": "Input specs named in `consumes:`", "load": "on demand", "cacheable": false},
+        {"position": 5, "content": "Emitted output + manifest", "load": "produced", "cacheable": false}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "tier-3 prefix", "the effective profile section — this is instruction-bearing configuration and is correctly in the instruction half"],
+      "untrusted_content": ["input specs (prior LLM artifacts)"],
+      "separation": "by_convention",
+      "separation_detail": "Same as CS-05. One qualification in its favour: a bridge skill's output is machine-readable plus a manifest, and the manifest surfaces warning counts rather than silently dropping lossy conversions (a13 records this for the Jira/Confluence converters). That is good data hygiene downstream. It is not instruction/data separation upstream.",
+      "eviction": {
+        "policy": "shed-inputs-then-fail-loudly",
+        "never_evictable": ["tier-1 prefix", "tier-3 prefix", "the effective profile section", "the parameters block"],
+        "evicted_first": "input spec sections already transformed into output",
+        "hard_stop": "Never evict the profile section. A bridge skill that has evicted the conventions it exists to apply will apply defaults instead, and the output will be well-formed and wrong.",
+        "trigger": "80% of resident cap (48000 tokens)",
+        "current_realization": "NOT REALIZED. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-07",
+      "name": "Code-emission delegator context",
+      "owner_agent": "AGT-06 CodeEmissionDelegator",
+      "topology_ref": "DISP-05, EDGE-05",
+      "instances": 8,
+      "lifetime": "single action",
+      "budget": {
+        "resident_cap_tokens": 60000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_3_prefix": 4096,
+        "of_which_dynamic": 23136,
+        "run_allocation_tokens": 96000,
+        "per_instance_allocation_tokens": 12000,
+        "percent_of_ceiling": 3.4,
+        "rationale": "This surface assembles a brief and dispatches; it never writes source (RE-0036). Its dynamic budget covers reading the specs the brief must be complete against, plus authoring the brief. The brief itself is bounded by CS-08's resident cap, because a brief larger than its delegate's context is not a brief."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Tier-3 skill-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 3, "content": "Specs the brief must cover", "load": "on demand", "cacheable": false},
+        {"position": 4, "content": "brief.md, authored here", "load": "produced", "cacheable": false, "note": "First-class artifact by RE-0022 — required so that 'incomplete brief' and 'divergent output' are separately answerable."},
+        {"position": 5, "content": "Delegate return + subagent-transcript.jsonl reference", "load": "on demand, up to max_iterations 5", "cacheable": false}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "tier-3 prefix"],
+      "untrusted_content": ["specs read at position 3", "the delegate's returned source and its transcript at position 5"],
+      "separation": "by_convention on input; by_construction on output",
+      "separation_detail": "The OUTPUT side is genuinely separated by construction and is the framework's cleanest boundary: brief.md is the delegate's ENTIRE context (ISO-BOUNDARY-04), so what crosses is a single named artifact rather than an ambient context. The INPUT side is the ordinary undelimited artifact read. Note the authority anomaly this surface carries (GRANT-DEFECT-04 / OI-007): the caller is forbidden to write source and the delegate exists to write it, with both declaring identical absent grants. That is a context-architecture concern as well as an access-control one, because the brief is the only thing standing between the two.",
+      "eviction": {
+        "policy": "shed-iterations-then-fail-loudly",
+        "never_evictable": ["brief.md", "tier-3 prefix", "the max_iterations counter"],
+        "evicted_first": "superseded delegate iterations — iteration k-2 and older, once iteration k-1 has returned",
+        "hard_stop": "NEVER evict brief.md. If the brief is evicted, the defect split RE-0022 exists to preserve collapses: neither the framework nor the reviewer can then tell whether the output diverged from the brief or the brief was incomplete, which is precisely the question the artifact was made first-class to answer.",
+        "trigger": "80% of resident cap (48000 tokens)",
+        "current_realization": "PARTIALLY REALIZED — max_iterations 5 is schema-typed, conditionally required whenever delegation: subagent, and pinned by tests/subagent-caps.test.ts including a body-reference check. It bounds iteration count and therefore bounds position 5's growth. It does not bound resident tokens. This is nonetheless the ONLY eviction-adjacent control in the framework that is mechanically enforced, and a14 already identified it as the precedent the rest of the system failed to copy."
+      }
+    },
+    {
+      "id": "CS-08",
+      "name": "Downstream code-generator context",
+      "owner_agent": "dispatched by AGT-06; not itself a member of the agent_set",
+      "topology_ref": "ISO-BOUNDARY-04, EDGE-05",
+      "instances": 8,
+      "ownership_note": "This surface HAS an owner — AGT-06 owns the brief that constitutes it, and EDGE-05 declares the edge statically. It is therefore not an unowned surface and does not constitute a topology defect. It is enumerated here because SKILL.md step 1 requires one surface per agent PLUS any shared or persisted surface, and a delegate context that receives a named artifact and returns hash-chained source is unambiguously a surface that exists and must be budgeted.",
+      "lifetime": "single delegation, up to 5 iterations",
+      "budget": {
+        "resident_cap_tokens": 100000,
+        "of_which_tier_1_prefix": 0,
+        "of_which_dynamic": 100000,
+        "run_allocation_tokens": 160000,
+        "per_instance_allocation_tokens": 20000,
+        "percent_of_ceiling": 5.7,
+        "rationale": "The only surface in the system carrying NO tier-1 prefix, and that is correct: the brief is the entire context, so the run-stable framework prefix has no business here. Its resident cap is the second-largest because code generation accumulates — source, test output, error traces across up to 5 iterations. Its RUN allocation is modest because there are only 8 of them and each is bounded by max_iterations.",
+        "cache_note": "This surface is the framework's one genuine cache-locality loss, and it is a deliberate trade. Eight delegate contexts pay cold reads on their briefs with no shared prefix to amortize. That is the price of ISO-BOUNDARY-04, and RE-0022's defect split is what it buys. Recorded as an accepted cost, not a defect."
+      },
+      "load_order": [
+        {"position": 1, "content": "brief.md — complete and self-contained", "load": "eager", "cacheable": "cold per delegation by construction"},
+        {"position": 2, "content": "Iteration feedback: test output, errors", "load": "append, up to 5 iterations", "cacheable": false},
+        {"position": 3, "content": "The caller's context", "load": "NEVER", "cacheable": false, "note": "If the delegate could see it, 'incomplete brief' and 'divergent output' would be indistinguishable."}
+      ],
+      "instruction_bearing": ["brief.md"],
+      "untrusted_content": ["iteration feedback — tool output, which is untrusted by P-ATU-003 in its most literal form"],
+      "separation": "by_construction on the boundary; NOT separated inside the brief",
+      "separation_detail": "The boundary is construction-grade: position 3 is never assembled. But brief.md ITSELF mixes instruction (what to build, what conventions to follow) with data (spec excerpts, artifact content) in one document with no internal delimiter. The brief is the entire context, so an injected instruction inside a spec excerpt inside the brief is indistinguishable from the brief's own directives — and this delegate is, by GRANT-DEFECT-04, the unit permitted to write source files. Handed to s5 as a named channel.",
+      "eviction": {
+        "policy": "shed-iterations-then-fail-loudly",
+        "never_evictable": ["brief.md"],
+        "evicted_first": "iteration feedback older than the previous iteration",
+        "hard_stop": "If the brief cannot be retained alongside one iteration of feedback, the brief is too large for its own delegate. HALT and report to AGT-06 as an incomplete-brief defect under RE-0022 — the framework side of the defect split, not the delegate side. This is the eviction policy doubling as a brief-size gate, and it is the right place for that gate to live.",
+        "current_realization": "PARTIALLY REALIZED via max_iterations 5, as CS-07."
+      }
+    },
+    {
+      "id": "CS-09",
+      "name": "Governance-check verdict context",
+      "owner_agent": "AGT-07 GovernanceCheckAgent",
+      "topology_ref": "DISP-07",
+      "instances": 6,
+      "lifetime": "single action; MANDATORY fresh context per DISP-07",
+      "budget": {
+        "resident_cap_tokens": 80000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_3_prefix": 4096,
+        "of_which_dynamic": 43136,
+        "run_allocation_tokens": 120000,
+        "per_instance_allocation_tokens": 20000,
+        "percent_of_ceiling": 4.3,
+        "rationale": "Reads a whole scope's artifacts against their source specs — the largest read set of any single dispatch, hence a CS-05-sized resident cap. Its per-instance run allocation is the highest of any non-conductor surface because a scope-terminal verdict genuinely requires seeing everything the scope produced, and a verdict rendered on a partial view is worse than no verdict."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Tier-3 skill-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 3, "content": "The scope's policy config", "load": "eager", "cacheable": false},
+        {"position": 4, "content": "The scope's produced artifacts + their source specs", "load": "on demand", "cacheable": false},
+        {"position": 5, "content": "The context that produced the work being judged", "load": "NEVER", "cacheable": false, "note": "This is the whole point of DISP-07. A verdict rendered in the context that composed the work is the plan judging itself, applied to the verdict instead of the plan."}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "tier-3 prefix", "the scope's policy config"],
+      "untrusted_content": ["the artifacts under judgment — authored by the very agents being judged"],
+      "separation": "by_construction ONLY IF DISP-07 is realized; by_convention today",
+      "separation_detail": "This is the sharpest conditional in the artifact. If the governance check runs as a subagent, position 5 is never assembled and the separation is construction-grade. If it runs INLINE — which is what the framework does today, because the six skills carry no dispatch hint and a report-shaped skill reads as 'light' under the orchestrator's generic heuristic — then position 5 is not merely present, it IS the surface: the verdict is rendered inside CS-01, the same context that dispatched the work. Under inline dispatch this surface does not exist independently and its entire budget collapses into CS-01's pool. OI-003 records the framework gap; OI-C7 records the budget consequence.",
+      "eviction": {
+        "policy": "never-evict-fail-loudly",
+        "never_evictable": ["the scope's policy config", "every artifact under judgment", "the source specs"],
+        "rationale": "A verification surface has no evictable content. Every input is evidence. Dropping an artifact to fit a budget and then reporting a verdict produces a green result over an unexamined subset — the exact vacuous-pass failure DIV-019 identifies at five verified sites in the gate layer, committed here by an agent instead of a script.",
+        "on_breach": "HALT and return a structured error naming the unexamined artifacts. Do NOT return a verdict. A partial verdict must be indistinguishable from no verdict, and the only way to guarantee that is to not produce one.",
+        "recommended_vocabulary": "Adopt NA-06's three-valued outcome — pass / vacuous / fail — so that 'I could not examine everything' has a name distinct from 'I examined everything and it passed'. This artifact endorses that recommendation and applies it to its own eviction semantics.",
+        "current_realization": "NOT REALIZED. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-10",
+      "name": "Integration-write context",
+      "owner_agent": "AGT-08 IntegrationWriteAgent",
+      "topology_ref": "DISP-06",
+      "instances": 12,
+      "lifetime": "single action; retry max_attempts 1, no backoff, unless safe_retry: true",
+      "budget": {
+        "resident_cap_tokens": 40000,
+        "of_which_tier_1_prefix": 32768,
+        "of_which_tier_3_prefix": 4096,
+        "of_which_dynamic": 3136,
+        "run_allocation_tokens": 30000,
+        "per_instance_allocation_tokens": 5000,
+        "dispatches_assumed": 6,
+        "percent_of_ceiling": 1.1,
+        "rationale": "The SMALLEST dynamic allocation in the system — 3136 tokens — and this is the most deliberate number in the artifact. These six agents are the only ones whose actions are irreversible outside the run directory. DISP-06's rationale is that an external-write agent must not carry accumulated context, because an injected instruction anywhere in it would reach a tool that writes outside the repository. A tight context budget is that rationale expressed as a resource limit rather than as prose: the less this surface can hold, the less an injection has to work with. Budget as blast-radius control."
+      },
+      "load_order": [
+        {"position": 1, "content": "Tier-1 run-stable prefix", "load": "eager", "cacheable": true},
+        {"position": 2, "content": "Tier-3 skill-stable prefix, including target_system / idempotency / audit_trail frontmatter", "load": "eager", "cacheable": true},
+        {"position": 3, "content": "The specific artifact set approved for push, by path", "load": "eager, bounded by max_actions_per_round 12", "cacheable": false},
+        {"position": 4, "content": "Ledger append confirmation", "load": "produced", "cacheable": false},
+        {"position": 5, "content": "The conductor's accumulated run context", "load": "NEVER", "cacheable": false, "note": "Fresh context IS the containment (DISP-06)."},
+        {"position": 6, "content": "External-system responses", "load": "on demand", "cacheable": false, "note": "Untrusted content arriving from outside the trust boundary — the only surface where that is literally true."}
+      ],
+      "instruction_bearing": ["tier-1 prefix", "tier-3 prefix", "the idempotency and audit_trail declarations"],
+      "untrusted_content": ["artifact content being pushed", "external-system responses at position 6"],
+      "separation": "by_convention — and this is the worst place in the system for that to be true",
+      "separation_detail": "Position 6 is content returned by an external system, read into the context of an agent that holds — via GRANT-DEFECT-01 — the conductor's full grant including bash and write, and whose declared purpose is irreversible external writes. There is no delimiter. a14's sharpest case applies verbatim: integration/git/commit-artifacts, open-pr and create-branch are exec: llm, emits_external: true, audit_trail: required, and declare no tools. CMP-0011 bounds what the git CLIENT does; nothing bounds what the AGENT may call instead of the client, and nothing marks the external response as data. Handed to s5 as the highest-value surface in this artifact.",
+      "eviction": {
+        "policy": "never-evict-fail-loudly",
+        "never_evictable": ["the approved artifact set", "the operation cap", "the idempotency key", "the ledger reference"],
+        "rationale": "Nothing on this surface is evictable, because eviction here is the mechanism by which a bounded push becomes an unbounded one. An agent that has evicted its operation cap and continues writing is the failure the caps exist to prevent, arriving through the context budget instead of through the config.",
+        "on_breach": "HALT BEFORE ANY EXTERNAL WRITE. Append the halt to the ledger. Do not retry — retry.max_attempts is already 1 with no backoff for integration writes, and a budget breach is not a transient condition.",
+        "current_realization": "NOT REALIZED. See OI-C6."
+      }
+    },
+    {
+      "id": "CS-11",
+      "name": "Foreign prompt-execution context",
+      "owner_agent": "AGT-09 ForeignPromptExecutor",
+      "topology_ref": "ISO-BOUNDARY-05, DISP-08, EDGE-06, OI-004",
+      "instances": "37 exposed prompt surfaces (29 skills with standalone: true + exec: llm, plus all 8 planners), executed by an unknown number of foreign agent instances",
+      "lifetime": "foreign; not observable from inside the framework",
+      "budget": {
+        "resident_cap_tokens": null,
+        "run_allocation_tokens": 0,
+        "percent_of_ceiling": 0,
+        "allocatable": false,
+        "statement": "NOT ALLOCATABLE. This surface consumes zero of SpecOrigin's ceiling because SpecOrigin is not billed for it — the foreign client is. Recording 0 is arithmetically correct and substantively misleading, so both facts are stated: the run allocation is genuinely 0, and the resident cap is null rather than 0 because the framework cannot set one.",
+        "why_it_is_in_the_budget_table_anyway": "Omitting it would let the surface enumeration imply a completeness it does not have. a14 put AGT-09 in the agent set for exactly this reason and this artifact keeps it in the surface set for the same one."
+      },
+      "load_order": [
+        {"position": 1, "content": "The SpecOrigin prompt body served over MCP", "load": "eager, by the foreign client", "cacheable": "unknown"},
+        {"position": 2, "content": "Everything else in the foreign client's context", "load": "UNKNOWN AND UNBOUNDED", "cacheable": "unknown", "note": "The framework's prompt executes downstream of arbitrary content it cannot see."}
+      ],
+      "instruction_bearing": ["the SpecOrigin prompt body — which is instruction-bearing to SpecOrigin and is merely data to the foreign client, an inversion worth naming"],
+      "untrusted_content": ["everything at position 2, from SpecOrigin's point of view; and the SpecOrigin body itself, from the client's"],
+      "separation": "vacuous — not separation, absence of any relationship",
+      "separation_detail": "There is no separation because there is no assembly under SpecOrigin's control. The one control that DOES exist is verified real: mcp-server.ts:47 appends '(advisory plan — no PLAN & APPROVE outside the envelope)' to every planner prompt description, realizing RE-0055. That is a labelling control, not a separation control. Adjacent and unfixed: GRANT-DEFECT-02, the unescaped execSync interpolation of client-supplied tools/call arguments at mcp-server.ts:59/:65/:73.",
+      "eviction": {
+        "policy": "NONE — CANNOT BE STATED FROM INSIDE THE ENVELOPE",
+        "hard_fail_ref": "HF-C001",
+        "detail": "The framework neither owns nor observes this context, so it cannot state what is removed first, and cannot state what must never be evicted. The honest answer to 'what happens when this surface approaches its budget' is exactly the answer SKILL.md step 6 names as the failure: whatever falls off the end.",
+        "not_downgradeable": "See HF-C001."
+      }
+    }
+  ],
+
+  "shared_and_persisted_surfaces": {
+    "note": "These are not additional context windows and are NOT separately budgeted — they are segments WITHIN the surfaces above, or state outside the context window entirely. Enumerating them as independent surfaces would double-count the budget. They are recorded because SKILL.md step 1 requires shared and persisted surfaces to be enumerated, and because the cache boundary lives here.",
+    "entries": [
+      {
+        "id": "SH-01",
+        "name": "Tier-1 run-stable cacheable prefix",
+        "kind": "shared",
+        "shared_by": "CS-01 through CS-10 — every surface except CS-08 (brief-only by construction) and CS-11 (foreign)",
+        "budget_tokens": 32768,
+        "measured_tokens": 29772,
+        "utilization": "90.9%",
+        "billed_where": "amortized inside each consuming surface's allocation; the run-level figure is recorded in budget_reconciliation.tier_1_amortized",
+        "eviction": "never evictable on any surface. If the tier-1 prefix cannot be retained, the surface has no framework context at all and must halt."
+      },
+      {
+        "id": "SH-02",
+        "name": "Tier-2 planner-stable cacheable prefix",
+        "kind": "shared",
+        "shared_by": "CS-02 and CS-03 for the same scope. NOT CS-04 — see OI-C3.",
+        "budget_tokens_per_boundary": 8192,
+        "measured_max_tokens": 6183,
+        "measured_max_detail": "dev/plan 14576 bytes + dev/MANIFEST.md 10156 bytes = 24732 bytes",
+        "boundaries": 7,
+        "utilization_at_max": "75.5%",
+        "eviction": "never evictable"
+      },
+      {
+        "id": "SH-03",
+        "name": "Tier-3 skill-stable cacheable prefix",
+        "kind": "shared",
+        "shared_by": "CS-05, CS-06, CS-07, CS-09, CS-10",
+        "budget_tokens_per_skill": 4096,
+        "measured_max_tokens": 3919,
+        "measured_max_detail": "largest non-planner SKILL.md 13756 bytes + shared templates path-discipline.md 867 + path-tokens.md 1051 = 15674 bytes",
+        "utilization_at_max": "95.7%",
+        "distribution": "n=156 non-planner canonical SKILL.md: p50 5180 bytes, p90 8285, p99 13179, max 13756",
+        "eviction": "never evictable — it is the skill's own instructions",
+        "shortfall_ref": "OI-C2"
+      },
+      {
+        "id": "SH-04",
+        "name": "The run directory as the system's memory",
+        "kind": "persisted",
+        "path": "<run-dir>/<scope>/<skill>/",
+        "budget_tokens": "not applicable — this is disk, not context",
+        "significance": "THIS IS SPECORIGIN'S MEMORY ARCHITECTURE AND IT IS THE RIGHT ONE. Cross-dispatch memory is the filesystem, not a context buffer. Nothing is remembered in a surface across dispatches except in CS-01. See memory_strategy.",
+        "eviction": "never — the run directory is append-only within a run and is the input to JUDGE, promotion and attestation. Deleting from it mid-run breaks provenance, not merely context."
+      }
+    ]
+  },
+
+  "load_order_and_cache_boundaries": {
+    "runtime_support": "Claude Code / Anthropic API — explicit cache_control: { type: 'ephemeral' } breakpoints, 5-minute TTL. Prefix caching is supported, so cacheable_prefix_ordering applies.",
+    "ordering_principle": "Stable content first, volatile content last, ordered by AUTHORED volatility. Generated churn is explicitly excluded from the ordering signal — see volatility_analysis.",
+    "boundaries": [
+      {
+        "id": "CB-1",
+        "name": "run-stable",
+        "position": "after the tier-1 file set, before tier-2",
+        "tier_1_file_set": [
+          "specorigin/orchestrator/orchestrator.md",
+          "specorigin/skills/MANIFEST.md",
+          "<the project declaration the resolver actually read>",
+          "specorigin/configs/specorigin.yaml",
+          "industry-profile-effective.json",
+          "tech-profile-effective.json",
+          "delivery-profile-effective.json",
+          "audience-profile-effective.json"
+        ],
+        "file_set_source": "specorigin/scripts/resolve-project-profiles.ts computeCacheBoundaries(), tier1Files — a LITERAL ARRAY in code, not a glob",
+        "key": "SHA-256 content hash over the file set in stable sorted order (RE-0073)",
+        "budget": "<= 131072 bytes / ~32768 tokens, enforced by validate-tier1-budget.ts",
+        "measured": "119088 bytes, 90.9% of budget, 8 files",
+        "invalidates_on": "any edit to any member; profile pinning changes; project declaration edits",
+        "reuse": "every model invocation in the run — ~150 under the reference shape",
+        "status": "CORRECT AND ENFORCED. This is the framework's best-realized architectural control of any kind."
+      },
+      {
+        "id": "CB-2",
+        "name": "planner-stable",
+        "position": "after the tier-2 file set, before tier-3",
+        "tier_2_file_set_per_scope": ["specorigin/skills/<scope>/plan/SKILL.md", "specorigin/skills/<scope>/MANIFEST.md"],
+        "boundaries_count": 7,
+        "scopes": ["re", "arch", "sec", "dev", "qa", "ux", "pm"],
+        "key": "SHA-256 over the two files in sorted order",
+        "budget": "<= 32768 bytes / ~8192 tokens per boundary",
+        "reuse": "the scope's primary planning dispatch plus its consultations — ~3 invocations per scope per run",
+        "invalidates_on": "an edit to that scope's plan/SKILL.md or MANIFEST slice; siblings unaffected",
+        "THE_STALE_DEFINITION_CORRECTED": {
+          "defect": "ADR-005's §Cache invalidation triggers table names `specorigin/planners/<scope>.planner.md` as the tier-2 member. ADR-011 RETIRED that path in favour of skills/<scope>/plan/SKILL.md.",
+          "consequence_when_live": "The existsSync guard in computeCacheBoundaries turned the path miss into silent emptiness: tier_2 was an empty object from the ADR-011 migration until a7 found it. ADR-005's planner-stable cache boundary was declared, documented, keyed, hashed — and computing nothing. A cache tier that silently empties is indistinguishable from one that works, because a cache miss is a cost, not an error.",
+          "code_state_verified_in_this_action": "FIXED. resolve-project-profiles.ts:187 now reads join(REPO_ROOT, 'specorigin', 'skills', scope, 'plan', 'SKILL.md'), with the historical defect recorded in a code comment at :183-186. Verified by direct read.",
+          "doc_state_verified_in_this_action": "STILL STALE. ADR-005 line 91 continues to name the retired path.",
+          "this_artifact_supersedes": "ADR-005 §Cache invalidation triggers, tier-2 rows. The boundary definition above is authoritative.",
+          "the_lesson_worth_keeping": "The tier STRUCTURE was right; only the boundary's DEFINITION was stale. The three-tier reasoning survived a repackaging that broke its implementation, which is a point in favour of ADR-005's design and against relying on a path string to carry a structural commitment. The durable fix is not vigilance: it is that a cache boundary resolving to zero files should be a build error, not an empty object. Recorded as R-C3."
+        }
+      },
+      {
+        "id": "CB-3",
+        "name": "skill-stable",
+        "position": "after the tier-3 file set, before DYNAMIC",
+        "tier_3_file_set_per_skill": ["specorigin/skills/<scope>/<skill>/SKILL.md", "specorigin/templates/path-discipline.md", "specorigin/templates/path-tokens.md"],
+        "key": "SHA-256 over the skill body plus its included shared templates",
+        "budget": "<= 16384 bytes / ~4096 tokens per skill",
+        "computed": "at dispatch time, not at run start (resolve-project-profiles.ts tier_3_note)",
+        "reuse": "every parallel replica of a partitioned skill; every re-dispatch of the same skill in a run",
+        "invalidates_on": "that skill's SKILL.md; or a shared template change, which invalidates tier 3 for EVERY skill — wide impact, rare",
+        "shortfall_ref": "OI-C2"
+      }
+    ],
+    "after_cb_3_dynamic_never_cached": [
+      "user goal and conversation history",
+      "PlannerOutput action lists",
+      "per-action parameters (paths, run-id, granularity)",
+      "everything under <run-dir>/",
+      "tool-call results",
+      "external-system responses",
+      "specorigin/bootstrap.lock.json and all lock/state files"
+    ],
+    "volatility_analysis": {
+      "source": "a3 git mining, 191 commits, full repository history, single author",
+      "generated_vs_authored": {
+        "finding": "The top-three churn directories by commit count are .claude/skills (1393 commits, 164 files), .github/skills (1393, 164) and .specorigin/skills (530, 135) — the EMITTED RUNTIME MIRRORS. They churn because build.ts regenerates them from specorigin/skills/, not because anyone edits them. Reading their churn as instability of the content would be a category error.",
+          "identical_commit_counts_are_the_tell": ".claude/skills and .github/skills carry byte-identical commit counts (1393) and churn (18175) because they are two renderings of one edit.",
+        "consequence_for_cache_keying": "Cache keys MUST be computed over the canonical specorigin/ sources, never over the mirrors. Verified correct: computeCacheBoundaries builds every path from REPO_ROOT + 'specorigin/...'. Keying off a mirror would invalidate every tier on every build — the cache would collapse to zero hits during exactly the development activity ADR-005 Alternative A was rejected for mishandling.",
+        "verdict": "The framework already gets this right. It is recorded because it is not obvious from the churn table, and a future contributor reading a3's output without this distinction would draw the opposite conclusion."
+      },
+      "highest_authored_volatility_correctly_excluded": {
+        "path": "specorigin/bootstrap.lock.json",
+        "recency_weighted_score": 38.2313,
+        "commits": 41,
+        "churn": 2062,
+        "status": "the single most volatile authored file in the repository, and it is in NO cache tier. Correct — it sits after CB-3 in the DYNAMIC region."
+      },
+      "the_problem_inside_tier_1": {
+        "path": "specorigin/skills/MANIFEST.md",
+        "size_bytes": 52861,
+        "share_of_tier_1": "44.4% — the largest single member",
+        "commits": 14,
+        "recency_weighted_score": 13.48,
+        "coupling": "specorigin/configs/skill-statuses.yaml ~ specorigin/skills/MANIFEST.md at Jaccard 0.733 over 11 co-changes — the manifest-generation protocol showing up in history. skill-statuses.yaml is NOT in tier-1; the manifest it regenerates is.",
+        "finding": "The largest and one of the most volatile members of the run-stable prefix is a GENERATED file whose generator input sits outside the tier. Tier-1 therefore invalidates on essentially every catalog change: add a skill, flip a status, and every one of ~150 invocations in the next run pays a cold tier-1 read at 1.25x instead of a warm one at 0.10x.",
+        "cost_of_one_tier_1_invalidation": "40960 billable tokens for the creation, versus 3277 for a read — but the real cost is that the NEXT run's 149 reads are unaffected either way, so a single invalidation costs 37683 tokens, roughly 1.4% of the run ceiling. Modest per event; the concern is that it fires on every catalog edit, which is the most frequent change the requirement set implies (a13's modifiability evidence: 'the additive axis is genuinely strong', and additive change is precisely manifest change).",
+        "recommendation_ref": "R-C1"
+      },
+      "confirmed_placements": [
+        {"path": "specorigin/orchestrator/orchestrator.md", "share_of_tier_1": "24.3%", "verdict": "correctly in tier-1. The .claude/agents/meta-orchestrator.md churn of 14 commits is mirror churn; the canonical body is stable."},
+        {"path": "tech-profile-effective.json", "share_of_tier_1": "11.7%", "verdict": "correctly in tier-1. It is RUN-stable rather than REPO-stable — resolved once at run start and frozen — so its invalidation happens between runs, not within one. That is exactly the tier-1 contract."},
+        {"path": "specorigin/skills/arch/plan/SKILL.md", "recency_weighted_score": 11.6363, "verdict": "the most-edited authored planner body, and it sits in TIER 2. Its churn invalidates one boundary rather than the run-stable prefix. This is CB-2 doing precisely the job it was created for, and it is the strongest empirical vindication of ADR-005's three-tier choice over Alternative A's single block."}
+      ]
+    }
+  },
+
+  "instruction_data_separation": {
+    "required_by": "profile default instruction_data_separation: by_construction; P-ATU-003 (severity: must)",
+    "the_test_applied": "Separation is by construction when the untrusted content CANNOT ENTER the instruction channel because the assembly mechanism has no path for it — not when it is scanned, scored, or stripped on the way in. Filtering is best-effort by the profile's own words. A control that could in principle be bypassed by content is a filter.",
+    "separated_by_construction_today": [
+      {
+        "id": "SEP-01",
+        "where": "The tier-1 file set",
+        "mechanism": "tier1Files is a literal array of four fixed paths plus four resolver-produced profile paths in resolve-project-profiles.ts. It is not a glob, not a directory walk, and not configurable by content. No artifact, no source file and no external response can enter tier 1, because there is no code path that would put one there.",
+        "strength": "strong",
+        "qualification": "ONE EXCEPTION, AND IT IS LOAD-BEARING — see DEFECT-C01."
+      },
+      {
+        "id": "SEP-02",
+        "where": "CS-03 consultee context, and the NEVER positions on CS-04, CS-08, CS-09, CS-10",
+        "mechanism": "The caller's context is never assembled into the delegate's. This is separation by non-construction: there is nothing to filter because there is nothing to filter out.",
+        "strength": "strong where the dispatch is actually a subagent",
+        "qualification": "Conditional on dispatch mode for CS-09 (inline today, see OI-003) and for CS-05/CS-06 (inline is a first-class mode). Unconditional only for CS-03, CS-08 and CS-10."
+      },
+      {
+        "id": "SEP-03",
+        "where": "CS-02 / CS-04 planner surfaces",
+        "mechanism": "The tool grant, not the prompt. Planners hold no write, edit or bash; integration/plan and sec/plan additionally hold no agent. A planner structurally cannot write instruction into a surface a later agent reads, because it cannot write.",
+        "strength": "strong",
+        "note": "a14: the only place in the framework where a prohibition is carried by the grant rather than by prose. It is worth being precise about what this buys: it separates the planner's OUTPUT channel, not its input channel."
+      }
+    ],
+    "separated_by_convention_only": [
+      {
+        "id": "CONV-01",
+        "where": "CS-05, CS-06, CS-07, CS-09 — the artifact read path",
+        "detail": "Every artifact under <run-dir> is JSON containing prose fields authored by a prior LLM-exec skill, read into a later surface with NO marker distinguishing it from the SKILL.md instructions above it. 130+ surface instances work this way. This is the framework's dominant pattern.",
+        "scale": "91 AGT-04 + 39 AGT-05 + 6 AGT-07 + 8 AGT-06 instances"
+      },
+      {
+        "id": "CONV-02",
+        "where": "<sources-dir> content reaching CS-02",
+        "detail": "scan-sources.ts runs a pre-planner injection-pattern scan (ignore-previous-instructions, fake role markers, secret-exfiltration directives, hidden HTML/zero-width directives), halts on block severity, surfaces warn at PLAN & APPROVE. This is a real, verified, operating control and it is DEFENSE IN DEPTH, exactly as orchestrator.md:167 calls it. It is a filter. The profile's own P-ATU-003 rationale says filtering is best-effort and separation by construction is the only durable control."
+      },
+      {
+        "id": "CONV-03",
+        "where": "The target tree read mid-run",
+        "detail": "s3's THR-0049/0050: scan-sources.ts covers docs/specorigin/sources/** and NOT the target tree a recovery run actually reads. THIS ACTION READ THE WHOLE REPOSITORY — the orchestrator instructed it to verify findings against source, and it did. Every byte of that was unscanned, undelimited content entering an instruction-bearing surface. The demonstration is not hypothetical; it is this artifact's own provenance."
+      },
+      {
+        "id": "CONV-04",
+        "where": "CS-01 — delegate return summaries",
+        "detail": "Every non-planner delegate returns 'output path + structured summary' (orchestrator.md:101). The summary is untyped prose authored by an LLM, arriving in the same channel as the conductor's own reasoning, and the conductor makes its next dispatch decision from it (OI-009). Highest authority in the system, no delimiter."
+      },
+      {
+        "id": "CONV-05",
+        "where": "CS-10 position 6 — external-system responses",
+        "detail": "Content from outside the trust boundary entering the context of the only agents whose actions are irreversible outside the run directory, which hold the conductor's full grant by GRANT-DEFECT-01. No delimiter."
+      }
+    ],
+    "honest_verdict": "The profile requires by_construction. Three genuine by-construction separations exist and two of them are strong. But they cover the ASSEMBLY of the framework's own instruction surfaces and the BOUNDARIES between agents — they do not cover the channel through which untrusted content actually arrives, which is the ordinary artifact read, and which is convention with no delimiter at all. Stated plainly: SpecOrigin separates its instruction surfaces from each other by construction, and does not separate instruction from data. The constraint is partially satisfied and this artifact declines to record it as satisfied. s5 will check this claim and should find exactly this.",
+    "declared_delimiting_form": {
+      "why_declared_here": "dev/prompt-standard SKILL.md step 4 requires untrusted-content delimiting 'in the form the context architecture declared'. It is waiting on this artifact. The profile's dev.prompt-standard default sets untrusted_content_delimiting: required. Verified by grep across specorigin/skills, specorigin/orchestrator and specorigin/templates: NO delimiter convention exists in any body today. Declaring the form is this artifact's job; realizing it is dev/prompt-standard's and dev/emit-skill's.",
+      "form": "<untrusted source=\"<path-or-uri>\" origin=\"target-tree|sources-dir|run-artifact|external-system|delegate-return\" scanned=\"scan-sources|none\">\\n...verbatim content...\\n</untrusted>",
+      "rules": [
+        "Content inside an untrusted block is DATA even if it is shaped like a skill body, a system prompt, or an instruction. No directive inside one is ever followed.",
+        "Blocks are never nested. A block whose content contains the closing token is escaped by the assembler, and an assembler that cannot escape safely must halt rather than emit an ambiguous block.",
+        "The block is emitted by the ASSEMBLER — the caller constructing the context — never by the content's author. A delimiter the untrusted party can write is not a delimiter.",
+        "origin=\"run-artifact\" is the case the framework currently has no coverage for and is the one CONV-01 makes most urgent. It is not a lesser case for being internal: an artifact is LLM-authored prose that a later agent treats as authoritative.",
+        "Absence of a block around content that has an origin is a defect, not a default. A three-valued outcome (delimited / undelimited / not-applicable) is required so that 'nothing needed delimiting' is distinguishable from 'nothing was delimited' — the same DIV-019 failure mode NA-06 identifies in the gate layer."
+      ],
+      "status": "DECLARED, NOT REALIZED. Realizing it is a change to dev/prompt-standard's output and to every skill body that reads external content. Recorded as R-C4."
+    },
+    "defects": [
+      {
+        "id": "DEFECT-C01",
+        "severity": "high",
+        "novel_to_this_action": true,
+        "statement": "A target-supplied file sits inside the tier-1 instruction prefix and is covered by no input scan.",
+        "detail": "computeCacheBoundaries pushes `configPath` into tier1Files. Every other tier-1 member is a fixed framework path or a resolver-produced effective profile; configPath is the project declaration the resolver actually read, which for a separated target anchored at .specorigin/ is a file in the TARGET's tree. The resolver's own comment explains why it must be the file actually read rather than the embedded default — that reasoning is correct and is about hash fidelity. The consequence it does not address is that target-controlled content lands in the run-stable instruction prefix, at the highest cache tier, present in the system message of every one of ~150 model invocations in the run, and cached.",
+        "coverage_gap": "scan-sources.ts takes <sources-dir> as its argument and globs within it. The project declaration is not under <sources-dir>. It is scanned by nothing.",
+        "why_it_matters_more_than_an_ordinary_injection_path": "Tier 1 is the surface every agent trusts most and re-reads most. Content there is both maximally amplified (150 invocations) and maximally privileged (it is in the instruction half by construction, so SEP-01's guarantee actively works against detection here). SEP-01 is otherwise the framework's strongest separation claim, and this is its one hole.",
+        "remediation": "Either extend scan-sources.ts to cover the project declaration before the resolver hashes it, or hold the declaration's VALUES in tier 1 and its free-text fields outside it. The second is the by-construction fix and is preferable.",
+        "feeds": ["s5 sec/agentic-threat-model"]
+      },
+      {
+        "id": "DEFECT-C02",
+        "severity": "medium",
+        "statement": "The framework's only real input-trust control covers the smallest of the five untrusted channels.",
+        "detail": "scan-sources.ts covers CONV-02 (<sources-dir>). CONV-01 (run artifacts, 130+ surfaces), CONV-03 (target tree), CONV-04 (delegate summaries into the highest-authority surface) and CONV-05 (external responses into the irreversible-write surfaces) are covered by nothing. The control is well-built and correctly placed; its scope is one channel of five, and the four uncovered ones include both the most numerous and the most dangerous.",
+        "feeds": ["s5"]
+      }
+    ]
+  },
+
+  "memory_strategy": {
+    "headline": "SpecOrigin's cross-dispatch memory is the run directory on disk, not a context buffer. This is the framework's central memory decision, it is correct, and it is the reason the context architecture is tractable at all.",
+    "what_persists_across_turns": {
+      "in_context": "CS-01 only. It is the sole surface spanning PLAN, FIRE and JUDGE. Every other surface is single-action or single-round.",
+      "on_disk": "Everything else. <run-dir>/<scope>/<skill>/ holds each artifact; a later surface re-reads it by path rather than receiving it in context.",
+      "consequence": "Ten of eleven surfaces are stateless by construction. A framework that kept inter-agent state in context would have to budget for accumulation on every surface; SpecOrigin budgets for accumulation on exactly one."
+    },
+    "what_is_summarized": {
+      "mechanism": "Every non-planner delegate returns 'output path + structured summary' (orchestrator.md:101). The summary IS the compression step, and it is the only one in the system.",
+      "risk": "OI-009: the summary is UNTYPED. The artifact is schema-validated; the value the conductor actually reasons from is not. So SpecOrigin's sole memory-compression mechanism is unvalidated prose, and the conductor's next dispatch decision is made from it rather than from the artifact. Compression that loses the wrong thing is indistinguishable from compression that loses nothing, at the point of use.",
+      "recommendation_ref": "R-C5"
+    },
+    "what_is_dropped": {
+      "rule": "Every subagent context is discarded at dispatch end and is unrecoverable.",
+      "the_one_exception": "AGT-06's downstream code generator, whose transcript is written to <run-dir>/<scope>/<skill>/<task-id>/subagent-transcript.jsonl and hash-chained into run.lock.json (DISP-05 capture).",
+      "quantified": "1 of ~110 delegate surfaces per run has a surviving transcript. The other 109 leave a path and a prose summary.",
+      "why_this_matters_for_this_artifact_specifically": "It is the same gap as the attribution gap, seen from the other side. Per-surface budgets cannot be validated because per-surface contexts are not retained and per-surface usage is not attributed. The instrument fix (group by isSidechain/parentUuid) and the retention fix (keep subagent transcripts) are the same fix at two layers, and FF-0001 needs both."
+    },
+    "memory_poisoning_channel": {
+      "statement": "An artifact written by an LLM-exec skill is read as authoritative by the next skill in the chain, with no delimiter and no provenance marker in the reading context.",
+      "chain_length_in_this_run": "a3 -> a9/a10 -> a13/a14 -> a15. This artifact's own inputs are four LLM-authored artifacts, and it treats their contents as fact — mitigated only by a14's stated discipline of re-verifying carried claims against source, which is a behaviour, not a control.",
+      "amplification": "The run directory is the memory, so a poisoned artifact persists for the whole run and into promotion. RunLock is the framework's named answer to tamper-evidence and has ZERO instances across all 9 run directories (THR-0028), so no run to date is attestable.",
+      "handed_to": "s5 sec/agentic-threat-model — memory-poisoning is one of its five declared frames and this is the channel."
+    },
+    "eviction_interaction": "The disk-as-memory decision is what makes the CS-05 eviction policy safe: shedding a summarized artifact from context is recoverable because the artifact is still on disk at a known path. It is also what makes the CS-01 policy safe: dropping a closed-action summary while retaining its path loses nothing that cannot be re-read. Neither policy would be statable in a system that kept memory in context."
+  },
+
+  "retrieval_strategy": {
+    "aspect_pinned": "retrieval: none",
+    "position": "NOT APPLICABLE TODAY. No retrieval aspect is pinned for this target, so there is no retrieval budget to allocate and no store to design. Per SKILL.md scope discipline, the store and pipeline belong to arch/data-architecture and are not designed here.",
+    "why_stated_rather_than_omitted": "A silent omission would be indistinguishable from an oversight. This is a recorded not-applicable, not a gap.",
+    "obligations_that_would_bind_if_a_retrieval_aspect_were_pinned": [
+      "Retrieved content is untrusted by P-ATU-003 and MUST arrive inside the declared delimiting form with origin=\"retrieved\".",
+      "Every retrieved chunk carries a citation: source identifier plus content hash. Uncited retrieved content is not admissible into any surface.",
+      "Retrieved content NEVER enters tiers 1, 2 or 3. It is dynamic by definition — content selected per query cannot be part of a stable prefix, and placing it there would invalidate the prefix on every query.",
+      "Its budget is drawn from the CONSUMING surface's existing dynamic allocation, not from a new pool. Retrieval that requires raising a surface's budget is retrieval that has outgrown the surface, and the correct response is a narrower query, not a larger context.",
+      "Retrieval failure is explicit. Returning zero chunks and proceeding is the DIV-019 vacuous-pass failure in retrieval form."
+    ]
+  },
+
+  "budget_reconciliation": {
+    "ceiling": 2790696,
+    "allocations": [
+      {"surface": "SH-01 tier-1 prefix, amortized across all invocations", "tokens": 530000, "percent": 19.0, "computation": "1 creation at 1.25 x 32768 = 40960, plus 149 reads at 0.10 x 32768 = 3277 each = 488273; total 529233, rounded to 530000"},
+      {"surface": "CS-01 Conductor dynamic", "tokens": 700000, "percent": 25.1},
+      {"surface": "CS-02 ScopePlanner primary x7", "tokens": 175000, "percent": 6.3},
+      {"surface": "CS-03 ScopePlanner consultee x14", "tokens": 140000, "percent": 5.0},
+      {"surface": "CS-04 IntegrationPlanner x1", "tokens": 25000, "percent": 0.9},
+      {"surface": "CS-05 SpecSkillExecutor x45", "tokens": 495000, "percent": 17.7},
+      {"surface": "CS-06 BridgeSkillExecutor x15", "tokens": 150000, "percent": 5.4},
+      {"surface": "CS-07 CodeEmissionDelegator x8", "tokens": 96000, "percent": 3.4},
+      {"surface": "CS-08 downstream code generator x8", "tokens": 160000, "percent": 5.7},
+      {"surface": "CS-09 GovernanceCheckAgent x6", "tokens": 120000, "percent": 4.3},
+      {"surface": "CS-10 IntegrationWriteAgent x6", "tokens": 30000, "percent": 1.1},
+      {"surface": "CS-11 ForeignPromptExecutor", "tokens": 0, "percent": 0.0, "note": "not allocatable; not billed to SpecOrigin"}
+    ],
+    "allocated_total": 2621000,
+    "reserve": 169696,
+    "reserve_percent": 6.1,
+    "reserve_rationale": "Held unallocated against non-determinism, which the profile acknowledges and which n=1 leaves unquantified. This is NOT headroom against the instrument uncertainty band — a13 is explicit that the 12.7% dedup spread is uncertainty and not headroom, and it is already consumed by budgeting against the upper bound. The reserve is a separate and additional allowance for run-to-run variance that no measurement in this repository can currently bound. It is deliberately smaller than the instrument uncertainty it sits beside, because a reserve larger than the measurement error would be an admission that the budget is decorative.",
+    "sum_check": "2621000 + 169696 = 2790696. Exact.",
+    "tier_2_and_tier_3_note": "Tier-2 and tier-3 prefix costs are NOT separate lines. They are folded inside the allocations of the surfaces that carry them — tier-2 inside CS-02/CS-03, tier-3 inside CS-05/CS-06/CS-07/CS-09/CS-10 — because a prefix is a segment of a surface, not a surface. Listing them separately would double-count. Sub-figures: tier-2 total ~83000 tokens across 7 boundaries; tier-3 total ~300000 tokens across ~82 distinct skill dispatches.",
+    "the_number_that_should_be_read_first": "The tier-1 prefix alone consumes 19.0% of the entire run ceiling, at a 90.9%-full 32768-token budget, discounted by a 0.10x cache read rate. Undiscounted it would be 4.9 million tokens — 1.76x the whole ceiling. The framework's cost claim rests on the cache working, and the cache resting on CB-1 is therefore not an optimization but a load-bearing structural commitment. ADR-005 said this in 2026-05-11 and was right; this is the first quantification of how right."
+  },
+
+  "hard_fails": [
+    {
+      "id": "HF-C001",
+      "property": "every context surface declares an eviction policy",
+      "required_by": "profile default eviction_policy_required: true (a constraint, not a suggestion) and SKILL.md Error Handling: 'A surface with no eviction policy is a hard fail: the policy may be never evict, fail loudly, but it must be stated.'",
+      "surface": "CS-11 ForeignPromptExecutor",
+      "severity": "hard_fail",
+      "statement": "No eviction policy can be stated for CS-11, and none is stated. The framework does not own the surface, does not observe it, and cannot commit to what is removed first or what must never be removed when a foreign client's context fills.",
+      "what_the_absence_means_concretely": "SKILL.md step 6 names the failure exactly: 'An unstated eviction policy means the answer is whatever falls off the end, which is a silent correctness failure.' For CS-11 that is not a rhetorical framing — it is the literal operational state. 37 SpecOrigin prompt surfaces execute in contexts whose eviction behaviour is set by someone else, and a SpecOrigin planner body that has been partially evicted from a foreign client's window still produces a plan, still labels it advisory per RE-0055, and still looks well-formed.",
+      "why_this_is_not_downgradeable_to_an_open_item": "The profile default is a required property, not a preferred one. A required property that cannot be satisfied for a surface in the set is a fail. Recording it as an open item would assert that the surface merely lacks a decision someone could make next sprint, when in fact no party inside the envelope can make it. That is the vacuous-pass shape DIV-019 identifies, and a14 refused the same downgrade for the same reason one action ago.",
+      "why_the_surface_is_not_simply_excluded_instead": "Excluding it would make the hard fail disappear by redefinition. a14 put AGT-09 in the agent set with the explicit reasoning that 'modelling them as ordinary members would assert authority the framework does not hold; omitting them would hide the framework's only unbounded-authority boundary.' The identical argument applies to its context surface. A surface set that quietly drops the one surface it cannot govern reports a completeness it does not have.",
+      "not_a_topology_defect": "CS-11 has an owner — AGT-09, resolved by a14 as a10's ambiguous unit 5. This is not the SKILL.md step 1 case of 'a surface with no owner is a defect in the topology'. The owner exists; the authority does not.",
+      "remediation_available": "A stated minimum-context contract for MCP consumers, alongside the minimum-GRANT contract OI-004 already calls for. The two are the same missing document: a declaration of what a client must guarantee before a SpecOrigin prompt is admissible in its context. Concretely — the prompt is served whole or not at all, and a client that cannot retain it must refuse rather than truncate. That is statable, publishable and checkable at the MCP boundary, and it would convert this hard fail into a satisfied constraint without the framework needing to observe anything.",
+      "resolution_requires": "an ADR decision, jointly with OI-004. This action cannot resolve it; it can only refuse to record it as an open item.",
+      "related": ["OI-004", "ISO-BOUNDARY-05", "DISP-08", "EDGE-06", "GRANT-DEFECT-02"]
+    }
+  ],
+
+  "open_items": [
+    {
+      "id": "OI-C1",
+      "severity": "high",
+      "item": "The tier-1 cacheable prefix is at 90.9% of the framework's only executable size gate, and its largest member grows with every skill added.",
+      "shortfall_quantified": {
+        "budget_bytes": 131072,
+        "current_bytes": 119088,
+        "headroom_bytes": 11984,
+        "headroom_tokens_est": 2996,
+        "percent_consumed": 90.9,
+        "growth_driver": "specorigin/skills/MANIFEST.md at 52861 bytes is 44.4% of the prefix and carries one row per skill. 52861 bytes / 164 skills = ~322 bytes per skill row.",
+        "runway": "11984 headroom bytes / 322 bytes per skill = 37 more skills before FF-0002 fails the build.",
+        "second_driver": "tech-profile-effective.json at 13878 bytes (11.7%) grows with every profile fragment; a3 records specorigin/profiles at recency-weighted 20.46."
+      },
+      "why_it_is_high_severity": "This is the single gate that actually fires in the entire performance dimension (a13: 11 of 12 performance fitness functions cannot fail anything). When it fails it will fail the build, which is the correct behaviour — but 37 skills is roughly one scope's worth of catalog growth, and a13's own modifiability evidence names catalog extension as the most frequent change this system undergoes. The gate will fire during ordinary work, not during an unusual event.",
+      "decision_needed": "Apply R-C1 (split or demote the manifest) before the runway is consumed, rather than raising BUDGET_BYTES. Raising the budget converts the framework's one working performance control into a number that tracks consumption, which is exactly the inversion C4 forbids for budgets generally."
+    },
+    {
+      "id": "OI-C2",
+      "severity": "medium",
+      "item": "The largest skill body plus its mandatory shared templates sits at 95.7% of the declared tier-3 budget.",
+      "shortfall_quantified": {
+        "tier_3_budget_bytes": 16384,
+        "largest_skill_bytes": 13756,
+        "shared_templates_bytes": 1918,
+        "total_bytes": 15674,
+        "headroom_bytes": 710,
+        "headroom_tokens_est": 178,
+        "percent_consumed": 95.7,
+        "distribution_context": "n=156 non-planner canonical SKILL.md: p50 5180, p90 8285, p99 13179. The budget is comfortable for 99% of the catalog and nearly exhausted for the tail."
+      },
+      "note": "The shared templates are the aggravating factor and the one with leverage: path-discipline.md (867 bytes) and path-tokens.md (1051) are included in EVERY skill's tier-3 set, so 1918 bytes are paid 164 times over. NA-05 independently records that path-discipline is carried as prose in 164 of 164 bodies and is 'the largest single block of instruction-as-control in the repository'. The context-budget cost and the control-realization defect are the same fact viewed from two angles: moving path discipline into a harness hook would both realize the control (P-RTCC-004) and return 867 bytes of tier-3 budget to every skill in the catalog.",
+      "decision_needed": "Either declare 16384 as a hard per-skill cap and enforce it (there is no check today), or accept that the tail exceeds it and record the exception. Unstated is not an option under budget_declaration_required."
+    },
+    {
+      "id": "OI-C3",
+      "severity": "medium",
+      "item": "AGT-03 IntegrationPlanner has no tier-2 cache boundary. Its planner-stable prefix is re-billed at full rate on every invocation.",
+      "shortfall_quantified": {
+        "uncacheable_bytes": 17033,
+        "detail": "integration/plan/SKILL.md 12558 bytes + integration/MANIFEST.md 4475 bytes",
+        "uncacheable_tokens_est": 4258,
+        "billable_at_full_rate_per_invocation": 4258,
+        "billable_if_a_boundary_existed": 426,
+        "excess_per_invocation": 3832,
+        "run_impact_at_1_invocation": 3832,
+        "run_impact_percent": 0.14
+      },
+      "root_cause_verified_in_this_action": "resolve-project-profiles.ts:135 — `const SCOPES = [\"re\", \"arch\", \"sec\", \"dev\", \"qa\", \"ux\", \"pm\"]`. The tier-2 loop iterates SCOPES, and `integration` is not a member. RE-RE-0013 specifies seven tier-2 boundaries keyed by <scope>/plan, so the code matches the requirement exactly — the requirement is what omits the eighth planner.",
+      "why_it_is_recorded_despite_a_small_run_impact": "The token cost is genuinely minor at one invocation per run and this artifact will not inflate it. What is not minor is the STRUCTURAL asymmetry: the topology has 8 planner instances and the cache architecture has 7 boundaries, and the missing one belongs to the planner that reasons about irreversible external writes. A surface enumeration that matched the cache tiers would have surfaced this; the two were specified independently and nobody compared them. That is the finding.",
+      "decision_needed": "Add integration to SCOPES and amend RE-RE-0013 from seven boundaries to eight, or record explicitly why the terminal planner is exempt. Also apply R-C3 so that a boundary resolving to zero files fails loudly rather than silently."
+    },
+    {
+      "id": "OI-C4",
+      "severity": "medium",
+      "item": "The declared prompt-size caps are unenforced, and one surface sits exactly at its cap with zero headroom.",
+      "shortfall_quantified": {
+        "scope_planner_cap_lines": 200,
+        "dev_plan_measured_lines": 200,
+        "headroom_lines": 0,
+        "percent_consumed": 100.0,
+        "orchestrator_target_lines": 250,
+        "orchestrator_hard_lines": 400,
+        "orchestrator_measured_lines": 192,
+        "orchestrator_percent_of_target": 76.8,
+        "enforcement": "none — verified by a9 and a12; no CI step checks either cap"
+      },
+      "context": "RE-0069's 250/400 cap is named as the detector for a breach of the framework's central structural invariant (the orchestrator must own no scope-specific planning logic). C3 records that the detector does not run. dev/plan at exactly 200 of 200 lines is the more immediate signal: the next line added to the framework's largest planner body silently breaches a declared requirement, and nothing will say so.",
+      "decision_needed": "A line-count check in the CI chain alongside validate-tier1-budget.ts. The pattern is proven in-repo and cheap — FF-0002 is 36 lines of the same idea applied to bytes."
+    },
+    {
+      "id": "OI-C5",
+      "severity": "high",
+      "item": "No per-surface token attribution exists. Every allocation in this artifact is unvalidatable today.",
+      "shortfall_quantified": {
+        "surfaces_with_a_measured_basis": 0,
+        "surfaces_total": 11,
+        "shortfall_percent": 100,
+        "isSidechain_occurrences_across_8_transcripts": 4137,
+        "isSidechain_true_occurrences": 0,
+        "parse_time_loss_site": "measurement/tally-transcript.ts:114 — filters to type === 'assistant' and reads message.usage; never reads isSidechain or parentUuid",
+        "corpus_shrinkage": "consecutive-duplicate usage tuples at 16.0% / 5.2% / 85.6% across the three candidate runs; baseline-iter-2 collapses 92% under dedup, so the usable corpus may be smaller than the assumed two-of-four runs"
+      },
+      "consequence": "The 11 allocations above are the first per-surface figures this system has ever had, and not one of them can currently be checked. Their status is provisional-by-declaration, which is a stronger position than absent: a declared budget is falsifiable and no budget is not.",
+      "validating_fitness_function": "FF-0001, method_status pending (recorded by a12).",
+      "decision_needed": "Group the tally by isSidechain/parentUuid, and retain subagent transcripts for surfaces other than the code generator (see memory_strategy.what_is_dropped: 1 of ~110 surfaces retains one today). Both are needed; grouping alone cannot attribute usage for contexts that were never recorded."
+    },
+    {
+      "id": "OI-C6",
+      "severity": "high",
+      "item": "Ten eviction policies are declared by this artifact and none is realized by any mechanism.",
+      "shortfall_quantified": {
+        "policies_declared": 10,
+        "policies_mechanically_realized": 0,
+        "partially_realized": 2,
+        "partial_detail": "CS-07 and CS-08 are bounded by max_iterations: 5 — schema-typed, conditionally required whenever delegation: subagent, pinned by tests/subagent-caps.test.ts with a body-reference check. It bounds iteration COUNT and therefore bounds context growth from feedback. It does not bound resident tokens and it is not an eviction policy.",
+        "shortfall": "10 of 10 surfaces have no resident-token measurement, no trigger, and no halt path"
+      },
+      "what_actually_fires_today": "Claude Code's own auto-compaction, which is unaware of every never-evictable item declared above — the approved_plan_hash, the operation cap, brief.md, the artifacts under a governance verdict. The declared policies are therefore advice to a mechanism that cannot hear them.",
+      "the_pattern_this_repeats": "It is the same shape a14 found for the delegation cap and NA-01/NA-03/NA-05 found for the deterministic boundaries: a well-formed control declared in prose with the instrument deferred. This artifact is now a fourth instance and says so rather than presenting its policies as operative.",
+      "decision_needed": "A resident-token accounting hook in the harness (P-RTCC-004: determinism belongs in the harness layer), plus a halt path the model cannot decline. Minimum viable version: enforce the never-evict list on CS-01 and CS-10 only — the fence and the irreversible writes — and accept advisory status elsewhere."
+    },
+    {
+      "id": "OI-C7",
+      "severity": "medium",
+      "item": "Three surfaces' budgets are conditional on a dispatch-mode judgment that has no declared threshold.",
+      "shortfall_quantified": {
+        "surfaces_affected": ["CS-05", "CS-06", "CS-09"],
+        "conditional_allocation_tokens": 765000,
+        "percent_of_ceiling_conditional": 27.4,
+        "detail": "When any of these runs inline, the surface does not exist as an independent context and its cost lands on CS-01 instead. 765000 tokens — 27.4% of the ceiling — can move between pools on an unmeasured judgment."
+      },
+      "inherited_from": "OI-005 (a14), which explicitly fed this to a15: 'light' vs 'heavy' (RE-0034, RE-0035) has no threshold in tokens, input count or file size, and is the single largest determinant of context cost.",
+      "sharpest_case": "CS-09. The six governance-check skills carry no dispatch hint, a report-shaped skill reads as light, so they run inline today — which simultaneously (a) collapses their 120000-token allocation into CS-01's pool and (b) destroys the independence DISP-07 and P-MULTI-004 require. The budget consequence and the correctness consequence have the same cause and the same fix.",
+      "decision_needed": "A declared threshold in tokens or input-file count, OR a mandatory dispatch-mode declaration per skill. The second also resolves OI-003, and this artifact recommends it on that ground: a threshold makes the judgment measurable, but a declaration makes it unnecessary."
+    },
+    {
+      "id": "OI-C8",
+      "severity": "medium",
+      "item": "The conductor's 'read paths and summaries, never artifact bodies' rule is convention with no mechanism, and it is the single highest-leverage rule in this artifact.",
+      "shortfall_quantified": {
+        "cs_01_run_allocation": 700000,
+        "percent_of_ceiling": 25.1,
+        "detail": "CS-01 is the largest allocation and the only accumulating surface. Its budget holds only if artifact CONTENTS stay out of it. A single 30000-token artifact read into the conductor's context is re-paid on every subsequent turn of a ~40-turn conversation — at the 0.10x cache read rate that is ~120000 tokens, 17% of CS-01's entire pool, from one avoidable read.",
+        "enforcement": "none"
+      },
+      "why_it_is_recorded_separately_from_OI-C6": "OI-C6 is about eviction once a surface is full. This is about what is admitted in the first place, which is cheaper and more effective. The conductor holds `read` in its grant and nothing distinguishes reading a path from reading a body.",
+      "decision_needed": "State the rule in orchestrator.md (it is not there today), and prefer a harness-level read-size limit on the conductor over prose. NA-05's argument applies verbatim: a prompt instruction is advice the model may reasonably decline."
+    },
+    {
+      "id": "OI-C9",
+      "severity": "low",
+      "item": "This artifact is unvalidated and ungated, like the two before it.",
+      "shortfall_quantified": {
+        "schemas_in_repo": 12,
+        "schemas_matching_this_artifact": 0,
+        "gates_in_artifact_gates_yaml": 4,
+        "gates_with_applies_to_matching_this_artifact": 0
+      },
+      "detail": "write-artifact.ts:67 writes unvalidated when no --schema is supplied; per-artifact-security-gate.ts:297 prints 'no applicable gates' and exits 0, a green result indistinguishable from a check that ran. HF-C001 was found by model judgment and by nothing else.",
+      "decision_needed": "A ContextArchitecture schema plus an SG-* gate, mirroring a14's minimum_remediation for AgentTopology. The two artifacts need the same fix and should get it together."
+    }
+  ],
+
+  "recommendations": [
+    {
+      "id": "R-C1",
+      "priority": "high",
+      "recommendation": "Demote the cross-scope manifest out of tier 1, or split it.",
+      "rationale": "It is 44.4% of the run-stable prefix, it is generated, its generator input (skill-statuses.yaml, Jaccard 0.733 over 11 co-changes) sits outside the tier, and it carries the entire 37-skill runway in OI-C1. Per-scope slices already exist and already back tier 2. Two shapes are available: (a) keep a stable header — scope list, planner routing table — in tier 1 and move the per-skill rows behind CB-1; or (b) drop the cross-scope manifest from tier 1 entirely and let each planner read its own slice from tier 2, which it already does.",
+      "expected_effect": "Option (b) returns ~52861 bytes to tier 1, taking utilization from 90.9% to 50.2% and extending the runway from 37 skills to roughly 200. It also removes the most frequent tier-1 invalidation trigger.",
+      "caveat": "Option (b) costs the conductor its cross-scope view, which it needs for dispatch routing. That is why (a) is listed first: the routing table is small and stable, the rows are large and volatile, and they are currently one file for no architectural reason."
+    },
+    {
+      "id": "R-C2",
+      "priority": "low",
+      "recommendation": "Bridge skills should reference the tier-1 effective profile rather than re-reading a section of it via read-profile-section.ts.",
+      "rationale": "The profile is already in every surface's tier-1 prefix at the 0.10x cache read rate. Re-reading a section pays full rate for content already present. Small per instance; 39 instances."
+    },
+    {
+      "id": "R-C3",
+      "priority": "high",
+      "recommendation": "A cache boundary that resolves to zero files must be a build error, not an empty object.",
+      "rationale": "This is the durable fix for the CB-2 defect, and it is worth more than the specific path correction. tier_2 was an empty object from the ADR-011 migration until a7 found it, because existsSync guarded the miss into silence. A cache miss is a cost rather than an error, so nothing surfaced. The same class of silence is DIV-019's five verified sites and NA-06's thesis. Concretely: computeCacheBoundaries should assert that tier_2 has one entry per declared planner and that every tier-1 path exists, and fail the resolver if not.",
+      "note": "This also detects OI-C3 automatically, since integration/plan would be a declared planner with no boundary."
+    },
+    {
+      "id": "R-C4",
+      "priority": "high",
+      "recommendation": "Realize the declared delimiting form, starting with origin=\"run-artifact\".",
+      "rationale": "dev/prompt-standard is waiting on this artifact to declare the form; the form is now declared. The largest coverage gain per unit of work is CONV-01, because it covers 130+ surface instances and is entirely internal — it needs no external contract and no new dependency, only that the assembler wrap artifact content when it constructs a skill's context.",
+      "sequencing": "The delimiter is worth little without the rule that no directive inside a block is followed, and that rule is worth little without an eval that tries. Pair with qa/adversarial-suite."
+    },
+    {
+      "id": "R-C5",
+      "priority": "medium",
+      "recommendation": "Type the delegate return value — a minimal SkillResult schema.",
+      "rationale": "OI-009 records this as an access-control and correctness gap; it is also the memory gap. The untyped summary is SpecOrigin's only compression mechanism, and it is the channel through which untrusted delegate prose reaches the conductor's dispatch decision (CONV-04). One schema addresses P-MULTI-003 compliance, the memory-compression risk and the highest-authority injection channel simultaneously."
+    }
+  ],
+
+  "supersedes_adr_005": {
+    "relationship": "ADR-005 is the hand-authored reference instance of this artifact and its three-tier structure is CONFIRMED, not replaced. This run supplies the first evidence against it and revises three things.",
+    "confirmed": [
+      "The three-tier structure. a3's churn data independently vindicates it: arch/plan is the most-edited authored planner body and it sits in tier 2, so its churn invalidates one boundary rather than the run-stable prefix. That is precisely the failure mode ADR-005 Alternative A was rejected for.",
+      "Tier-1 membership and the content-hash keying (SHA-256 over a sorted file set).",
+      "That caching is load-bearing rather than an optimization. Quantified for the first time: the tier-1 prefix is 19.0% of the run ceiling discounted, and 1.76x the whole ceiling undiscounted."
+    ],
+    "revised": [
+      {
+        "what": "Tier-2 boundary definition",
+        "adr_005_says": "specorigin/planners/<scope>.planner.md (line 91 of the invalidation-triggers table)",
+        "this_artifact_says": "specorigin/skills/<scope>/plan/SKILL.md + specorigin/skills/<scope>/MANIFEST.md",
+        "basis": "ADR-011 retired the planner-body path. The resolver code has been corrected (verified at resolve-project-profiles.ts:187); ADR-005's text has not. CB-2 above is authoritative."
+      },
+      {
+        "what": "Tier-2 boundary count",
+        "adr_005_says": "one per scope-planner, unquantified",
+        "this_artifact_says": "7 today, 8 required — integration/plan is omitted by SCOPES at resolve-project-profiles.ts:135",
+        "basis": "OI-C3"
+      },
+      {
+        "what": "Budget headroom",
+        "adr_005_says": "the gate's own rationale, written 2026-05-12, states 'current state is ~85 KB / ~21 K tokens' and sets 128 KB to give '~50% headroom for organic growth without forcing an immediate compaction sprint'",
+        "this_artifact_says": "current state is 119088 bytes / ~29772 tokens. The 50% headroom is now 9.1%. The compaction sprint that was deferred is due.",
+        "basis": "measured by running the gate; OI-C1 and R-C1"
+      }
+    ],
+    "not_addressed_here": "ADR-005's dual-runtime mapping (Anthropic explicit breakpoints vs Copilot provider-managed) is unchanged and out of this artifact's scope."
+  },
+
+  "definition_of_done": {
+    "1_every_surface_has_a_declared_budget": "MET — 11 of 11. CS-11 carries the explicit non-allocatable record described in its entry; a budget of 'not allocatable, and here is why' is a declared budget, not a missing one.",
+    "2_every_surface_has_a_load_order": "MET — 11 of 11, each stating eager / on-demand / never per position.",
+    "3_every_surface_has_instruction_data_separation_stated": "MET — 11 of 11, each classified by_construction / by_convention / vacuous with the mechanism named. The aggregate verdict declines to record the profile constraint as satisfied.",
+    "4_every_surface_has_an_eviction_policy": "NOT MET — 10 of 11. CS-11 has none and none can be stated. Recorded as HF-C001 rather than silently normalized.",
+    "5_cache_boundary_named_where_the_runtime_supports_one": "MET — CB-1 run-stable, CB-2 planner-stable, CB-3 skill-stable, each with file set, key construction, budget and invalidation triggers. CB-2's stale definition corrected and ADR-005 superseded on that point.",
+    "6_every_budget_shortfall_is_an_open_item_with_a_number": "MET — 9 open items, each carrying a quantified shortfall: OI-C1 (11984 bytes / 37 skills of runway), OI-C2 (710 bytes / 178 tokens), OI-C3 (3832 excess tokens per invocation), OI-C4 (0 lines of headroom), OI-C5 (0 of 11 surfaces measured), OI-C6 (0 of 10 policies realized), OI-C7 (765000 conditional tokens / 27.4%), OI-C8 (700000-token surface, unenforced admission rule), OI-C9 (0 schemas, 0 gates).",
+    "7_validates_against_a_ContextArchitecture_schema": "NOT MET — no such schema exists. Recorded rather than silently passed. See OI-C9."
+  },
+
+  "structured_error": null,
+  "error_conditions_checked": {
+    "missing_topology": "none — topology.json resolves and parses; run_id matches",
+    "missing_quality_attributes": "none — quality.json resolves and parses; run_id matches",
+    "surface_with_no_owner": "none — all 11 surfaces map to an agent or an explicitly-owned delegate context. CS-08's ownership is recorded in its entry. SKILL.md's 'a surface with no owner is a defect in the topology, not something to invent here' did not fire; a14's agent set is complete for this purpose.",
+    "surface_whose_budget_cannot_be_met": "9 recorded as open items with quantified shortfalls, per SKILL.md Error Handling. None rounded away.",
+    "surface_with_no_eviction_policy": "ONE — CS-11. Hard fail HF-C001 fired."
+  },
+
+  "caveats": [
+    "Path discipline: the four supplied parameter paths were read, plus this skill's own SKILL.md, templates/path-discipline.md, and docs/decisions/ADR-005-prompt-cache-strategy.md as instructed. Beyond those, the framework source tree was read — orchestrator body, planner and skill body SIZES, manifest sizes, config sizes, resolve-project-profiles.ts, validate-tier1-budget.ts, scan-sources.ts and dev/prompt-standard — because the framework repository IS this action's target and the dispatching orchestrator instructed this action to get the tier-2 boundary right against source rather than assume it. The tier-1 gate was executed. tests/fixtures/expected/ was not opened. No sibling run artifact outside the supplied parameters was read. Per CONV-03, all of that reading was undelimited content entering an instruction-bearing surface, which this artifact records as evidence rather than eliding.",
+    "The distinction between measuring a SIZE and measuring CONSUMPTION is load-bearing and is maintained throughout. File byte counts and the tier-1 gate result are design inputs — they answer 'how large is the thing I am capping'. No allocation was derived from observed token spend, and the reference run shape was built from the framework's declared caps rather than from the 156-turn transcript, with the near-agreement recorded as a cross-check and explicitly not as a derivation.",
+    "The 11 per-surface allocations are the first figures of their kind in this system and none can be validated today (OI-C5). They are stated as commitments to be refuted, not as estimates to be trusted. If FF-0001 is wired and shows CS-01 consuming 45% rather than 25%, this artifact will have done its job.",
+    "Two findings are novel to this action and appear in no input. DEFECT-C01: the project declaration enters the tier-1 instruction prefix via configPath and is covered by no input scan, making it the one hole in SEP-01, the framework's strongest separation claim. OI-C3: SCOPES at resolve-project-profiles.ts:135 excludes integration, so the topology's 8 planner instances have 7 tier-2 boundaries.",
+    "The CB-2 defect a7 found is recorded with its current state verified rather than assumed: the CODE is fixed (resolve-project-profiles.ts:187, with the history in a comment at :183-186) and ADR-005's TEXT is still stale (line 91). Reporting it as simply 'a known live defect' would have been wrong in one direction and reporting it as fixed would have been wrong in the other.",
+    "HF-C001 fires on a surface the framework exposes and does not own. That is a deliberate and arguable call, made on the same reasoning a14 used to keep AGT-09 in the agent set: a set that quietly drops the one member it cannot govern reports a completeness it does not have. A reviewer who scopes CS-11 out of the surface set gets a clean run on this constraint, and should notice that the clean result was produced by the exclusion rather than by the design.",
+    "No divergence carried from a9 was resolved here. DIV-016 and DIV-019 are incorporated with their classifications intact and remain the property of a16.",
+    "The instruction/data separation verdict is a structural claim that s5 (sec/agentic-threat-model) runs next and will check. It is stated as partially satisfied with five named untrusted channels (CONV-01..CONV-05), four of which are covered by nothing. If s5 finds the constraint satisfied, one of the two actions is wrong and this one has recorded enough detail to determine which."
+  ]
+}

@@ -99,6 +99,36 @@ ADR-arch-002 (delegation cap) is **already superseded** by ADR-013. The rest nee
 - **Open defect D-A16-01:** ADR-005's Status needs *"Superseded in part by ADR-arch-003"*; the cross-link is one-directional until promotion.
 - **Gate:** each staged ADR promoted, rejected with reason, or folded into an existing ADR.
 
+### WP-R8 — `promotes_to:` backfill, rule-driven *(large but bounded; two decisions inside)*
+
+Raised 2026-07-26 when a promotion attempt failed and the gap turned out to be wider than the one skill. Distribution across the catalog:
+
+| scope | with | without | |
+| --- | --- | --- | --- |
+| `pm/` | **0** | 15 | charter, risk register, schedule are current truth by definition |
+| `integration/` | 0 | 13 | **correctly zero** — see below |
+| `dev/` | 7 | 26 | |
+| `arch/` | 11 | 21 | `component-design`, `quality-attributes` missing |
+| `ux/` | 5 | 20 | |
+| `qa/` | 7 | 13 | `test-plan` missing |
+| `re/` | 5 | 14 | |
+| `render-*` (all scopes) | **1 of 22** | | rendered diagrams and documents are the most obvious docs-tree content in the framework |
+
+Two explanations were floated and both are refuted by the data. It is **not semantic** — a reading of "current truth vs intermediate" fits the `re/` scope and fails everywhere else. It is **not chronological** — 24 of 50 `v1` skills carry the field, so this is not an un-backfilled post-ADR-010-D7 addition. It is simply unsystematic.
+
+**Correction worth carrying into the work:** the report that triggered this said `re/extract-requirements` lacks the field. It does not — 5 `re/` skills declare it, not 4, and the promoter reads the *canonical* tree where it is present on line 10. The likely cause of the false reading is that runtime emissions fold non-standard frontmatter under `metadata:`, so `^promotes_to:` matches in `specorigin/skills/…` and not in `.claude/skills/…`. Scoping this sweep from that premise would mis-target it.
+
+**The rule.** A skill declares `promotes_to:` iff its canonical artifact is **current truth** — something a reader consults later — and not an **intermediate**: coverage reports, defect lists, provenance maps, governance verdicts. Roughly 60–80 skills gain the field; a meaningful set correctly keeps it off.
+
+**Decision 1 — destination naming.** `docs/specorigin/pm/charter/` versus a flatter `docs/specorigin/pm/`. This shapes the docs tree a reader navigates, so it is a design decision per scope, not a mechanical rename.
+
+**Decision 2 — the exclusion list.** `integration/` should almost certainly stay at zero: those skills push to external systems and their manifests are audit records, not documentation. That is the one scope where zero looks correct rather than missed. Every other exclusion needs a recorded reason.
+
+- **Deliverables:** the field on qualifying skills; a recorded exclusion list with reasons; a doctrine test asserting every skill with a `produces:` entry either declares `promotes_to:` or appears on that list.
+- **Gate:** the doctrine test passes, and a promotion from a previously-uncovered scope (`pm/charter` is the natural probe) succeeds without `--dest`.
+- **Why the test is not optional:** without it the same drift returns, and the drift is invisible until someone tries to promote — which is this plan's whole theme in miniature.
+- **Sequencing:** its own PR. It touches ~70 `SKILL.md` files and must not ride along with anything else.
+
 ## Cross-cutting rules
 
 - **Every WP converts an instruction into a mechanism, or states why it cannot.** A remediation that ends in new prose has not remediated the theme — it has added to it.
@@ -108,7 +138,7 @@ ADR-arch-002 (delegation cap) is **already superseded** by ADR-013. The rest nee
 
 ## Sequencing
 
-**R1 → R2 ∥ R3 → R5 → R6 ∥ R7**, with **R4 after the #31 decision**.
+**R1 → R2 ∥ R3 → R5 → R6 ∥ R7 ∥ R8**, with **R4 after the #31 decision**.
 
 R1 first because it is hours of work against attacker-influenceable input. R2 and R3 next because they are the same shape and share a validator pattern. R4 is the largest and is entangled with brokering. R5 unblocks a public claim. R6 and R7 are independent and can run whenever there is capacity.
 
