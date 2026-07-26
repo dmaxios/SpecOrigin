@@ -134,6 +134,34 @@ if (agentsClaims.length === 0) {
   if (grantOk) ok(`all ${plannerFiles.length} planners hold least authority; \`agent\` exactly where \`consults:\` is declared`);
 }
 
+// C1 / ADR-009 (amended 2026-07-26): `kind: pattern` is admitted by the schema but has no
+// reserved location, and `name` is constrained to the scope namespaces. A skill declaring
+// `kind: pattern` today could not be NAMED — half a two-value axis was unreachable, and
+// nothing said so. The cluster was dropped rather than built (speculative structure is
+// what §Design-constraint 2 forbids), so this assertion turns the impossibility from
+// silent into loud: declare a pattern before the graduation path lands and the build tells
+// you which step is missing.
+{
+  const schemaText = readFileSync(join(SCHEMA_DIR, "SkillFrontmatter.schema.yaml"), "utf-8");
+  const namePattern = /pattern:\s*"\^\((re\|[^"]*)\)/.exec(schemaText)?.[0] ?? "";
+  const nameAdmitsPatterns = /_patterns|pattern\\\//.test(namePattern);
+  const declaredPatterns = walk(SKILLS).filter(p =>
+    /^kind:\s*pattern\s*$/m.test(readFileSync(p, "utf-8")),
+  );
+  if (declaredPatterns.length === 0) {
+    ok("no skill declares kind: pattern — consistent with the location being deferred (ADR-009, amended)");
+  } else if (nameAdmitsPatterns) {
+    ok(`${declaredPatterns.length} pattern skill(s) declared and the name pattern admits them`);
+  } else {
+    fail(
+      `${declaredPatterns.length} skill(s) declare kind: pattern but SkillFrontmatter's name ` +
+        `pattern does not admit a pattern namespace — they cannot be named. ADR-009's ` +
+        `graduation path: extend the name pattern, create the cluster, add the folder-kind ` +
+        `lint, verify the §3 guards.`,
+    );
+  }
+}
+
 // Report the vacuity R4's second half exists to remove. Not a failure: declaring 162 grant
 // sets is blocked on the #31 brokering decision. Visible, so it cannot be mistaken for a
 // check that passes.

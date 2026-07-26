@@ -77,7 +77,7 @@ composes: [ "<the deterministic checks it sequences>" ]
 ### 2. Patterns cluster; capabilities stay scope-nested; `exec` never touches folders
 
 - `skills/<scope>/<name>/` holds **`kind: capability`** at any `exec` — the scope's model leaves *and* its scripted leaves sit side by side, distinguished by `exec`, not by directory. It may **never** hold a `pattern`.
-- `skills/_patterns/<name>/` holds **`kind: pattern`** at any `exec`. Patterns are scope-agnostic by nature (fan-out, reflection, consult-peer, scripted map-reduce apply to any scope), so they have no scope to nest under — clustering them is the structural signature of "this carries mechanism, not domain."
+- **`kind: pattern` has no reserved location yet** (amended 2026-07-26 — see §Amendment-history). Patterns are scope-agnostic by nature (fan-out, reflection, consult-peer, scripted map-reduce apply to any scope), so they have no scope to nest under; the intended home is a `skills/_patterns/<name>/` cluster, and it is created **when the first pattern is authored**, not before. Until then `kind: pattern` is a classification the schema admits and the layout does not yet place.
 - There is **no `_deterministic/` cluster.** `exec` is an executor property, not a scope; it is carried by the field, never by location. Framework-wide deterministic mechanism (the gate floor) is already ADR-003 scripts under `specorigin/scripts/`, not a skill at all.
 
 A lint rule (extending the existing validation pass) enforces: `_patterns/ ⇒ kind: pattern`; scope-nested ⇒ `kind: capability`. `exec` is unconstrained by folder. Because the folder cannot disambiguate `exec: llm` from `exec: deterministic` within a scope, the field is necessarily authoritative — which is the whole point of carrying it.
@@ -135,7 +135,7 @@ Settled here to avoid re-litigation during implementation.
 ### Backfill (Phase 1)
 
 - Tag every existing `SKILL.md` `kind: capability`, `exec: llm` (the current population is all model-interpreted leaves). No behavior change; this is the additive floor.
-- Create `skills/_patterns/` empty with a `README.md` stating the contract. No patterns are authored in Phase 1 — the taxonomy lands before its first inhabitant, exactly as ADR-008 Phase 0 landed the envelope doctrine before the schema. No `_deterministic/` folder (§2).
+- ~~Create `skills/_patterns/` empty with a `README.md` stating the contract.~~ **Retired 2026-07-26.** The empty cluster was never created, and the amendment below settles that it should not be — an empty folder is speculative structure, which §Design-constraint 2 forbids. No `_deterministic/` folder either (§2).
 
 ### First inhabitants (Phase 2, illustrative — not committed here)
 
@@ -200,3 +200,10 @@ Forbid pattern-skills; require any reusable agentic shape to be a planner. **Rej
 - **2026-06-25** — Initial draft (Proposed). Three-kind enum (capability / pattern / deterministic) carried by a single `kind` field.
 - **2026-06-26** — Refactored to two orthogonal fields: `kind: capability | pattern` (agency) × `exec: deterministic | llm` (executor). Resolves the enum's axis-fusion; adds the `pattern` + `deterministic` cell (scripted composition) with a `spor:freeze` engine-vs-instance boundary; drops the `_deterministic/` cluster (folders key off `kind` only); adds the flat-`_patterns/` constraint and the pending-graduation validator warning.
 </content>
+- **2026-07-26 (`_patterns/` cluster dropped; the graduation path recorded)** — Raised as contradiction C1 by the framework's own architecture recovery, and verified: **a pattern skill could not be named.** `kind: pattern` is admitted by the frontmatter schema, but `name` is constrained to `^(re|arch|sec|dev|qa|ux|pm|integration)/…`, which matches neither `_patterns/evaluator-optimizer` nor `pattern/evaluator-optimizer`; and `skills/_patterns/` was never created despite the Phase 1 instruction above. One half of a two-value taxonomy axis was unreachable — the same shape as ADR-013's cap with no defined unit: a declared property that nothing could satisfy.
+
+  **Decision: drop the cluster rather than build it.** Creating an empty folder and widening a name regex for zero inhabitants is precisely the speculation §Design-constraint 2 forbids — *"earn structure from observed pressure, not speculation"* — and §Design-constraint 6 already applies the same reasoning one level down to sub-clustering. The taxonomy is not weakened by this: `kind` remains two-valued in the schema and the discriminator in §1 is unchanged. What changes is that the *location* is deferred to the first real pattern.
+
+  **Consequence, stated rather than left implicit:** `kind` is single-valued **in practice** today — every skill in the catalog is `capability`, and `pattern` cannot currently be placed. §5's four-cell dispatch switch is therefore two live cells and two reachable-on-demand. This is a known state now, not a hidden one, which was C1's actual complaint.
+
+  **Graduation path**, recorded so it is not rediscovered. When a pattern first earns its existence under §Design-constraint 2's promotion test: (a) extend the `name` pattern in `SkillFrontmatter.schema.yaml` to admit the pattern namespace; (b) create the cluster with its contract README; (c) add the folder⇔`kind` lint of §2, which cannot exist while the location does not; (d) verify §3's three guards apply. `tests/declared-mechanism.test.ts` fails loudly if a skill declares `kind: pattern` before (a) lands — turning a silent impossibility into a visible one.
