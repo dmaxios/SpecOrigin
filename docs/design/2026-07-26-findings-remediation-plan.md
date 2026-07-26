@@ -66,7 +66,18 @@ The report is the prerequisite for the rule-authoring half, not a substitute for
 31 of 93 fitness functions have no measurement method; **11 of those are `severity: block`**. The architecture declares 11 conditions that should stop a run and can detect none of them.
 
 - **Decision required:** for each of the 11 — implement the measurement, downgrade the severity honestly, or delete the function. All three are legitimate; leaving `block` with no detector is not.
-- **Gate:** no `severity: block` fitness function lacks a measurement method; a validator enforces it.
+- **Gate:** no `severity: block` fitness function lacks a measurement method; a validator enforces it. **◐ Partially landed 2026-07-26** — the constraint and the validator exist; the 11 existing violations remain a per-function decision.
+
+**What landed.** `FitnessSpecs.schema.yaml` encodes the rule structurally — `severity: block` requires `method_status ∈ {wired, pending}` — and `validate-artifact.ts` applies it. Run against the framework's own fitness spec, it fails on exactly the 11 functions the analysis found. The rule is no longer a sentence in a skill body.
+
+`pending` is permitted at block severity on purpose: the instrument exists and wiring it is tracked work, which is a different situation from having no method at all. Omitting `method_status` is **not** permitted — absence must not become the escape hatch, which is the mistake WP-R2 fixed one layer down.
+
+**The larger finding this exposed.** Twelve schemas existed before this one and **every one validates framework machinery** — planner output, run lock, telemetry, ledger entries, config, profiles, skill frontmatter. **None validated an artifact the framework exists to produce, and nothing validated run artifacts at all.** So the assurance sat on the inputs and stopped at the outputs. `FitnessSpecs` is the first scope-artifact schema and `validate-artifact.ts` is the first step that applies one; the remaining scope artifacts — requirements sets, component sets, threat models, eval designs, acceptance criteria — still have neither.
+
+**Not wired into `npm run ci`, and why.** There is nothing committed to validate: run artifacts are gitignored, and the one committed fitness spec (`tests/fixtures/expected/`) is measurement ground truth for `--compare-ground-truth`, frozen at a contract that predates `method_status`. Validating it would fail on legacy shape rather than on a defect; editing it would move the baseline the cost claim is measured against. The constraint is therefore proven on synthetic fixtures and applied on demand — the same opt-in shape as WP-R2's `--require-coverage`, for the same reason.
+
+**Still open, and still a decision:** the 11 existing violations. Implement the measurement, downgrade the severity honestly, or delete the function — all three legitimate, per function. What is no longer possible is emitting a new one silently.
+
 - **Depends on:** nothing. Pairs naturally with WP-R2 (same "declared but undetectable" shape).
 
 ### WP-R4 — Tool grants: make monotonicity mean something *(large; schema change)*
