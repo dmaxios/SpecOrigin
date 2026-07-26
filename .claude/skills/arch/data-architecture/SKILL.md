@@ -6,6 +6,7 @@ metadata:
   produces:
   - arch/data-architecture/data-flow.json
   - arch/data-architecture/data-model.json
+  promotes_to: data-model
   kind: capability
   exec: llm
 ---

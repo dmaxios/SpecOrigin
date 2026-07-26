@@ -39,6 +39,7 @@ jobs:
       - run: npm run test:telemetry-dedup
       - run: npm run test:artifact-schema
       - run: npm run test:framework-fitness
+      - run: npm run test:promotes-to-coverage
       - run: npm run test:anchor-roots-promotion
       - run: npm run test:standalone-contract
       - run: npm run test:write-artifact

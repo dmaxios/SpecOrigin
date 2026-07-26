@@ -6,6 +6,7 @@ metadata:
   produces:
   - ux/information-architecture/content-model.json
   - ux/information-architecture/ia.json
+  promotes_to: information-architecture
   kind: capability
   exec: llm
 ---

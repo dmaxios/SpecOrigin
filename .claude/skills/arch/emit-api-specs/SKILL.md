@@ -13,6 +13,7 @@ metadata:
   produces:
   - arch/emit-api-specs/index.md
   - arch/emit-api-specs/manifest.json
+  promotes_to: api-specs
   kind: capability
   exec: llm
 ---

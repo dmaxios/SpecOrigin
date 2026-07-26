@@ -5,6 +5,7 @@ metadata:
   canonical_name: arch/integration-design
   produces:
   - arch/integration-design/integrations.json
+  promotes_to: integrations
   kind: capability
   exec: llm
 ---

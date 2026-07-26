@@ -6,6 +6,7 @@ metadata:
   produces:
   - ux/journey-map/journey-maps.json
   - ux/journey-map/opportunities.json
+  promotes_to: journeys
   kind: capability
   exec: llm
 ---

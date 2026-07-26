@@ -10,6 +10,7 @@ produces:
   - ux/render-wireframes/index.html
   - ux/render-wireframes/manifest.json
   - ux/render-wireframes/wireframe.css
+promotes_to: wireframes
 kind: capability
 exec: llm
 ---

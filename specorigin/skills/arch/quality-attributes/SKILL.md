@@ -3,6 +3,7 @@ name: arch/quality-attributes
 description: Score the proposed architecture against the SpecOrigin architecture quality rubric.
 produces:
   - arch/quality-attributes/quality.json
+promotes_to: quality
 kind: capability
 exec: llm
 ---

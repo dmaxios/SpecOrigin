@@ -14,6 +14,7 @@ metadata:
   - ux/render-clickdummy/clickdummy.js
   - ux/render-clickdummy/index.html
   - ux/render-clickdummy/manifest.json
+  promotes_to: clickdummy
   kind: capability
   exec: llm
 ---

@@ -6,6 +6,7 @@ metadata:
   produces:
   - dev/dependency-policy/allowlist.json
   - dev/dependency-policy/policy.json
+  promotes_to: dependency-policy
   kind: capability
   exec: llm
 ---

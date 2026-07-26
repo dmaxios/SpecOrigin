@@ -6,6 +6,7 @@ metadata:
   produces:
   - qa/regression-set/regression-set.json
   - qa/regression-set/selection.md
+  promotes_to: regression
   kind: capability
   exec: llm
 ---

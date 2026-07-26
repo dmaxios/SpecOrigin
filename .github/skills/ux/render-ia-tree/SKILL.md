@@ -11,6 +11,7 @@ metadata:
   - ux/render-ia-tree/ia-tree.mmd
   - ux/render-ia-tree/manifest.json
   - ux/render-ia-tree/sitemap.html
+  promotes_to: diagrams
   kind: capability
   exec: deterministic
 ---

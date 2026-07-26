@@ -6,6 +6,7 @@ metadata:
   produces:
   - sec/access-control-model/access-control.json
   - sec/access-control-model/coverage.json
+  promotes_to: access-control
   kind: capability
   exec: llm
 ---

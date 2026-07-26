@@ -4,6 +4,7 @@ description: Select the regression test subset based on risk, change impact, and
 produces:
   - qa/regression-set/regression-set.json
   - qa/regression-set/selection.md
+promotes_to: regression
 kind: capability
 exec: llm
 ---

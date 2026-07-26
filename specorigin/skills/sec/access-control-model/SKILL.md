@@ -4,6 +4,7 @@ description: Specify the project's explicit access-control model — actors, rol
 produces:
   - sec/access-control-model/access-control.json
   - sec/access-control-model/coverage.json
+promotes_to: access-control
 kind: capability
 exec: llm
 ---

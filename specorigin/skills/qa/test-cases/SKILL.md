@@ -4,6 +4,7 @@ description: Author concrete test cases against the test plan and acceptance cri
 produces:
   - qa/test-cases/coverage.json
   - qa/test-cases/test-cases.json
+promotes_to: test-cases
 kind: capability
 exec: llm
 standalone: true

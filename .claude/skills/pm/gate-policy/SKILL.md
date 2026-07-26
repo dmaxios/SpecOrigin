@@ -5,6 +5,7 @@ metadata:
   canonical_name: pm/gate-policy
   produces:
   - pm/gate-policy/governance-envelope.json
+  promotes_to: gate-policy
   consumes:
   - pm/charter/charter.json
   - pm/risk-register/register.json

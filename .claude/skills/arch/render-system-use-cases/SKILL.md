@@ -11,6 +11,7 @@ metadata:
   - arch/render-system-use-cases/index.html
   - arch/render-system-use-cases/manifest.json
   - arch/render-system-use-cases/suc.css
+  promotes_to: diagrams
   kind: capability
   exec: llm
 ---

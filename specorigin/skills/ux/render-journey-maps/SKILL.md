@@ -10,6 +10,7 @@ produces:
   - ux/render-journey-maps/index.html
   - ux/render-journey-maps/journey.css
   - ux/render-journey-maps/manifest.json
+promotes_to: journeys
 kind: capability
 exec: llm
 ---

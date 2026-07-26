@@ -4,6 +4,7 @@ description: Define test-data approach (fixtures, generation, masking, lifecycle
 produces:
   - qa/test-data-strategy/per-entity.json
   - qa/test-data-strategy/strategy.json
+promotes_to: test-data
 kind: capability
 exec: llm
 ---

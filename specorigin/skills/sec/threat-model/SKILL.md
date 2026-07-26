@@ -3,6 +3,7 @@ name: sec/threat-model
 description: STRIDE-based threat model over the component graph and data flows.
 produces:
   - sec/threat-model/threat-model.json
+promotes_to: threats
 kind: capability
 exec: llm
 standalone: true

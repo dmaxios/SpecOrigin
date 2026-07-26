@@ -9,6 +9,7 @@ consumes:
 produces:
   - arch/render-component-diagram/components.mmd
   - arch/render-component-diagram/manifest.json
+promotes_to: diagrams
 kind: capability
 exec: llm
 ---

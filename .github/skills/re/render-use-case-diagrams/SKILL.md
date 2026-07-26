@@ -9,6 +9,7 @@ metadata:
   produces:
   - re/render-use-case-diagrams/brief.md
   - re/render-use-case-diagrams/manifest.json
+  promotes_to: diagrams
   kind: capability
   exec: llm
 ---

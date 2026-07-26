@@ -5,6 +5,7 @@ metadata:
   canonical_name: ux/research-plan
   produces:
   - ux/research-plan/research-plan.json
+  promotes_to: research
   kind: capability
   exec: llm
 ---
