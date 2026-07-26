@@ -21,7 +21,7 @@ gates:
       its auth requirement explicitly.
     severity: block
     applies_to:
-      - arch/interface-contract/interfaces.json
+      - "**/arch/interface-contract/interfaces.json"
     check_type: jsonpath-required
     spec:
       jsonpaths:
@@ -38,7 +38,7 @@ gates:
       encryption fitness function.
     severity: block
     applies_to:
-      - arch/data-architecture/data-model.json
+      - "**/arch/data-architecture/data-model.json"
     check_type: jsonpath-required
     spec:
       jsonpaths:
@@ -80,7 +80,7 @@ gates:
       outside .specorigin/state/runs/<run-id>/.
     severity: warn
     applies_to:
-      - integration/*/*/manifest.json
+      - "**/integration/*/*/manifest.json"
     check_type: jsonpath-forbidden
     spec:
       jsonpaths:
@@ -91,3 +91,80 @@ gates:
       writing to project state outside its own subdir — out-of-scope per
       the integration-layer contract. Warn (not block) because the field
       may be legitimately used for verified-local mirrors in some flows.
+
+  # ---------------------------------------------------------------------------
+  # Class-specific coverage (WP-R2, second half). Before these, the rule table had
+  # 4 gates of which only 2 were class-specific, so almost every artifact matched
+  # nothing but the secret scan and the runner reported NOT COVERED.
+  #
+  # Each rule below asserts a property the PRODUCING SKILL already mandates in its
+  # Definition of Done. That grounding matters: a violation is then a real defect
+  # rather than a shape mismatch between the gate and whatever the skill emits.
+  # ---------------------------------------------------------------------------
+
+  - gate_id: SG-REQUIREMENT-PROVENANCE
+    description: >
+      Every extracted requirement cites where it came from.
+    severity: block
+    applies_to:
+      - "**/re/extract-requirements/requirements.json"
+    check_type: jsonpath-required
+    spec:
+      jsonpaths:
+        - requirements[*].source_ref
+    rationale: >
+      re/extract-requirements' Definition of Done requires every requirement to map back
+      to a source location, and groundedness-check verifies the citation supports the
+      claim. A requirement with no source_ref is indistinguishable from one the model
+      invented — the anti-hallucination property the scope rests on.
+
+  - gate_id: SG-AGENTIC-THREAT-CONTROLS-CLASSIFIED
+    description: >
+      Every agentic threat states its blast radius and names a control.
+    severity: block
+    applies_to:
+      - "**/sec/agentic-threat-model/agentic-threats.json"
+    check_type: jsonpath-required
+    spec:
+      jsonpaths:
+        - threats[*].blast_radius
+        - threats[*].controls
+    rationale: >
+      sec/agentic-threat-model's Definition of Done requires blast radius stated as
+      reachable effects and a control classified structural or mitigating. A finding
+      without either is an observation, not a threat model entry — and the classification
+      is what distinguishes a closed class from a reduced likelihood.
+
+  - gate_id: SG-AGENT-GRANTS-DECLARED
+    description: >
+      The agent topology declares tool grants and a monotonicity verdict.
+    severity: block
+    applies_to:
+      - "**/arch/agent-topology/topology.json"
+    check_type: jsonpath-required
+    spec:
+      jsonpaths:
+        - tool_grants.grants
+        - tool_grants.monotonicity_verdict
+    rationale: >
+      arch/agent-topology's Definition of Done requires an explicit grant per agent and
+      monotonicity verified across delegation edges (ADR-013). A topology with no declared
+      grants is what made the framework's own monotonicity check pass vacuously — the
+      check cannot fail when there is nothing to compare.
+
+  - gate_id: SG-EVAL-THRESHOLD-HAS-SAMPLE
+    description: >
+      Every eval metric carrying a threshold also carries the sample it was set against.
+    severity: block
+    applies_to:
+      - "**/qa/eval-design/eval-design.json"
+    check_type: jsonpath-required
+    spec:
+      jsonpaths:
+        - metrics[*].threshold
+        - metrics[*].corpus.n
+    rationale: >
+      qa/eval-design makes a threshold without a sample size a hard fail in its own body;
+      this makes it checkable outside the skill. It is the shape that silently becomes a
+      bogus gate once eval thresholds are enforced (ADR-012 D8) — a number with no n reads
+      as a measurement and is an assertion.
