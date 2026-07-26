@@ -48,8 +48,11 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 | ADR-009 (skill taxonomy) | Accepted | Adoption-confirmation | — (full catalog adoption 2026-07-19) |
 | ADR-010 (operation modes) | Draft | Wave-completion | Live read-only workbench run (Phase A gate) |
 | ADR-011 (planning as skills) | Accepted | Adoption-confirmation | — (migration landed green 2026-07-18) |
-| ADR-012 (promptware as tech-profile domain) | Draft | Wave-completion | Wave 1 shipped + first promptware run end-to-end on the self-fixture |
+| ADR-012 (promptware as tech-profile domain) | Accepted | Wave-completion | — (promoted 2026-07-26; all five gate elements verified on disk) |
 | ADR-013 (delegation depth cap) | Accepted | Design-completeness | — (promoted 2026-07-26; structural enforcement deferred to issue #31) |
+| ADR-014 (dependency modes + coverage) | Draft | Design-completeness | Contract authored + a `prefer`-degraded run terminating `pass-with-gaps` |
+| ADR-015 (planning effort) | Draft | Empirical measurement | S-tier re-run: ≤ 5 actions and ≥ 60 % fewer tokens vs the 23-action / 29.6 M baseline |
+| ADR-016 (scheduled verification checkpoints) | Draft | Design-completeness | Contract authored + a run with zero mid-run prompts outside a declared checkpoint |
 
 ## Why this is not "any-gate-goes"
 
