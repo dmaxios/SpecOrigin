@@ -203,3 +203,6 @@
 "qa/eval-dataset":           v5 (promptware)
 "dev/prompt-standard":       v5 (promptware)
 "dev/emit-skill":            v5 (promptware, bridge)
+"qa/adversarial-suite":      v5.1 (promptware)
+"qa/emit-evals":             v5.1 (promptware, bridge)
+"dev/emit-harness-config":   v5.1 (promptware, bridge)

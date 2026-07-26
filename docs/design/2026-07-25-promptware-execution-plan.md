@@ -181,3 +181,19 @@ Consequences, and they are specific:
 Fixing the resolver is ADR-010 Phase A completion work, not promptware work; it is recorded here because this is where it surfaced.
 
 **Resolved the same day.** The resolver now honours D2's order (explicit `--config` → anchor → embedded fallback) and records `config_source` in the resolution summary. The self-target declaration moved into the anchor; the embedded config stays as the un-anchored fallback, re-headed to say so. **Run B is unblocked.** Two further defects surfaced in the same script and were fixed with it: tier-1 hashed the wrong config, and tier-2 cache boundaries had been silently empty since the ADR-011 migration. See the ADR-010 amendment of 2026-07-25 for detail.
+
+## Follow-on: findings remediation (author-requested 2026-07-26, not scheduled here)
+
+The first promptware run on the self-fixture (`20260725-200734-specorigin-agent-context-views`) produced findings about **SpecOrigin itself**, not about the promptware capability. They need their own execution plan; recorded here only so the inventory is not lost with the gitignored run directory:
+
+| Source | Finding count | Note |
+| --- | --- | --- |
+| `arch/agent-topology` | 1 hard fail (HF-001), 9 open items, 6 caveats | HF-001: declared delegation cap 1, observed 2 (`orchestrator → primary planner → consultee`). Either the `agentic-multi-agent` fragment's `max_delegation_depth: 1` is wrong for this target, or the framework exceeds its own declared cap. A safety property either way. |
+| `sec/agentic-threat-model` | 46 threats, 8 with no controlling mitigation, 2 structured errors, 8 caveats | Mapped to OWASP LLM + Agentic + ATLAS ids. 9 untrusted entry points were undeclared by the context view and are findings against that view. |
+| `arch/context-architecture` | 11 surfaces, most eviction policies `NOT REALIZED` | The runtime's own auto-compaction fires instead, unaware of the never-evict lists. |
+| `arch/architecture-recovery` | **11 style contradictions**, 6 caveats | The author's explicit remediation target. |
+
+Sequencing note: this is framework-improvement work, orthogonal to WP-P6/P7. It should not block the promptware waves, and the promptware waves should not block it. Two cautions for whoever writes that plan:
+
+1. **Triage before scheduling.** 46 threats is an inventory, not a backlog — several are recorded *as not-a-threat, deliberately* (ATM-0001 documents the single-trust-zone assumption precisely so a reader can tell it was considered). Reading the count as a defect count would inflate the work by a large factor.
+2. **HF-001 is a decision, not a fix.** Adjusting the fragment default to match reality and changing the framework to honour the cap are different outcomes with different consequences; the plan must say which, and why, before anything is scheduled.
