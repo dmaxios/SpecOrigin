@@ -176,6 +176,49 @@ function assertTrue(cond: boolean, msg: string): void {
   );
 }
 
+// --------------------------------------------------------------------------
+// Coverage: the depth-coded skill glob pair covers every skill on disk.
+//
+// Five sites discover skills with the SAME hardcoded pair — `*/*/SKILL.md` plus
+// `*/*/*/SKILL.md`: bootstrap-check (this lock), validate-schemas, produces-rubric,
+// shared-blocks, subagent-caps. Both existing depths are covered today, so all five
+// agree. A skill authored at any other depth would be skipped by ALL FIVE at once,
+// silently — including the tamper-evidence lock, which would then attest a subset of
+// the catalog while reporting success.
+//
+// Rather than duplicate a count in five places, pin the shared PRECONDITION here: no
+// skill sits outside the globbed depths. This is the same defect class as the
+// non-recursive configs glob above and the empty tier-2 cache boundaries (PR #28):
+// each passed by collecting less, and nothing was asserting on completeness.
+// --------------------------------------------------------------------------
+{
+  const skillFiles = execSync("find specorigin/skills -name SKILL.md", { cwd: REPO_ROOT, encoding: "utf-8" })
+    .trim().split("\n").filter(Boolean).sort();
+  // Depth = path segments below specorigin/skills/, excluding the filename.
+  const depths = new Set(
+    skillFiles.map(p => p.replace(/^specorigin\/skills\//, "").split("/").length - 1),
+  );
+  const unexpected = [...depths].filter(d => d !== 2 && d !== 3);
+  assertTrue(
+    unexpected.length === 0,
+    unexpected.length === 0
+      ? `every skill sits at a globbed depth (${skillFiles.length} skills at depths ${[...depths].sort().join(", ")})`
+      : `skill(s) at unglobbed depth ${unexpected.join(", ")} — five discovery sites would skip them silently`,
+  );
+
+  const lockPaths = new Set(
+    (JSON.parse(readFileSync(join(REPO_ROOT, "specorigin", "bootstrap.lock.json"), "utf-8"))
+      .entries as { path: string }[]).map(e => e.path),
+  );
+  const unhashed = skillFiles.filter(p => !lockPaths.has(p));
+  assertTrue(
+    unhashed.length === 0,
+    unhashed.length === 0
+      ? `every SKILL.md on disk is hashed (${skillFiles.length})`
+      : `SKILL.md outside the tamper-evidence envelope: ${unhashed.slice(0, 5).join(", ")}`,
+  );
+}
+
 process.stderr.write(`\n${failures.length === 0 ? "PASS" : `FAIL (${failures.length} failures)`}\n`);
 if (failures.length > 0) {
   process.exit(1);

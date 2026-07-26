@@ -64,6 +64,30 @@ try {
   if (gatedInPack.length > 0) ok(`${gatedInPack.length} aspect-gated skill(s) carry requires_aspects into the pack`);
   else ok("no aspect-gated skill is standalone; carry contract vacuously holds");
 
+  // Positive invariant: every standalone: true skill REACHES the pack.
+  //
+  // The suite asserted conformance of whatever the builder emitted and the absence of
+  // envelope-bound skills — but never that the pack is COMPLETE. A skill the builder's
+  // glob misses (it globs skills/*/*/SKILL.md, so anything deeper is dropped) would
+  // vanish from the pack with every assertion still green. During this sweep a stale
+  // dist/plugin read as "3 standalone skills missing"; regeneration showed 34/34. That
+  // it took a regeneration to tell those apart is exactly why this assertion exists.
+  const declaredStandalone = execSync(
+    "grep -l '^standalone: true' specorigin/skills/*/*/SKILL.md specorigin/skills/*/*/*/SKILL.md 2>/dev/null || true",
+    { cwd: REPO_ROOT, encoding: "utf-8", shell: "/bin/bash" },
+  ).trim().split("\n").filter(Boolean);
+  const expectedSlugs = declaredStandalone.map(f => {
+    const name = /^name:\s*(\S+)/m.exec(readFileSync(join(REPO_ROOT, f), "utf-8"))?.[1] ?? "";
+    return `spor-${name.replace(/\//g, "-")}`;
+  });
+  const packSet = new Set(skillDirs);
+  const absent = expectedSlugs.filter(s => !packSet.has(s));
+  if (absent.length === 0 && expectedSlugs.length > 0) {
+    ok(`every standalone skill reaches the pack (${expectedSlugs.length}/${expectedSlugs.length})`);
+  } else {
+    fail(`standalone skill(s) declared but absent from the pack: ${absent.join(", ")}`);
+  }
+
   // Envelope-bound skills must be absent.
   const flat = skillDirs.join(",");
   if (!/governance-check|create-issues|create-tickets|publish|create-branch|commit-artifacts|open-pr/.test(flat))
