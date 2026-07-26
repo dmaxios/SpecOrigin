@@ -59,6 +59,8 @@ interface TurnRecord {
 
 interface TalliedReport {
   source_transcript: string;
+  /** Streaming duplicates skipped; see tallyTranscript. Reported, never silent. */
+  duplicate_records_skipped: number;
   label: string;
   turn_count: number;
   window: { since: string | null; until: string | null };
@@ -92,6 +94,8 @@ function tallyTranscript(
   const raw = readFileSync(transcriptPath, "utf-8");
 
   const turns: TurnRecord[] = [];
+  const seenResponses = new Set<string>();
+  let duplicateRecordsSkipped = 0;
   let totalIn = 0;
   let totalOut = 0;
   let totalCreate = 0;
@@ -109,7 +113,8 @@ function tallyTranscript(
     const e = entry as {
       type?: string;
       timestamp?: string;
-      message?: { usage?: UsageBlock };
+      requestId?: string;
+      message?: { id?: string; usage?: UsageBlock };
     };
     if (e.type !== "assistant") continue;
     const usage = e.message?.usage;
@@ -117,6 +122,17 @@ function tallyTranscript(
     const ts = e.timestamp ?? "";
     if (since && ts && ts < since) continue;
     if (until && ts && ts > until) continue;
+    // One usage block per API RESPONSE. Streaming repeats an identical block 2-3x per
+    // response under one requestId; counting each inflated this corpus by 104-162%.
+    // Keep the same rule as specorigin/scripts/collect-run-telemetry.ts.
+    const responseKey = e.requestId ?? e.message?.id ?? null;
+    if (responseKey !== null) {
+      if (seenResponses.has(responseKey)) {
+        duplicateRecordsSkipped += 1;
+        continue;
+      }
+      seenResponses.add(responseKey);
+    }
     const inT = usage.input_tokens ?? 0;
     const outT = usage.output_tokens ?? 0;
     const ccT = usage.cache_creation_input_tokens ?? 0;
@@ -144,6 +160,7 @@ function tallyTranscript(
     source_transcript: transcriptPath,
     label,
     turn_count: turns.length,
+    duplicate_records_skipped: duplicateRecordsSkipped,
     window: { since, until },
     turns,
     totals: {
