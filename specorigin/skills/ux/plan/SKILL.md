@@ -4,7 +4,7 @@ description: Stateless planner for the user-experience scope. Emits ordered acti
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: re/plan
     when: requirements-impact triggers

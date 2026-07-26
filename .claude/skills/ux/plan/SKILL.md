@@ -3,8 +3,6 @@ name: ux-plan
 description: Stateless planner for the user-experience scope. Emits ordered action lists composed of `ux/*` skill invocations. Consults `re/plan`, `arch/plan`, `qa/plan` on declared triggers.
 allowed-tools:
 - Read
-- Glob
-- Grep
 - Agent
 metadata:
   canonical_name: ux/plan

@@ -4,7 +4,7 @@ description: Stateless planner for the development scope. Emits ordered action l
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: arch/plan
     when: architectural-precommit triggers

@@ -4,7 +4,7 @@ description: Stateless planner for the architecture scope. Emits ordered action 
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: sec/plan
     when: security-relevant architectural decisions (trust boundaries, authN/Z components, data flows, external exposure)

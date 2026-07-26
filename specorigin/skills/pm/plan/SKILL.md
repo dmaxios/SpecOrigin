@@ -4,7 +4,7 @@ description: Stateless planner for the project-management scope. Emits ordered a
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: re/plan
     when: cross-cutting triggers

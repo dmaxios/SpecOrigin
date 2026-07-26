@@ -40,6 +40,7 @@ jobs:
       - run: npm run test:artifact-schema
       - run: npm run test:framework-fitness
       - run: npm run test:promotes-to-coverage
+      - run: npm run test:declared-mechanism
       - run: npm run test:anchor-roots-promotion
       - run: npm run test:standalone-contract
       - run: npm run test:write-artifact

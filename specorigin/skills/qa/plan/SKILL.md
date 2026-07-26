@@ -4,7 +4,7 @@ description: Stateless planner for the quality-assurance scope. Emits ordered ac
 kind: capability
 exec: llm
 user-invocable: false
-tools: [read, glob, grep, agent]
+tools: [read, agent]
 consults:
   - skill: dev/plan
     when: implementation-surface input for test planning

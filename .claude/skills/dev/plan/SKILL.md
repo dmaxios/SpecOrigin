@@ -3,8 +3,6 @@ name: dev-plan
 description: Stateless planner for the development scope. Emits ordered action lists composed of `dev/*` skill invocations. Consults `arch/plan` on architectural-precommit triggers and `sec/plan` on security-design triggers.
 allowed-tools:
 - Read
-- Glob
-- Grep
 - Agent
 metadata:
   canonical_name: dev/plan
