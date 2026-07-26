@@ -129,6 +129,19 @@ Two explanations were floated and both are refuted by the data. It is **not sema
 - **Why the test is not optional:** without it the same drift returns, and the drift is invisible until someone tries to promote — which is this plan's whole theme in miniature.
 - **Sequencing:** its own PR. It touches ~70 `SKILL.md` files and must not ride along with anything else.
 
+## Additions from the 2026-07-26 eval-design run
+
+Four items surfaced by `qa/eval-design` running against `dev/emit-skill`. Filed to existing work packages rather than as new ones.
+
+| Finding | Home | Note |
+| --- | --- | --- |
+| **`qa/governance-check` has no eval-aware policy** — nothing verifies metric-has-`n`, variance-reported, or slice-separate; `configs/qa/` does not exist | **WP-R3** | A governance check that cannot detect the thing it governs. Same family as the 11 undetectable `block`-severity fitness functions. |
+| **Three artifact types ship unschema'd** — `AcceptanceCriteria`, `EvalDesign`, `EvalDataset` | **WP-R3** | Same class as C4 (unschema'd configs) and the threat model's E-S5-01, in a framework whose thesis is schema validation. |
+| **Bridge and integration skeleton drift** — 18 of 51 bridge and 3 of 12 integration skills follow the six-section skeleton; the rest follow neither it nor any documented alternative | **WP-R6** | Not catalog-wide drift: spec-layer conformance is **99/99 = 100%**, and the 8 planning skills differ by design (ADR-011). RE-0008 asserts over three classes with two other conventions — the fix is scoping the requirement per class, not repairing 50 files. |
+| **Telemetry recorded `tokens.available: false`** | **WP-R5** | Correct behaviour — unavailability, not zeros. But it is now the *second* demonstration that the framework cannot measure its own cost. Reinforces R5's priority: it is the only item that converts into two ADR promotions (004, 005) and the README's last unverified claim. |
+
+Method note carried forward: the catalog-wide conformance figure (70.6%) was accurate and its framing was not. Decomposing by artifact class turned "29.4% drift" into "one requirement over-asserting across three classes." **Rate findings by class before scheduling repair** — the same caution as counts-are-not-backlogs, one level down.
+
 ## Cross-cutting rules
 
 - **Every WP converts an instruction into a mechanism, or states why it cannot.** A remediation that ends in new prose has not remediated the theme — it has added to it.
