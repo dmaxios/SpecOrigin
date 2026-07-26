@@ -17,7 +17,7 @@ Conventions for promptware whose topology involves **more than one agent** — o
 ## What it asserts
 
 - **Static composition**: who may dispatch whom is visible before the run, never discovered during it.
-- **Bounded depth**: one level of delegation by default; deeper requires justification.
+- **Bounded depth**: the cap and its unit come from the baseline fragment (ADR-013); this fragment asserts only that composition is static and delegates are isolated.
 - **Isolation**: each delegate gets a fresh context and returns a typed result.
 - **Independent verification**: a delegate never judges its own output.
 - **Bounded, honest fan-out**: declared concurrency and total budget; truncation is reported.
@@ -32,5 +32,5 @@ Conventions for promptware whose topology involves **more than one agent** — o
 
 ## Maintenance
 
-- `max_delegation_depth: 1` is deliberately strict and mirrors the framework's own 1-hop consultation cap. Raise it only against a real project that demonstrated the need — depth is the parameter that most reliably turns a fan-out into a runaway.
+- **The depth cap is no longer here.** It moved to [`agentic-tool-use`](../agentic-tool-use/) per [ADR-013](../../../../../docs/decisions/ADR-013-delegation-depth-cap.md) D3: this fragment resolves only for `agent_composition: multi`, so a bound living here evaporated for single-agent targets that still delegate. Raising the value requires an ADR amendment, never a profile edit.
 - Revisit `authority_propagation: subset-only` if a runtime introduces principled authority *delegation* (a delegate acting with narrower but different grants); the subset rule would need to become a lattice rather than widen.

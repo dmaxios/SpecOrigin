@@ -20,6 +20,7 @@ Do **not** map `agent_runtime: none` here — that value is the sentinel for "th
 
 - **Tool contracts**: typed I/O + declared side-effect class per tool; undeclared effects default to the most dangerous class.
 - **Authority**: least-authority, per-agent tool grants; broad grants require an ADR.
+- **Delegation depth**: capped at 2, counted as nested dispatch contexts from the conductor (ADR-013). Consultation dispatches are grant-narrowed so a consultee cannot consult onward.
 - **Trust boundary**: retrieved content is data, never instruction; instruction and data surfaces separated by construction.
 - **Context**: declared token budget, load order, and eviction policy per surface.
 - **Quality attributes**: token cost and latency are mandatory, tracked alongside task success.
@@ -40,3 +41,4 @@ Do **not** map `agent_runtime: none` here — that value is the sentinel for "th
 
 - OWASP LLM Top 10 and the Agentic Security Initiative revise on a faster cadence than classic security catalogs — review the `sec.agentic-threat-model.frames` list every 6 months.
 - The `arch.quality-attributes.mandatory_attributes` list is deliberately short; resist growth until a project shows a fourth attribute is load-bearing.
+- `max_delegation_depth: 2` records the framework's own reachable depth, not an ideal. ADR-013 D5 keeps the path back to 1 open via conductor brokering; when that lands, this value changes by ADR amendment.

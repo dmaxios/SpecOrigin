@@ -465,11 +465,15 @@ for (const prefix of ["ATU", "RTCC", "MULTI", "EVAL"]) {
   );
 }
 
-// Deep merge across fragments: the runtime contributes dispatch_modes, multi-agent
-// contributes the delegation cap, and both survive on the same defaults key.
+// Deep merge across fragments on one defaults key: the runtime fragment contributes
+// dispatch isolation, the multi-agent fragment contributes static composition, and the
+// baseline contributes the delegation cap. The cap moved to the baseline in ADR-013 D3
+// precisely so it also resolves for single-agent targets — the depth semantics and value
+// themselves are pinned in tests/delegation-depth-cap.test.ts.
 const topology = promptwareComposed.defaults?.["arch.agent-topology"] as Record<string, unknown>;
 assertEq(topology?.isolation_default, "fresh-context-per-subagent", "composed: dispatch isolation from runtime fragment");
-assertEq(topology?.max_delegation_depth, 1, "composed: delegation cap from multi-agent fragment");
+assertEq(topology?.composition, "static", "composed: static composition from multi-agent fragment");
+assertEq(topology?.max_delegation_depth, 2, "composed: delegation cap from the agentic baseline (ADR-013 D3)");
 
 // --------------------------------------------------------------------------
 // Summary
