@@ -206,4 +206,6 @@
 "qa/adversarial-suite":      v5.1 (promptware)
 "qa/emit-evals":             v5.1 (promptware, bridge)
 "dev/emit-harness-config":   v5.1 (promptware, bridge)
+"dev/emit-agent-definition": v5.2 (promptware, bridge)
+"dev/emit-prompt":           v5.2 (promptware, bridge)
 "ux/conversation-design":    v5.1 (promptware)

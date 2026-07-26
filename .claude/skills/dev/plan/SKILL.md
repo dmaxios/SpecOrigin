@@ -160,7 +160,7 @@ Record produced artifacts in `metadata.bridge_artifacts_produced[]`. Do not cons
 ### Promptware lens (`agent_runtime` pinned)
 
 - `dev/prompt-standard` — the `coding-standard` analogue, emitted **alongside** it (a promptware target generally also contains ordinary code), once `arch/agent-topology` + `arch/quality-attributes` exist. The runtime fragment's packaging contract is its floor.
-- `dev/emit-skill` — one invocation per capability, after prompt-standard; a goal naming N capabilities is N actions. Inline by default (ADR-012 D7); pass `parameters.delegation: subagent` + `max_iterations` only when the target ships a prompt validator worth iterating against.
+- **Prompt-shaped emissions**, all inline by default (ADR-012 D7, confirmed by probe), all one-per-invocation — a goal naming N is N actions: `dev/emit-skill` (a capability package, after prompt-standard), `dev/emit-agent-definition` (a role from the topology; needs `parameters.agent_id`), `dev/emit-prompt` (anything something *loads* rather than discovers — system prompts, judge rubrics). Pass `parameters.delegation: subagent` + `max_iterations` only when the target ships a prompt validator worth iterating against.
 - `dev/emit-harness-config` — after agent-topology and, where available, `sec/agentic-threat-model`: where a structural control stops being advice. Emit without the threat model too, but say the control mapping was skipped.
 
 ## When to ask for clarification
