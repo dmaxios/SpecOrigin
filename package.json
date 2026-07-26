@@ -64,6 +64,7 @@
     "test:no-shell-interpolation": "tsx tests/no-shell-interpolation.test.ts",
     "test:telemetry-dedup": "tsx tests/telemetry-dedup.test.ts",
     "test:artifact-schema": "tsx tests/artifact-schema.test.ts",
+    "test:framework-fitness": "tsx tests/framework-fitness.test.ts",
     "validate:artifact": "tsx specorigin/scripts/validate-artifact.ts",
     "telemetry:collect": "tsx specorigin/scripts/collect-run-telemetry.ts",
     "audit:consultation": "tsx specorigin/scripts/audit-consultation-history.ts",
@@ -72,7 +73,7 @@
     "measure:baseline": "tsx measurement/baseline/run.ts",
     "measure:tally": "tsx measurement/tally-transcript.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run validate:schemas && npm run validate:dag && npm run validate:tier1-budget && npm run bootstrap-check && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles && npm run test:integration-safety-defaults && npm run test:subagent-caps && npm run test:run-lock-doctrine && npm run test:bootstrap-check && npm run test:scan-sources && npm run test:shared-blocks && npm run test:governance-clarification-doctrine && npm run test:audit-consultation-history && npm run test:produces-rubric && npm run test:vocabulary-property && npm run test:path-discipline-audit && npm run test:artifact-gates && npm run test:copilot-instructions && npm run test:planner-invocability && npm run test:run-telemetry && npm run test:artifact-path-convention && npm run test:emitted-link-integrity && npm run test:applicability-contract && npm run test:delegation-depth-cap && npm run test:no-shell-interpolation && npm run test:telemetry-dedup && npm run test:artifact-schema && npm run test:anchor-roots-promotion && npm run test:standalone-contract && npm run test:write-artifact && npm run test:integration-git && npm run test:plugin-pack && npm run test:wp6-gate-mcp"
+    "ci": "npm run typecheck && npm run validate:schemas && npm run validate:dag && npm run validate:tier1-budget && npm run bootstrap-check && npm run build:check && npm run smoke && npm run test:load-profile && npm run test:resolve-project-profiles && npm run test:integration-safety-defaults && npm run test:subagent-caps && npm run test:run-lock-doctrine && npm run test:bootstrap-check && npm run test:scan-sources && npm run test:shared-blocks && npm run test:governance-clarification-doctrine && npm run test:audit-consultation-history && npm run test:produces-rubric && npm run test:vocabulary-property && npm run test:path-discipline-audit && npm run test:artifact-gates && npm run test:copilot-instructions && npm run test:planner-invocability && npm run test:run-telemetry && npm run test:artifact-path-convention && npm run test:emitted-link-integrity && npm run test:applicability-contract && npm run test:delegation-depth-cap && npm run test:no-shell-interpolation && npm run test:telemetry-dedup && npm run test:artifact-schema && npm run test:framework-fitness && npm run test:anchor-roots-promotion && npm run test:standalone-contract && npm run test:write-artifact && npm run test:integration-git && npm run test:plugin-pack && npm run test:wp6-gate-mcp"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

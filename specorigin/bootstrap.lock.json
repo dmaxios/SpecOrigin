@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-26T20:20:07.024Z",
-  "framework_root_hash": "c9b141e6aa0ac0021417903cfc1db53f0a9d048f77f90f47fccb9d3679bd44e9",
+  "computed_at": "2026-07-26T20:41:48.410Z",
+  "framework_root_hash": "afd0c3fda98ce984cf05f8694ed2012f7cfb599c4d4cdba3ad1294389976a723",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -10,7 +10,7 @@
     },
     {
       "path": "specorigin/schemas/FitnessSpecs.schema.yaml",
-      "sha256": "a647c3ab4fcc370d2a593226980314206c7819a1f1df685353f58ff6720c0609",
+      "sha256": "f39cf02c1c187c474fa4e290b63d634914bb87799761cf5ce234aa201d7b63f3",
       "scope": "schema"
     },
     {

@@ -76,6 +76,22 @@ try {
     fail("block with no method_status passed — absence relocates the hole rather than closing it");
   }
 
+  // `manual` is a real method, not a placeholder. The framework's provenance rule
+  // (FF-0073) is deliberately block-severity human review — the earlier binary
+  // wired/pending/absent could not express that without misrepresenting it as absent.
+  if (validate(fn({ severity: "block", method_status: "manual", method_ref: "per-release review, ADR-001 §Provenance" }), tmp, "manual-ok") === 0) {
+    ok("block + manual + method_ref is valid (a manual gate still stops a release)");
+  } else {
+    fail("block + manual was rejected — some properties are not automatable");
+  }
+
+  // …but naming who reviews and when is what stops `manual` becoming the new hiding place.
+  if (validate(fn({ severity: "block", method_status: "manual" }), tmp, "manual-bare") === 1) {
+    ok("block + manual WITHOUT method_ref is REJECTED (manual is not a hiding place)");
+  } else {
+    fail("bare `manual` passed — it would absorb everything inconvenient to check");
+  }
+
   // Lower severities are unconstrained: a warn-level measurable with no method is an
   // honest statement of an unmeasured concern, not a false claim of enforcement.
   if (validate(fn({ severity: "warn", method_status: "absent" }), tmp, "warn-absent") === 0) {

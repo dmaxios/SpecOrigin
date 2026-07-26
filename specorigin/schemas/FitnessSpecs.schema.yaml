@@ -55,11 +55,13 @@ properties:
           type: string
         method_status:
           type: string
-          enum: [wired, pending, absent]
+          enum: [wired, pending, manual, absent]
           description: >
             wired — an executable check evaluates this measurable against this threshold
             and can fail a run. pending — the instrument exists or the data is captured,
-            but nothing evaluates it. absent — no measurement method exists.
+            but nothing evaluates it. manual — the method is human review, deliberately
+            and not as a placeholder; a manual gate still stops a release. absent — no
+            measurement method exists.
         severity:
           type: string
           enum: [block, warn, info]
@@ -68,11 +70,19 @@ properties:
       # gate; it is a statement of intent wearing a gate's severity. Either the check
       # gets wired, or the severity is honest about what the framework can detect.
       #
-      # `pending` is deliberately permitted at block severity: the instrument exists and
-      # wiring it is tracked work, which is a different situation from having no method
-      # at all. `absent` is not, and neither is OMITTING method_status — absence of the
-      # field must not be the escape hatch, which is the mistake the security gate made
-      # by treating "no applicable rule" as a pass.
+      # `pending` is permitted at block severity: the instrument exists and wiring it is
+      # tracked work, which differs from having no method at all. `manual` is permitted
+      # too — some properties are not automatable and saying so is honest, not a dodge
+      # (the framework's provenance rule is the case that forced this distinction: it is
+      # deliberately block-severity human review, and an earlier version of this schema
+      # could not express that without lying about it).
+      #
+      # `absent` is not permitted, and neither is OMITTING method_status — absence of the
+      # field must not be the escape hatch, which is the mistake the security gate made by
+      # treating "no applicable rule" as a pass.
+      #
+      # `manual` additionally requires method_ref: naming WHO reviews and WHEN is what
+      # stops "manual" becoming the new hiding place for anything inconvenient to check.
       allOf:
         - if:
             properties:
@@ -83,4 +93,15 @@ properties:
             required: [method_status]
             properties:
               method_status:
-                enum: [wired, pending]
+                enum: [wired, pending, manual]
+        - if:
+            properties:
+              method_status:
+                const: manual
+            required: [method_status]
+          then:
+            required: [method_ref]
+            properties:
+              method_ref:
+                type: string
+                minLength: 3
