@@ -96,12 +96,20 @@ Each tier's cache key includes a content hash of its constituent files; any chan
 
 ### Runtime mapping
 
-The cache strategy is **conceptually runtime-neutral** but its implementation is provider-specific:
+The cache strategy is **conceptually runtime-neutral**, but how a tier is *realised* differs by execution path — and the distinction is load-bearing enough that getting it wrong invites building a component that has nowhere to attach. *(Corrected 2026-07-27; see Amendment history.)*
 
-- **Claude Code path / Anthropic API:** explicit `cache_control: { type: "ephemeral" }` breakpoints in the message array, placed at the positions shown in the tier diagram above. The `@anthropic-ai/sdk` runtime dependency exposes this directly.
-- **Copilot Agent Mode path:** caching is provider-managed; the orchestrator builds the same nested system-message shape but relies on the provider to detect prefix reuse. Where the provider exposes explicit cache controls, we use them; where it doesn't, we accept that Copilot-side measurement may show smaller savings than Anthropic-side measurement.
+**On harness-resident paths — Claude Code and Copilot Agent Mode, i.e. every path the product actually runs — the tier assignment is a stability-and-ordering discipline, not a `cache_control` configuration.** `cache_control` is an API-request construct, and SpecOrigin never builds the request: it is promptware (an orchestrator agent definition plus `SKILL.md` files) executed by a harness that owns the `system` / `messages` array and applies its own caching. There is no position in which the framework could place a breakpoint.
 
-Phase 1 measurement runs **on both paths** with cache instrumentation. The Anthropic-side numbers are the headline gate; the Copilot-side numbers establish a dual-runtime parity floor (no formal Copilot-side cache target is set in v4).
+What the framework controls is what prefix-match caching actually rewards: **which content is stable, and what sits before what.** The tiers classify exactly that — run-stable, planner-stable, skill-stable, dynamic — and two mechanisms enforce it:
+
+| Mechanism | Asserts |
+| --- | --- |
+| [`validate-tier1-budget.ts`](../../specorigin/scripts/validate-tier1-budget.ts) | the run-stable set's **size** |
+| Membership conformance test ([ADR-018](ADR-018-tier-1-membership.md) D5) | the run-stable set's **membership** |
+
+**On the direct-API measurement arm** — [`measurement/baseline/run.ts`](../../measurement/baseline/run.ts), which does build requests via `@anthropic-ai/sdk` — explicit `cache_control: { type: "ephemeral" }` breakpoints are placed directly. This is the only surface in the repository where the tier diagram's breakpoint positions are literally instantiated, and it currently implements the **baseline arm only**.
+
+Consequently there is **no assembler**, and none is required. Should SpecOrigin ever ship a headless / direct-API runner, that runner would need one; no ADR proposes such a mode today.
 
 ### Cache-key construction
 
@@ -170,6 +178,10 @@ Treat caching as a measurement-protocol concern; don't elevate to an ADR.
 3. **✓ Per-scope MANIFEST slices.** Emitted by `build-manifest.ts` alongside the cross-scope manifest. Each scope-planner reads its own slice from `specorigin/skills/<scope>/MANIFEST.md`.
 4. **✓ Measurement harness instrumentation.** `measurement/baseline/run.ts` records per-step + aggregate `cache_creation_input_tokens` + `cache_read_input_tokens`, the `cache_hit_rate`, a `cache_strategy` block declaring the run's tier mapping (with optional `specorigin_path_tier_reference` via `--resolution-summary`), and per-skill cold/warm appearance stats with sanity anomalies for cache-miss-on-rerun.
 5. **○ Run Phase 1 measurement with the strategy in place.** Verify the ≥ 30 % gate fires *with cache hits accounted for*. If the gate fails, the architecture needs revision (not the strategy).
+
+   **Measured on the Claude-Code-resident path** (`measurement/tally-transcript.ts`), where **both arms run inside the same harness** — which makes harness-side caching a *controlled variable* rather than a confound, and is why no assembler is required (§Runtime-mapping). The direct-API arm in `measurement/baseline/run.ts` implements the baseline side only; using it for the gate would compare an arm that places `cache_control` against one that structurally cannot.
+
+   **Real prerequisites**, neither of which is an assembler: (a) `measurement/tally-transcript.ts` repaired — it was non-functional as of run `20260725-200734`, tracked as [WP-R5](../design/2026-07-26-findings-remediation-plan.md); (b) the Tier-1 conformance work landed first, per [ADR-018](ADR-018-tier-1-membership.md) D6 — the gate must not fire against a prefix about to be halved.
 6. **○ Promote ADR-005 to Accepted** once Phase 1 measurement passes.
 
 ## References
@@ -183,4 +195,5 @@ Treat caching as a measurement-protocol concern; don't elevate to an ADR.
 
 ## Amendment history
 
+- *2026-07-27* — **§Runtime-mapping corrected; §Adoption-plan step 5 pinned to a measurement path.** The original text said the Claude Code path places *"explicit `cache_control` breakpoints in the message array."* **It cannot.** `cache_control` is an API-request construct and SpecOrigin never builds the request — it is promptware executed by a harness that owns the `system` / `messages` array. There is no position at which the framework could place a breakpoint, and none is needed: on harness-resident paths the tier assignment is a **stability-and-ordering discipline**, enforced by `validate-tier1-budget.ts` (size) and [ADR-018](ADR-018-tier-1-membership.md) D5's membership test. The tier *structure*, invalidation doctrine, and cache-key construction are unchanged. Breakpoints are literally instantiated in exactly one place — `measurement/baseline/run.ts`, the direct-API **baseline** arm. Step 5 now names the Claude-Code-resident path (both arms in-harness, caching controlled) and its two real prerequisites: [WP-R5](../design/2026-07-26-findings-remediation-plan.md) and the ADR-018 D6 sequencing. **Why this correction was worth making:** the ADR read as though it configured the API, so its most likely misreading was to build an assembler that has nowhere to attach. Raised by the [Tier-1 remediation plan](../design/2026-07-27-tier-1-remediation-execution-plan.md) §2.5 (WP-T8).
 - *2026-05-11* — ADR-005 created in Draft status. Authored in response to assessment §3.3.6 ("no documented prompt-cache strategy") + §3.4.4 ("document and adopt a prompt-cache strategy") + §6.9. The strategy itself, the tier structure, the invalidation rules, and the dual-runtime mapping are part of this initial draft. Promotion to Accepted is gated on Phase 1 measurement verifying the ≥ 30 % savings gate fires with cache hits accounted for.
