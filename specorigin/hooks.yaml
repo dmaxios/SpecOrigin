@@ -8,8 +8,29 @@
 # Default `runtime: both` — the build step emits the hook into both runtimes,
 # translating the lifecycle event name via the vocabulary table.
 #
-# Schema: see schemas/Hooks.schema.yaml (added in Phase 1+ when hooks accumulate).
-# Phase 0 stub — no hooks declared yet.
+# Schema: schemas/Hooks.schema.yaml.
+#
+# Emission targets (build.ts §hook synthesis):
+#   claude   → .claude/settings.json  `hooks` key, MERGED — the file is
+#              hand-managed for `permissions` and must not be clobbered.
+#   copilot  → .github/hooks/specorigin.json — the documented team-shared
+#              workspace location; wholly generated.
 
 version: "1"
-hooks: []
+
+hooks:
+  - id: route-attribution
+    event: UserPromptSubmit
+    runtime: both              # same event name in both runtimes; no translation needed
+    command: npx tsx specorigin/scripts/hook-turn-indicator.ts
+    description: >
+      Inject the route-attribution instruction on every operator turn, so the
+      indicator appears on responses the framework never touched. Closes
+      ADR-019 D2 case 3 — the orchestrator and the spor:* commands can only
+      announce their own routes, which leaves plain turns silent.
+
+      Observational by nature: UserPromptSubmit cannot block or modify, only
+      inject and observe. That satisfies ADR-019's constraint that attribution
+      must never gate, and it bounds what this can promise — the instruction
+      reaches every turn; obedience is not guaranteed. The injected default is
+      therefore `native`, so the failure direction is under-claiming.

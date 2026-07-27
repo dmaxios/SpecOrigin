@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T22:03:03.998Z",
-  "framework_root_hash": "56bf3b815c770cf9478c6b45ef6736615e4113041aa82eb778f40e86806a7b42",
+  "computed_at": "2026-07-27T22:35:46.447Z",
+  "framework_root_hash": "f6b0a8337069d66ef4be78bc81e500ba8549d5d14827e0a1f1c23144bc6a9e87",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -26,6 +26,11 @@
     {
       "path": "specorigin/schemas/GovernanceEnvelope.schema.yaml",
       "sha256": "6acf425f043d3b189cab3964d07cc83c90bdf48987c3b18cda15b8bc63abe367",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/Hooks.schema.yaml",
+      "sha256": "c80d85e1f48c2214d27d10609608c16c6067509bcffd4a312620ed444f375c44",
       "scope": "schema"
     },
     {
@@ -1230,7 +1235,7 @@
     },
     {
       "path": "specorigin/scripts/build.ts",
-      "sha256": "da4dfe5a6ff81d3163d94b1f60e473dc9baceadc8e6be7d3a2c9c7d571677cd1",
+      "sha256": "3fd8edb458f97a3060d0da2f71a1e829a97cebf8aae6cfc762797f694082c049",
       "scope": "script"
     },
     {
@@ -1241,6 +1246,11 @@
     {
       "path": "specorigin/scripts/compute-run-lock.ts",
       "sha256": "d131033c1f41f4c67a995e52972f26d240dd629bb704c578a96d535f67d3d7b0",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/hook-turn-indicator.ts",
+      "sha256": "453e6430303b27c6136593c71d74db9e2cce992e6f3145e4d2dc2e61e6e2dbb4",
       "scope": "script"
     },
     {

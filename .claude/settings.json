@@ -8,5 +8,17 @@
       "Bash(npm run build)",
       "Bash(npm run ci)"
     ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx tsx specorigin/scripts/hook-turn-indicator.ts"
+          }
+        ]
+      }
+    ]
   }
 }

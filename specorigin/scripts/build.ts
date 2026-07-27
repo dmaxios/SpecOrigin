@@ -409,6 +409,91 @@ const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
  * tables (planners, slash commands, skill scopes) from the artifact set and
  * substitutes them into the template.
  */
+/**
+ * Hook synthesis — emit specorigin/hooks.yaml into each runtime's hook surface.
+ *
+ * Hooks are the one genuinely runtime-shaped part of the framework (ADR-001
+ * §Runtime-Neutrality): host-specific files, host-specific vocabulary. Declared
+ * once canonically, emitted per runtime here.
+ *
+ * The two surfaces are NOT symmetric in one important way:
+ *   .github/hooks/specorigin.json  — dedicated file, wholly generated.
+ *   .claude/settings.json          — shared with hand-managed `permissions`,
+ *                                    so this MERGES the `hooks` key and leaves
+ *                                    every sibling key untouched. Generating
+ *                                    the whole file would silently delete an
+ *                                    operator's permission allowlist on the
+ *                                    next build.
+ *
+ * Read-modify-write is idempotent, so `--check` stays meaningful: a second run
+ * over unchanged inputs produces byte-identical output.
+ */
+interface HookDecl {
+  id: string;
+  event: string;
+  runtime?: "both" | "claude-only" | "copilot-only";
+  command: string;
+  description?: string;
+}
+
+function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
+  const hooksPath = join(source, "hooks.yaml");
+  if (!existsSync(hooksPath)) return [];
+  const doc = (yaml.load(readFileSync(hooksPath, "utf-8")) ?? {}) as { hooks?: HookDecl[] };
+  const all = doc.hooks ?? [];
+  const out: OutputFile[] = [];
+
+  const forRuntime = (rt: "claude" | "copilot") =>
+    all.filter(h => {
+      const tag = h.runtime ?? "both";
+      return tag === "both" || tag === `${rt}-only`;
+    });
+
+  // --- Claude Code: merge into settings.json, preserving siblings ----------
+  const claudeHooks = forRuntime("claude");
+  const settingsRel = ".claude/settings.json";
+  const settingsAbs = join(repoRoot, settingsRel);
+  const settings = existsSync(settingsAbs)
+    ? (JSON.parse(readFileSync(settingsAbs, "utf-8")) as Record<string, unknown>)
+    : {};
+  if (claudeHooks.length > 0) {
+    const byEvent: Record<string, unknown[]> = {};
+    for (const h of claudeHooks) {
+      (byEvent[h.event] ??= []).push({
+        hooks: [{ type: "command", command: h.command }],
+      });
+    }
+    settings.hooks = byEvent;
+  } else {
+    delete settings.hooks;
+  }
+  out.push({ runtime: "claude", relPath: settingsRel, content: JSON.stringify(settings, null, 2) + "\n" });
+
+  // --- Copilot / VS Code agent mode: dedicated, wholly generated ----------
+  const copilotHooks = forRuntime("copilot");
+  if (copilotHooks.length > 0) {
+    out.push({
+      runtime: "copilot",
+      relPath: ".github/hooks/specorigin.json",
+      content: JSON.stringify(
+        {
+          version: 1,
+          hooks: copilotHooks.map(h => ({
+            name: h.id,
+            event: h.event,
+            command: h.command,
+            ...(h.description ? { description: h.description.trim() } : {}),
+          })),
+        },
+        null,
+        2,
+      ) + "\n",
+    });
+  }
+
+  return out;
+}
+
 function synthesizeCopilotInstructions(
   artifacts: Artifact[],
   _cfg: BuildConfig,
@@ -619,6 +704,12 @@ async function main(argv: string[]): Promise<number> {
   const copilotInstructions = synthesizeCopilotInstructions(artifacts, cfg, repoRoot);
   if (copilotInstructions) {
     if (emit(copilotInstructions, repoRoot, values.check, values.verbose)) changedAny = true;
+    emitted += 1;
+  }
+
+  // Hook synthesis — canonical hooks.yaml into each runtime's hook surface.
+  for (const hookFile of synthesizeHooks(source, repoRoot)) {
+    if (emit(hookFile, repoRoot, values.check, values.verbose)) changedAny = true;
     emitted += 1;
   }
 
