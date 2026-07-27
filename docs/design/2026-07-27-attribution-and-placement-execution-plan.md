@@ -13,7 +13,17 @@ Each work package is independently shippable, lands on `develop` via its own bra
 
 ## 1. State at HEAD (verified 2026-07-27, after the tier-1 remediation closed)
 
-**Attribution — nothing exists.** No route class, no routing record, no banner. The only turn-level artifact is `run.lock.json`, which by construction covers exactly the turns that are not in question.
+**Attribution — nothing exists**, and less of ADR-019 is derivable than it assumes. No route class, no routing record, no banner. The only turn-level artifact is `run.lock.json`, which by construction covers exactly the turns that are not in question. Verified against the code on 2026-07-27:
+
+| ADR-019 assumes | Actual state at HEAD |
+| --- | --- |
+| five derivable route classes | **`degraded` has no source** — no `pass-with-gaps` anywhere in `schemas/`, `scripts/`, `configs/`; ADR-014 is Draft and unimplemented |
+| the ledger is session-scoped | **no session concept exists** — zero hits for `session_id` / `sessionId` across `specorigin/` and `tests/` |
+| *"four existing decision points"* (WP-A2) | **one exists.** `orchestrator.md` §Picking-the-primary-planner is an 8-row table in which every row maps to a planner; there is no no-match branch anywhere in the file |
+| `standalone` is recordable (D2 case 2) | **mostly case 3.** `dist/plugin/spor/` ships standalone skills with **no orchestrator and no scripts** — neither the component that would record nor the binary that would write |
+| the ledger needs a run | ✅ **it does not** — `resolveRoots()` resolves the audit dir from the `.specorigin/` anchor, the same call `append-integration-ledger.ts` makes. Returns `null` on an unanchored workspace |
+
+Three of those are decisions, not work. §2.4 states them.
 
 **Placement — the docs half is complete, the target-tree half is empty.**
 
@@ -50,6 +60,24 @@ D6 cites `orchestrator.md` at *"29,173 B inside a Tier-1 prefix at 93.7 % of bud
 
 The conclusion survives — one banner per turn rather than per action is right because per-action attribution *duplicates information already in PLAN & APPROVE*, not because four lines are unaffordable. But the ADR currently argues it on scarcity that no longer obtains, and an argument that reads as urgent-on-cost invites the wrong trade later. WP-A6 fixes the premise and keeps the conclusion.
 
+### 2.4 Three decisions gate WP-A1, and two of them pin the file format
+
+None is work. Each is an hour of thinking whose cost, taken late, is rewriting records rather than adding a field.
+
+**DEC-1 — How many classes does the schema admit?** `degraded` cannot be derived until ADR-014 lands. **Recommendation: pin four (`governed` / `standalone` / `operational` / `native`) and reserve `degraded`**, with an ADR-019 amendment saying so — D1 presents the enum as closed, so a silent omission leaves the ADR describing something the schema does not. The alternative — block WP-A1 on ADR-014 — trades a working four-class ledger for an unscheduled dependency.
+
+**DEC-2 — What groups records, given that no session concept exists?** Three options, none free:
+
+| Option | Cost |
+| --- | --- |
+| Obtain a session id from the harness | Claude Code exposes one to hooks; **whether prompt-side code can read it is unverified.** If it can't, this is a case-3 dependency wearing a different hat |
+| Drop "session"; order by anchor + wall clock | Honest and available today. Native turns cannot be grouped into sessions — `spor:show --routing` shows a time-ordered stream, not a session view |
+| Synthesize an id at first write per process | Groups *writes*, not turns. Looks like a session and is not one — the worst of the three, because it is wrong invisibly |
+
+**Recommendation: the middle option**, with ADR-019 and WP-A3 reworded from *"the session's route history"* to a time-ordered stream. It is the only one that does not depend on an unverified capability.
+
+**DEC-3 — Does an unanchored workspace break absence-as-evidence?** `resolveRoots()` returns `null` with no anchor, so there is nowhere to write and *"no record"* means both *native* and *never initialized*. Cheapest fix: WP-A2b's banner states the workspace is unanchored, and the doctrine note (WP-A4) names the ambiguity. Does not block WP-A1.
+
 ## 3. Work packages — attribution (ADR-019)
 
 ### WP-A6 — Correct ADR-019 D6's budget premise *(trivial) — ✅ landed with this plan*
@@ -64,35 +92,58 @@ Amend D6 to cite the post-remediation figure and restate the one-banner-per-turn
 
 1. `specorigin/schemas/RoutingRecord.schema.yaml` — required `ts`, `route`; `route: governed` additionally requires `run_id`; `route: native` requires `reason`.
 2. `specorigin/scripts/append-routing-ledger.ts` — schema-validate, then append with `O_APPEND`, modelled on [`append-integration-ledger.ts`](../../specorigin/scripts/append-integration-ledger.ts) minus the hash chain (ADR-019 §Implementation-notes: a session-scoped local file cannot make the tamper-evidence promise a chain implies).
-3. Writes to `<audit-dir>/routing.jsonl` — session-scoped, **not** under `<run-dir>`.
+3. Writes to `<audit-dir>/routing.jsonl` — **not** under `<run-dir>`; the audit dir resolves from the anchor with no run in play (§1).
 
 - **Deliverables:** schema + script + a test asserting both required-field branches reject.
 - **Gate:** `npm run ci` green; `validate:schemas` covers the new schema.
-- **Depends on:** nothing.
+- **Depends on:** **DEC-1 and DEC-2 (§2.4).** Both pin the record shape; taken after the fact they mean rewriting records rather than adding a field. No code dependency.
 - **Zero prompt surface.** This package costs nothing in Tier 1.
 
-### WP-A2 — Route derivation + the banner rule *(small; the only Tier-1 cost in this plan)*
+### WP-A2a — Define the no-match branch *(the design work; not small)*
 
-1. `specorigin/templates/route-attribution.md` — the five-class table, the one-banner-per-turn rule, and the banner↔ledger co-write constraint. Included from `orchestrator.md` (the `path-tokens.md` / `path-discipline.md` pattern).
-2. Wire derivation at the four existing decision points: post-approval dispatch (`governed`), standalone invocation (`standalone`), the ADR-014 coverage verdict (`degraded`), the no-match fall-through (`native`). No model judgement — every class is derivable from state the conductor already holds.
+**The `native` decision point does not exist.** `orchestrator.md` §Picking-the-primary-planner is an 8-row table in which every row maps to a planner; nothing in the file describes declining to dispatch. Before anything can be instrumented, the doctrine has to answer a question the conductor currently never asks: **what makes a request not covered?**
+
+That is the substantive design work in ADR-019, and it was hidden inside a package labelled *small* in the first revision of this plan. It is a doctrine addition to the most cost-sensitive file in the framework, and its byte cost is not the ~4 lines WP-A2 estimated.
+
+- **Deliverables:** a no-match branch in §Picking-the-primary-planner + the rule for when the orchestrator declines rather than stretches a planner onto a poor fit.
+- **Gate:** review; `validate:tier1-budget` recorded in the PR.
+- **Depends on:** nothing — this is prose, and it is worth settling before A1 encodes `reason` values that the branch has not yet defined.
+- **Watch for:** the failure mode is a branch so permissive that everything routes to a planner (attribution becomes decoration), or so eager that ordinary requests fall through (the framework looks narrower than it is).
+
+### WP-A2b — Banner + derivation wiring *(small; the only Tier-1 cost in this plan)*
+
+1. `specorigin/templates/route-attribution.md` — the class table, the one-banner-per-turn rule, and the banner↔ledger co-write constraint. Included from `orchestrator.md` (the `path-tokens.md` / `path-discipline.md` pattern; `build.ts` expands the directive, no registration needed).
+2. Wire derivation at the decision points that exist: post-approval dispatch (`governed`), `spor:*` commands (`operational`), and the WP-A2a branch (`native`). `standalone` per WP-A7; `degraded` deferred per DEC-1.
 
 - **Gate:** CI green; `validate:tier1-budget` recorded in the PR; a test asserting a banner naming a `run_id` is not emitted when that run-dir is absent.
-- **Depends on:** WP-A1 (the banner and the ledger line are written together or neither is; there is nothing to co-write until A1 exists).
+- **Depends on:** WP-A1 (nothing to co-write until the ledger exists) + WP-A2a (nothing to instrument until the branch exists).
 - **Effect:** ~4 lines of Tier-1 prefix against 26,270 B headroom.
 
 ### WP-A3 — `spor:show --routing` *(small)*
 
-Render the session's route history from `routing.jsonl`. Read-and-render on an existing command; no new command surface.
+Render the route history from `routing.jsonl` — a time-ordered stream, or a session view, per DEC-2. Read-and-render on an existing command; no new command surface.
 
-- **Gate:** a session containing `governed`, `standalone` and `native` turns reconstructs from the ledger alone — **this is ADR-019's promotion gate**.
-- **Depends on:** WP-A1.
+- **Gate:** a stretch containing `governed`, `operational` and `native` turns reconstructs from the ledger alone — **this is ADR-019's promotion gate**, and DEC-2 decides whether "stretch" can honestly be called a session.
+- **Depends on:** WP-A1 + **DEC-2**.
 
-### WP-A4 — The case-3 honesty note *(small; ships with WP-A2, not after)*
+### WP-A4 — The honesty note *(small; ships with WP-A2b, not after)*
 
-A doctrine note in `docs/methodology/` stating plainly what the *absence* of a `native` banner does and does not prove.
+A doctrine note in `docs/methodology/` stating plainly what the *absence* of a `native` banner does and does not prove. Covers three distinct absences, not one: the orchestrator was never loaded (case 3), the workspace is unanchored so nothing could be written (DEC-3), and `degraded` is unimplemented so a gapped run currently records as `governed` (DEC-1).
 
-- **Depends on:** WP-A2.
+- **Depends on:** WP-A2b.
 - **Why it is not optional and why it cannot lag:** ADR-019 names over-trust of the banner as its principal risk. Shipping the banner without the caveat manufactures exactly the false confidence the ADR exists to remove, and the window between the two is when it forms.
+
+### WP-A7 — `standalone` on the plugin channel *(small–medium; decide, then build)*
+
+ADR-019 D2 places `standalone` in the recordable column. The build target disagrees: [`build-plugin.ts`](../../specorigin/scripts/build-plugin.ts) emits `dist/plugin/spor/` as **standalone skills only — no orchestrator, no scripts** — so on the pack's own channel neither the recorder nor the writer is present. 37 skills carry `standalone: true`.
+
+Two honest resolutions:
+
+- **Ship the writer.** Add `append-routing-ledger.ts` + the schema to the pack and have standalone skill bodies append their own record. Records the dominant path, at the cost of a second write mechanism and a larger pack.
+- **Reclassify.** `standalone` is recordable when the orchestrator dispatches it and case-3 otherwise; ADR-019 D2's table gains the split. Free, and narrows what the ledger claims.
+
+- **Depends on:** WP-A1. **Blocks nothing** — WP-A2b ships the other classes regardless.
+- **Recommendation: reclassify first, ship the writer only if plugin-channel attribution proves to matter.** The pack exists to be a low-friction funnel (ADR-010 D6); putting the audit apparatus in it works against that, and D2 already admits an unreportable case rather than pretending otherwise.
 
 ### WP-A5 — Native-demand read surface *(small; last)*
 
@@ -181,8 +232,10 @@ The ADR-020 D2 class table in `docs/methodology/`, so "which destination field?"
 
 | Change | Consequence | Where stated |
 | --- | --- | --- |
-| Banner ships (A2) | operators will read banner-absence as governance-presence | ADR-019 §Negative — **the principal risk**; WP-A4 is the only counterweight |
-| Ledger ships (A1) | a per-session file accrues indefinitely; no rotation designed | **not in the ADR** — see §7 |
+| Banner ships (A2b) | operators will read banner-absence as governance-presence | ADR-019 §Negative — **the principal risk**; WP-A4 is the only counterweight |
+| Ledger ships (A1) | a file accrues per turn indefinitely; no rotation designed | **not in the ADR** — see §7 |
+| Four classes, not five (DEC-1) | a run with unsatisfied soft edges records as `governed` until ADR-014 lands — **a gapped run reading as a clean one**, at the turn layer | **not in the ADR**; WP-A4 must name it |
+| No-match branch authored (A2a) | the framework's declared coverage becomes explicit and therefore arguable | **not in the ADR** — it assumes the branch exists |
 | `integrates_to:` lands (D4) | two destination fields; "which one?" on every new skill | ADR-020 §Negative; WP-D9 |
 | `target_dir` hard error (D5) | brownfield runs block where they previously guessed | ADR-020 §Negative — **the accepted regression** |
 | Placement map is per-run (D2/D3) | one `targets` map assumes one source layout; monorepos unmodelled | ADR-020 §Negative — out of scope, schema must not foreclose it |
@@ -192,7 +245,11 @@ The ADR-020 D2 class table in `docs/methodology/`, so "which destination field?"
 
 Both streams are **smaller and less urgent** than the planning-effort work ([ADR-015](../decisions/ADR-015-planning-effort.md) / `WP-E*`), which addresses a measured 23-action / 29.6 M-token plan. Neither of these ADRs has a measured cost attached; both fix correctness and legibility defects that will get more expensive, not more painful, with time.
 
-Within that: **WP-A1 + WP-A2 + WP-A4 is the highest value-per-hour in this document.** It is roughly a day, has no dependencies outside itself, and closes a defect an operator meets on every turn. WP-D3 is the largest single item and the least urgent.
+Within that: **WP-A1 + WP-A2b + WP-A4 remains the highest value-per-hour in this document** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is gated by three decisions (§2.4) and preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
+
+Order for the attribution stream: **DEC-1 + DEC-2 → WP-A2a → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
+
+WP-D3 is still the largest single item in the document and the least urgent.
 
 ## 7. Open items
 
@@ -200,9 +257,12 @@ Within that: **WP-A1 + WP-A2 + WP-A4 is the highest value-per-hour in this docum
 2. **`fixed:` is a growing table** (ADR-020 §Negative). No owner, no update trigger. It will lag real tooling ecosystems.
 3. **Monorepo placement is out of scope** and the schema must be written so that a future per-package map is an extension rather than a breaking change. WP-D1 is where this is either preserved or foreclosed.
 4. **Does `run.lock.json` reference the routing record?** ADR-019 says records citing a `run_id` inherit that run's chain, which is a claim about direction — the lock does not point at the ledger. If an auditor should be able to go lock → routing, that is an unstated requirement.
+5. **Can prompt-side code read a harness session id?** DEC-2's first option turns on this and it is **unverified**. Worth ten minutes before DEC-2 is settled, because it is the only option that yields a genuine session view.
+6. **ADR-019 needs an amendment once DEC-1 and DEC-2 land.** D1 presents a closed five-class enum and D3 calls the ledger session-scoped; if the schema ships four classes and a time-ordered stream, the ADR is describing something that does not exist. The amendment is the deliverable, not a nice-to-have — this is the same defect class the ADR itself is about.
 
 ## Amendment history
 
 | Date | Change |
 | --- | --- |
 | 2026-07-27 | Authored. Carries the adoption plans of ADR-019 and ADR-020 as `WP-A*` / `WP-D*`. |
+| 2026-07-27 | **Attribution stream revised against the code.** A pre-implementation check of ADR-019's assumptions found four wrong (§1 table): `degraded` has no source (ADR-014 unimplemented), no session concept exists anywhere in the framework, the `native` decision point does not exist in `orchestrator.md` (WP-A2 claimed *"four existing decision points"*; one exists), and `standalone` is largely case-3 because the plugin pack ships no orchestrator and no scripts. Added §2.4 (DEC-1/2/3 — decisions that pin the record format), split WP-A2 into **A2a** (author the no-match branch — design work, not instrumentation, and the item the first revision mislabelled *small*) and **A2b** (wiring), added **WP-A7** (plugin-channel `standalone`), re-scoped WP-A4 to name three distinct absences rather than one, and corrected §6's *"roughly a day, no dependencies outside itself"*. Two consequences and two open items added. **Nothing in the placement stream changed.** |
