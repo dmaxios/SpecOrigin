@@ -4,7 +4,8 @@
 - **Type:** execution plan (dependency-ordered work packages)
 - **Binds:** [ADR-014](../decisions/ADR-014-dependency-modes-and-coverage.md) (dependency modes + coverage, Draft) · [ADR-015](../decisions/ADR-015-planning-effort.md) (planning effort, Draft) · [ADR-016](../decisions/ADR-016-scheduled-verification-checkpoints.md) (scheduled verification, Draft)
 - **Source analysis:** [plan-size and runtime study, 2026-07-26](../studies/2026-07-26-plan-size-and-runtime-analysis.md)
-- **Sibling plan:** [findings remediation](2026-07-26-findings-remediation-plan.md) (WP-R1..R8) — same run, different axis. Overlaps flagged per WP.
+- **Sibling plans:** [findings remediation](2026-07-26-findings-remediation-plan.md) (WP-R1..R8) — same run, different axis · [tier-1 remediation](2026-07-27-tier-1-remediation-execution-plan.md) (WP-T1..T8) — **closed, shipped in v0.11.0**; it resolved this plan's open item 5 and relaxed its budget constraint
+- **Status (2026-07-27):** **not started.** Nothing here is blocked. The tier-1 work that ran first was the smaller lever, taken because it was unblocking catalog growth; this plan holds the larger one — ADR-015's effort tiers are ~6× the token saving of everything in v0.11.0. WP-E8 is independent of every ADR and startable today.
 
 Each work package is independently shippable, lands on `develop` via its own branch, full `npm run ci` green, bootstrap lock recomputed where canonical files change.
 
@@ -25,24 +26,26 @@ The study's measurement separates two problems that were previously conflated, a
 
 ## Budget constraint that binds every WP touching a cached surface
 
-[ADR-005](../decisions/ADR-005-prompt-cache-strategy.md)'s **Tier 1** is run-stable — re-read by every model call in a run — and contains `orchestrator.md`, the cross-scope `skills/MANIFEST.md`, `configs/project.yaml`, `configs/specorigin.yaml`, and the effective profiles.
+*(Updated 2026-07-27 after [tier-1 remediation](2026-07-27-tier-1-remediation-execution-plan.md) shipped in v0.11.0. The constraint is now comfortable rather than urgent — but it did not go away, and the reason it bites differently is worth knowing.)*
 
-**Measured 2026-07-26: 122,820 / 131,072 bytes — 93.7 %, 8,252 bytes of headroom.** The run recorded 90.9 %; it has tightened since. Three WPs write to Tier 1:
+[ADR-005](../decisions/ADR-005-prompt-cache-strategy.md)'s **Tier 1** is run-stable — carried by every model call in a run — and contains `orchestrator.md`, the cross-scope `skills/MANIFEST.md`, `project.yaml`, `specorigin.yaml`, and the effective profiles.
+
+**Measured 2026-07-27: 63,020 / 90,112 bytes — 69.9 %, 27,092 bytes of headroom.** (Was 93.7 % of a 131,072-byte budget when this plan was written; the budget was deliberately *tightened* to 88 KB as the content shrank, so the percentage understates the improvement.) Three WPs still write to Tier 1:
 
 | WP | Tier-1 surface | Rough cost | Share of headroom |
 | --- | --- | --- | --- |
-| WP-E3 | `orchestrator.md` — absence-resolution rule | ~1,200 B | 15 % |
-| WP-E5 | `specorigin.yaml` — `effort:` block | ~600 B | 7 % |
-| WP-E7 | `orchestrator.md` — batching + amended §FIRE & JUDGE | ~800 B | 10 % |
-| | **total** | **~2,600 B** | **~32 %** |
+| WP-E3 | `orchestrator.md` — absence-resolution rule | ~1,200 B | 4 % |
+| WP-E5 | `specorigin.yaml` — `effort:` block | ~600 B | 2 % |
+| WP-E7 | `orchestrator.md` — batching + amended §FIRE & JUDGE | ~800 B | 3 % |
+| | **total** | **~2,600 B** | **~10 %** |
 
-Feasible, but not ignorable. Three rules:
+Down from ~32 % of headroom. Two rules survive, one is now automatic:
 
-1. **Every WP touching a Tier-1 file runs `npx tsx specorigin/scripts/validate-tier1-budget.ts` as part of its gate** and records the resulting percentage in its PR description. A WP that pushes Tier 1 past 97 % stops and re-scopes rather than merging.
-2. **Edge modes go into per-scope manifest slices (Tier 2), never the cross-scope `MANIFEST.md`** — which is already 45.5 % of Tier 1 at 55,869 bytes. This is WP-E1 item 5 and it is a hard constraint, not a preference.
-3. **Prefer amending existing orchestrator sentences over adding new ones.** The conductor's own line cap (192 of 250 target) is the *secondary* constraint; the cache budget bites first, and it bills on every call of every run.
+1. **Every WP touching a Tier-1 file runs `npm run validate:tier1-budget` as part of its gate** and records the percentage in its PR. The gate now **warns at 85 %** before failing at 100 % — that early signal is the thing the old budget lacked, so treat a warning as the stop, not the failure.
+2. ~~Edge modes go into per-scope manifest slices, never the cross-scope `MANIFEST.md`~~ — **now structural rather than a rule to remember.** The cross-scope manifest no longer carries per-skill rows at all (56,186 B → 4,728 B), and a membership conformance test fails CI if any reappear. WP-E1 item 5 lands in the Tier-2 slices by construction.
+3. **Prefer amending existing orchestrator sentences over adding new ones.** `orchestrator.md` is now **46 % of Tier 1** — the single largest contributor, since everything around it shrank. Its own line cap (192 of 250 target) is still the secondary constraint.
 
-**Not affected:** `effort` as a runtime value, `verification_mode`, `gaps[]`, and `degraded_inputs[]` are all per-run dynamic state in ADR-005's uncached tier. Only prompt-resident config and doctrine cost cache budget.
+**Not affected:** `effort` as a runtime value, `verification_mode`, `gaps[]`, and `degraded_inputs[]` are per-run dynamic state in ADR-005's uncached tier. Only prompt-resident config and doctrine cost cache budget.
 
 ---
 
@@ -222,7 +225,7 @@ Every surface these three ADRs touch, so nothing is discovered mid-implementatio
 | `/spor:plan`, `/spor:show`, `/spor:list` | effort selection; `pass-with-gaps` rendering | E5, E6 |
 | `bootstrap.lock.json` | recompute wherever canonical files change | E1, and each WP touching frontmatter |
 | `docs/methodology/` | pinned vocabulary | E7 |
-| **ADR-005 Tier-1 cache budget** | ~2,600 B of 8,252 B headroom consumed | **E3, E5, E7** |
+| **ADR-005 Tier-1 cache budget** | ~2,600 B of 27,092 B headroom consumed (~10 %) | **E3, E5, E7** |
 | [PROMOTION.md](../decisions/PROMOTION.md) | three new status rows | on merge |
 
 ### Doctrine surfaces requiring an audit, not just an edit
@@ -252,25 +255,13 @@ Every surface these three ADRs touch, so nothing is discovered mid-implementatio
 1. **Cap values** (`S: 5` / `M: 12` / `L: 30`) are anchored on a single run and should be revisited after the first three runs under WP-E5.
 2. **`cost_class` calibration** needs more than one run's telemetry before it can carry weight in the `budget` block.
 3. **a16/a17's three-dispatch retries** sit on the critical path and are unexplained. Worth a look during WP-E8.
-4. **PEVV fit** across all 170 skills is unproven; WP-E7 must permit empty phases from day one.
-5. **Tier 1 at 93.7 % is already urgent, and this plan consumes ~32 % of what remains.** *(Sharpened 2026-07-26 after measuring the growth rate — an earlier draft of this item called it "worth a decision before it becomes urgent", which the data does not support.)*
+4. **PEVV fit** across all 171 skills is unproven; WP-E7 must permit empty phases from day one.
+5. ~~**Tier 1 at 93.7 % is already urgent**~~ — **RESOLVED 2026-07-27, shipped in v0.11.0.**
 
-   Growth is bursty and tracks catalog additions, not calendar time:
+   Both fixes this item proposed were done, and the analysis went further than the item did. Fix **A** (collapse table padding) and fix **B** (restore ADR-005 conformance) landed together, plus a membership conformance gate, a budget re-tune, and a profile tier split. **Tier 1: 123,137 B (93.9 %) → 63,020 B (69.9 % of a budget tightened to 88 KB.)** Headroom ~25 skills → ~215.
 
-   | Date | `skills/MANIFEST.md` |
-   | --- | --- |
-   | 2026-07-19 | 37,545 B |
-   | 2026-07-25 (start of day) | 37,863 B |
-   | 2026-07-25 (end of day) | 52,861 B |
-   | 2026-07-26 | 55,869 B |
+   The correction worth carrying forward: this item framed the manifest as *"drift needing a decision"*. It was drift needing **conformance** — ADR-005 already declared the right content, so restoring it needed no ADR at all. See [tier-1 remediation plan](2026-07-27-tier-1-remediation-execution-plan.md) (closed) and [ADR-018](../decisions/ADR-018-tier-1-membership.md) D1, which generalises the distinction into a rule: *before writing an ADR to change Tier-1 membership, check whether the content conforms to the membership already declared.*
 
-   **One working day of the promptware skill wave added ~15 KB — nearly twice the current 8,252 B headroom.** The budget is one ordinary skill wave from failing CI.
+   **The growth model also changed, which matters for this plan:** a new skill now costs Tier 1 ~0 B (per-skill rows live in Tier-2 slices), so catalog growth no longer erodes the budget. Only deliberate edits to five files do — three of which are WP-E3/E5/E7.
 
-   **Root cause is drift from ADR-005, not new pressure.** The ADR specifies tier 1 as *"cross-scope MANIFEST.md (planners + scope summary lines)"*. The file is a full catalog: 7 planner rows (1,673 B) plus **150 skill rows (46,428 B)** — ~35 % of the entire tier-1 budget is content the decision never placed there, and which the file's own header says planners read from their tier-2 slice instead. Separately, pipe-alignment padding accounts for 17,678 B: **32 % of the file is whitespace.**
-
-   Two fixes, neither requiring a new ADR:
-
-   - **A — collapse table padding** in `build-manifest.ts`. Mechanical, zero semantic change. 93.7 % → **80.2 %**.
-   - **B — restore ADR-005 conformance**: skill *names* in tier 1 (~3,750 B, enough for the conductor to sanity-check a plan), descriptions only in the tier-2 slices. 93.7 % → **~58 %**. Subsumes most of A; lands as an ADR-005 amendment recording the drift.
-
-   Still out of scope for this plan, but **A should ship before WP-E3** — it is a one-file change that roughly doubles the headroom this plan is about to spend.
+6. **Does WP-E7's §FIRE & JUDGE amendment still read correctly against ADR-005?** ADR-005 was amended on 2026-07-27 (WP-T8) to state that its tiers are a stability-and-ordering discipline, not `cache_control` placement — SpecOrigin is promptware and never builds the request. Nothing in WP-E7 depends on the old reading, but the doctrine-surface audit in §Doctrine-surfaces should re-check citations against the amended text rather than the original.
