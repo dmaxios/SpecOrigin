@@ -1,6 +1,22 @@
 # Tier-1 remediation — execution plan
 
+> **CLOSED 2026-07-27 — shipped in `v0.11.0`.** All work packages complete except **WP-T5b**, deliberately deferred with a named trigger and tracked as [issue #71](https://github.com/dmaxios/pre-specorigin/issues/71).
+>
+> **Outcome: Tier 1 123,137 B (93.9 %) → 63,020 B (69.9 % of a budget tightened 128 KB → 88 KB).** Headroom ~25 skills → ~215.
+>
+> | WP | Result |
+> | --- | --- |
+> | T8 | ADR-005 describes what it does; no assembler needed or possible on harness paths |
+> | T4 | 8 broken `binds_to` fixed (3 found in the resolved profile, 8 across all fragments); validator in CI |
+> | T1/T2/T3 | Cross-scope manifest 56,186 B → 4,728 B; 93.9 % → 54.8 % |
+> | T6 | Membership conformance gate — both failure directions negative-tested |
+> | T5a | Profile tier split; 54.8 % → 48.1 % |
+> | T7 | Budget → 88 KB with an 85 % warning threshold |
+>
+> Two findings outlived the plan: the NIST SSDF fragment's entire security-test surface was **inert** (bound to a skill that never existed), and `arch/tool-authority-matrix` never needed authoring because `arch/agent-topology` already covered it. The §2 value analysis stands as the reason **not** to do T5b now.
+
 - **Date:** 2026-07-27
+- **Status:** **Closed** — see the banner above
 - **Type:** execution plan (dependency-ordered work packages)
 - **Binds:** [ADR-018](../decisions/ADR-018-tier-1-membership.md) (Tier-1 membership, Draft) — provides the **conformance work item** its D1, Implementation notes, and Adoption-plan Phase 1 reference but which no plan currently carries
 - **Related:** [ADR-005](../decisions/ADR-005-prompt-cache-strategy.md) (the declaration being conformed to) · [ADR-017](../decisions/ADR-017-skill-admission-rule.md) (whose Tier-1 urgency argument WP-T1 dissolves) · [planning-effort plan](2026-07-26-planning-effort-execution-plan.md) (the competing lever — see §2)
