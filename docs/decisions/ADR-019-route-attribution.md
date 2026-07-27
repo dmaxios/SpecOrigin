@@ -6,7 +6,7 @@
 - **Supersedes:** —
 - **Superseded by:** —
 - **Related:** [ADR-010](ADR-010-operation-modes.md) D5 (`standalone: true` — governance downgraded to advisory) · [ADR-014](ADR-014-dependency-modes-and-coverage.md) (recorded degradation; the vacuous-gate finding) · [ADR-017](ADR-017-skill-admission-rule.md) (the consumer of D5's demand signal) · [ADR-008](ADR-008-pm-governance-envelope.md) §5 Phase 2 (the harness-hook deferral this ADR reuses) · [ADR-005](ADR-005-prompt-cache-strategy.md) (Tier-1 budget — the cost constraint on D6)
-- **Carried by:** [attribution + placement execution plan](../design/2026-07-27-attribution-and-placement-execution-plan.md) — `WP-A*`
+- **Carried by:** [execution plan](../design/2026-07-27-route-attribution-execution-plan.md) — `WP-A*`
 
 ## Context
 

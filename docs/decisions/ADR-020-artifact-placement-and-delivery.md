@@ -6,7 +6,7 @@
 - **Supersedes:** —
 - **Superseded by:** —
 - **Related:** [ADR-010](ADR-010-operation-modes.md) D2 (placement map), D3 (governed target writes), D7 (`promotes_to:` + `spor:promote`) · [ADR-006](ADR-006-implementation-bridge.md) (Wave B — the skills that emit code) · [ADR-007](ADR-007-integration-layer.md) (the transport this ADR does not change) · [ADR-017](ADR-017-skill-admission-rule.md) D1 clause (i) (amended by D6) · [ADR-004](ADR-004-profiles.md) (tech profile — the source of greenfield layout)
-- **Carried by:** [attribution + placement execution plan](../design/2026-07-27-attribution-and-placement-execution-plan.md) — `WP-D*`
+- **Carried by:** [execution plan](../design/2026-07-27-artifact-placement-execution-plan.md) — `WP-D*`
 
 ## Context
 
