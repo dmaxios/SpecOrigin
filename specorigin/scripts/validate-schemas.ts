@@ -228,6 +228,41 @@ async function main(): Promise<number> {
     configCount++;
   }
 
+  // Sidecar configs. Moving a field out of SkillFrontmatter into a sidecar moves
+  // its enum enforcement too — or drops it, which is how `cost_class` briefly
+  // became unvalidated. Same C4 lesson, applied to the sidecars: a config the
+  // framework reads is a config the framework must validate.
+  const sidecars: Array<{ file: string; schema: string; keyIsSkill: boolean }> = [
+    { file: "skill-cost-classes.yaml", schema: "SkillCostClasses.schema.yaml", keyIsSkill: true },
+    { file: "skill-statuses.yaml", schema: "SkillStatuses.schema.yaml", keyIsSkill: true },
+  ];
+  for (const sc of sidecars) {
+    const schema = docs[sc.schema];
+    const path = join(REPO_ROOT, "specorigin", "configs", sc.file);
+    if (schema === undefined || !existsSync(path)) continue;
+    const dataAjv = new Ajv2020({ strict: false, allErrors: true });
+    addFormats(dataAjv);
+    const validate = dataAjv.compile(schema as object);
+    const data = yaml.load(readFileSync(path, "utf-8")) as Record<string, unknown>;
+    validate(data);
+    if (validate.errors && validate.errors.length > 0) {
+      errors.push(`config ${sc.file}: ${dataAjv.errorsText(validate.errors)}`);
+    }
+    // JSON Schema cannot reach the filesystem, so key existence is checked here.
+    // A key naming a skill that does not exist is silent omission by another
+    // route: the entry is simply never consulted, and nothing says so.
+    if (sc.keyIsSkill) {
+      for (const key of Object.keys(data ?? {})) {
+        if (key === "version") continue;
+        const skillPath = join(REPO_ROOT, "specorigin", "skills", key, "SKILL.md");
+        if (!existsSync(skillPath)) {
+          errors.push(`config ${sc.file}: '${key}' names no skill (expected ${key}/SKILL.md)`);
+        }
+      }
+    }
+    configCount++;
+  }
+
   // C7 — ADR-009 §4: "`exec: deterministic` without script — pending graduation. That
   // warning IS the migration backlog." The backlog was invisible: nothing read the field,
   // so a deliberate debt marker was discoverable only by grepping frontmatter.
