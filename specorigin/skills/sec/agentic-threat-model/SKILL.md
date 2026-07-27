@@ -10,7 +10,6 @@ consumes:
 produces:
   - sec/agentic-threat-model/agentic-threats.json
 promotes_to: agentic-threats
-cost_class: heavy  # measured 35.3 min — run 20260725-200734
 ---
 # `sec/agentic-threat-model`
 

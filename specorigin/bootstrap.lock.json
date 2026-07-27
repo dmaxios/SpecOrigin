@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T15:23:22.845Z",
-  "framework_root_hash": "7567cd10be91060fec0f62886c22282bab90b4d38974910458a599b987b7cac0",
+  "computed_at": "2026-07-27T15:34:18.396Z",
+  "framework_root_hash": "9a6bde2394105f45a56e065ec6a44b404e06e52422cff5c92d0b5ebe71459023",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -75,7 +75,7 @@
     },
     {
       "path": "specorigin/schemas/SkillFrontmatter.schema.yaml",
-      "sha256": "dd9d8b4ac62250e06eeaddfdaeada55fd457cef0793ee4064ce05e0e7add47ea",
+      "sha256": "fd034b8d154b8afa72b08ba534e752fcbc7cd7dc09b120ecfb74e695aa58728e",
       "scope": "schema"
     },
     {
@@ -130,7 +130,7 @@
     },
     {
       "path": "specorigin/skills/arch/decision-record/SKILL.md",
-      "sha256": "707e7211bc02aeb2aaaaa35cb1b6c3a20cb7a85ed94854c3060e9cb6c73cc2e7",
+      "sha256": "c1d106831de17e9a47e349346ec0d316fce1c3f7277c3bdb34e03e404972bcab",
       "scope": "skill"
     },
     {
@@ -165,7 +165,7 @@
     },
     {
       "path": "specorigin/skills/arch/governance-check/SKILL.md",
-      "sha256": "5d3d71c734d4ba213c459ef88fa8680934a6caf64cc8399fb7a2dfa70d9bc340",
+      "sha256": "d1a28c473f984559e1602ed73bca9c821f8a2fbd802c5f64773297d17eb31c42",
       "scope": "skill"
     },
     {
@@ -740,7 +740,7 @@
     },
     {
       "path": "specorigin/skills/re/reverse-engineering/SKILL.md",
-      "sha256": "8d905377b1622962a0596d0d113569609bb304982ce4c22a1a60f223dc24de93",
+      "sha256": "45633dd768343c2674422319e3c2970866cdcbf96f6c6be22ff587d2b8a13db7",
       "scope": "skill"
     },
     {
@@ -755,7 +755,7 @@
     },
     {
       "path": "specorigin/skills/sec/agentic-threat-model/SKILL.md",
-      "sha256": "755cb9ded6230df151ecb8470a9a4c4044e9b001398002097e1da78638f78615",
+      "sha256": "a967f275de8ea2b694f7f88f99b8f92fac427da26f68da027ea1b233d38218c3",
       "scope": "skill"
     },
     {
@@ -1129,13 +1129,18 @@
       "scope": "config"
     },
     {
+      "path": "specorigin/configs/skill-cost-classes.yaml",
+      "sha256": "546333ab91559328200ad480c0c80347192e98d87b365480ae39aabbbf0acd50",
+      "scope": "config"
+    },
+    {
       "path": "specorigin/configs/skill-statuses.yaml",
       "sha256": "91ed4676de74cd0d801e6e4b9b1cd53fc5300d7041f99b1f9307bf370aca102f",
       "scope": "config"
     },
     {
       "path": "specorigin/configs/specorigin.yaml",
-      "sha256": "df2380932f683c2f9b53924c12dba66cc98394237aa2e42deabfd077db4fca47",
+      "sha256": "fd605c209e2f5c8d9c88b85f51c4fc5d65173d5818d01a03bb32ebfedeaccff4",
       "scope": "config"
     },
     {
@@ -1225,7 +1230,7 @@
     },
     {
       "path": "specorigin/scripts/measure-target-size.ts",
-      "sha256": "439f08eaa9a22063f45dfb9ff47f3c3f370b435467631f098581079afb9a5c5e",
+      "sha256": "4e0d7d7cefdbaf3e606f897b35922ff7a684c29f388210fa18255e64c57686da",
       "scope": "script"
     },
     {
