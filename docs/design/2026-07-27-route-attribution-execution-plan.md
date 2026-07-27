@@ -82,7 +82,11 @@ Rejected: **synthesizing an id per process** — it groups *writes*, not turns, 
 
 **Untested and worth confirming during WP-A1:** whether a subagent dispatch inherits the parent's `SESSION_ID` or receives its own. `CLAUDE_CODE_CHILD_SESSION` is present as a flag (`1`), not an id, which suggests inheritance — but if subagents get distinct ids, a governed run's records fragment across several "sessions" and the grouping is worse than useless. One dispatch settles it.
 
-**DEC-3 — Does an unanchored workspace break absence-as-evidence?** `resolveRoots()` returns `null` with no anchor, so there is nowhere to write and *"no record"* means both *native* and *never initialized*. Cheapest fix: WP-A2b's banner states the workspace is unanchored, and the doctrine note (WP-A4) names the ambiguity. Does not block WP-A1.
+**DEC-3 — Does an unanchored workspace break absence-as-evidence? *(premise corrected 2026-07-27 during WP-A1)*** The original framing — *`resolveRoots()` returns `null` with no anchor, so there is nowhere to write* — **is wrong.** It returns `null` only when the framework's own `project.yaml` is missing, i.e. a broken install. For an unanchored workspace it falls back to **embedded mode with the framework repo as the workspace**.
+
+So the ambiguity DEC-3 worried about does not exist, and a worse one takes its place: **a separated target that omits `--audit-dir` writes its routing records into the framework repo**, which [ADR-010](../decisions/ADR-010-operation-modes.md) §Consequences forbids outright — *"no project data ever accumulates in the framework repo — the confidentiality-safe posture for multi-client use."*
+
+Resolved for this stream by `--audit-dir`, which the conductor already supplies per orchestrator.md §Project-data bootstrap (*"Skills are root-agnostic; you supply concrete paths at dispatch"*). The resolver-wide question is **not** this stream's to fix — see open item 6.
 
 ## 3. Work packages
 
@@ -94,7 +98,7 @@ Amend D6 to cite the post-remediation figure and restate the one-banner-per-turn
 - **Depends on:** nothing.
 - **Why first:** same reasoning as [WP-T8](2026-07-27-tier-1-remediation-execution-plan.md) — the cheapest item in the plan, and the only one that stops a wrong premise propagating into later trades. Shipped in this document's own PR rather than queued, since leaving a superseded premise in a merged ADR costs more than the fix.
 
-### WP-A1 — `RoutingRecord` schema + append-only ledger *(small; the durable half)*
+### WP-A1 — `RoutingRecord` schema + append-only ledger *(the durable half) — ✅ landed*
 
 1. `specorigin/schemas/RoutingRecord.schema.yaml` — required `ts`, `route`, `session_id_source`; optional `session_id`; `route: governed` additionally requires `run_id`; `route: native` requires `reason`. `session_id_source` is required precisely because its `none` value is the informative case (DEC-2).
 2. `specorigin/scripts/append-routing-ledger.ts` — schema-validate, then append with `O_APPEND`, modelled on [`append-integration-ledger.ts`](../../specorigin/scripts/append-integration-ledger.ts) minus the hash chain (ADR-019 §Implementation-notes: a session-scoped local file cannot make the tamper-evidence promise a chain implies).
@@ -104,6 +108,8 @@ Amend D6 to cite the post-remediation figure and restate the one-banner-per-turn
 - **Gate:** `npm run ci` green; `validate:schemas` covers the new schema.
 - **Depends on:** nothing — DEC-1/2/3 are all resolved (§2.3). The schema admits four classes with `degraded` reserved, and carries `session_id` (optional) + `session_id_source` (required).
 - **Zero prompt surface.** This package costs nothing in Tier 1.
+- **Landed 2026-07-27.** [`RoutingRecord.schema.yaml`](../../specorigin/schemas/RoutingRecord.schema.yaml) + [`append-routing-ledger.ts`](../../specorigin/scripts/append-routing-ledger.ts) + [`tests/routing-ledger.test.ts`](../../tests/routing-ledger.test.ts), wired into `npm run ci`. Four classes; `degraded` rejected. Every class's companion field enforced (`governed`→`run_id`, `standalone`→`skill`, `operational`→`command`, `native`→`reason`), the `reason` vocabulary closed to A2a's three cases, and **session identity resolved by the writer rather than accepted from input** — a record that could assert its own provenance would defeat recording the source at all. Every rejection is negative-tested; a validator shown only valid input is ADR-014's vacuous gate in a new file.
+- **The test paid for itself immediately:** it caught an arg-parsing bug where an absent `--audit-dir` made `indexOf` return `-1`, and the filter then dropped index 0 — the record path itself. Every valid invocation without the flag was reporting a usage error.
 
 ### WP-A2a — Define the no-match branch *(the design work) — ✅ landed*
 
@@ -175,20 +181,22 @@ This stream is **smaller and less urgent** than the planning-effort work ([ADR-0
 
 Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both ADR plans** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
 
-**Order: ~~WP-A2a~~ → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
+**Order: ~~WP-A2a~~ → ~~WP-A1~~ → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
 
 ## 6. Open items
 
-1. **Ledger rotation is undesigned.** `routing.jsonl` grows per turn with no rotation, size cap, or retention rule. The integration ledger has the same property, but it accrues per *external write*; this accrues per *turn*, which is orders of magnitude more. Not addressed in ADR-019 — decide before WP-A1 lands, since the file format is the thing that gets locked in.
+1. **Ledger rotation is undesigned** — but it does **not** gate anything, contrary to this plan's first revision. That entry claimed rotation had to be decided before WP-A1 *"since the file format is the thing that gets locked in"*. **That coupling does not exist here.** With no hash chain each line is self-contained, so rotation is a rename — the same operation [`IntegrationLedgerEntry.schema.yaml`](../../specorigin/schemas/IntegrationLedgerEntry.schema.yaml) already documents (*"Rotation, when needed, is by renaming to a dated sibling"*), and there it is harder, because rotating a chained ledger splits a chain. Still worth designing: `routing.jsonl` accrues per *turn*, not per external write. Just not first.
 2. **Does `run.lock.json` reference the routing record?** ADR-019 says records citing a `run_id` inherit that run's chain, which is a claim about direction — the lock does not point at the ledger. If an auditor should be able to go lock → routing, that is an unstated requirement.
 3. ~~**Can prompt-side code read a harness session id?**~~ **Closed 2026-07-27 — yes.** `CLAUDE_CODE_SESSION_ID` is in the environment of any bash subprocess and matches the session transcript's basename; no hook needed. See DEC-2.
 4. ~~**ADR-019 needs an amendment once DEC-1 lands.**~~ **Closed 2026-07-27** — D1 amended to ship four classes and reserve `degraded`, with the accepted cost named. *(D3's "session-scoped" survived DEC-2 unchanged, so no further amendment is owed.)*
-5. **Does a subagent inherit `CLAUDE_CODE_SESSION_ID`?** Untested. If subagents receive distinct ids, a governed run's records fragment across several apparent sessions and the grouping is worse than absent. Confirm during WP-A1 — one dispatch settles it.
+5. **An unanchored target writes into the framework repo.** `resolveRoots()`'s embedded fallback resolves to `<framework-root>/spor/audit` for any workspace without a `.specorigin/` anchor, contradicting ADR-010 §Consequences. Pinned by an assertion in `tests/routing-ledger.test.ts` so a fix is visible from here, but the fix belongs to the resolver and affects every caller, not just this ledger. **Found during WP-A1; not introduced by it.**
+6. **Does a subagent inherit `CLAUDE_CODE_SESSION_ID`?** Still untested — WP-A1 shipped without it, since the schema is agnostic (`session_id` is a string either way) and the question only affects how WP-A3 *groups*. If subagents receive distinct ids, a governed run's records fragment across several apparent sessions and the grouping is worse than absent. One dispatch settles it; do it before WP-A3.
 
 ## Amendment history
 
 | Date | Change |
 | --- | --- |
+| 2026-07-27 | **WP-A1 landed; DEC-3's premise corrected.** Schema, writer and test shipped with every rejection negative-tested. Two findings: the test immediately caught an arg-parsing bug that broke every invocation without `--audit-dir`, and **DEC-3 was wrong** — `resolveRoots()` does not return null for an unanchored workspace, it falls back to embedded mode with the framework repo as the workspace, so a separated target omitting `--audit-dir` writes project data into the framework repo against ADR-010 §Consequences. Recorded as open item 5; the resolver-wide fix is out of scope. Also re-scoped the rotation open item: with no hash chain, rotation is a rename and never gated the format. |
 | 2026-07-27 | **DEC-1 resolved and WP-A2a landed.** The schema ships four classes with `degraded` reserved (ADR-014 unimplemented), so nothing gates WP-A1. `orchestrator.md` gains §Declining-to-dispatch — the `native` decision point that did not previously exist — fixing the reason vocabulary WP-A1's schema will encode. |
 | 2026-07-27 | **Split from the combined attribution + placement plan.** The combined document opened by admitting the two streams *"share no mechanism and can ship independently, in either order, by different hands"*, and three consecutive revisions touched only the attribution half — so every placement reader was being walked through diffs that were not theirs. Content unchanged by the split; section numbering and cross-references renumbered. The placement stream is now [`2026-07-27-artifact-placement-execution-plan.md`](2026-07-27-artifact-placement-execution-plan.md). |
 | 2026-07-27 | **DEC-2 extended across runtimes.** Claude Code is the only target that offers a session id; Copilot agent mode offers no env var identifying the caller as an agent at all (open upstream requests), Copilot CLI none documented, the cloud coding agent has `GITHUB_RUN_ID`, and the stdio MCP adapter has none. Resolution becomes an ordered probe (`CLAUDE_CODE_SESSION_ID` → `GITHUB_RUN_ID` → none) plus a **required `session_id_source`** field — without it a Copilot stream and a Claude session are indistinguishable in the ledger while meaning different things, which is ADR-019's own defect one level down. Exposing the asymmetry rather than hiding it follows [ADR-001](../decisions/ADR-001-specorigin-architecture.md)'s existing rule for hook-lifecycle differences (`runtime: copilot-only` tags in [`hooks.yaml`](../../specorigin/hooks.yaml)). Also records an inversion: the per-process-id rejection is scoped to hosts where a process spans many sessions, and does **not** apply to a stdio MCP server, where the process *is* the session boundary. |
