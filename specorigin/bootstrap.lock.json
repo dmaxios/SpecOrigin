@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T21:53:48.694Z",
-  "framework_root_hash": "72daae7566289c2a8d45ff88a99b8ab7d5bf49f39b59835582fe587c7089fa6c",
+  "computed_at": "2026-07-27T22:03:03.998Z",
+  "framework_root_hash": "56bf3b815c770cf9478c6b45ef6736615e4113041aa82eb778f40e86806a7b42",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -1160,7 +1160,7 @@
     },
     {
       "path": "specorigin/orchestrator/orchestrator.md",
-      "sha256": "c9883b4ec5d04c32ed042c350d33ed41dc7bb18cd0bad0b1650d275769226864",
+      "sha256": "5b9854cc72cfa5d4058cfb8454b20528978609ccb504dd345088cba3c0c7a371",
       "scope": "orchestrator"
     },
     {
@@ -1176,6 +1176,11 @@
     {
       "path": "specorigin/templates/path-tokens.md",
       "sha256": "b9bda4a9dd19a4b8fed629ff8f36744d2b5ed21f9eab7695ec302533a2b4a610",
+      "scope": "shared_block"
+    },
+    {
+      "path": "specorigin/templates/route-attribution.md",
+      "sha256": "b46a55be84708f0e4928c8a3d1da8fb319a708308bfa1280efb1e5bdc3bc7428",
       "scope": "shared_block"
     },
     {

@@ -7,6 +7,7 @@ tools: [read, bash]
 # `/spor:show`
 
 <!-- include: path-tokens.md -->
+<!-- include: route-attribution.md -->
 
 Render a single item under SpecOrigin's project-data layout in human-readable form.
 

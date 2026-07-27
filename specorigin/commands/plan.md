@@ -7,6 +7,7 @@ tools: [agent, read, write]
 # `/spor:plan`
 
 <!-- include: path-tokens.md -->
+<!-- include: route-attribution.md -->
 
 Run a PLAN round: pick a primary scope-planner for the user's intent, allow it to consult peer planners per declared trigger rules, and present the composed action list to the user for approval.
 
