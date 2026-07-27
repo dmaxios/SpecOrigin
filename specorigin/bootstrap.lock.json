@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T10:17:07.960Z",
-  "framework_root_hash": "77a00aaf36c4f56b5420a06e94a9b5114a75e6263fdf981805fff9eaee0726eb",
+  "computed_at": "2026-07-27T10:43:11.744Z",
+  "framework_root_hash": "80f65f6ac44822d48f910ddf9ee8ee53fb4d034d5b84df2e94ed50073bc2d5fc",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -75,7 +75,7 @@
     },
     {
       "path": "specorigin/schemas/SkillFrontmatter.schema.yaml",
-      "sha256": "7e2a49da2cea54919a1117cc60bd2badcecef5304cc29be34f964a0cabd4f540",
+      "sha256": "fd034b8d154b8afa72b08ba534e752fcbc7cd7dc09b120ecfb74e695aa58728e",
       "scope": "schema"
     },
     {
@@ -1140,7 +1140,7 @@
     },
     {
       "path": "specorigin/orchestrator/orchestrator.md",
-      "sha256": "3e7638c0e61a5bd53c40a49959009be1c4d23493cda50a08a63acfc97197bd78",
+      "sha256": "d31f2e89582e05884860807f2880d51d6de3d80f389264458cbadd999dbedac4",
       "scope": "orchestrator"
     },
     {
@@ -1190,7 +1190,7 @@
     },
     {
       "path": "specorigin/scripts/build-manifest.ts",
-      "sha256": "ac71af5acdb9a8c7ed0f38bbacf255c6332928dd8dee133375efa3f0dac36e90",
+      "sha256": "f10629cff0f7dc253ee5e07851ea1e9bc9f346ea51ad4ced4886bf75bd5d73f2",
       "scope": "script"
     },
     {
