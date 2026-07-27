@@ -18,12 +18,12 @@ Each work package is independently shippable, lands on `develop` via its own bra
 | ADR-019 assumes | Actual state at HEAD |
 | --- | --- |
 | five derivable route classes | **`degraded` has no source** — no `pass-with-gaps` anywhere in `schemas/`, `scripts/`, `configs/`; ADR-014 is Draft and unimplemented |
-| the ledger is session-scoped | **no session concept exists** — zero hits for `session_id` / `sessionId` across `specorigin/` and `tests/` |
+| the ledger is session-scoped | **the framework has no session concept** — zero hits for `session_id` / `sessionId` across `specorigin/` and `tests/`. The *harness* does: `CLAUDE_CODE_SESSION_ID` is readable from any bash subprocess (DEC-2, resolved) |
 | *"four existing decision points"* (WP-A2) | **one exists.** `orchestrator.md` §Picking-the-primary-planner is an 8-row table in which every row maps to a planner; there is no no-match branch anywhere in the file |
 | `standalone` is recordable (D2 case 2) | **mostly case 3.** `dist/plugin/spor/` ships standalone skills with **no orchestrator and no scripts** — neither the component that would record nor the binary that would write |
 | the ledger needs a run | ✅ **it does not** — `resolveRoots()` resolves the audit dir from the `.specorigin/` anchor, the same call `append-integration-ledger.ts` makes. Returns `null` on an unanchored workspace |
 
-Three of those are decisions, not work. §2.4 states them.
+Three of those are decisions rather than work; §2.4 states them, and one is already resolved.
 
 **Placement — the docs half is complete, the target-tree half is empty.**
 
@@ -60,21 +60,27 @@ D6 cites `orchestrator.md` at *"29,173 B inside a Tier-1 prefix at 93.7 % of bud
 
 The conclusion survives — one banner per turn rather than per action is right because per-action attribution *duplicates information already in PLAN & APPROVE*, not because four lines are unaffordable. But the ADR currently argues it on scarcity that no longer obtains, and an argument that reads as urgent-on-cost invites the wrong trade later. WP-A6 fixes the premise and keeps the conclusion.
 
-### 2.4 Three decisions gate WP-A1, and two of them pin the file format
+### 2.4 Three decisions, one still open, and it is the one that pins the schema
 
-None is work. Each is an hour of thinking whose cost, taken late, is rewriting records rather than adding a field.
+None is work. Each is an hour of thinking whose cost, taken late, is rewriting records rather than adding a field. **DEC-2 is resolved; DEC-1 gates WP-A1; DEC-3 blocks nothing.**
 
 **DEC-1 — How many classes does the schema admit?** `degraded` cannot be derived until ADR-014 lands. **Recommendation: pin four (`governed` / `standalone` / `operational` / `native`) and reserve `degraded`**, with an ADR-019 amendment saying so — D1 presents the enum as closed, so a silent omission leaves the ADR describing something the schema does not. The alternative — block WP-A1 on ADR-014 — trades a working four-class ledger for an unscheduled dependency.
 
-**DEC-2 — What groups records, given that no session concept exists?** Three options, none free:
+**DEC-2 — What groups records, given that the framework has no session concept? *(resolved 2026-07-27)*** The framework has none; **the harness supplies one.** Verified empirically:
 
-| Option | Cost |
-| --- | --- |
-| Obtain a session id from the harness | Claude Code exposes one to hooks; **whether prompt-side code can read it is unverified.** If it can't, this is a case-3 dependency wearing a different hat |
-| Drop "session"; order by anchor + wall clock | Honest and available today. Native turns cannot be grouped into sessions — `spor:show --routing` shows a time-ordered stream, not a session view |
-| Synthesize an id at first write per process | Groups *writes*, not turns. Looks like a session and is not one — the worst of the three, because it is wrong invisibly |
+```text
+CLAUDE_CODE_SESSION_ID = d0d179ce-bfab-4ecc-82ce-95f9e644ebf1
+```
 
-**Recommendation: the middle option**, with ADR-019 and WP-A3 reworded from *"the session's route history"* to a time-ordered stream. It is the only one that does not depend on an unverified capability.
+readable by any bash subprocess via `process.env`, and **identical to the basename of the session transcript** at `~/.claude/projects/<slug>/<uuid>.jsonl`. No hook is required — this was the assumed blocker and it is not one. `CLAUDE_CODE_ENTRYPOINT` (`claude-vscode` here) is available alongside it and distinguishes CLI / IDE / SDK invocations.
+
+**Resolution: record `session_id` as an optional field, populated from the harness where it exists, absent where it does not.** `spor:show --routing` groups by session when the field is present and renders a time-ordered stream when it is not.
+
+This is strictly better than either standalone option and it is the framework's existing idiom, not a new one — the same shape as `resolveRoots()` returning `null` on an unanchored workspace, or `promotes_to:` being absent rather than mandatory. It also preserves runtime-neutrality ([ADR-001](../decisions/ADR-001-specorigin-architecture.md)): Copilot has no `CLAUDE_CODE_SESSION_ID`, and under this resolution it degrades to the stream view rather than blocking.
+
+Rejected: **synthesizing an id per process** — it groups *writes*, not turns, so it looks like a session and is not one. Wrong invisibly is the worst failure mode available here.
+
+**Untested and worth confirming during WP-A1:** whether a subagent dispatch inherits the parent's `SESSION_ID` or receives its own. `CLAUDE_CODE_CHILD_SESSION` is present as a flag (`1`), not an id, which suggests inheritance — but if subagents get distinct ids, a governed run's records fragment across several "sessions" and the grouping is worse than useless. One dispatch settles it.
 
 **DEC-3 — Does an unanchored workspace break absence-as-evidence?** `resolveRoots()` returns `null` with no anchor, so there is nowhere to write and *"no record"* means both *native* and *never initialized*. Cheapest fix: WP-A2b's banner states the workspace is unanchored, and the doctrine note (WP-A4) names the ambiguity. Does not block WP-A1.
 
@@ -96,7 +102,7 @@ Amend D6 to cite the post-remediation figure and restate the one-banner-per-turn
 
 - **Deliverables:** schema + script + a test asserting both required-field branches reject.
 - **Gate:** `npm run ci` green; `validate:schemas` covers the new schema.
-- **Depends on:** **DEC-1 and DEC-2 (§2.4).** Both pin the record shape; taken after the fact they mean rewriting records rather than adding a field. No code dependency.
+- **Depends on:** **DEC-1 (§2.4).** It pins the enum the schema admits; taken after the fact it means rewriting records rather than adding a field. DEC-2 is resolved — `session_id` is an optional field populated from the harness. No code dependency.
 - **Zero prompt surface.** This package costs nothing in Tier 1.
 
 ### WP-A2a — Define the no-match branch *(the design work; not small)*
@@ -121,10 +127,10 @@ That is the substantive design work in ADR-019, and it was hidden inside a packa
 
 ### WP-A3 — `spor:show --routing` *(small)*
 
-Render the route history from `routing.jsonl` — a time-ordered stream, or a session view, per DEC-2. Read-and-render on an existing command; no new command surface.
+Render the route history from `routing.jsonl` — grouped by `session_id` where present, a time-ordered stream where absent (DEC-2). Read-and-render on an existing command; no new command surface.
 
-- **Gate:** a stretch containing `governed`, `operational` and `native` turns reconstructs from the ledger alone — **this is ADR-019's promotion gate**, and DEC-2 decides whether "stretch" can honestly be called a session.
-- **Depends on:** WP-A1 + **DEC-2**.
+- **Gate:** a session containing `governed`, `operational` and `native` turns reconstructs from the ledger alone — **this is ADR-019's promotion gate**.
+- **Depends on:** WP-A1.
 
 ### WP-A4 — The honesty note *(small; ships with WP-A2b, not after)*
 
@@ -247,7 +253,7 @@ Both streams are **smaller and less urgent** than the planning-effort work ([ADR
 
 Within that: **WP-A1 + WP-A2b + WP-A4 remains the highest value-per-hour in this document** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is gated by three decisions (§2.4) and preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
 
-Order for the attribution stream: **DEC-1 + DEC-2 → WP-A2a → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
+Order for the attribution stream: **DEC-1 → WP-A2a → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
 
 WP-D3 is still the largest single item in the document and the least urgent.
 
@@ -257,12 +263,14 @@ WP-D3 is still the largest single item in the document and the least urgent.
 2. **`fixed:` is a growing table** (ADR-020 §Negative). No owner, no update trigger. It will lag real tooling ecosystems.
 3. **Monorepo placement is out of scope** and the schema must be written so that a future per-package map is an extension rather than a breaking change. WP-D1 is where this is either preserved or foreclosed.
 4. **Does `run.lock.json` reference the routing record?** ADR-019 says records citing a `run_id` inherit that run's chain, which is a claim about direction — the lock does not point at the ledger. If an auditor should be able to go lock → routing, that is an unstated requirement.
-5. **Can prompt-side code read a harness session id?** DEC-2's first option turns on this and it is **unverified**. Worth ten minutes before DEC-2 is settled, because it is the only option that yields a genuine session view.
-6. **ADR-019 needs an amendment once DEC-1 and DEC-2 land.** D1 presents a closed five-class enum and D3 calls the ledger session-scoped; if the schema ships four classes and a time-ordered stream, the ADR is describing something that does not exist. The amendment is the deliverable, not a nice-to-have — this is the same defect class the ADR itself is about.
+5. ~~**Can prompt-side code read a harness session id?**~~ **Closed 2026-07-27 — yes.** `CLAUDE_CODE_SESSION_ID` is in the environment of any bash subprocess and matches the session transcript's basename; no hook needed. See DEC-2.
+6. **ADR-019 needs an amendment once DEC-1 lands.** D1 presents a closed five-class enum; if the schema ships four with `degraded` reserved, the ADR describes something that does not exist. The amendment is the deliverable, not a nice-to-have — this is the same defect class the ADR itself is about. *(D3's "session-scoped" survives DEC-2 unchanged, since the harness supplies the session.)*
+7. **Does a subagent inherit `CLAUDE_CODE_SESSION_ID`?** Untested. If subagents receive distinct ids, a governed run's records fragment across several apparent sessions and the grouping is worse than absent. Confirm during WP-A1 — one dispatch settles it.
 
 ## Amendment history
 
 | Date | Change |
 | --- | --- |
 | 2026-07-27 | Authored. Carries the adoption plans of ADR-019 and ADR-020 as `WP-A*` / `WP-D*`. |
+| 2026-07-27 | **DEC-2 resolved; open item 5 closed.** The blocker was assumed, not verified — and it does not exist: `CLAUDE_CODE_SESSION_ID` is readable from any bash subprocess and matches the session transcript's basename, so no harness hook is needed for session grouping. Resolution is a hybrid neither original option offered: `session_id` optional, populated from the harness where present, degrading to a time-ordered stream where absent — which keeps runtime-neutrality ([ADR-001](../decisions/ADR-001-specorigin-architecture.md)) intact for Copilot. WP-A1 and WP-A3 no longer depend on DEC-2; ADR-019 D3's *"session-scoped"* survives unchanged, so the amendment in open item 6 narrows to DEC-1 alone. New open item 7: whether a subagent inherits the parent `SESSION_ID` is untested, and distinct ids would fragment a governed run across apparent sessions. |
 | 2026-07-27 | **Attribution stream revised against the code.** A pre-implementation check of ADR-019's assumptions found four wrong (§1 table): `degraded` has no source (ADR-014 unimplemented), no session concept exists anywhere in the framework, the `native` decision point does not exist in `orchestrator.md` (WP-A2 claimed *"four existing decision points"*; one exists), and `standalone` is largely case-3 because the plugin pack ships no orchestrator and no scripts. Added §2.4 (DEC-1/2/3 — decisions that pin the record format), split WP-A2 into **A2a** (author the no-match branch — design work, not instrumentation, and the item the first revision mislabelled *small*) and **A2b** (wiring), added **WP-A7** (plugin-channel `standalone`), re-scoped WP-A4 to name three distinct absences rather than one, and corrected §6's *"roughly a day, no dependencies outside itself"*. Two consequences and two open items added. **Nothing in the placement stream changed.** |
