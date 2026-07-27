@@ -167,13 +167,35 @@ ADR-016. The largest doctrinal surface in this plan.
 
 Study §3.3: `a9 re/reverse-engineering` is **30 % of the 3.10 h critical path**; the four heaviest actions are 68 %. No scheduling change touches that.
 
-1. **`max_files` / `time_budget`** parameters on heavy skills, starting with the measured four: `re/reverse-engineering` (55.5 min), `sec/agentic-threat-model` (35.3 min), `arch/decision-record` (21.2 min), `arch/governance-check` (14.1 min).
-2. **Partial-results contract** — a budget-capped skill returns what it has with the gap stated, feeding `gaps[]` reason 4. This replaces exhaustive-or-nothing, which is today the only terminating condition in every Definition of Done.
-3. **`cost_class` calibration** from telemetry (shared with WP-E5 item 7).
+### The budget is relative, not absolute *(revised 2026-07-27)*
 
-- **Deliverables:** the above + a test that a budget-capped skill emits a gap rather than truncating silently.
-- **Gate:** the four heaviest actions complete within declared budgets; critical path drops measurably against the 3.10 h baseline.
-- **Depends on:** nothing. `gaps[]` integration (reason 4) waits on WP-E2, but the budgets themselves do not.
+An earlier draft of this WP proposed `max_files` / `time_budget` as authored constants. **That is wrong, and the reason generalises:** a large project legitimately needs more processing than a small one, so a fixed cap either starves the large case or fails to bind the small one. A 55-minute `re/reverse-engineering` against a 170-skill framework is not obviously excessive; the same 55 minutes against a 20-file service is.
+
+So the budget must be a **function of measured target size and complexity**, resolved per run — never a number in a `SKILL.md`.
+
+**The framework already produces the measurement, and cheaply.** The brownfield opening chain runs before any heavy interpretive skill (PEVV study B1–B6), and two of its members are deterministic and fast:
+
+| Input | Skill | Cost in the observed run | Gives |
+| --- | --- | --- | --- |
+| Size / structure | `arch/project-map` | 2.5 min | file and module counts, entry points, build surfaces. Already caps depth on oversized trees and records the cap — the precedent for size-adaptive behaviour |
+| Risk ranking | `arch/change-hotspots` | ~1 min (deterministic) | churn and co-change concentration — *which* parts matter most |
+
+**The design that follows:**
+
+1. **`arch/project-map` emits an explicit size/complexity summary** — counts and a derived band — rather than leaving magnitude implicit. It already caps oversized trees; it should record the magnitude that triggered the cap.
+2. **Budgets resolve as `f(target size, effort tier)`.** Target size is a *target property* (measured); [ADR-015](../decisions/ADR-015-planning-effort.md)'s `effort` is a *user dial*. They are orthogonal and both belong in the function: `S` on a large repo and `L` on a small one are different requests, and neither is a constant.
+3. **Ordering matters more than the cap.** A capped skill must spend its budget **top-down by `arch/change-hotspots` rank**, so a partial result is the *most important* part rather than an arbitrary prefix. "Covered the top 500 files by risk" is a usable result; "stopped after 500 files" is not. This is what makes a budget acceptable at all.
+4. **Partial-results contract** — a capped skill returns what it has with the gap stated, feeding `gaps[]` reason 4 and forcing `coverage: partial` (ADR-014 D6). This replaces exhaustive-or-nothing, today the only terminating condition in every Definition of Done.
+5. **`cost_class` calibration** from telemetry (shared with WP-E5 item 7) — which, with (2), becomes *cost per unit of target size*, not cost per invocation.
+
+**Greenfield note:** there is no `project-map` and no codebase to size, so the heavy-skill profile differs — the expensive skills there are generative, bounded by the requirement set's size rather than a repo's. The same principle holds (derive from a measured input), but the input is different. Scope this WP to the brownfield path first, where the measurement already exists and the pain was observed.
+
+Starting set: the measured four — `re/reverse-engineering` (55.5 min), `sec/agentic-threat-model` (35.3 min), `arch/decision-record` (21.2 min), `arch/governance-check` (14.1 min).
+
+- **Deliverables:** the above + a test that a budget-capped skill emits a gap rather than truncating silently, and that its partial output is hotspot-ordered rather than filesystem-ordered.
+- **Gate:** the four heaviest actions complete within derived budgets on the framework's own repo **and** on a target at least 5× larger, without the budget needing to be re-authored between them. That second half is the point — a budget that only works on one target size has not solved anything.
+- **Depends on:** nothing for the mechanism. `gaps[]` integration (reason 4) waits on WP-E2; hotspot-ordering assumes `arch/change-hotspots` ran, which the brownfield opening chain already guarantees.
+- **Open:** what the size→budget function actually is. Linear in file count is the obvious first guess and probably wrong — interpretive cost likely tracks *module count and coupling* (what `change-hotspots` measures) more than raw file count. Needs two or three runs across different target sizes before fitting anything; do not invent a curve from the single observed run.
 - **Note:** a16 and a17 each consumed **three** dispatches — one short of `circuit_breaker.max_invalid_outputs: 2` — and those retries landed on the critical path. Worth a look while in this code; not scoped here.
 
 ## WP-E9 — Freshness fingerprints, promotion propagation, level-parallel dispatch *(medium)*
@@ -215,12 +237,13 @@ Every surface these three ADRs touch, so nothing is discovered mid-implementatio
 | `build-manifest.ts` | carry edge modes into scope slices | E1 |
 | `compute-run-lock.ts` | new fields into the chain | E2, E7 |
 | `promote-artifacts.ts` | fingerprints; gap propagation | E9 |
-| `collect-run-telemetry.ts` | `cost_class` calibration input | E5, E8 |
+| `collect-run-telemetry.ts` | `cost_class` calibration — cost per unit of target size | E5, E8 |
+| `arch/project-map` | emit an explicit size/complexity summary | **E8** |
 | `audit-consultation-history.ts` | substituting-agent isolation | E7 |
 | `orchestrator.md` | absence resolution; caps; batching; §FIRE & JUDGE; level-parallel | E3, E5, E7, E9 |
 | 8 × `<scope>/plan` SKILL.md | `effort` input; `phase` emission; soft-edge awareness | E5, E7 |
 | `arch/`+`re/`+`sec/` SKILL.md | edge classification; Error Handling sections | E4 |
-| 4 heavy SKILL.md | budgets + partial-results contract | E8 |
+| 4 heavy SKILL.md | derived budgets + partial-results contract + hotspot ordering | E8 |
 | 3 × `governance-check` + `policy-check` | emit `verdict` × `coverage` | E2 |
 | `/spor:plan`, `/spor:show`, `/spor:list` | effort selection; `pass-with-gaps` rendering | E5, E6 |
 | `bootstrap.lock.json` | recompute wherever canonical files change | E1, and each WP touching frontmatter |
@@ -253,7 +276,7 @@ Every surface these three ADRs touch, so nothing is discovered mid-implementatio
 ## Open items
 
 1. **Cap values** (`S: 5` / `M: 12` / `L: 30`) are anchored on a single run and should be revisited after the first three runs under WP-E5.
-2. **`cost_class` calibration** needs more than one run's telemetry before it can carry weight in the `budget` block.
+2. **`cost_class` calibration** needs more than one run's telemetry before it can carry weight in the `budget` block — and, per WP-E8, must be expressed as cost *per unit of target size*, not per invocation. Needs runs across at least two materially different target sizes.
 3. **a16/a17's three-dispatch retries** sit on the critical path and are unexplained. Worth a look during WP-E8.
 4. **PEVV fit** across all 171 skills is unproven; WP-E7 must permit empty phases from day one.
 5. ~~**Tier 1 at 93.7 % is already urgent**~~ — **RESOLVED 2026-07-27, shipped in v0.11.0.**
