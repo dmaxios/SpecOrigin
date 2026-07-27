@@ -42,11 +42,16 @@ A tier that exists only as a prompt adjective will be ignored within two turns, 
 
 ```yaml
 effort:
-  S:      { budget: xs, max_actions: 5,  soft_deps: degrade, consultation: skip, verify: batched }
-  M:      { budget: m,  max_actions: 12, soft_deps: degrade, consultation: 1,    verify: batched }
-  L:      { budget: l,  max_actions: 30, soft_deps: require, consultation: 2,    verify: per-phase }
+  S:      { budget_fraction: 0.15, max_actions: 5,  soft_deps: degrade, consultation: skip, verify: batched }
+  M:      { budget_fraction: 0.45, max_actions: 12, soft_deps: degrade, consultation: 1,    verify: batched }
+  L:      { budget_fraction: 1.00, max_actions: 30, soft_deps: require, consultation: 2,    verify: per-phase }
   custom: { source: frozen-workflow }
 ```
+
+**`budget_fraction` is a share of the full-coverage estimate** — what the planner would emit for this goal with every edge treated as hard. Two consequences make this the right shape:
+
+- **It is size-relative by construction.** A small target's `L` and a large target's `L` are different absolute costs, both meaning *"everything this goal requires here."* No effort × size-band matrix to maintain, and nothing to re-author when a target grows.
+- **It avoids a name collision that a `budget: xs | m | l` field would create.** `XS/S/M/L/XL` are already [WP-E8](../design/2026-07-26-planning-effort-execution-plan.md)'s *target size bands*. With effort tiers also `S/M/L`, a third letter-named axis would make *"band M at effort M with budget m"* a sentence someone has to parse — reintroducing at the config level the exact ambiguity this D2 revision removed from the prose.
 
 #### Why not `max_actions` as the definition
 
@@ -233,6 +238,7 @@ Two prior decisions are about token consumption, and this ADR touches both.
 
 | Date | Change |
 | --- | --- |
+| 2026-07-27 | **D2 `budget_fraction` replaces a letter-named budget field.** The first pass at budget-denominated effort wrote `S: {budget: xs}`, `M: {budget: m}`, `L: {budget: l}` — the `S → xs` offset was arbitrary, and worse, `XS/S/M/L/XL` are already WP-E8's *target size bands*. A third letter-named axis alongside effort tiers `S/M/L` would have made *"band M at effort M with budget m"* a sentence someone must parse, reintroducing at config level the ambiguity the same-day D2 revision removed from the prose. `budget_fraction` is a share of the full-coverage estimate instead: size-relative by construction (a small target's `L` and a large one's `L` are different absolute costs, both meaning *everything this goal requires here*), so no effort × band matrix exists to maintain. Spotted by the author reading the D2 yaml. |
 | 2026-07-27 | **D2 revised — effort is a *budget*, not an action count.** The first draft defined `effort` as `max_actions`, which bounds a proxy rather than the cost: the five heaviest actions of run `20260725-200734` total **141.8 min**, so `S` with `max_actions: 5` permits a **2.4 h** run while promising a small cheap plan. The [plan-size study](../studies/2026-07-26-plan-size-and-runtime-analysis.md) framed the problem as *"23 actions"* when the pain was *13.8 hours*. Effort is now a ceiling on estimated plan cost, and action count survives as a backstop against pathological shapes plus the *transitional* enforcement until `cost_class` is calibrated (three runs is not enough). This also removed a terminology collision the draft carried silently: with effort defined as action count it meant plan breadth in D2 and per-skill work in D3.1's formula — one word, two levels. Denominated as a budget, effort and the per-action estimate share a currency and the ambiguity cannot arise. Raised by the author on reading D3.1 against D2. |
 | 2026-07-27 | **D3.1 added — what the `budget` block contains.** No new ADR: D3 already declares the block, so this specifies a field the decision created rather than making a new decision (the ADR-018 D1 test — check conformance to what is already declared before writing an ADR). Prompted by the observation that PLAN & APPROVE surfaces actions, dependencies, clarifications, confidence and artifacts but **no cost of any kind**: the observed run asked its operator to approve a 23-action plan that ran 13.8 h. Records that per-skill `cost_class` is the only stored value and every duration is resolved at plan time from `cost_class × measured target size × effort tier`; that the headline is the **critical path**, not the sum (3.10 h vs 4.42 h in the observed run); and that estimates render as bands with a sample count, never point values. A *binding* estimate — aborting a run that exceeds it — would be a new control with a new failure mode, and would need its own decision. |
 | 2026-07-26 | Authored. |
