@@ -5,6 +5,7 @@
 - **Deciders:** Project author (SpecOrigin)
 - **Supersedes:** —
 - **Superseded by:** —
+- **Revised by:** [ADR-018](ADR-018-tier-1-membership.md) (tier **membership** only — the three-tier structure, invalidation doctrine, and cache-key construction below stand unchanged; §Alternatives-C's *"200–400 lines"* sizing of Tier 1 was exceeded 5–6× and is the evidence ADR-018 acts on). **ADR-018 lands before this ADR's Phase-1 gate (step 5) fires**, so the ≥ 30 % measurement runs against the corrected assignment.
 - **Related:** [ADR-001](ADR-001-specorigin-architecture.md) §Design-Principles-Reference (performance principle); [ADR-002](ADR-002-mcp-migration-scope.md) (runtime contract); [ADR-003](ADR-003-scripting-language.md) (TypeScript scripting); [ADR-004](ADR-004-profiles.md) (profile composition); [`docs/design/MEASUREMENT.md`](../design/MEASUREMENT.md)
 
 ## Context
