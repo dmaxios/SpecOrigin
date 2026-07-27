@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T11:51:10.500Z",
-  "framework_root_hash": "f15cce592654db15fe4e20a2f76a9596d7c450ef343c29a72df6adb7c00e2cc3",
+  "computed_at": "2026-07-27T11:52:25.055Z",
+  "framework_root_hash": "c7fe594ff2a2e1fe3a6325b8d951c8bc18fb7045d0e28b6616e84d12f05d9ce5",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -1280,7 +1280,7 @@
     },
     {
       "path": "specorigin/scripts/validate-tier1-budget.ts",
-      "sha256": "1d24b56cb8b516b9cd6a34cdb29671f7710d1c0175a92d43fba102c1d199820a",
+      "sha256": "2ed83ef945ccd31ff7c00b04d3bddf713033f087810aba09bdaea7166428fa7f",
       "scope": "script"
     },
     {
