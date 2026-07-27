@@ -5,6 +5,7 @@
 - **Deciders:** Project author (SpecOrigin)
 - **Supersedes:** —
 - **Superseded by:** —
+- **Revised by:** [ADR-018](ADR-018-tier-1-membership.md) — **the profile lines of the Tier-1 diagram only.** The three-tier structure, invalidation doctrine, and cache-key construction stand unchanged, **and so does the manifest line**: this ADR's `• cross-scope MANIFEST.md (planners + scope summary lines)` is *correct as written*, and the 157-row catalog now loaded is drift from it. Restoring that is conformance work, not a revision (ADR-018 D1). §Alternatives-C's *"200–400 lines"* sizing of Tier 1 has been exceeded 5–6×. **Both land before this ADR's Phase-1 gate (step 5) fires**, so the ≥ 30 % measurement runs against the corrected prefix rather than one about to be halved.
 - **Related:** [ADR-001](ADR-001-specorigin-architecture.md) §Design-Principles-Reference (performance principle); [ADR-002](ADR-002-mcp-migration-scope.md) (runtime contract); [ADR-003](ADR-003-scripting-language.md) (TypeScript scripting); [ADR-004](ADR-004-profiles.md) (profile composition); [`docs/design/MEASUREMENT.md`](../design/MEASUREMENT.md)
 
 ## Context
