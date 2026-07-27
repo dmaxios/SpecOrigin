@@ -54,7 +54,7 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 | ADR-015 (planning effort) | Draft | Empirical measurement | S-tier re-run: ≤ 5 actions and ≥ 60 % fewer tokens vs the 23-action / 29.6 M baseline |
 | ADR-016 (scheduled verification checkpoints) | Draft | Design-completeness | Contract authored + a run with zero mid-run prompts outside a declared checkpoint |
 | ADR-017 (skill admission rule) | Draft | Adoption-confirmation | Grandfather list empty + `build-manifest.ts` admission screen green over the consolidated catalog |
-| ADR-018 (Tier-1 membership) | Draft | Adoption-confirmation | A full run on the revised tier assignment: Tier 1 ≤ 50 % of the re-tuned budget, no skill losing profile context |
+| ADR-018 (Tier-1 membership) | Draft | Adoption-confirmation | A full run on the sliced profile assignment + the D5 membership conformance test passing, with no skill losing profile context |
 
 ## Why this is not "any-gate-goes"
 
