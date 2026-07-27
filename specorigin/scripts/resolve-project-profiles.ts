@@ -128,6 +128,9 @@ interface ResolutionSummary {
   audience_profile_pinned: string | null;
   audience_profile_effective_path: string | null;
   cache_boundaries: CacheBoundaries;
+  /** Per-axis `references` + `__resolution_chain`, lifted off the Tier-1 model
+   *  surface (ADR-018 D2). Preserved for auditors; read by no dispatch decision. */
+  profile_audit?: Record<string, Record<string, unknown>>;
   clarifications_needed: Clarification[];
   generated_at: string;
 }
@@ -216,9 +219,52 @@ function loadConfig(configPath: string | null): RawConfig | null {
   return raw as RawConfig;
 }
 
+/** Audit content lifted off the model surface, keyed by profile name (ADR-018 D2). */
+const profileAudit: Record<string, Record<string, unknown>> = {};
+
+/**
+ * Write a merged profile, splitting it by cache tier (ADR-018 D2, phase T5a).
+ *
+ * The effective-profile JSON is a Tier-1 artifact — re-read on every model call
+ * of every run — so it carries only what every call needs:
+ *
+ *   `defaults`            → Tier-3 sidecar `<name>-defaults.json`.
+ *                           Skill-addressed by construction: read-profile-section.ts
+ *                           already hands a skill its own `defaults.<scope>.<skill>`
+ *                           slice, so keeping the merged copy resident paid for the
+ *                           same content twice.
+ *   `references`,         → the resolution summary. Citations and resolution
+ *   `__resolution_chain`    provenance are audit content; no dispatch decision
+ *                           reads them, and an auditor looks in the summary and
+ *                           run.lock.json, not in a prompt prefix.
+ *
+ * `principles` deliberately stays in Tier 1 here. Slicing it per skill via
+ * `binds_to[]` is ADR-018 D3/D4 (phase T5b) — it makes a profile-authoring
+ * field dispatch-affecting and carries a silent incidental-receipt regression,
+ * so it is a separate decision from this mechanical split.
+ */
 function writeEffective(contextDir: string, name: string, profile: MergedProfile): string {
+  const { defaults, references, __resolution_chain, ...tier1 } = profile as MergedProfile & {
+    defaults?: unknown;
+    references?: unknown;
+    __resolution_chain?: unknown;
+  };
+
   const out = join(contextDir, `${name}.json`);
-  writeFileSync(out, JSON.stringify(profile, null, 2) + "\n");
+  writeFileSync(out, JSON.stringify(tier1, null, 2) + "\n");
+
+  if (defaults !== undefined) {
+    writeFileSync(
+      join(contextDir, `${name}-defaults.json`),
+      JSON.stringify({ defaults }, null, 2) + "\n",
+    );
+  }
+  if (references !== undefined || __resolution_chain !== undefined) {
+    profileAudit[name] = {
+      ...(references !== undefined ? { references } : {}),
+      ...(__resolution_chain !== undefined ? { __resolution_chain } : {}),
+    };
+  }
   return out;
 }
 
@@ -442,6 +488,13 @@ async function main(args: string[]): Promise<number> {
   summary.cache_boundaries = computeCacheBoundaries(summary, configPath ?? EMBEDDED_CONFIG_PATH);
 
   // --- Emit summary -------------------------------------------------------
+  // Profile audit content (references + __resolution_chain) rides here rather
+  // than in the Tier-1 effective profiles — ADR-018 D2. It is preserved, not
+  // discarded: this changes what is resident in a model's context, never what
+  // the run records (ADR-018 design constraint 4).
+  if (Object.keys(profileAudit).length > 0) {
+    summary.profile_audit = profileAudit;
+  }
   writeFileSync(
     join(contextDir, "resolution-summary.json"),
     JSON.stringify(summary, null, 2) + "\n",
