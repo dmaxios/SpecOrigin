@@ -62,7 +62,10 @@ principles:
 
   - id: P-MID-005
     statement: "Governance gates require multi-approver sign-off with explicit reviewer assignment. Audit trail captures who reviewed what, when, and any caveats."
-    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, sec.governance-check, ux.governance-check]
+    # sec/ has no governance-check by design (consulted, not gate-bearing; its gate
+    # is sec/policy-check) and tests/governance-clarification-doctrine.test.ts now
+    # asserts it must not exist. Same fix as P-SOLO-006.
+    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, ux.governance-check]
     severity: must
     rationale: "Compliance / regulatory audits at this scale expect evidence-of-review trails. Self-sign-off is not defensible."
 

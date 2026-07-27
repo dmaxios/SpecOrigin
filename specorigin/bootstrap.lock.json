@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T11:46:16.973Z",
-  "framework_root_hash": "80f65f6ac44822d48f910ddf9ee8ee53fb4d034d5b84df2e94ed50073bc2d5fc",
+  "computed_at": "2026-07-27T11:49:35.220Z",
+  "framework_root_hash": "dc8545cb699ab07134aa8378bb8aa335ae9fc7b6dc266bdbaa8abd3eba7088ae",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -945,12 +945,12 @@
     },
     {
       "path": "specorigin/profiles/audience/mid-team/profile.yaml",
-      "sha256": "2f409988e6a87a30294173cdf2db4723fda646788f56a22e9a845957a6e48d98",
+      "sha256": "94b6b6546d4fd4f1ecf8191cd62ba8f2cb2bdd29ed68bbd99086586826ec9084",
       "scope": "profile"
     },
     {
       "path": "specorigin/profiles/audience/small-team/profile.yaml",
-      "sha256": "3e4f80166376354eb50f69f5bee9cbb1da7860f98112d5d79328f7e39406557f",
+      "sha256": "aaea0643d2ccb8325ab5a2235d6add4d8433c3531c49a4d13c503226bbc732af",
       "scope": "profile"
     },
     {
@@ -975,12 +975,12 @@
     },
     {
       "path": "specorigin/profiles/industry/_fragments/ai-governance/profile.yaml",
-      "sha256": "c142a8737ab3c827847abfd6cd07019c425ce5600faa1c85b7035b0620c6ec05",
+      "sha256": "189f913a54cc93c57af06ff571be91d8e96233bf8fb2a8b238f6f21ef32c47ee",
       "scope": "profile"
     },
     {
       "path": "specorigin/profiles/industry/_fragments/nist-ssdf/profile.yaml",
-      "sha256": "0801e7f3f1c65a328ba91d697d24f54d29610be813241ecb6ba763e7c5c4cb3b",
+      "sha256": "7f4283a9a91f3bcf673c9fce63fd00d2bd2432a894e85b04234b8315beeb5d7a",
       "scope": "profile"
     },
     {
@@ -1015,7 +1015,7 @@
     },
     {
       "path": "specorigin/profiles/tech/_fragments/agentic-multi-agent/profile.yaml",
-      "sha256": "eaf271d0149bf53400cb37e6025de8b53c53810977717741c0bc15e03db4e8cf",
+      "sha256": "f026cbfc458565af7d925a92d7b682bf7250fbc752ffa1b26eef86295d0b58e8",
       "scope": "profile"
     },
     {
@@ -1025,7 +1025,7 @@
     },
     {
       "path": "specorigin/profiles/tech/_fragments/agentic-tool-use/profile.yaml",
-      "sha256": "ed5c2f964ffc062902e92fca0a516928eb8b63aa08091f9c58cd3220fbc6265b",
+      "sha256": "884d4de690ed363fd65239dfd84c28575db34616f08b2d56b10646110f817083",
       "scope": "profile"
     },
     {

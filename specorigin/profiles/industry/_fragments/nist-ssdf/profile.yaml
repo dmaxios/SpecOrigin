@@ -40,7 +40,7 @@ applies_to:
   - arch
   - arch.governance-check
   - qa
-  - qa.test-strategy
+  - qa.test-plan
   - qa.test-cases
   - pm
   - pm.governance-check
@@ -67,9 +67,19 @@ principles:
 
   - id: P-SSDF-004
     statement: "Software security checks run at every defined phase: build, integration, release (PO.5.1)."
-    binds_to: [pm.governance-check, dev.governance-check, qa.test-strategy]
+    # `qa.test-strategy` (this fragment's original target here, in P-SSDF-013/014,
+    # in applies_to, and in defaults) names no skill and never did — so this
+    # fragment's entire security-test surface, including
+    # defaults.security_tests_required and asvs_verification_level, was inert for
+    # every project pinning nist-ssdf. Re-pointed to `qa/test-plan`, which owns
+    # entry/exit criteria per phase — the property PO.5.1 / PW.7.1 actually
+    # require — and which is the qa-scoped sibling already co-bound in P-SSDF-014.
+    # The near-miss alternative is `dev/test-strategy` (exact name, different
+    # scope: levels/ratios/tooling, not phase gating). If the fragment author
+    # meant that one, this is the line to change.
+    binds_to: [pm.governance-check, dev.governance-check, qa.test-plan]
     severity: must
-    rationale: "NIST SSDF PO.5.1: governance gates (per-scope) must include security checks; qa.test-strategy enforces security-tests-included."
+    rationale: "NIST SSDF PO.5.1: governance gates (per-scope) must include security checks; qa.test-plan enforces security-tests-included."
 
   # ---- Protect Software (PS) -------------------------------------------
   - id: P-SSDF-005
@@ -123,13 +133,13 @@ principles:
 
   - id: P-SSDF-013
     statement: "Code is reviewed and/or analyzed before release (PW.7.1) using SAST + SCA + (optionally) DAST."
-    binds_to: [sec.sast-wrapper, sec.sca-wrapper, qa.test-strategy]
+    binds_to: [sec.sast-wrapper, sec.sca-wrapper, qa.test-plan]
     severity: must
-    rationale: "NIST SSDF PW.7.1: pre-release scan is mandatory; sec.sast-wrapper + sec.sca-wrapper run at the release gate; qa.test-strategy specifies the gate trigger."
+    rationale: "NIST SSDF PW.7.1: pre-release scan is mandatory; sec.sast-wrapper + sec.sca-wrapper run at the release gate; qa.test-plan specifies the gate trigger."
 
   - id: P-SSDF-014
     statement: "Code is tested to identify vulnerabilities and verify compliance with security requirements (PW.8.1, PW.8.2)."
-    binds_to: [qa.test-strategy, qa.test-cases, sec.compliance-check]
+    binds_to: [qa.test-plan, qa.test-cases, sec.compliance-check]
     severity: must
     rationale: "NIST SSDF PW.8: qa/ produces security test cases (per OWASP ASVS verification level); sec.compliance-check validates regulatory coverage."
 
@@ -176,6 +186,6 @@ defaults:
     sbom_required: true
     cve_remediation_sla_critical_days: 7
     cve_remediation_sla_high_days: 30
-  qa.test-strategy:
+  qa.test-plan:
     security_tests_required: true
     asvs_verification_level: L2  # configurable per project; L2 is the SSDF-aligned default
