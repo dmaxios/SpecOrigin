@@ -133,6 +133,22 @@ ADR-015 D1–D4.
 ADR-015 D5–D7.
 
 1. **Select-up rendering** — the `S` plan checked, with *"+N more that L would add"* expandable. Reads `PlannerOutput.budget`'s dropped list; same data, no second source.
+1b. **Per-action time estimates in the rendered plan** *(added 2026-07-27; [ADR-015](../decisions/ADR-015-planning-effort.md) D3.1)*. The approval surface currently shows no cost of any kind — the observed run asked its operator to approve a 23-action plan that ran 13.8 h. Render from `budget.actions[]`:
+
+   ```text
+   a9  re/reverse-engineering   ~30–90 min  ⚠ 30 % of critical path
+   a3  arch/change-hotspots     ~1 min
+   —
+   critical path ~3 h   ·   sum 4.4 h   ·   based on 3 prior runs
+   ```
+
+   Four rules, each carrying its own reason:
+   - **Headline the critical path, not the sum** — 3.10 h vs 4.42 h in the observed run; independent actions overlap, so the sum overstates by ~30 %.
+   - **Bands, never point values**, and the width is information: a deterministic wrapper estimates tightly, an interpretive skill on an unseen codebase does not. Carry `confidence` and `samples` so a one-sample guess cannot pass as a measurement.
+   - **Flag the outlier** — `a9` was 30 % of the critical path alone. At approval that is a decision; afterwards it is an autopsy.
+   - **Feed the select-up expander**: *"+3 more"* becomes *"+3 more, +1 h"* with no extra machinery.
+
+   Nothing here is a stored duration — see ADR-015 D3.1. Depends on WP-E8's target-size measurement for the basis.
 2. **Dependency-aware cascade** — unchecking an action reports its transitive drop set from `dependencies[]`, including whether a target artifact is lost.
 3. **Staged approval** at phase boundaries (ADR-015 D7 + ADR-016 D1).
 4. **`custom` → frozen workflow** ([`WorkflowDescriptor.schema.yaml`](../../specorigin/schemas/WorkflowDescriptor.schema.yaml)) with both ADR-015 D5 conditions: the descriptor pins the `effort` it was frozen at plus expected degradations, and **replay re-runs WP-E3's absence resolution** rather than reusing frozen answers.
@@ -182,6 +198,7 @@ So the budget must be a **function of measured target size and complexity**, res
 
 **The design that follows:**
 
+0. **The measurement has two consumers, not one.** It bounds heavy skills (this WP) *and* it is the basis for the per-action time estimates shown at approval (WP-E6 item 1b, [ADR-015](../decisions/ADR-015-planning-effort.md) D3.1). Estimation is the *read* side of the same number, and arguably the more valuable one: a budget stops a runaway skill, an estimate lets the operator decide before starting.
 1. **`arch/project-map` emits an explicit size/complexity summary** — counts and a derived band — rather than leaving magnitude implicit. It already caps oversized trees; it should record the magnitude that triggered the cap.
 2. **Budgets resolve as `f(target size, effort tier)`.** Target size is a *target property* (measured); [ADR-015](../decisions/ADR-015-planning-effort.md)'s `effort` is a *user dial*. They are orthogonal and both belong in the function: `S` on a large repo and `L` on a small one are different requests, and neither is a constant.
 3. **Ordering matters more than the cap.** A capped skill must spend its budget **top-down by `arch/change-hotspots` rank**, so a partial result is the *most important* part rather than an arbitrary prefix. "Covered the top 500 files by risk" is a usable result; "stopped after 500 files" is not. This is what makes a budget acceptable at all.
