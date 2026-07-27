@@ -33,7 +33,7 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 3. **Record the firing event in Amendment history.** When you flip the status field, add an amendment dated to that day with the specific evidence the gate fired (the measurement run id, the wave commit, the integration first-use). Do not edit the original Adoption-plan checklist's `○` to `✓` silently — both updates land in the same commit.
 4. **Defer-not-ignore.** A design-completeness or wave-completion gate may explicitly defer live-system verification. Deferral is fine; *omission* of the verification path is not. If the ADR doesn't say how its claim will eventually be checked, the gate is not legitimate.
 
-## Current ADR statuses (as of 2026-07-26)
+## Current ADR statuses (as of 2026-07-27)
 
 | ADR | Status | Gate type | Awaiting |
 |---|---|---|---|
@@ -55,6 +55,8 @@ The five gate types are *not* a hierarchy. An ADR is no less binding for being d
 | ADR-016 (scheduled verification checkpoints) | Draft | Design-completeness | Contract authored + a run with zero mid-run prompts outside a declared checkpoint |
 | ADR-017 (skill admission rule) | Draft | Adoption-confirmation | Grandfather list empty + `build-manifest.ts` admission screen green over the consolidated catalog |
 | ADR-018 (Tier-1 membership) | Draft | Adoption-confirmation | A full run on the sliced profile assignment + the D5 membership conformance test passing, with no skill losing profile context |
+| ADR-019 (route attribution) | Draft | Design-completeness | Contract authored + a session reconstructing `governed` / `standalone` / `native` turns from `routing.jsonl` alone |
+| ADR-020 (artifact placement) | Draft | Design-completeness | Contract authored + one greenfield and one brownfield emission landing at map-declared paths via `integration/git` |
 
 ## Why this is not "any-gate-goes"
 
