@@ -54,6 +54,38 @@ effort:
 - `PlannerOutput` gains a `budget` block: the declared cost of the emitted plan **and what was dropped and why**. The second half is load-bearing — a tier that silently omits work reproduces the silent-omission failure `arch/plan` already warns against.
 - Each skill gains an optional `cost_class: cheap | medium | heavy` in frontmatter, calibrated from [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) durations rather than guessed.
 
+#### D3.1 — What `budget` contains, and why none of it is a stored duration
+
+*(Added 2026-07-27.)* The approval surface today shows actions, dependencies, clarifications, confidence, and expected artifacts — **and no cost of any kind.** The observed run asked its operator to approve a 23-action plan that ran 13.8 hours; nothing in the plan said so. A tier that bounds plan *length* without surfacing plan *price* leaves the operator approving a number they cannot see.
+
+`budget` therefore carries a **per-action estimate** plus the plan-level roll-up:
+
+```jsonc
+"budget": {
+  "basis":        { "target_tokens": 973000, "effort": "L", "samples": 3 },
+  "critical_path_minutes": { "low": 150, "high": 260 },
+  "serial_sum_minutes":    { "low": 210, "high": 380 },
+  "dropped": [ /* what a lower tier omitted, and why — D3 above */ ],
+  "actions": {
+    "a9": { "minutes": { "low": 30, "high": 90 }, "confidence": "low",
+            "critical_path_share": 0.30, "samples": 1 },
+    "a3": { "minutes": { "low": 1,  "high": 2  }, "confidence": "high",
+            "critical_path_share": 0.01, "samples": 3 }
+  }
+}
+```
+
+**Nothing here is authored against a skill.** The only stored per-skill value is `cost_class` — a shape, not a duration. Every figure above is resolved at plan time from `cost_class × measured target size × effort tier`, calibrated against telemetry. The same skill yields different numbers on different targets, which is the entire point: storing `55 min` against `re/reverse-engineering` would be the absolute-budget mistake [WP-E8](../design/2026-07-26-planning-effort-execution-plan.md) rejects.
+
+Four properties are load-bearing:
+
+1. **The headline is the critical path, not the sum.** In the observed run these were 3.10 h and 4.42 h — a 30 % overstatement — because independent actions overlap. `dependencies[]` is already in `plan.json`, so the critical path is derivable at plan time and is the figure that answers *"when will this finish?"*
+2. **Ranges, never point values, and the width is information.** A deterministic wrapper (`secret-scan`, `change-hotspots`) estimates tightly; an interpretive skill on an unseen codebase does not. Rendering both as `~15 min` misleads. `confidence` and `samples` travel with each estimate so a one-sample guess cannot pass as a measurement.
+3. **Per-action beats a total, because the value is spotting the outlier.** `a9` was 30 % of the critical path on its own. Seen at approval, that is a decision; seen afterwards, it is an autopsy. `critical_path_share` exists to be rendered as a flag.
+4. **It feeds D6's select-up UI.** *"+3 more that L would add"* becomes *"+3 more, +1 h"* with no additional machinery — same data, one more field.
+
+**Deliberately not precise.** With three recorded runs, a rendered `4 h 20 m` would be a guess wearing a number, and a wrong one erodes trust in the whole approval surface. Estimates render as bands with their sample count until telemetry supports narrowing them.
+
 ### D4 — Resolution is hierarchical: per-run default, per-scope override
 
 One axis resolved hierarchically, **not** two independent dials — two dials can contradict and would need a precedence rule regardless. This is the resolution shape ADR-004 already uses for profiles:
@@ -165,4 +197,5 @@ Two prior decisions are about token consumption, and this ADR touches both.
 
 | Date | Change |
 | --- | --- |
+| 2026-07-27 | **D3.1 added — what the `budget` block contains.** No new ADR: D3 already declares the block, so this specifies a field the decision created rather than making a new decision (the ADR-018 D1 test — check conformance to what is already declared before writing an ADR). Prompted by the observation that PLAN & APPROVE surfaces actions, dependencies, clarifications, confidence and artifacts but **no cost of any kind**: the observed run asked its operator to approve a 23-action plan that ran 13.8 h. Records that per-skill `cost_class` is the only stored value and every duration is resolved at plan time from `cost_class × measured target size × effort tier`; that the headline is the **critical path**, not the sum (3.10 h vs 4.42 h in the observed run); and that estimates render as bands with a sample count, never point values. A *binding* estimate — aborting a run that exceeds it — would be a new control with a new failure mode, and would need its own decision. |
 | 2026-07-26 | Authored. |
