@@ -105,7 +105,7 @@ Amend D6 to cite the post-remediation figure and restate the one-banner-per-turn
 - **Depends on:** nothing — DEC-1/2/3 are all resolved (§2.3). The schema admits four classes with `degraded` reserved, and carries `session_id` (optional) + `session_id_source` (required).
 - **Zero prompt surface.** This package costs nothing in Tier 1.
 
-### WP-A2a — Define the no-match branch *(the design work; not small)*
+### WP-A2a — Define the no-match branch *(the design work) — ✅ landed*
 
 **The `native` decision point does not exist.** `orchestrator.md` §Picking-the-primary-planner is an 8-row table in which every row maps to a planner; nothing in the file describes declining to dispatch. Before anything can be instrumented, the doctrine has to answer a question the conductor currently never asks: **what makes a request not covered?**
 
@@ -113,7 +113,8 @@ That is the substantive design work in ADR-019, and it was hidden inside a packa
 
 - **Deliverables:** a no-match branch in §Picking-the-primary-planner + the rule for when the orchestrator declines rather than stretches a planner onto a poor fit.
 - **Gate:** review; `validate:tier1-budget` recorded in the PR.
-- **Depends on:** nothing — this is prose, and it is worth settling before A1 encodes `reason` values that the branch has not yet defined.
+- **Depends on:** nothing — this is prose, and it was settled before A1 encodes the `reason` values.
+- **Landed 2026-07-27:** §Declining-to-dispatch in `orchestrator.md` + a decline row in §Picking-the-primary-planner. Reason vocabulary fixed at `no-scope-match` / `not-artifact-work` / `framework-question` — WP-A1's schema encodes exactly these. Two admonitions carry the failure modes: *do not stretch a planner onto a poor fit*, *do not decline on size*. Cost: 193 → 209 lines (target 250), Tier 1 70.8 % → 72.1 %. **The recording sentence deliberately does not appear** — `append-routing-ledger.ts` does not exist yet, and an instruction to write to a script that is not there is the vacuous-instruction pattern this ADR exists to remove. It lands with A2b.
 - **Watch for:** the failure mode is a branch so permissive that everything routes to a planner (attribution becomes decoration), or so eager that ordinary requests fall through (the framework looks narrower than it is).
 
 ### WP-A2b — Banner + derivation wiring *(small; the only Tier-1 cost in this plan)*
@@ -174,7 +175,7 @@ This stream is **smaller and less urgent** than the planning-effort work ([ADR-0
 
 Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both ADR plans** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
 
-**Order: WP-A2a → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
+**Order: ~~WP-A2a~~ → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
 
 ## 6. Open items
 
@@ -188,6 +189,7 @@ Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both 
 
 | Date | Change |
 | --- | --- |
+| 2026-07-27 | **DEC-1 resolved and WP-A2a landed.** The schema ships four classes with `degraded` reserved (ADR-014 unimplemented), so nothing gates WP-A1. `orchestrator.md` gains §Declining-to-dispatch — the `native` decision point that did not previously exist — fixing the reason vocabulary WP-A1's schema will encode. |
 | 2026-07-27 | **Split from the combined attribution + placement plan.** The combined document opened by admitting the two streams *"share no mechanism and can ship independently, in either order, by different hands"*, and three consecutive revisions touched only the attribution half — so every placement reader was being walked through diffs that were not theirs. Content unchanged by the split; section numbering and cross-references renumbered. The placement stream is now [`2026-07-27-artifact-placement-execution-plan.md`](2026-07-27-artifact-placement-execution-plan.md). |
 | 2026-07-27 | **DEC-2 extended across runtimes.** Claude Code is the only target that offers a session id; Copilot agent mode offers no env var identifying the caller as an agent at all (open upstream requests), Copilot CLI none documented, the cloud coding agent has `GITHUB_RUN_ID`, and the stdio MCP adapter has none. Resolution becomes an ordered probe (`CLAUDE_CODE_SESSION_ID` → `GITHUB_RUN_ID` → none) plus a **required `session_id_source`** field — without it a Copilot stream and a Claude session are indistinguishable in the ledger while meaning different things, which is ADR-019's own defect one level down. Exposing the asymmetry rather than hiding it follows [ADR-001](../decisions/ADR-001-specorigin-architecture.md)'s existing rule for hook-lifecycle differences (`runtime: copilot-only` tags in [`hooks.yaml`](../../specorigin/hooks.yaml)). Also records an inversion: the per-process-id rejection is scoped to hosts where a process spans many sessions, and does **not** apply to a stdio MCP server, where the process *is* the session boundary. |
 | 2026-07-27 | **DEC-2 resolved; the session-id open item closed.** The blocker was assumed, not verified — and it does not exist: `CLAUDE_CODE_SESSION_ID` is readable from any bash subprocess and matches the session transcript's basename, so no harness hook is needed for session grouping. Resolution is a hybrid neither original option offered: `session_id` optional, populated from the harness where present, degrading to a time-ordered stream where absent — which keeps runtime-neutrality ([ADR-001](../decisions/ADR-001-specorigin-architecture.md)) intact for Copilot. WP-A1 and WP-A3 no longer depend on DEC-2; ADR-019 D3's *"session-scoped"* survives unchanged, so the amendment open item narrows to DEC-1 alone. |

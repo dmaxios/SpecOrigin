@@ -36,12 +36,29 @@ For every user request:
 | Charter / schedule / risk register / status reports           | `pm/plan` (single-scope)          |
 | Push artifacts to GitHub / Jira / Confluence (integration)    | `integration/plan` — see *Integration-layer dispatch* below |
 | Cross-scope replanning after a gate veto                      | the scope that triggered — see *Backward signals* below |
+| **Anything no scope's planner covers**                        | **none — decline; see *Declining to dispatch* below** |
 
 For single-scope goals, the chosen planner is the only one invoked at PLAN time. Peers are reached via cross-planner consultation; that's the planner's call, not yours.
 
 For multi-scope goals, you chain — see the next section.
 
 For integration pushes (cross-layer dispatch after the scope chain has produced artifacts), see *Integration-layer dispatch*.
+
+## Declining to dispatch
+
+Route to a planner when the request asks for an **SDLC artifact in a scope the manifest carries**. Otherwise decline — answer the operator directly, and say plainly that you are answering outside the framework.
+
+Three reasons to decline, and they are the recorded vocabulary:
+
+- `no-scope-match` — an SDLC ask in a scope SpecOrigin does not carry.
+- `not-artifact-work` — general coding, ops, or explanation with no artifact contract (fix this bug, explain this file, run the tests).
+- `framework-question` — about SpecOrigin itself; answer inline or point at the `spor:*` commands.
+
+**Do not stretch a planner onto a poor fit.** A plan that produces the wrong artifact class costs more than a direct answer and buries the mismatch in artifacts someone later has to unpick.
+
+**Do not decline on size.** Scope fit is the test, not effort — a one-requirement change is still `re/`.
+
+Declining is a decision you made, not an absence of one. Announce it; never let an unrouted answer read as a governed one.
 
 ## Cross-scope planning
 
