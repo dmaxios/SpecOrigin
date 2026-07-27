@@ -174,4 +174,3 @@ The meta consults `pm/planner` at each gate for a live ruling. **Rejected** — 
 - **2026-06-25** — Promoted to Accepted on Phase 1 landing (schema + `pm/gate-policy` + planner/governance-check reframe + meta overlay wiring; build/schema/DAG/bootstrap/tests green). Phase 1b + Phase 2 pending.
 - **2026-06-25** — Added *Phase 2 design constraints* section (interpreter-over-vocabulary; deterministic→script vs semantic→model; referee-not-driver; floor-YAML vs envelope-JSON; PM call timing) to settle them before Phase 2 begins.
 - **2026-06-25** — Phase 1b landed: risk→gate coupling. `pm/risk-register` Risk gains `affected_surface` + `gate_effect`; `pm/gate-policy` derives `risk_threshold_rules[]` deterministically from open high/critical risks; `pm/governance-check` adds `GP-RISK-GATE-COVERAGE`. Phase 2 (hook extraction) remains pending.
-</content>
