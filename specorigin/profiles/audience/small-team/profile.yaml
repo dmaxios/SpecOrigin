@@ -57,7 +57,10 @@ principles:
 
   - id: P-SMALL-005
     statement: "Governance gates require one approver per gate. The approver may be the gate-author (self-sign-off) only when no qualified second exists; that fact is recorded."
-    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, sec.governance-check, ux.governance-check]
+    # sec/ has no governance-check by design (consulted, not gate-bearing; its gate
+    # is sec/policy-check) and tests/governance-clarification-doctrine.test.ts now
+    # asserts it must not exist. Same fix as P-SOLO-006.
+    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, ux.governance-check]
     severity: should
     rationale: "Single-approver governance is the realistic norm at this scale; the audit trail still records who signed off so retrospectives can review."
 
