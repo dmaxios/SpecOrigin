@@ -115,7 +115,7 @@ Method — do **not** sweep all 170 skills:
 
 ADR-015 D1–D4.
 
-1. **`specorigin.yaml`** — the `effort:` block. Per-tier **`budget`** (the ceiling on estimated plan cost — ADR-015 D2 as revised) plus `soft_deps`, `consultation`, `verify`, and `max_actions` as a backstop. **Enforce `max_actions` first:** budget enforcement needs `cost_class` calibrated across materially different targets (WP-E8), which three recorded runs is not. That ordering is transitional and should be stated in the config comment so it is not mistaken for the design.
+1. **`specorigin.yaml`** — the `effort:` block. Per-tier **`budget_fraction`** — a share of the full-coverage estimate, size-relative by construction (ADR-015 D2 as revised; deliberately *not* letter-named, since `XS..XL` are already WP-E8's target size bands) plus `soft_deps`, `consultation`, `verify`, and `max_actions` as a backstop. **Enforce `max_actions` first:** budget enforcement needs `cost_class` calibrated across materially different targets (WP-E8), which three recorded runs is not. That ordering is transitional and should be stated in the config comment so it is not mistaken for the design.
 2. **Resolution function** — `effective_effort(scope) = effort_overrides[scope] ?? effort`; one axis, hierarchical, mirroring the ADR-004 profile pattern.
 3. **Planner input contract** — `effort` alongside `user_goal` / `phase_context` / `available_skills` / `scope_config`, in all 8 `<scope>/plan` bodies.
 4. **`PlannerOutput.schema.yaml`** — `budget` block: declared cost **and what was dropped and why**.
