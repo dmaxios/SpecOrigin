@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T21:43:37.967Z",
-  "framework_root_hash": "8acfb1070e5913bc323061b3a85722c68bc8e8aa4b17cd6f6512da2920e4582e",
+  "computed_at": "2026-07-27T21:53:48.694Z",
+  "framework_root_hash": "72daae7566289c2a8d45ff88a99b8ab7d5bf49f39b59835582fe587c7089fa6c",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -61,6 +61,11 @@
     {
       "path": "specorigin/schemas/RequirementsSet.schema.yaml",
       "sha256": "6f0f3386ef89f81a81b962eaa281e943919c56b34fef1d42c77cb9082478974e",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/RoutingRecord.schema.yaml",
+      "sha256": "5495982725adfeb1bb4d156a4ebb319f956e74bb9452036560e38bb53254cb44",
       "scope": "schema"
     },
     {
@@ -1181,6 +1186,11 @@
     {
       "path": "specorigin/scripts/append-integration-ledger.ts",
       "sha256": "72558be38fd3cb14a11b6352b15f05b7010236c30f336a2c6379f9de707b5d8e",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/append-routing-ledger.ts",
+      "sha256": "7e5008ff330eb5e5bd6e035a293f6b32289b334169b088a3345e3073a1a41090",
       "scope": "script"
     },
     {
