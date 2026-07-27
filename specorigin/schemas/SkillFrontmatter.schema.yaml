@@ -36,8 +36,10 @@ properties:
     minLength: 10
     maxLength: 300
     description: >
-      One-line description used in the cross-scope manifest. The planner reads
-      these to plan against; keep terse and information-dense.
+      One-line description used in the skill's per-scope manifest slice. The
+      scope-planner reads these to plan against; keep terse and
+      information-dense. (Not the cross-scope manifest — that carries planners
+      and scope summary lines only, per ADR-005's Tier-1 declaration.)
 
   # ADR-009 orthogonal axes. Optional during catalog migration; planning
   # skills (ADR-011) declare both.

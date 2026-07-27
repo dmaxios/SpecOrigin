@@ -21,7 +21,7 @@ Run a PLAN round: pick a primary scope-planner for the user's intent, allow it t
 4. Dispatch the primary planning skill (`<framework-root>/specorigin/skills/<scope>/plan/SKILL.md`) — **inline** for light single-scope goals, **isolated subagent** when planning is state-rich — with:
    - `user_goal` (from step 1)
    - `phase_context` (current run state, prior artifacts on disk)
-   - `available_skills` (cross-scope manifest)
+   - `available_skills` (the primary planner's scope slice — not the cross-scope manifest)
 5. Honour cross-planner consultations the primary's `consults:` frontmatter declares (per ADR-001 §Cross-Planner-Consultation; 1-hop limit). Consultations are **always isolated dispatches — never inline** (ADR-011 D3).
 6. Compose the result as a `PlannerOutput` (per `schemas/PlannerOutput.schema.yaml`).
 7. Present the action list to the user with the rationale for each action and any open clarifications.
