@@ -85,7 +85,7 @@ Two reasons it stays in the table:
 
 - `effort` joins the planner input contract alongside `user_goal`, `phase_context`, `available_skills`, `scope_config`.
 - `PlannerOutput` gains a `budget` block: the declared cost of the emitted plan **and what was dropped and why**. The second half is load-bearing — a tier that silently omits work reproduces the silent-omission failure `arch/plan` already warns against.
-- Each skill gains an optional `cost_class: cheap | medium | heavy` in frontmatter, calibrated from [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) durations rather than guessed.
+- Each skill gains an optional `cost_class: cheap | medium | heavy`, calibrated from [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) durations rather than guessed. **It lives in the sidecar [`configs/skill-cost-classes.yaml`](../../specorigin/configs/skill-cost-classes.yaml), not in `SKILL.md` frontmatter** — the same separation `skill-statuses.yaml` already makes, and for a stronger reason: a cost class is *measured*, so it changes when telemetry says so while the skill body does not change at all. In frontmatter, a recalibration across the catalog would edit N `SKILL.md` files, bust `bootstrap.lock.json`, and invalidate every touched skill's Tier-3 cache prefix — for data about observed behaviour rather than contract. Tuning constants belong in `configs/`, never in a skill.
 
 #### D3.1 — What `budget` contains, and why none of it is a stored duration
 

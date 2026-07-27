@@ -13,7 +13,8 @@
  * roughly twice the work that exists.
  */
 import { measureTargetSize } from "../specorigin/scripts/measure-target-size.js";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import yaml from "js-yaml";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,7 +93,13 @@ try {
 }
 
 function BANDS_CONTAIN(b: string): boolean {
-  return ["XS", "S", "M", "L", "XL"].includes(b);
+  // Read the declared bands rather than duplicating them: the policy lives in
+  // specorigin.yaml (WP-E8), and a test that hardcodes it would keep passing
+  // after the config changed.
+  const cfg = yaml.load(
+    readFileSync(join(REPO_ROOT, "specorigin", "configs", "specorigin.yaml"), "utf-8"),
+  ) as { sizing?: { bands?: Record<string, unknown> } };
+  return Object.keys(cfg.sizing?.bands ?? {}).includes(b);
 }
 
 process.stderr.write(`\n${failures.length === 0 ? "PASS" : `FAIL (${failures.length} failures)`}\n`);

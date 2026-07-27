@@ -13,7 +13,6 @@ metadata:
   produces:
   - sec/agentic-threat-model/agentic-threats.json
   promotes_to: agentic-threats
-  cost_class: heavy
 ---
 # `sec/agentic-threat-model`
 

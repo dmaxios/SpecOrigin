@@ -7,7 +7,6 @@ metadata:
   - arch/governance-check/governance-report.json
   kind: capability
   exec: llm
-  cost_class: medium
 ---
 # `arch/governance-check`
 

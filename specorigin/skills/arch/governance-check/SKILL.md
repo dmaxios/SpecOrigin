@@ -5,7 +5,6 @@ produces:
   - arch/governance-check/governance-report.json
 kind: capability
 exec: llm
-cost_class: medium  # measured 14.1 min across 3 dispatches — run 20260725-200734
 ---
 
 # `arch/governance-check`
