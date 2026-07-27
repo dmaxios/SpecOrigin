@@ -37,11 +37,11 @@ The honest scope: **ADR-019 makes positive attribution reliable and complete acc
 D6 cites `orchestrator.md` at *"29,173 B inside a Tier-1 prefix at 93.7 % of budget with ~8 KB headroom on 2026-07-26"*, attributed to ADR-016. That was accurate when ADR-016 was written and was superseded the next day: the [tier-1 remediation](2026-07-27-tier-1-remediation-execution-plan.md) closed with Tier 1 at **70.8 % of a budget re-tuned to 90,112 B, headroom 26,270 B**.
 
 The conclusion survives — one banner per turn rather than per action is right because per-action attribution *duplicates information already in PLAN & APPROVE*, not because four lines are unaffordable. But the ADR currently argues it on scarcity that no longer obtains, and an argument that reads as urgent-on-cost invites the wrong trade later. WP-A6 fixes the premise and keeps the conclusion.
-### 2.3 Three decisions, one still open, and it is the one that pins the schema
+### 2.3 Three decisions, all resolved
 
-None is work. Each is an hour of thinking whose cost, taken late, is rewriting records rather than adding a field. **DEC-2 is resolved; DEC-1 gates WP-A1; DEC-3 blocks nothing.**
+None is work. Each is an hour of thinking whose cost, taken late, is rewriting records rather than adding a field. **All three are now resolved; none blocks WP-A1.**
 
-**DEC-1 — How many classes does the schema admit?** `degraded` cannot be derived until ADR-014 lands. **Recommendation: pin four (`governed` / `standalone` / `operational` / `native`) and reserve `degraded`**, with an ADR-019 amendment saying so — D1 presents the enum as closed, so a silent omission leaves the ADR describing something the schema does not. The alternative — block WP-A1 on ADR-014 — trades a working four-class ledger for an unscheduled dependency.
+**DEC-1 — How many classes does the schema admit? *(resolved 2026-07-27)*** `degraded` cannot be derived until ADR-014 lands. **Resolved: pin four (`governed` / `standalone` / `operational` / `native`) and reserve `degraded`**, with an ADR-019 amendment saying so — D1 presents the enum as closed, so a silent omission leaves the ADR describing something the schema does not. The alternative — block WP-A1 on ADR-014 — trades a working four-class ledger for an unscheduled dependency.
 
 **DEC-2 — What groups records, given that the framework has no session concept? *(resolved 2026-07-27)*** The framework has none; **the harness supplies one.** Verified empirically:
 
@@ -102,7 +102,7 @@ Amend D6 to cite the post-remediation figure and restate the one-banner-per-turn
 
 - **Deliverables:** schema + script + a test asserting both required-field branches reject.
 - **Gate:** `npm run ci` green; `validate:schemas` covers the new schema.
-- **Depends on:** **DEC-1 (§2.3).** It pins the enum the schema admits; taken after the fact it means rewriting records rather than adding a field. DEC-2 is resolved — `session_id` is an optional field populated from the harness. No code dependency.
+- **Depends on:** nothing — DEC-1/2/3 are all resolved (§2.3). The schema admits four classes with `degraded` reserved, and carries `session_id` (optional) + `session_id_source` (required).
 - **Zero prompt surface.** This package costs nothing in Tier 1.
 
 ### WP-A2a — Define the no-match branch *(the design work; not small)*
@@ -172,16 +172,16 @@ Two honest resolutions:
 
 This stream is **smaller and less urgent** than the planning-effort work ([ADR-015](../decisions/ADR-015-planning-effort.md) / `WP-E*`), which addresses a measured 23-action / 29.6 M-token plan. ADR-019 has no measured cost attached; it fixes a correctness and legibility defect that will get more expensive, not more painful, with time.
 
-Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both ADR plans** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is gated by DEC-1 (§2.3) and preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
+Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both ADR plans** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
 
-**Order: DEC-1 → WP-A2a → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
+**Order: WP-A2a → WP-A1 → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
 
 ## 6. Open items
 
 1. **Ledger rotation is undesigned.** `routing.jsonl` grows per turn with no rotation, size cap, or retention rule. The integration ledger has the same property, but it accrues per *external write*; this accrues per *turn*, which is orders of magnitude more. Not addressed in ADR-019 — decide before WP-A1 lands, since the file format is the thing that gets locked in.
 2. **Does `run.lock.json` reference the routing record?** ADR-019 says records citing a `run_id` inherit that run's chain, which is a claim about direction — the lock does not point at the ledger. If an auditor should be able to go lock → routing, that is an unstated requirement.
 3. ~~**Can prompt-side code read a harness session id?**~~ **Closed 2026-07-27 — yes.** `CLAUDE_CODE_SESSION_ID` is in the environment of any bash subprocess and matches the session transcript's basename; no hook needed. See DEC-2.
-4. **ADR-019 needs an amendment once DEC-1 lands.** D1 presents a closed five-class enum; if the schema ships four with `degraded` reserved, the ADR describes something that does not exist. The amendment is the deliverable, not a nice-to-have — this is the same defect class the ADR itself is about. *(D3's "session-scoped" survives DEC-2 unchanged, since the harness supplies the session.)*
+4. ~~**ADR-019 needs an amendment once DEC-1 lands.**~~ **Closed 2026-07-27** — D1 amended to ship four classes and reserve `degraded`, with the accepted cost named. *(D3's "session-scoped" survived DEC-2 unchanged, so no further amendment is owed.)*
 5. **Does a subagent inherit `CLAUDE_CODE_SESSION_ID`?** Untested. If subagents receive distinct ids, a governed run's records fragment across several apparent sessions and the grouping is worse than absent. Confirm during WP-A1 — one dispatch settles it.
 
 ## Amendment history
