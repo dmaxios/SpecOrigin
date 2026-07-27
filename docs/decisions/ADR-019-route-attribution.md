@@ -24,7 +24,7 @@ That doctrine is applied thoroughly at the artifact layer and **not at all at th
 
 ## Decision
 
-**Every operator turn is assigned one of five route classes; the class is announced when the framework routes and recorded to an append-only session ledger, so that a turn with no routing record is identifiable as unrouted rather than assumed governed.**
+**Every operator turn is assigned one of five route classes (four emitted today — see D1); the class is announced when the framework routes and recorded to an append-only session ledger, so that a turn with no routing record is identifiable as unrouted rather than assumed governed.**
 
 ### D1 — Route class is an enum of five, not a boolean
 
@@ -34,13 +34,17 @@ That doctrine is applied thoroughly at the artifact layer and **not at all at th
 | --- | --- | --- |
 | **governed** | planner → PLAN & APPROVE → dispatch → inline gates → run-lock | full envelope |
 | **standalone** | a `standalone: true` skill outside the envelope (ADR-010 D5) | **advisory** — governance checks downgraded |
-| **degraded** | governed, with unsatisfied `mode: prefer` edges (ADR-014) | `pass-with-gaps` |
+| **degraded** | governed, with unsatisfied `mode: prefer` edges (ADR-014) | `pass-with-gaps` — **reserved, not yet emitted; see below** |
 | **operational** | `spor:list` / `show` / `validate` / `build` / `watch` | n/a — tooling, no methodology |
 | **native** | no skill covers the request; the harness's model answered | none |
 
 A badge that reads "SpecOrigin ✅" collapses *governed*, *standalone* and *degraded* into one signal, and the distinction it destroys — envelope versus advisory — is precisely the one an auditor needs. **A boolean badge on an advisory standalone run is ADR-014's vacuous gate in a new costume**: absence of governance rendered as presence of framework.
 
 `degraded` and `standalone` are not new states; they exist today and are already recorded on artifacts. D1 only requires that the turn-level announcement not erase them.
+
+**The schema ships four and reserves the fifth (DEC-1, 2026-07-27).** `degraded` has no source: it derives from ADR-014's coverage verdict, and [ADR-014](ADR-014-dependency-modes-and-coverage.md) is Draft with nothing implemented — `pass-with-gaps` appears nowhere in `schemas/`, `scripts/` or `configs/`. `RoutingRecord.schema.yaml` therefore admits `governed | standalone | operational | native`, and `degraded` is added by the same work package that lands ADR-014's coverage value.
+
+This is stated here rather than left to the schema because the failure it creates must be visible: **until ADR-014 lands, a run with unsatisfied soft edges records as `governed`** — a gapped run reading as a clean one, at the turn layer. That is this ADR's own defect in miniature, accepted knowingly and for a bounded period, and the operator-facing doctrine note must name it. The alternative — blocking the ledger on an unscheduled ADR — trades a working four-class record for nothing an operator can use today.
 
 ### D2 — Three cases, and only one of them is unreportable
 
@@ -63,9 +67,9 @@ A banner is a claim by a model. Bind attribution to a file instead:
 Every routed turn appends one line to `<audit-dir>/routing.jsonl` — session-scoped, **not** run-scoped, because a `native` turn has no run and a run-dir would therefore be the one place the record could never live. This sits beside the existing `integration-ledger.jsonl` under the same append-only, `O_APPEND` discipline, written by `scripts/append-routing-ledger.ts` against `RoutingRecord.schema.yaml`:
 
 ```json
-{"ts":"2026-07-27T14:12:03Z","route":"governed","planner":"re/plan","run_id":"20260727-141203-inventory-api","action_count":6}
-{"ts":"2026-07-27T14:41:55Z","route":"standalone","skill":"arch/architecture-recovery","governance":"advisory"}
-{"ts":"2026-07-27T15:02:10Z","route":"native","reason":"no-coverage","intent_summary":"convert the OpenAPI spec to a Postman collection"}
+{"ts":"2026-07-27T14:12:03Z","route":"governed","session_id_source":"harness","session_id":"d0d179ce-…","planner":"re/plan","run_id":"20260727-141203-inventory-api","action_count":6}
+{"ts":"2026-07-27T14:41:55Z","route":"standalone","session_id_source":"harness","session_id":"d0d179ce-…","skill":"arch/architecture-recovery","governance":"advisory"}
+{"ts":"2026-07-27T15:02:10Z","route":"native","session_id_source":"none","reason":"not-artifact-work","intent_summary":"convert the OpenAPI spec to a Postman collection"}
 ```
 
 The reconstruction rule is **absence-as-evidence**, the same inferential move ADR-014 makes for coverage: a turn with no record was not routed by the framework. `spor:show --routing` renders the session's route history offline and deterministically, at zero prompt cost.
@@ -173,5 +177,6 @@ The orchestrator prompt is billed on every model call of every run. Measured at 
 
 | Date | Change |
 | --- | --- |
+| 2026-07-27 | **DEC-1 resolved: the schema ships four classes and reserves `degraded`.** A pre-implementation check found `degraded` has no derivable source — it depends on ADR-014's coverage verdict, and ADR-014 is Draft with `pass-with-gaps` implemented nowhere. D1 amended to say so explicitly rather than leaving the schema to contradict the ADR silently, which would have been this ADR's own defect committed by this ADR. The accepted cost is named in D1 and must appear in the operator-facing note: until ADR-014 lands, a run with unsatisfied soft edges records as `governed`. |
 | 2026-07-27 | Authored. |
 | 2026-07-27 | **D6's cost premise corrected (WP-A6).** The original cited `orchestrator.md` at 29,173 B in a Tier-1 prefix at 93.7 % with ~8 KB headroom, quoting [ADR-016](ADR-016-scheduled-verification-checkpoints.md) §Implementation-notes. That figure was accurate on 2026-07-26 and superseded the next day: the [tier-1 remediation](../design/2026-07-27-tier-1-remediation-execution-plan.md) closed with Tier 1 at **70.8 % of a budget re-tuned to 90,112 B (26,270 B headroom)**. The one-banner-per-turn rule is unchanged — but it was argued on scarcity that no longer obtains, and it does not need it: per-action attribution duplicates information already in PLAN & APPROVE, which is true at any occupancy. Restated as an information rule with cost as the secondary objection. §Consequences updated to match. |
