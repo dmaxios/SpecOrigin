@@ -10,6 +10,7 @@ metadata:
   promotes_to: requirements
   kind: capability
   exec: llm
+  cost_class: heavy
 ---
 # `re/reverse-engineering`
 

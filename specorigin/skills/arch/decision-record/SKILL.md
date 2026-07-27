@@ -5,6 +5,7 @@ description: Author or update an Architecture Decision Record (ADR) for a non-tr
 kind: capability
 exec: llm
 standalone: true
+cost_class: heavy  # measured 21.2 min across 3 dispatches — run 20260725-200734
 ---
 
 # `arch/decision-record`

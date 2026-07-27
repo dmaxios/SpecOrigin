@@ -32,21 +32,49 @@ Not *operation mode*: [ADR-010](ADR-010-operation-modes.md) owns that term for t
 
 `S` / `M` / `L` in preference to `basic` / `intermediate` / `advanced`. The latter reads as a claim about the **user's** expertise, which reliably invites the wrong selection ("I am not a beginner"); `S/M/L` reads as a claim about **this task**, which is the choice actually being made.
 
-### D2 — Effort is enforced by caps, not expressed as guidance
+### D2 — Effort is a **budget**, enforced; action count is a backstop, not the definition
 
-A tier that exists only as a prompt adjective will be ignored within two turns, because the incentive gradient described in Context is unchanged by an adjective. The enforcement pattern already exists and is validated — [`specorigin.yaml`](../../specorigin/configs/specorigin.yaml) caps integration plans at `max_actions_per_round: 12` with an explicit rationale about bounding the operator's approval surface. This ADR extends that shape to scope chains:
+*(Revised 2026-07-27. The first draft defined effort as `max_actions`. That bounds a proxy, not the cost — see below.)*
+
+A tier that exists only as a prompt adjective will be ignored within two turns, because the incentive gradient described in Context is unchanged by an adjective. So effort must be enforced. The question is *what* it caps.
+
+**It caps a budget, in the plan's own currency.** Effort is a ceiling on estimated cost — the same `budget` figure D3.1 defines and the approval surface renders. The planner fits as many actions as the budget allows; **action count is an outcome, not an input.**
 
 ```yaml
 effort:
-  S:      { max_actions: 5,  soft_deps: degrade, consultation: skip, verify: batched }
-  M:      { max_actions: 12, soft_deps: degrade, consultation: 1,    verify: batched }
-  L:      { max_actions: 30, soft_deps: require, consultation: 2,    verify: per-phase }
+  S:      { budget: xs, max_actions: 5,  soft_deps: degrade, consultation: skip, verify: batched }
+  M:      { budget: m,  max_actions: 12, soft_deps: degrade, consultation: 1,    verify: batched }
+  L:      { budget: l,  max_actions: 30, soft_deps: require, consultation: 2,    verify: per-phase }
   custom: { source: frozen-workflow }
 ```
 
+#### Why not `max_actions` as the definition
+
+Because it does not bound what the operator cares about. Take the five heaviest actions from run `20260725-200734`:
+
+| | minutes |
+| --- | --- |
+| `a9 re/reverse-engineering` | 55.5 |
+| `s5 sec/agentic-threat-model` | 35.3 |
+| `a16 arch/decision-record` | 21.2 |
+| `s3 sec/threat-model` | 15.7 |
+| `a17 arch/governance-check` | 14.1 |
+| **total** | **141.8 — a 2.4 h run, inside `max_actions: 5`** |
+
+`S` promises a small, cheap plan and would deliver a 2.4-hour one. The [plan-size study](../studies/2026-07-26-plan-size-and-runtime-analysis.md) framed the problem as *"23 actions"*, but the pain was *13.8 hours*: action count was a stand-in for cost, and a poor one. Five heavy actions cost more than twenty cheap ones, and only a budget can say so.
+
+This also removes a **terminology collision** the first draft carried. With effort defined as action count, "effort" meant plan breadth in D2 and per-skill work in D3.1's `cost_class × size × effort` — one word, two levels, silently. Denominated as a budget, effort and the per-action estimate share a currency, and the ambiguity does not arise.
+
+#### `max_actions` survives as a backstop, and as the transitional enforcement
+
+Two reasons it stays in the table:
+
+1. **A guard against pathological shapes.** Fifty trivially cheap actions can fit any budget while making the approval surface unreadable — the same concern `integration.max_actions_per_round: 12` already encodes.
+2. **It is enforceable today; the budget is not.** Budget enforcement needs `cost_class` calibrated against telemetry from materially different targets (WP-E8), and three recorded runs is not that. Until then `max_actions` carries the load. **This is a transitional position, not the design** — when the estimate is trustworthy, the budget is the gate and the count is the guard.
+
 `soft_deps: require` at `L` means a `prefer` edge is treated as hard — which is why `L`, and only `L`, can reach `coverage: complete`.
 
-**A plan exceeding its tier's cap is a planner bug**, rejected exactly as an over-broad integration plan is today, and counted against the existing `circuit_breaker.max_invalid_outputs`.
+**A plan exceeding its tier is a planner bug**, rejected exactly as an over-broad integration plan is today, and counted against the existing `circuit_breaker.max_invalid_outputs`.
 
 ### D3 — Contract changes
 
@@ -75,7 +103,15 @@ effort:
 }
 ```
 
-**Nothing here is authored against a skill.** The only stored per-skill value is `cost_class` — a shape, not a duration. Every figure above is resolved at plan time from `cost_class × measured target size × effort tier`, calibrated against telemetry. The same skill yields different numbers on different targets, which is the entire point: storing `55 min` against `re/reverse-engineering` would be the absolute-budget mistake [WP-E8](../design/2026-07-26-planning-effort-execution-plan.md) rejects.
+**Nothing here is authored against a skill.** The only stored per-skill value is `cost_class` — a shape, not a duration. Every figure above is resolved at plan time:
+
+```text
+estimate(action)  =  cost_class(skill) × measured target size      # calibrated by telemetry
+plan cost         =  critical path over estimate(action) + dependencies[]
+effort            =  the CEILING plan cost must fit under          # D2
+```
+
+Note what effort is *not* in that formula: it does not scale an individual estimate. `re/reverse-engineering` on a band-M target costs what it costs; effort decides whether it is **in the plan**, and — via the plan budget's per-action share — how much of it runs before the partial-results contract applies (WP-E8). Keeping effort out of the per-action estimate is what stops the D2 collision reappearing here. The same skill yields different numbers on different targets, which is the entire point: storing `55 min` against `re/reverse-engineering` would be the absolute-budget mistake [WP-E8](../design/2026-07-26-planning-effort-execution-plan.md) rejects.
 
 Four properties are load-bearing:
 
@@ -197,5 +233,6 @@ Two prior decisions are about token consumption, and this ADR touches both.
 
 | Date | Change |
 | --- | --- |
+| 2026-07-27 | **D2 revised — effort is a *budget*, not an action count.** The first draft defined `effort` as `max_actions`, which bounds a proxy rather than the cost: the five heaviest actions of run `20260725-200734` total **141.8 min**, so `S` with `max_actions: 5` permits a **2.4 h** run while promising a small cheap plan. The [plan-size study](../studies/2026-07-26-plan-size-and-runtime-analysis.md) framed the problem as *"23 actions"* when the pain was *13.8 hours*. Effort is now a ceiling on estimated plan cost, and action count survives as a backstop against pathological shapes plus the *transitional* enforcement until `cost_class` is calibrated (three runs is not enough). This also removed a terminology collision the draft carried silently: with effort defined as action count it meant plan breadth in D2 and per-skill work in D3.1's formula — one word, two levels. Denominated as a budget, effort and the per-action estimate share a currency and the ambiguity cannot arise. Raised by the author on reading D3.1 against D2. |
 | 2026-07-27 | **D3.1 added — what the `budget` block contains.** No new ADR: D3 already declares the block, so this specifies a field the decision created rather than making a new decision (the ADR-018 D1 test — check conformance to what is already declared before writing an ADR). Prompted by the observation that PLAN & APPROVE surfaces actions, dependencies, clarifications, confidence and artifacts but **no cost of any kind**: the observed run asked its operator to approve a 23-action plan that ran 13.8 h. Records that per-skill `cost_class` is the only stored value and every duration is resolved at plan time from `cost_class × measured target size × effort tier`; that the headline is the **critical path**, not the sum (3.10 h vs 4.42 h in the observed run); and that estimates render as bands with a sample count, never point values. A *binding* estimate — aborting a run that exceeds it — would be a new control with a new failure mode, and would need its own decision. |
 | 2026-07-26 | Authored. |

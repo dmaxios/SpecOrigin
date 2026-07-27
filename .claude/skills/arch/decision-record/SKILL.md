@@ -7,6 +7,7 @@ metadata:
   kind: capability
   exec: llm
   standalone: true
+  cost_class: heavy
 ---
 # `arch/decision-record`
 
