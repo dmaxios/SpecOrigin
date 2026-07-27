@@ -74,11 +74,34 @@ CLAUDE_CODE_SESSION_ID = d0d179ce-bfab-4ecc-82ce-95f9e644ebf1
 
 readable by any bash subprocess via `process.env`, and **identical to the basename of the session transcript** at `~/.claude/projects/<slug>/<uuid>.jsonl`. No hook is required — this was the assumed blocker and it is not one. `CLAUDE_CODE_ENTRYPOINT` (`claude-vscode` here) is available alongside it and distinguishes CLI / IDE / SDK invocations.
 
-**Resolution: record `session_id` as an optional field, populated from the harness where it exists, absent where it does not.** `spor:show --routing` groups by session when the field is present and renders a time-ordered stream when it is not.
+**Claude Code is the only target runtime that offers one.** Surveyed 2026-07-27:
 
-This is strictly better than either standalone option and it is the framework's existing idiom, not a new one — the same shape as `resolveRoots()` returning `null` on an unanchored workspace, or `promotes_to:` being absent rather than mandatory. It also preserves runtime-neutrality ([ADR-001](../decisions/ADR-001-specorigin-architecture.md)): Copilot has no `CLAUDE_CODE_SESSION_ID`, and under this resolution it degrades to the stream view rather than blocking.
+| Runtime | Session id | Notes |
+| --- | --- | --- |
+| Claude Code | `CLAUDE_CODE_SESSION_ID` | ✅ verified; matches the transcript basename |
+| Copilot agent mode (VS Code) | **none** | no env var identifies the caller as an agent *at all* — open requests [vscode#311734](https://github.com/microsoft/vscode/issues/311734), [vscode#265446](https://github.com/microsoft/vscode/issues/265446) |
+| Copilot CLI | none documented | `COPILOT_MODEL`, `COPILOT_PROVIDER_*` are configuration, not identity |
+| Copilot coding agent (cloud) | `GITHUB_RUN_ID` | a workflow run, not a conversation — but it groups correctly |
+| SpecOrigin's MCP adapter | none today | [`mcp-server.ts`](../../specorigin/scripts/mcp-server.ts) is stdio; `initialize` / `prompts` / `tools` only |
 
-Rejected: **synthesizing an id per process** — it groups *writes*, not turns, so it looks like a session and is not one. Wrong invisibly is the worst failure mode available here.
+The Copilot gap is sharper than a missing id: on that runtime a script cannot tell it was invoked by an agent rather than a human, so there is nothing to derive a session from and nothing to wait for short of upstream shipping the feature.
+
+**Resolution: `session_id` is an optional field resolved by an ordered probe, and the record states which source supplied it.**
+
+```text
+CLAUDE_CODE_SESSION_ID  →  GITHUB_RUN_ID  →  (none)
+session_id_source: harness | actions-run | none
+```
+
+`spor:show --routing` groups by session where the field is present and renders a time-ordered stream where it is not.
+
+**`session_id_source` is not decoration.** Without it a Copilot stream and a Claude session are indistinguishable in the ledger while meaning different things — the exact defect ADR-019 exists to prevent, reappearing one level down. It is also the framework's established idiom: `derived_from` on the placement map, `verification_mode` in [ADR-016](../decisions/ADR-016-scheduled-verification-checkpoints.md) D4, *"record which source was used"* in [`standalone-substitution.md`](../../specorigin/templates/standalone-substitution.md).
+
+This preserves runtime-neutrality ([ADR-001](../decisions/ADR-001-specorigin-architecture.md)) by **exposing the asymmetry rather than hiding it** — the same rule that ADR-001 §Runtime-neutrality already applies to hooks via `runtime: copilot-only` / `runtime: claude-only` tags in [`hooks.yaml`](../../specorigin/hooks.yaml). Session-id availability is that asymmetry one layer over and gets the same treatment.
+
+Rejected: **synthesizing an id per process** — it groups *writes*, not turns, so it looks like a session and is not one. Wrong invisibly is the worst failure mode available here, and it would make the two runtimes appear equivalent when they are not.
+
+**One inversion worth recording so it is not re-litigated:** that rejection is scoped to hosts where a process spans many sessions. A **stdio** MCP server is one process per client connection, so there the process *is* the session boundary and a process-scoped id is correct. If the adapter ever needs grouping, synthesize — and set `session_id_source: mcp-process`. (Streamable-HTTP MCP carries a real `Mcp-Session-Id`; the adapter is stdio and does not.)
 
 **Untested and worth confirming during WP-A1:** whether a subagent dispatch inherits the parent's `SESSION_ID` or receives its own. `CLAUDE_CODE_CHILD_SESSION` is present as a flag (`1`), not an id, which suggests inheritance — but if subagents get distinct ids, a governed run's records fragment across several "sessions" and the grouping is worse than useless. One dispatch settles it.
 
@@ -96,7 +119,7 @@ Amend D6 to cite the post-remediation figure and restate the one-banner-per-turn
 
 ### WP-A1 — `RoutingRecord` schema + append-only ledger *(small; the durable half)*
 
-1. `specorigin/schemas/RoutingRecord.schema.yaml` — required `ts`, `route`; `route: governed` additionally requires `run_id`; `route: native` requires `reason`.
+1. `specorigin/schemas/RoutingRecord.schema.yaml` — required `ts`, `route`, `session_id_source`; optional `session_id`; `route: governed` additionally requires `run_id`; `route: native` requires `reason`. `session_id_source` is required precisely because its `none` value is the informative case (DEC-2).
 2. `specorigin/scripts/append-routing-ledger.ts` — schema-validate, then append with `O_APPEND`, modelled on [`append-integration-ledger.ts`](../../specorigin/scripts/append-integration-ledger.ts) minus the hash chain (ADR-019 §Implementation-notes: a session-scoped local file cannot make the tamper-evidence promise a chain implies).
 3. Writes to `<audit-dir>/routing.jsonl` — **not** under `<run-dir>`; the audit dir resolves from the anchor with no run in play (§1).
 
@@ -272,5 +295,6 @@ WP-D3 is still the largest single item in the document and the least urgent.
 | Date | Change |
 | --- | --- |
 | 2026-07-27 | Authored. Carries the adoption plans of ADR-019 and ADR-020 as `WP-A*` / `WP-D*`. |
+| 2026-07-27 | **DEC-2 extended across runtimes.** Claude Code is the only target that offers a session id; Copilot agent mode offers no env var identifying the caller as an agent at all (open upstream requests), Copilot CLI none documented, the cloud coding agent has `GITHUB_RUN_ID`, and the stdio MCP adapter has none. Resolution becomes an ordered probe (`CLAUDE_CODE_SESSION_ID` → `GITHUB_RUN_ID` → none) plus a **required `session_id_source`** field — without it a Copilot stream and a Claude session are indistinguishable in the ledger while meaning different things, which is ADR-019's own defect one level down. Exposing the asymmetry rather than hiding it follows [ADR-001](../decisions/ADR-001-specorigin-architecture.md)'s existing rule for hook-lifecycle differences (`runtime: copilot-only` tags in [`hooks.yaml`](../../specorigin/hooks.yaml)). Also records an inversion: the per-process-id rejection is scoped to hosts where a process spans many sessions, and does **not** apply to a stdio MCP server, where the process *is* the session boundary. |
 | 2026-07-27 | **DEC-2 resolved; open item 5 closed.** The blocker was assumed, not verified — and it does not exist: `CLAUDE_CODE_SESSION_ID` is readable from any bash subprocess and matches the session transcript's basename, so no harness hook is needed for session grouping. Resolution is a hybrid neither original option offered: `session_id` optional, populated from the harness where present, degrading to a time-ordered stream where absent — which keeps runtime-neutrality ([ADR-001](../decisions/ADR-001-specorigin-architecture.md)) intact for Copilot. WP-A1 and WP-A3 no longer depend on DEC-2; ADR-019 D3's *"session-scoped"* survives unchanged, so the amendment in open item 6 narrows to DEC-1 alone. New open item 7: whether a subagent inherits the parent `SESSION_ID` is untested, and distinct ids would fragment a governed run across apparent sessions. |
 | 2026-07-27 | **Attribution stream revised against the code.** A pre-implementation check of ADR-019's assumptions found four wrong (§1 table): `degraded` has no source (ADR-014 unimplemented), no session concept exists anywhere in the framework, the `native` decision point does not exist in `orchestrator.md` (WP-A2 claimed *"four existing decision points"*; one exists), and `standalone` is largely case-3 because the plugin pack ships no orchestrator and no scripts. Added §2.4 (DEC-1/2/3 — decisions that pin the record format), split WP-A2 into **A2a** (author the no-match branch — design work, not instrumentation, and the item the first revision mislabelled *small*) and **A2b** (wiring), added **WP-A7** (plugin-channel `standalone`), re-scoped WP-A4 to name three distinct absences rather than one, and corrected §6's *"roughly a day, no dependencies outside itself"*. Two consequences and two open items added. **Nothing in the placement stream changed.** |
