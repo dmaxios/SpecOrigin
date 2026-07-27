@@ -97,6 +97,7 @@
 "sec/sast-wrapper":     v1
 "sec/sca-wrapper":      v1
 "sec/access-control-model": v1.3
+"sec/clarification-handler": v1
 "sec/render-threat-diagrams": v4 (bridge)
 "sec/emit-policy-as-code":    v4 (bridge)
 

@@ -2,7 +2,7 @@
 /**
  * Structural-doctrine pinning for the 12 near-duplicate gate skills:
  *   - `<scope>/governance-check` × 6 (re, arch, dev, qa, ux, pm)
- *   - `<scope>/clarification-handler` × 6 (re, arch, dev, qa, ux, pm)
+ *   - `<scope>/clarification-handler` × 7 (re, arch, dev, qa, ux, pm, sec)
  *
  * Per security assessment §4: "14 backdoor surfaces for a governance bypass.
  * A malicious or careless edit to sec/governance-check that loosens a gate is
@@ -47,9 +47,21 @@ import { fileURLToPath } from "node:url";
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const SKILLS_DIR = join(REPO_ROOT, "specorigin", "skills");
 
-// Six top-level scopes carry both gate skills today. sec/ is consulted, not
-// gate-bearing, and has no governance-check / clarification-handler.
-const SCOPES = ["re", "arch", "dev", "qa", "ux", "pm"];
+// The two families cover different scope sets, and the asymmetry is deliberate.
+//
+// governance-check — six scopes. sec/ is *consulted*, not gate-bearing: its gate
+// is sec/policy-check, invoked from the consulting scope's plan. Adding a
+// seventh governance-check would add a bypass surface without adding a gate.
+//
+// clarification-handler — seven scopes, sec/ included. A handler is a
+// resolution-and-record mechanism, not a gate, and the "consulted, not
+// gate-bearing" argument does not carry across: sec/ owns artifacts
+// (threat-model.json, access-control.json, findings sets) that no peer scope's
+// handler declares competence over, and resolving them from a peer handler
+// would breach the scope isolation audit-read-set.ts enforces.
+// See docs/studies/2026-07-27-pevv-capability-classification.md §5.4.
+const GOVERNANCE_SCOPES = ["re", "arch", "dev", "qa", "ux", "pm"];
+const CLARIFICATION_SCOPES = ["re", "arch", "dev", "qa", "ux", "pm", "sec"];
 
 const failures: string[] = [];
 function fail(msg: string): void {
@@ -136,47 +148,57 @@ const CLARIFICATION_PINS: DoctrinePin[] = [
 let coveredGov = 0;
 let coveredCla = 0;
 
-for (const scope of SCOPES) {
+for (const scope of GOVERNANCE_SCOPES) {
   const govPath = join(SKILLS_DIR, scope, "governance-check", "SKILL.md");
   if (!existsSync(govPath)) {
     fail(`${scope}/governance-check/SKILL.md missing`);
-  } else {
-    const body = readFileSync(govPath, "utf-8");
-    coveredGov++;
-    for (const pin of GOVERNANCE_PINS) {
-      if (pin.test(body, scope)) {
-        ok(`${scope}/governance-check: ${pin.description}`);
-      } else {
-        fail(`${scope}/governance-check: ${pin.description}`);
-      }
+    continue;
+  }
+  const body = readFileSync(govPath, "utf-8");
+  coveredGov++;
+  for (const pin of GOVERNANCE_PINS) {
+    if (pin.test(body, scope)) {
+      ok(`${scope}/governance-check: ${pin.description}`);
+    } else {
+      fail(`${scope}/governance-check: ${pin.description}`);
     }
   }
+}
 
+for (const scope of CLARIFICATION_SCOPES) {
   const claPath = join(SKILLS_DIR, scope, "clarification-handler", "SKILL.md");
   if (!existsSync(claPath)) {
     fail(`${scope}/clarification-handler/SKILL.md missing`);
-  } else {
-    const body = readFileSync(claPath, "utf-8");
-    coveredCla++;
-    for (const pin of CLARIFICATION_PINS) {
-      if (pin.test(body, scope)) {
-        ok(`${scope}/clarification-handler: ${pin.description}`);
-      } else {
-        fail(`${scope}/clarification-handler: ${pin.description}`);
-      }
+    continue;
+  }
+  const body = readFileSync(claPath, "utf-8");
+  coveredCla++;
+  for (const pin of CLARIFICATION_PINS) {
+    if (pin.test(body, scope)) {
+      ok(`${scope}/clarification-handler: ${pin.description}`);
+    } else {
+      fail(`${scope}/clarification-handler: ${pin.description}`);
     }
   }
 }
 
-if (coveredGov === SCOPES.length) {
-  ok(`pinned ${coveredGov}/${SCOPES.length} governance-check skills`);
+// sec/ must NOT acquire a governance-check: that would add a bypass surface
+// without adding a gate (see the scope-set comment above).
+if (existsSync(join(SKILLS_DIR, "sec", "governance-check", "SKILL.md"))) {
+  fail("sec/governance-check exists — sec/ is consulted, not gate-bearing; its gate is sec/policy-check");
 } else {
-  fail(`only ${coveredGov}/${SCOPES.length} governance-check skills present`);
+  ok("sec/ has no governance-check (consulted, not gate-bearing)");
 }
-if (coveredCla === SCOPES.length) {
-  ok(`pinned ${coveredCla}/${SCOPES.length} clarification-handler skills`);
+
+if (coveredGov === GOVERNANCE_SCOPES.length) {
+  ok(`pinned ${coveredGov}/${GOVERNANCE_SCOPES.length} governance-check skills`);
 } else {
-  fail(`only ${coveredCla}/${SCOPES.length} clarification-handler skills present`);
+  fail(`only ${coveredGov}/${GOVERNANCE_SCOPES.length} governance-check skills present`);
+}
+if (coveredCla === CLARIFICATION_SCOPES.length) {
+  ok(`pinned ${coveredCla}/${CLARIFICATION_SCOPES.length} clarification-handler skills`);
+} else {
+  fail(`only ${coveredCla}/${CLARIFICATION_SCOPES.length} clarification-handler skills present`);
 }
 
 process.stderr.write(`\n${failures.length === 0 ? "PASS" : `FAIL (${failures.length} failures)`}\n`);

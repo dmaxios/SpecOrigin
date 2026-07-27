@@ -130,7 +130,7 @@ Skill bodies (read on demand when a planner references them) live at
 | `pm/` | 15 | Project management — charter, schedule, risk register, status reports |
 | `qa/` | 20 | Quality assurance — test plan, acceptance criteria, test cases, test emission |
 | `re/` | 19 | Requirements engineering — extract, validate, score, derive BUCs |
-| `sec/` | 13 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
+| `sec/` | 14 | Security — design review, threat model, secret scan, SAST/SCA wrappers |
 | `ux/` | 25 | User experience — personas, journeys, wireframes, a11y review |
 
 ## Notes for VS Code Agent Mode users
