@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+#
+# SpecOrigin pre-merge-commit hook — regenerate the bootstrap lock.
+#
+# Runs after a merge resolves and before the merge commit is created: the only
+# moment the tree is final AND the index is still writable. The merge driver for
+# specorigin/bootstrap.lock.json (see .gitattributes) only clears the conflict;
+# this is what makes the lock correct.
+#
+# The driver cannot do this itself — drivers run per-file mid-merge, so a
+# `compute` there hashes a half-merged tree and produces a lock matching neither
+# side: silently wrong rather than loudly conflicted.
+#
+# If a merge stops for conflicts in OTHER files this hook does not run; you
+# resolve and `git commit`, and the pre-commit hook blocks on the stale lock
+# instead. Both paths end with a correct lock. Both are tested.
+set -eu
+
+# Only pay the cost when the merge actually touched framework sources.
+if git diff --cached --name-only --diff-filter=d | grep -qE '^specorigin/'; then
+    if ! npm run --silent bootstrap-check:compute >/dev/null 2>&1; then
+        printf 'pre-merge-commit: bootstrap-check:compute failed; resolve manually.\n' >&2
+        exit 1
+    fi
+    git add specorigin/bootstrap.lock.json
+fi
+
+exit 0

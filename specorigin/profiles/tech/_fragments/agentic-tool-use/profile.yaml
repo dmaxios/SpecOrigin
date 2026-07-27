@@ -21,7 +21,10 @@ applies_to:
 principles:
   - id: P-ATU-001
     statement: "Every tool the agent can call declares typed inputs, typed outputs, and a side-effect class (read / write / external-write). A tool whose side-effect class is undeclared is treated as external-write."
-    binds_to: [arch.interface-contract, arch.tool-authority-matrix, dev.emit-harness-config]
+    # arch/tool-authority-matrix was planned (2026-07-25 promptware study) but never
+    # authored — arch/agent-topology shipped covering it: "Grant tools per agent,
+    # least-authority. Record the grant and what it excludes."
+    binds_to: [arch.interface-contract, arch.agent-topology, dev.emit-harness-config]
     severity: must
     rationale: "The tool surface is the agent's entire blast radius. Undeclared effects cannot be reasoned about at design time, so the safe default is the most dangerous class."
 
@@ -57,7 +60,11 @@ principles:
 
   - id: P-ATU-007
     statement: "Refusal and escalation are specified behavior: what the agent declines, what it hands to a human, and what it must never attempt are stated as requirements and evaluated."
-    binds_to: [re.refusal-boundaries, qa.adversarial-suite]
+    # re/refusal-boundaries is unauthored and has no existing owner: qa/adversarial-suite
+    # TESTS refusals, nothing SPECIFIES them, and re/extract-requirements will not
+    # derive them (2026-07-25 promptware study §198). Binding dropped rather than
+    # re-pointed falsely; the skill is an ADR-017 admission candidate.
+    binds_to: [qa.adversarial-suite]
     severity: should
     rationale: "Unspecified refusal behavior is discovered in production. Stating it makes it traceable and testable like any other requirement."
 

@@ -41,7 +41,13 @@ export function readProfileSection(
   if (!existsSync(profilePath)) {
     throw new Error(`profile not found at ${profilePath}`);
   }
-  const profile = JSON.parse(readFileSync(profilePath, "utf-8")) as {
+  // ADR-018 D2 (T5a): `defaults` lives in a Tier-3 sidecar beside the Tier-1
+  // effective profile, so it is not resident in every model call. Prefer the
+  // sidecar; fall back to the effective file for profiles written before the
+  // split (and for any caller passing an unsplit profile directly).
+  const sidecar = profilePath.replace(/\.json$/, "-defaults.json");
+  const source = existsSync(sidecar) ? sidecar : profilePath;
+  const profile = JSON.parse(readFileSync(source, "utf-8")) as {
     defaults?: Record<string, Record<string, unknown>>;
   };
   return profile.defaults?.[skillId] ?? null;

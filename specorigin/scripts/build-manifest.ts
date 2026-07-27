@@ -164,39 +164,48 @@ function loadAllEntries(statuses: Record<string, string>): { planners: Entry[]; 
 // Output rendering
 // --------------------------------------------------------------------------
 
+/**
+ * Compact (unpadded) markdown table.
+ *
+ * Column-aligned padding renders identically and cost ~39 KB across the
+ * emitted manifests — 19.9 KB of it in the cross-scope file, which is Tier-1
+ * prompt-cache prefix re-read on every model call of every run (ADR-005).
+ * Alignment whitespace carries no information to a reader or a model, so it
+ * is not emitted. (WP-T3, tier-1 remediation plan.)
+ */
 function renderTable(headers: string[], rows: string[][]): string {
   if (rows.length === 0) return "";
-  const widths = headers.map((h, i) => Math.max(h.length, ...rows.map(r => r[i].length)));
-  const pad = (s: string, w: number) => s + " ".repeat(w - s.length);
-  const line = (cells: string[]) =>
-    `| ${cells.map((c, i) => pad(c, widths[i])).join(" | ")} |`;
-  const sep = `| ${widths.map(w => "-".repeat(w)).join(" | ")} |`;
+  const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
+  const sep = `| ${headers.map(() => "---").join(" | ")} |`;
   return [line(headers), sep, ...rows.map(line)].join("\n");
 }
 
 function renderCrossScopeManifest(planners: Entry[], skills: Map<Scope, Entry[]>): string {
   const plannerRows = planners.map(p => [`\`${p.name}\``, p.description, p.status]);
-  const skillRowsByScope = new Map<Scope, string[][]>();
-  for (const scope of SCOPES) {
-    const rows = skills.get(scope)!.map(e => [`\`${e.name}\``, e.description, e.status]);
-    skillRowsByScope.set(scope, rows);
-  }
+
+  // Scope summary lines — NOT per-skill rows. ADR-005's Tier-1 diagram declares
+  // this file's cached content as "planners + scope summary lines"; the 157-row
+  // per-skill catalog that used to live here was drift from that declaration
+  // (ADR-018 D1), at 45.6 % of the Tier-1 budget. Per-skill rows are emitted
+  // into the per-scope slices, which is where every planner already reads them
+  // and where they are Tier 2 rather than Tier 1. (WP-T1.)
+  const scopeRows = SCOPES.filter(s => skills.get(s)!.length > 0).map(scope => [
+    `\`${scope}/\``,
+    SCOPE_TITLES[scope],
+    String(skills.get(scope)!.length),
+    `[\`${scope}/MANIFEST.md\`](${scope}/MANIFEST.md)`,
+  ]);
 
   let out = "# SpecOrigin cross-scope manifest\n\n";
-  out += "The orchestrator and scope-planners read this file to discover what is available without pre-loading every planner spec or SKILL.md body. **Name + one-line description per entry.** Detailed bodies are loaded only when needed.\n\n";
-  out += "The manifest is the lightweight discovery surface; chaining logic lives in planners, not here.\n\n";
-  out += "**Per-scope slices:** per-scope slice manifests live at `specorigin/skills/<scope>/MANIFEST.md`. Each scope-planner reads its own slice rather than this cross-scope index, keeping its prompt-cache prefix compact.\n\n";
+  out += "The orchestrator reads this file to discover which **planners** exist and which scopes they cover. It is deliberately *not* a per-skill catalog: work-skill selection belongs to the scope-planners (ADR-011), and each planner reads its own slice.\n\n";
+  out += "Per ADR-005's Tier-1 declaration this file carries **planners + one summary line per scope** — it is prompt-cache prefix re-read on every model call, so per-skill detail lives in the slices (Tier 2), never here.\n\n";
+  out += "**Per-scope slices:** `specorigin/skills/<scope>/MANIFEST.md` — name + one-line description + status per skill, plus that scope's applicability block.\n\n";
   out += "**Profiles:** customization artifacts for industry + technology + delivery axes are catalogued in [`profiles/MANIFEST.md`](../profiles/MANIFEST.md). Planners read project pinning from `<framework-root>/specorigin/configs/project.yaml` and inject `parameters.industry_profile_path` / `parameters.tech_profile_path` / `parameters.delivery_profile_path` into actions whose skills declare profile sensitivity.\n\n";
   out += "## Planners\n\n";
   out += renderTable(["Planner", "Description", "Status"], plannerRows);
-  out += "\n\n## Skills\n\n";
-  for (const scope of SCOPES) {
-    const rows = skillRowsByScope.get(scope)!;
-    if (rows.length === 0) continue;
-    out += `### \`${scope}/\` — ${SCOPE_TITLES[scope]}\n\n`;
-    out += renderTable(["Skill", "Description", "Status"], rows);
-    out += "\n\n";
-  }
+  out += "\n\n## Scopes\n\n";
+  out += renderTable(["Scope", "Discipline", "Skills", "Slice"], scopeRows);
+  out += "\n\n";
   out += renderApplicability([...planners, ...SCOPES.flatMap(s => skills.get(s)!)]);
   out += "## Update protocol\n\n";
   out += "- **Generated.** This file is emitted by `<framework-root>/specorigin/scripts/build-manifest.ts` from each SKILL.md / planner.md frontmatter plus statuses sidecar `<framework-root>/specorigin/configs/skill-statuses.yaml`. Hand-editing is detected by `npm run build:check` and fails CI.\n";

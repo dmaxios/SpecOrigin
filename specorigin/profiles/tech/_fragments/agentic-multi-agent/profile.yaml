@@ -49,7 +49,10 @@ principles:
 
   - id: P-MULTI-006
     statement: "Authority does not accumulate down a delegation chain: a delegate's tool grants are a subset of its caller's, never a superset."
-    binds_to: [sec.access-control-model, arch.tool-authority-matrix]
+    # arch/agent-topology states this principle verbatim in its own body (step 5:
+    # "a delegate's grants are a subset of its caller's — never a superset") and
+    # asserts grant-monotonicity in its Definition of Done.
+    binds_to: [sec.access-control-model, arch.agent-topology]
     severity: must
     rationale: "Privilege escalation via delegation is the multi-agent form of setuid; the subset rule makes the blast radius monotonically shrink."
 

@@ -31,6 +31,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readProfileSection } from "../specorigin/scripts/read-profile-section.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const SCRIPT = join(REPO_ROOT, "specorigin", "scripts", "resolve-project-profiles.ts");
@@ -523,6 +524,74 @@ profiles:
         "case 15: tier-2 keyed <scope>/plan (ADR-011 identity), not the retired planner path",
       );
     }
+  },
+);
+
+// --------------------------------------------------------------------------
+// ADR-018 D2 (T5a): the effective profile is split by cache tier. The Tier-1
+// artifact must not carry `defaults` (skill-addressed; a Tier-3 sidecar) or
+// `references` / `__resolution_chain` (audit content; the summary).
+//
+// The load-bearing assertion is the LOSSLESS one: every defaults key present
+// before the split must still be reachable through readProfileSection, which
+// resolves the sidecar. A split that quietly dropped a skill's defaults would
+// look identical in the byte count and fail nothing else.
+withTempConfig(
+  `version: "1"
+profiles:
+  industry: small-business-saas
+  tech: web-spa-node-ts
+`,
+  () => {
+    const ctx = join(tmpRoot, "ctx16");
+    const r = runScript(ctx);
+    if (r.code !== 0) {
+      fail(`case 16: expected exit 0, got ${r.code}\n      stderr: ${r.stderr}`);
+      return;
+    }
+    const summary = JSON.parse(r.stdout) as Record<string, unknown>;
+    const axes = [
+      "industry_profile_effective_path",
+      "tech_profile_effective_path",
+      "delivery_profile_effective_path",
+      "audience_profile_effective_path",
+    ];
+
+    let checkedKeys = 0;
+    for (const axis of axes) {
+      const p = summary[axis] as string | null;
+      if (!p || !existsSync(p)) continue;
+      const tier1 = JSON.parse(readFileSync(p, "utf-8")) as Record<string, unknown>;
+      for (const banned of ["defaults", "references", "__resolution_chain"]) {
+        assertEq(banned in tier1, false, `case 16: ${axis} Tier-1 artifact has no '${banned}'`);
+      }
+
+      const sidecar = p.replace(/\.json$/, "-defaults.json");
+      if (!existsSync(sidecar)) continue;
+      const moved = (JSON.parse(readFileSync(sidecar, "utf-8")) as {
+        defaults?: Record<string, unknown>;
+      }).defaults ?? {};
+
+      // Every moved key must still resolve through the public reader, which is
+      // what skills call — not by reading the sidecar directly.
+      for (const skillId of Object.keys(moved)) {
+        const viaReader = readProfileSection(p, skillId);
+        assertEq(
+          JSON.stringify(viaReader),
+          JSON.stringify(moved[skillId]),
+          `case 16: ${skillId} reachable via readProfileSection after the split`,
+        );
+        checkedKeys++;
+      }
+    }
+    assertEq(checkedKeys > 0, true, "case 16: the losslessness check actually ran");
+
+    const audit = summary.profile_audit as Record<string, unknown> | undefined;
+    assertEq(
+      audit !== undefined && Object.keys(audit).length > 0,
+      true,
+      "case 16: references + __resolution_chain preserved in the summary, not discarded",
+    );
   },
 );
 

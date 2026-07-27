@@ -17,10 +17,33 @@
  * resolver's tier_1.files[] list, sum the byte sizes, divide by 4 for a
  * rough token estimate, fail if over budget. Reports per-file breakdown.
  *
- * Budget rationale: current state (2026-05-12) is ~85 KB / ~21 K tokens.
- * Setting the gate at 128 KB / 32 K tokens gives ~50 % headroom for
- * organic growth without forcing an immediate compaction sprint. Revisit
- * after Phase 1 measurement reveals the actual cost impact.
+ * Budget rationale (re-tuned 2026-07-27, WP-T7):
+ *
+ * The previous gate was 128 KB, set on 2026-05-12 against a then-current ~85 KB
+ * for "~50 % headroom". It did its job exactly once — it is the only instrument
+ * that noticed anything was wrong — but by the time it would have fired, Tier 1
+ * had reached 93.9 % and half of that was content ADR-005 never declared. A gate
+ * with 2.7x headroom over the corrected state is not a gate.
+ *
+ * Two things changed the sizing problem, and the second is the important one:
+ *
+ *   1. Tier 1 is now 63 KB (WP-T1 manifest conformance + T5a profile split).
+ *   2. THE GROWTH MODEL CHANGED. Before WP-T1 every added skill put ~317 B of
+ *      per-skill manifest row into Tier 1 — organic drift, proportional to
+ *      catalog size, which is how this happened. Those rows now live in the
+ *      Tier-2 scope slices, so **a new skill costs Tier 1 approximately zero**.
+ *      The only organic growth path left is profile principles at ~474 B each
+ *      (17,561 B / 37), and ADR-018 D3/D4 (phase T5b) would remove those too.
+ *
+ * With no drift mechanism proportional to the catalog, a tighter budget is safe:
+ * Tier 1 can now only grow when someone deliberately edits one of five files.
+ * 88 KB puts current usage at ~70 %, leaves ~24 KB after the ~2.6 KB of already-
+ * planned growth (WP-E3/E5/E7), and still bites long before a doubling.
+ *
+ * WARNING THRESHOLD — the actual fix. The 2026-05 failure was not that the
+ * number was wrong; it was that nothing said anything until CI would have
+ * broken. A pass/fail gate reports "fine" at 93.8 %. Warning at 85 % surfaces
+ * drift while it is still cheap to reverse, without failing the build.
  */
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -33,7 +56,9 @@ const RESOLVER = join(REPO_ROOT, "specorigin", "scripts", "resolve-project-profi
 
 // Budget: bytes of concatenated tier-1 content. ~4 chars/token rule of thumb
 // gives the token equivalent in the headline message.
-const BUDGET_BYTES = 128 * 1024; // 128 KB ≈ 32 K tokens
+const BUDGET_BYTES = 88 * 1024; // 88 KB ≈ 22 K tokens (WP-T7; see header)
+/** Surface drift while it is still cheap to reverse. Warns, does not fail. */
+const WARN_RATIO = 0.85;
 const CHARS_PER_TOKEN = 4;
 
 interface ResolverSummary {
@@ -104,6 +129,17 @@ function main(): number {
       const rel = path.startsWith(REPO_ROOT) ? path.slice(REPO_ROOT.length + 1) : path;
       const filePct = ((bytes / total) * 100).toFixed(1);
       process.stderr.write(`    ${bytes.toString().padStart(7)} bytes (${filePct}%)  ${rel}\n`);
+    }
+
+    if (total > BUDGET_BYTES * WARN_RATIO && total <= BUDGET_BYTES) {
+      const toBudget = BUDGET_BYTES - total;
+      process.stderr.write(
+        `\nWARNING: tier-1 prefix at ${pct}% of budget (warn threshold ` +
+          `${(WARN_RATIO * 100).toFixed(0)}%). ${toBudget} bytes to the gate.\n` +
+          `Not a failure — but this is the signal the 2026-05 budget never gave: ` +
+          `look at the top contributors now, while reversing is cheap.\n`,
+      );
+      return 0;
     }
 
     if (total > BUDGET_BYTES) {
