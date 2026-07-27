@@ -1,0 +1,37 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://specorigin.dev/schemas/SkillCostClasses.schema.yaml"
+title: SkillCostClasses
+description: >
+  Per-skill execution-cost classes (WP-E8, ADR-015 D3), keyed by skill name.
+
+  Lives in a sidecar rather than SKILL.md frontmatter because a cost class is
+  MEASURED: it changes when telemetry says so while the skill body does not
+  change at all. In frontmatter, a recalibration across the catalog would edit
+  N SKILL.md files, bust bootstrap.lock.json, and invalidate every touched
+  skill's Tier-3 cache prefix (ADR-005).
+
+  Moving it out of frontmatter removed the enum the SkillFrontmatter schema was
+  enforcing. This schema restores that enforcement — the C4 defect
+  ("the config governing gates and caps was itself unvalidated, in a framework
+  whose thesis is schema validation") applies to any config, including new ones.
+
+  Key existence — that a named skill actually has a SKILL.md — is asserted in
+  validate-schemas.ts, since JSON Schema cannot reach the filesystem.
+type: object
+additionalProperties: false
+required: [version]
+properties:
+  version:
+    type: string
+    description: Sidecar format version.
+patternProperties:
+  # <scope>/<skill>, or <scope>/<system>/<skill> for the nested integration layer
+  "^[a-z]+(/[a-z0-9-]+)+$":
+    type: string
+    enum: [cheap, medium, heavy]
+    description: >
+      Execution-cost shape on a band-M target: cheap < ~5 min,
+      medium ~5-20 min, heavy > ~20 min. Deliberately a CLASS and not a
+      duration — the same skill costs wildly different amounts on different
+      targets. Absent means "not yet measured"; declare only where telemetry
+      exists, since an invented class propagates into operator-facing estimates.

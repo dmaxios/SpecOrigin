@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T15:34:18.396Z",
-  "framework_root_hash": "9a6bde2394105f45a56e065ec6a44b404e06e52422cff5c92d0b5ebe71459023",
+  "computed_at": "2026-07-27T15:41:51.332Z",
+  "framework_root_hash": "fb9080addd7938f5d8c8b36ab4d521e8919d33c42feab3f173348fe92900d070",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -74,13 +74,23 @@
       "scope": "schema"
     },
     {
+      "path": "specorigin/schemas/SkillCostClasses.schema.yaml",
+      "sha256": "089f9f47e887f52938a264133888dc01b4f582494eaa0d5a3a9d8d8ec69eb445",
+      "scope": "schema"
+    },
+    {
       "path": "specorigin/schemas/SkillFrontmatter.schema.yaml",
       "sha256": "fd034b8d154b8afa72b08ba534e752fcbc7cd7dc09b120ecfb74e695aa58728e",
       "scope": "schema"
     },
     {
+      "path": "specorigin/schemas/SkillStatuses.schema.yaml",
+      "sha256": "a3bf285b203b1ef3c418a8acbc62800dd063263fdbf9f9082f03d9e4e8880c59",
+      "scope": "schema"
+    },
+    {
       "path": "specorigin/schemas/SpecoriginConfig.schema.yaml",
-      "sha256": "a85f9132299b375f5e1ada70627e52ffa8dd508e1f6fcfa8ca1d212d7b877ebb",
+      "sha256": "156a12ca90866219d248c21b0ce3f8fab1f074ca2e516b75a1bbadf39df8e3f2",
       "scope": "schema"
     },
     {
@@ -1285,7 +1295,7 @@
     },
     {
       "path": "specorigin/scripts/validate-schemas.ts",
-      "sha256": "4cc1cf00b2f08980e07a20d313c1efacb2ccef55d27799e61d10344450c74f83",
+      "sha256": "ce09b9eb0b441e745a9523a02bb7d73a8793f7a025a0d2cd96a83cc1995ab218",
       "scope": "script"
     },
     {
