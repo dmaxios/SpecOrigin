@@ -5,7 +5,8 @@
 - **Deciders:** Project author
 - **Supersedes:** —
 - **Superseded by:** —
-- **Related:** [ADR-010](ADR-010-operation-modes.md) D5 (`standalone: true` — governance downgraded to advisory) · [ADR-014](ADR-014-dependency-modes-and-coverage.md) (recorded degradation; the vacuous-gate finding) · [ADR-017](ADR-017-skill-admission-rule.md) (the consumer of D5's demand signal) · [ADR-008](ADR-008-pm-governance-envelope.md) §5 Phase 2 (the harness-hook deferral this ADR reuses) · [ADR-005](ADR-005-prompt-cache-strategy.md) (Tier-1 budget — the binding cost constraint on D6)
+- **Related:** [ADR-010](ADR-010-operation-modes.md) D5 (`standalone: true` — governance downgraded to advisory) · [ADR-014](ADR-014-dependency-modes-and-coverage.md) (recorded degradation; the vacuous-gate finding) · [ADR-017](ADR-017-skill-admission-rule.md) (the consumer of D5's demand signal) · [ADR-008](ADR-008-pm-governance-envelope.md) §5 Phase 2 (the harness-hook deferral this ADR reuses) · [ADR-005](ADR-005-prompt-cache-strategy.md) (Tier-1 budget — the cost constraint on D6)
+- **Carried by:** [attribution + placement execution plan](../design/2026-07-27-attribution-and-placement-execution-plan.md) — `WP-A*`
 
 ## Context
 
@@ -95,11 +96,11 @@ Cheap now, unreconstructable later — which is the whole argument for taking it
 
 ### D6 — Cost placement: one banner per turn, ledger writes cost nothing
 
-The orchestrator prompt is billed on every model call of every run and is the binding constraint here, not the 250-line cap. Per [ADR-016](ADR-016-scheduled-verification-checkpoints.md) §Implementation-notes, `orchestrator.md` measured 29,173 B inside a Tier-1 prefix at 93.7 % of budget with ~8 KB headroom on 2026-07-26.
+The orchestrator prompt is billed on every model call of every run. Measured at HEAD 2026-07-27, after the [tier-1 remediation](../design/2026-07-27-tier-1-remediation-execution-plan.md) closed: `orchestrator.md` is 29,265 B inside a Tier-1 prefix at **70.8 % of a budget re-tuned to 90,112 B — 26,270 B of headroom.**
 
-Therefore:
+**The rule below is therefore an information rule, not a scarcity rule.** Four lines are affordable; a per-action banner is still wrong, and would remain wrong at any headroom.
 
-- **One banner per operator turn at route time — never per action.** Per-action attribution already exists in PLAN & APPROVE and the run summary; repeating it per dispatch buys no information and is billed every time.
+- **One banner per operator turn at route time — never per action.** Per-action attribution already exists in PLAN & APPROVE and the run summary. Repeating it per dispatch **buys no information** — and is billed every time, which is the secondary objection, not the first.
 - The rule ships as a `route-attribution.md` template include (the [`path-tokens.md`](../../specorigin/templates/path-tokens.md) / [`path-discipline.md`](../../specorigin/templates/path-discipline.md) pattern), so the orchestrator delta stays ~4 lines.
 - The ledger write is a script invocation and a schema — **runtime state, not prompt content, and therefore free** in cache terms. The heavy half of this ADR is deliberately placed on the side that costs nothing.
 
@@ -146,7 +147,7 @@ Therefore:
 - **Case 3 stays open until harness hooks land**, and the honest framing — "positive attribution is reliable; complete accounting is not yet" — is a harder sentence to hold to than a clean claim.
 - **Five classes are a comprehension cost** on a framework that already asks a great deal of its readers. Mitigation: the banner shows one word; the table is reference material.
 - **A sixth class will be proposed** the first time something does not fit. The enum's value is its closedness; extending it needs an amendment, not a judgement call at the keyboard.
-- **~4 lines of Tier-1 prefix at 93.7 % occupancy.** Small, but not free, and it competes with ADR-014 D3 and ADR-016 D3 for the same headroom.
+- **~4 lines of Tier-1 prefix.** Small and currently affordable (70.8 % occupancy), but not free, and it competes with ADR-014 D3 and ADR-016 D3 for the same headroom.
 
 ## Adoption plan
 
@@ -173,3 +174,4 @@ Therefore:
 | Date | Change |
 | --- | --- |
 | 2026-07-27 | Authored. |
+| 2026-07-27 | **D6's cost premise corrected (WP-A6).** The original cited `orchestrator.md` at 29,173 B in a Tier-1 prefix at 93.7 % with ~8 KB headroom, quoting [ADR-016](ADR-016-scheduled-verification-checkpoints.md) §Implementation-notes. That figure was accurate on 2026-07-26 and superseded the next day: the [tier-1 remediation](../design/2026-07-27-tier-1-remediation-execution-plan.md) closed with Tier 1 at **70.8 % of a budget re-tuned to 90,112 B (26,270 B headroom)**. The one-banner-per-turn rule is unchanged — but it was argued on scarcity that no longer obtains, and it does not need it: per-action attribution duplicates information already in PLAN & APPROVE, which is true at any occupancy. Restated as an information rule with cost as the secondary objection. §Consequences updated to match. |
