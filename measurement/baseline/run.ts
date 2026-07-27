@@ -2044,8 +2044,16 @@ async function main(): Promise<number> {
   }
 
   // Summary — report both raw and steady-state medians. Steady-state is the figure
-  // the architecture-comparison gate should use (per ADR-005), since both the baseline
-  // and the SpecOrigin path operate under the same cache_control wiring once cache is warm.
+  // the architecture-comparison gate should use (per ADR-005).
+  //
+  // NOTE (2026-07-27): an earlier version of this comment claimed the baseline and
+  // the SpecOrigin path "operate under the same cache_control wiring once cache is
+  // warm". That holds on the Claude-Code-resident path (measurement/tally-transcript.ts),
+  // where BOTH arms run inside the same harness and caching is a controlled variable.
+  // It does NOT hold here: this file places an explicit cache_control block (callClaude)
+  // and there is no SpecOrigin-side equivalent, because SpecOrigin is promptware and
+  // never builds the request. Per ADR-005 §Runtime-mapping (corrected same day), the
+  // gate is measured on the transcript path; these figures are the baseline arm.
   const billablesRaw = iterations.map(it => it.totals.billable).sort((a, b) => a - b);
   const billablesSteady = iterations.map(it => it.totals.billableSteadyState).sort((a, b) => a - b);
   const median = billablesRaw[Math.floor(billablesRaw.length / 2)];

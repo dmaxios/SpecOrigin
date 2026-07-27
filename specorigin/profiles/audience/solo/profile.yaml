@@ -63,7 +63,10 @@ principles:
 
   - id: P-SOLO-006
     statement: "Governance gates collapse to a single self-check. Multi-approver gates are removed; the gate's pass/fail is the operator's call."
-    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, sec.governance-check, ux.governance-check]
+    # sec/ has no governance-check by design: it is consulted, not gate-bearing,
+    # and its gate is sec/policy-check. tests/governance-clarification-doctrine.ts
+    # asserts sec/governance-check does NOT exist, so this binding was unsatisfiable.
+    binds_to: [pm.governance-check, dev.governance-check, re.governance-check, arch.governance-check, qa.governance-check, ux.governance-check]
     severity: must
     rationale: "Governance separation of duties is not enforceable solo. The discipline of running the checks remains; the multi-party sign-off does not."
 
