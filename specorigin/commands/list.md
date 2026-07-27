@@ -7,6 +7,7 @@ tools: [bash, read]
 # `/spor:list`
 
 <!-- include: path-tokens.md -->
+<!-- include: route-attribution.md -->
 
 List items of a given kind under SpecOrigin's project-data layout.
 

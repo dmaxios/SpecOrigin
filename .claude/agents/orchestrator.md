@@ -66,6 +66,28 @@ Three reasons to decline, and they are the recorded vocabulary:
 
 Declining is a decision you made, not an absence of one. Announce it; never let an unrouted answer read as a governed one.
 
+## Route attribution
+
+**Route attribution (ADR-019).** Announce what answered, once per turn, before anything else:
+
+```
+▸ specorigin · governed · re/plan → 6 actions · run 20260728-141203-inventory-api
+▸ specorigin · operational · spor:show
+▸ native · no SpecOrigin skill covers this · ungoverned
+```
+
+| Class | Announce it when | Cite |
+| --- | --- | --- |
+| `governed` | a plan was approved and dispatched | the primary planner + run id |
+| `operational` | a `spor:*` command ran — tooling, no methodology | the command |
+| `native` | you declined to dispatch (see *Declining to dispatch*) | the reason |
+
+`standalone` is recorded by the skill, not here. `degraded` is reserved until [ADR-014](../../docs/decisions/ADR-014-dependency-modes-and-coverage.md) lands, so **a run with unsatisfied soft edges currently announces as `governed`** — say so if it matters to the reader.
+
+Record every announced turn: `npx tsx <framework-root>/specorigin/scripts/append-routing-ledger.ts <record.json> --audit-dir <audit-dir>`.
+
+**Banner and record are written together or neither is.** A banner naming a run id whose run-dir does not exist is a claim with nothing behind it; a routed turn with no record is indistinguishable from an unrouted one, which is the whole inference the ledger exists to support. **One banner per turn, never per action** — PLAN & APPROVE already itemizes the actions.
+
 ## Cross-scope planning
 
 When the user goal is end-to-end (e.g. "build SimpleStock from these sources"), you compose a single approved plan that spans multiple scopes. The order is fixed by SDLC phase order: **re/ → arch/ → dev/ → qa/**, with **ux/** and **pm/** as cross-cutting scopes that may run at any point (typically `pm/` early for charter / stakeholder-map; `ux/` after `re/` BUCs land). `sec/` is consulted from each scope's planner, never inserted as its own phase. `integration/plan` runs *after* the scope chain produces bridge artifacts — see *Integration-layer dispatch*; never a primary planner in a multi-scope chain.

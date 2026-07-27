@@ -60,6 +60,10 @@ Three reasons to decline, and they are the recorded vocabulary:
 
 Declining is a decision you made, not an absence of one. Announce it; never let an unrouted answer read as a governed one.
 
+## Route attribution
+
+<!-- include: route-attribution.md -->
+
 ## Cross-scope planning
 
 When the user goal is end-to-end (e.g. "build SimpleStock from these sources"), you compose a single approved plan that spans multiple scopes. The order is fixed by SDLC phase order: **re/ → arch/ → dev/ → qa/**, with **ux/** and **pm/** as cross-cutting scopes that may run at any point (typically `pm/` early for charter / stakeholder-map; `ux/` after `re/` BUCs land). `sec/` is consulted from each scope's planner, never inserted as its own phase. `integration/plan` runs *after* the scope chain produces bridge artifacts — see *Integration-layer dispatch*; never a primary planner in a multi-scope chain.

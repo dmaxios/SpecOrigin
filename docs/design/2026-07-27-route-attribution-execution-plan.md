@@ -123,7 +123,7 @@ That is the substantive design work in ADR-019, and it was hidden inside a packa
 - **Landed 2026-07-27:** §Declining-to-dispatch in `orchestrator.md` + a decline row in §Picking-the-primary-planner. Reason vocabulary fixed at `no-scope-match` / `not-artifact-work` / `framework-question` — WP-A1's schema encodes exactly these. Two admonitions carry the failure modes: *do not stretch a planner onto a poor fit*, *do not decline on size*. Cost: 193 → 209 lines (target 250), Tier 1 70.8 % → 72.1 %. **The recording sentence deliberately does not appear** — `append-routing-ledger.ts` does not exist yet, and an instruction to write to a script that is not there is the vacuous-instruction pattern this ADR exists to remove. It lands with A2b.
 - **Watch for:** the failure mode is a branch so permissive that everything routes to a planner (attribution becomes decoration), or so eager that ordinary requests fall through (the framework looks narrower than it is).
 
-### WP-A2b — Banner + derivation wiring *(small; the only Tier-1 cost in this plan)*
+### WP-A2b — Banner + derivation wiring *(small; the only Tier-1 cost in this plan) — ✅ landed*
 
 1. `specorigin/templates/route-attribution.md` — the class table, the one-banner-per-turn rule, and the banner↔ledger co-write constraint. Included from `orchestrator.md` (the `path-tokens.md` / `path-discipline.md` pattern; `build.ts` expands the directive, no registration needed).
 2. Wire derivation at the decision points that exist: post-approval dispatch (`governed`), `spor:*` commands (`operational`), and the WP-A2a branch (`native`). `standalone` per WP-A7; `degraded` deferred per DEC-1.
@@ -131,6 +131,7 @@ That is the substantive design work in ADR-019, and it was hidden inside a packa
 - **Gate:** CI green; `validate:tier1-budget` recorded in the PR; a test asserting a banner naming a `run_id` is not emitted when that run-dir is absent.
 - **Depends on:** WP-A1 (nothing to co-write until the ledger exists) + WP-A2a (nothing to instrument until the branch exists).
 - **Effect:** ~4 lines of Tier-1 prefix against 26,270 B headroom.
+- **Landed 2026-07-28.** [`templates/route-attribution.md`](../../specorigin/templates/route-attribution.md), included by `orchestrator.md` **and by all nine `spor:*` commands** — `operational` turns are recorded by the command, not the conductor, because a command can be invoked without the conductor ever seeing it. WP-A3's promotion gate needs `operational` in the ledger, so deferring it would have blocked A3.
 
 ### WP-A3 — `spor:show --routing` *(small)*
 
@@ -139,12 +140,13 @@ Render the route history from `routing.jsonl` — grouped by `session_id` where 
 - **Gate:** a session containing `governed`, `operational` and `native` turns reconstructs from the ledger alone — **this is ADR-019's promotion gate**.
 - **Depends on:** WP-A1.
 
-### WP-A4 — The honesty note *(small; ships with WP-A2b, not after)*
+### WP-A4 — The honesty note *(ships with WP-A2b, not after) — ✅ landed*
 
 A doctrine note in `docs/methodology/` stating plainly what the *absence* of a `native` banner does and does not prove. Covers three distinct absences, not one: the orchestrator was never loaded (case 3), the workspace is unanchored so nothing could be written (DEC-3), and `degraded` is unimplemented so a gapped run currently records as `governed` (DEC-1).
 
 - **Depends on:** WP-A2b.
 - **Why it is not optional and why it cannot lag:** ADR-019 names over-trust of the banner as its principal risk. Shipping the banner without the caveat manufactures exactly the false confidence the ADR exists to remove, and the window between the two is when it forms.
+- **Landed 2026-07-28** in the same PR as A2b: [`docs/methodology/route-attribution.md`](../methodology/route-attribution.md), indexed under a new *Operator doctrine* section in the methodology README. Names the three absences separately and flags the `degraded` gap as the sharpest limitation — the one case where the signal is **present and overstated** rather than merely missing.
 
 ### WP-A7 — `standalone` on the plugin channel *(small–medium; decide, then build)*
 
@@ -181,7 +183,7 @@ This stream is **smaller and less urgent** than the planning-effort work ([ADR-0
 
 Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both ADR plans** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
 
-**Order: ~~WP-A2a~~ → ~~WP-A1~~ → WP-A2b + WP-A4 → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
+**Order: ~~WP-A2a~~ → ~~WP-A1~~ → ~~WP-A2b + WP-A4~~ → WP-A3 → WP-A7 → WP-A5.** A2a precedes A1 because the branch defines the `reason` values the schema encodes.
 
 ## 6. Open items
 
@@ -190,12 +192,14 @@ Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both 
 3. ~~**Can prompt-side code read a harness session id?**~~ **Closed 2026-07-27 — yes.** `CLAUDE_CODE_SESSION_ID` is in the environment of any bash subprocess and matches the session transcript's basename; no hook needed. See DEC-2.
 4. ~~**ADR-019 needs an amendment once DEC-1 lands.**~~ **Closed 2026-07-27** — D1 amended to ship four classes and reserve `degraded`, with the accepted cost named. *(D3's "session-scoped" survived DEC-2 unchanged, so no further amendment is owed.)*
 5. **An unanchored target writes into the framework repo.** `resolveRoots()`'s embedded fallback resolves to `<framework-root>/spor/audit` for any workspace without a `.specorigin/` anchor, contradicting ADR-010 §Consequences. Pinned by an assertion in `tests/routing-ledger.test.ts` so a fix is visible from here, but the fix belongs to the resolver and affects every caller, not just this ledger. **Found during WP-A1; not introduced by it.**
-6. **Does a subagent inherit `CLAUDE_CODE_SESSION_ID`?** Still untested — WP-A1 shipped without it, since the schema is agnostic (`session_id` is a string either way) and the question only affects how WP-A3 *groups*. If subagents receive distinct ids, a governed run's records fragment across several apparent sessions and the grouping is worse than absent. One dispatch settles it; do it before WP-A3.
+6. **`validate-tier1-budget.ts` measures the wrong file.** It sizes the **canonical** `orchestrator.md` (30,492 B) while the runtime loads the **emitted** one (33,087 B) — the difference is every `<!-- include: -->` the build expands. The Tier-1 prefix is therefore understated by ~2.6 KB for the orchestrator alone, and the gap grows with each include. Reported total 72.2 %; true figure ≈ 75.1 %. Still well inside budget, so this is not urgent — but it is the same shape as [ADR-018](../decisions/ADR-018-tier-1-membership.md) D5's own finding (*the budget gate checks size, not membership*), one level over: here it checks the size of a file that is not the one billed. Pre-existing — includes predate this stream. Touches ADR-005/ADR-018 measured claims, so it wants its own change.
+7. **Does a subagent inherit `CLAUDE_CODE_SESSION_ID`?** Still untested — WP-A1 shipped without it, since the schema is agnostic (`session_id` is a string either way) and the question only affects how WP-A3 *groups*. If subagents receive distinct ids, a governed run's records fragment across several apparent sessions and the grouping is worse than absent. One dispatch settles it; do it before WP-A3.
 
 ## Amendment history
 
 | Date | Change |
 | --- | --- |
+| 2026-07-28 | **WP-A2b + WP-A4 landed — the stream's first operator-visible output.** Banner template included by the orchestrator and all nine `spor:*` commands (`operational` is recorded by the command, since a command can run without the conductor). Honesty note published and indexed. One finding: **`validate-tier1-budget.ts` sizes the canonical orchestrator, not the emitted one**, so it understates the real prefix by every expanded include — ~2.6 KB today, 72.2 % reported against ≈ 75.1 % actual. Recorded as open item 6; pre-existing, and it touches ADR-005/ADR-018 measured claims. |
 | 2026-07-27 | **WP-A1 landed; DEC-3's premise corrected.** Schema, writer and test shipped with every rejection negative-tested. Two findings: the test immediately caught an arg-parsing bug that broke every invocation without `--audit-dir`, and **DEC-3 was wrong** — `resolveRoots()` does not return null for an unanchored workspace, it falls back to embedded mode with the framework repo as the workspace, so a separated target omitting `--audit-dir` writes project data into the framework repo against ADR-010 §Consequences. Recorded as open item 5; the resolver-wide fix is out of scope. Also re-scoped the rotation open item: with no hash chain, rotation is a rename and never gated the format. |
 | 2026-07-27 | **DEC-1 resolved and WP-A2a landed.** The schema ships four classes with `degraded` reserved (ADR-014 unimplemented), so nothing gates WP-A1. `orchestrator.md` gains §Declining-to-dispatch — the `native` decision point that did not previously exist — fixing the reason vocabulary WP-A1's schema will encode. |
 | 2026-07-27 | **Split from the combined attribution + placement plan.** The combined document opened by admitting the two streams *"share no mechanism and can ship independently, in either order, by different hands"*, and three consecutive revisions touched only the attribution half — so every placement reader was being walked through diffs that were not theirs. Content unchanged by the split; section numbering and cross-references renumbered. The placement stream is now [`2026-07-27-artifact-placement-execution-plan.md`](2026-07-27-artifact-placement-execution-plan.md). |
