@@ -115,7 +115,7 @@ Method — do **not** sweep all 170 skills:
 
 ADR-015 D1–D4.
 
-1. **`specorigin.yaml`** — the `effort:` block with per-tier `max_actions`, `soft_deps`, `consultation`, `verify`.
+1. **`specorigin.yaml`** — the `effort:` block. Per-tier **`budget`** (the ceiling on estimated plan cost — ADR-015 D2 as revised) plus `soft_deps`, `consultation`, `verify`, and `max_actions` as a backstop. **Enforce `max_actions` first:** budget enforcement needs `cost_class` calibrated across materially different targets (WP-E8), which three recorded runs is not. That ordering is transitional and should be stated in the config comment so it is not mistaken for the design.
 2. **Resolution function** — `effective_effort(scope) = effort_overrides[scope] ?? effort`; one axis, hierarchical, mirroring the ADR-004 profile pattern.
 3. **Planner input contract** — `effort` alongside `user_goal` / `phase_context` / `available_skills` / `scope_config`, in all 8 `<scope>/plan` bodies.
 4. **`PlannerOutput.schema.yaml`** — `budget` block: declared cost **and what was dropped and why**.
@@ -200,7 +200,7 @@ So the budget must be a **function of measured target size and complexity**, res
 
 0. **The measurement has two consumers, not one.** It bounds heavy skills (this WP) *and* it is the basis for the per-action time estimates shown at approval (WP-E6 item 1b, [ADR-015](../decisions/ADR-015-planning-effort.md) D3.1). Estimation is the *read* side of the same number, and arguably the more valuable one: a budget stops a runaway skill, an estimate lets the operator decide before starting.
 1. **`arch/project-map` emits an explicit size/complexity summary** — counts and a derived band — rather than leaving magnitude implicit. It already caps oversized trees; it should record the magnitude that triggered the cap.
-2. **Budgets resolve as `f(target size, effort tier)`.** Target size is a *target property* (measured); [ADR-015](../decisions/ADR-015-planning-effort.md)'s `effort` is a *user dial*. They are orthogonal and both belong in the function: `S` on a large repo and `L` on a small one are different requests, and neither is a constant.
+2. **Estimates resolve as `cost_class × measured target size`; effort is the ceiling, not a factor.** Target size is a *target property* (measured); [ADR-015](../decisions/ADR-015-planning-effort.md)'s `effort` is a *user dial* denominated in the same currency (D2 as revised). An action's estimate does not change with effort — `re/reverse-engineering` on a band-M target costs what it costs. Effort decides whether it is in the plan, and via the plan budget's per-action share, how much of it runs before the partial-results contract applies. Keeping effort out of the per-action estimate is what stops the plan-level/skill-level word collision reappearing.
 3. **Ordering matters more than the cap.** A capped skill must spend its budget **top-down by `arch/change-hotspots` rank**, so a partial result is the *most important* part rather than an arbitrary prefix. "Covered the top 500 files by risk" is a usable result; "stopped after 500 files" is not. This is what makes a budget acceptable at all.
 4. **Partial-results contract** — a capped skill returns what it has with the gap stated, feeding `gaps[]` reason 4 and forcing `coverage: partial` (ADR-014 D6). This replaces exhaustive-or-nothing, today the only terminating condition in every Definition of Done.
 5. **`cost_class` calibration** from telemetry (shared with WP-E5 item 7) — which, with (2), becomes *cost per unit of target size*, not cost per invocation.
