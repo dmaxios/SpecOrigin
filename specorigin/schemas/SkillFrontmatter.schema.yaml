@@ -179,6 +179,24 @@ properties:
       promotion writes to <artifacts-dir>/<scope>/<promotes_to>/ (the scope is
       inserted automatically). E.g. "requirements" or "diagrams".
 
+  # Rough execution-cost shape, calibrated from collect-run-telemetry.ts
+  # durations rather than guessed (ADR-015 D3). Deliberately a CLASS and not a
+  # duration: the same skill costs wildly different amounts on different
+  # targets, so a stored `55 min` would be the absolute-budget mistake WP-E8
+  # exists to avoid. Durations resolve at plan time from
+  # `cost_class x measured target size x effort tier`
+  # (specorigin/scripts/measure-target-size.ts supplies the middle term).
+  #
+  # Absent means "not yet measured" — declare it only where telemetry exists,
+  # since an invented class propagates into operator-facing time estimates.
+  cost_class:
+    type: string
+    enum: [cheap, medium, heavy]
+    description: >
+      Execution-cost shape from observed telemetry. cheap < ~5 min,
+      medium ~5-20 min, heavy > ~20 min on a band-M target. Feeds budget
+      derivation and the plan-time estimates shown at PLAN & APPROVE.
+
   # Adjacent files the skill MAY read in addition to its declared consumes
   # set — typically framework-level configs or context files (project.yaml,
   # effective-profile JSONs, sec/* config tables). Together, `consumes:` +

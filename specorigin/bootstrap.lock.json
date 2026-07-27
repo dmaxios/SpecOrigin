@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T11:52:25.055Z",
-  "framework_root_hash": "c7fe594ff2a2e1fe3a6325b8d951c8bc18fb7045d0e28b6616e84d12f05d9ce5",
+  "computed_at": "2026-07-27T15:23:22.845Z",
+  "framework_root_hash": "7567cd10be91060fec0f62886c22282bab90b4d38974910458a599b987b7cac0",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -75,7 +75,7 @@
     },
     {
       "path": "specorigin/schemas/SkillFrontmatter.schema.yaml",
-      "sha256": "fd034b8d154b8afa72b08ba534e752fcbc7cd7dc09b120ecfb74e695aa58728e",
+      "sha256": "dd9d8b4ac62250e06eeaddfdaeada55fd457cef0793ee4064ce05e0e7add47ea",
       "scope": "schema"
     },
     {
@@ -130,7 +130,7 @@
     },
     {
       "path": "specorigin/skills/arch/decision-record/SKILL.md",
-      "sha256": "c1d106831de17e9a47e349346ec0d316fce1c3f7277c3bdb34e03e404972bcab",
+      "sha256": "707e7211bc02aeb2aaaaa35cb1b6c3a20cb7a85ed94854c3060e9cb6c73cc2e7",
       "scope": "skill"
     },
     {
@@ -165,7 +165,7 @@
     },
     {
       "path": "specorigin/skills/arch/governance-check/SKILL.md",
-      "sha256": "d1a28c473f984559e1602ed73bca9c821f8a2fbd802c5f64773297d17eb31c42",
+      "sha256": "5d3d71c734d4ba213c459ef88fa8680934a6caf64cc8399fb7a2dfa70d9bc340",
       "scope": "skill"
     },
     {
@@ -740,7 +740,7 @@
     },
     {
       "path": "specorigin/skills/re/reverse-engineering/SKILL.md",
-      "sha256": "45633dd768343c2674422319e3c2970866cdcbf96f6c6be22ff587d2b8a13db7",
+      "sha256": "8d905377b1622962a0596d0d113569609bb304982ce4c22a1a60f223dc24de93",
       "scope": "skill"
     },
     {
@@ -755,7 +755,7 @@
     },
     {
       "path": "specorigin/skills/sec/agentic-threat-model/SKILL.md",
-      "sha256": "a967f275de8ea2b694f7f88f99b8f92fac427da26f68da027ea1b233d38218c3",
+      "sha256": "755cb9ded6230df151ecb8470a9a4c4044e9b001398002097e1da78638f78615",
       "scope": "skill"
     },
     {
@@ -1221,6 +1221,11 @@
     {
       "path": "specorigin/scripts/mcp-server.ts",
       "sha256": "2dcd279b298f6a22e689c01dbeeea1d6e2e29a37441d8e11b4d76dc69eddc407",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/measure-target-size.ts",
+      "sha256": "439f08eaa9a22063f45dfb9ff47f3c3f370b435467631f098581079afb9a5c5e",
       "scope": "script"
     },
     {

@@ -8,6 +8,7 @@ produces:
 promotes_to: requirements
 kind: capability
 exec: llm
+cost_class: heavy  # measured 55.5 min — run 20260725-200734
 ---
 
 # `re/reverse-engineering`
