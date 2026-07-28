@@ -54,6 +54,16 @@ Until it lands, **a run with unsatisfied soft edges records as `governed`.** A g
 
 This is the sharpest limitation in this note, because it is the one where the signal is *present and overstated* rather than merely absent. It is accepted knowingly and for a bounded period; `degraded` joins the enum in the same work package that lands the coverage value. Until then, treat `governed` as *"the envelope ran"*, not as *"the envelope ran with complete inputs"* — the artifact-level coverage record remains the authority on that.
 
+### 5. `standalone` is a row you will not see
+
+The framework declares a `standalone` class for advisory skills running outside the envelope. **Nothing currently emits it**, and mostly cannot:
+
+- Under an approved plan, such a skill is dispatched inside the envelope and records as `governed` — `standalone` never arises.
+- From the **plugin pack**, which is how these skills are usually reached, nothing can record: the pack ships skills only, with no orchestrator and no scripts.
+- A direct invocation inside a full workspace is recordable in principle, and is deliberately not built yet — see [ADR-019](../decisions/ADR-019-route-attribution.md) D2.
+
+**So the absence of `standalone` rows is not evidence that no advisory skill ran.** If you use the plugin pack, treat its work as unattributed by construction: it carries the methodology and none of the envelope, which is what `standalone` means in the first place.
+
 ## `governed` is not the only SpecOrigin class
 
 Three of the classes are SpecOrigin, and they do not carry the same governance:

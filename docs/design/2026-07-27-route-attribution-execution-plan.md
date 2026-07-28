@@ -186,7 +186,7 @@ A doctrine note in `docs/methodology/` stating plainly what the *absence* of a `
 - **Why it is not optional and why it cannot lag:** ADR-019 names over-trust of the banner as its principal risk. Shipping the banner without the caveat manufactures exactly the false confidence the ADR exists to remove, and the window between the two is when it forms.
 - **Landed 2026-07-28** in the same PR as A2b: [`docs/methodology/route-attribution.md`](../methodology/route-attribution.md), indexed under a new *Operator doctrine* section in the methodology README. Names the three absences separately and flags the `degraded` gap as the sharpest limitation — the one case where the signal is **present and overstated** rather than merely missing.
 
-### WP-A7 — `standalone` on the plugin channel *(small–medium; decide, then build)*
+### WP-A7 — `standalone` on the plugin channel *(decide, then build) — ✅ decided: reclassify*
 
 ADR-019 D2 places `standalone` in the recordable column. The build target disagrees: [`build-plugin.ts`](../../specorigin/scripts/build-plugin.ts) emits `dist/plugin/spor/` as **standalone skills only — no orchestrator, no scripts** — so on the pack's own channel neither the recorder nor the writer is present. 37 skills carry `standalone: true`.
 
@@ -197,6 +197,10 @@ Two honest resolutions:
 
 - **Depends on:** WP-A1. **Blocks nothing** — WP-A2b ships the other classes regardless.
 - **Recommendation: reclassify first, ship the writer only if plugin-channel attribution proves to matter.** The pack exists to be a low-friction funnel (ADR-010 D6); putting the audit apparatus in it works against that, and D2 already admits an unreportable case rather than pretending otherwise.
+- **Decided 2026-07-28: reclassify.** ADR-019 D2 gains a `standalone` split, and the analysis turned out sharper than this entry assumed — the class is not merely *hard* to record, it describes a situation that is **mostly unobservable by construction**. Under an approved plan the skill is `governed` and `standalone` never arises; from the pack nothing can record it; only a direct invocation inside a full workspace is recordable at all.
+- **Verified while deciding:** the pack is `README.md` + **37** standalone skills, no orchestrator, no scripts. (The on-disk pack was stale at 34 — `dist/plugin` is built by `build:plugin`, not `build`. Rebuilt; the three missing were `dev/emit-agent-definition`, `dev/emit-prompt`, `ux/conversation-design`.)
+- **One row deliberately left unbuilt:** direct invocation *should* be observable by `PreToolUse`, but the tool shape is unverified, and this stream has been wrong three times about harness surfaces it assumed rather than measured. It gets built from a captured payload, not from a guess.
+- **Stated for operators:** a `standalone` row is something you will not see, and its absence is not evidence that no advisory skill ran — recorded in `docs/methodology/route-attribution.md`.
 
 ### WP-A5 — Native-demand read surface *(small; last)*
 
