@@ -39,7 +39,12 @@ Everything else can ship without it: until D3 lands, brownfield runs have no pla
 Amend [ADR-017](../decisions/ADR-017-skill-admission-rule.md) D1 clause (i) to admit on a distinct consumed `produces:`, **or** a distinct `promotes_to:`, **or** a distinct `integrates_to:`; update the `build-manifest.ts` admission screen in step. Clause (ii) untouched.
 
 - **Gate:** the admission screen no longer flags the 22 undeclared emitters; ADR-017's burn-down list is unchanged in every other respect.
-- **Depends on:** nothing — the amendment is correct before `integrates_to:` exists, since it closes a false negative that fires the moment the screen runs over the emitters.
+- **Depends on:** nothing — the amendment is correct before `integrates_to:` exists.
+- **Re-checked 2026-07-28. Still correct; two claims in it were not.**
+  - **The screen does not exist yet.** `build-manifest.ts` has no admission logic — ADR-017 D4 says it *"gains"* one, and nothing has been built. So the false negative is **latent, not live**: this entry's *"fires the moment the screen runs"* framing overstated the urgency. What survives is the better reason to do it first — **get the rule right before anyone implements it**, since a screen written against the current clause would bake the defect in.
+  - **The scope is far wider than "22 undeclared emitters".** Measured against the live catalog, **62 `kind: capability` skills fail clause (i) today** — every `*/plan`, every `governance-check`, every `clarification-handler`, all 13 `integration/*` write skills, the scan wrappers, and 27 of 29 emitters whose outputs nothing consumes.
+- **That number changes what WP-D7 is.** A third disjunct fixes the emitters and leaves ~40 others failing a clause ADR-017 says exists *"only to exclude skills that produce nothing anyone reads"* — which planners, gates and integration writers plainly are not. So clause (i) is not merely missing a case; **it is the wrong test for over half the catalog it governs.**
+- **Recommendation: widen WP-D7 from a one-line amendment to a clause-(i) review**, and raise it with ADR-017 rather than patching around it. Adding `integrates_to:` alone would fix the population this ADR-020 stream cares about and quietly leave a screen that fails 40 legitimate skills — the same shape of defect, one row over.
 
 ### WP-D1 — `PlacementMap` schema + `integrates_to:` field *(small; blocks D2–D6)*
 

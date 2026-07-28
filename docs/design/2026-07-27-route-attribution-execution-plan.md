@@ -202,11 +202,13 @@ Two honest resolutions:
 - **One row deliberately left unbuilt:** direct invocation *should* be observable by `PreToolUse`, but the tool shape is unverified, and this stream has been wrong three times about harness surfaces it assumed rather than measured. It gets built from a captured payload, not from a guess.
 - **Stated for operators:** a `standalone` row is something you will not see, and its absence is not evidence that no advisory skill ran — recorded in `docs/methodology/route-attribution.md`.
 
-### WP-A5 — Native-demand read surface *(small; last)*
+### WP-A5 — Native-demand read surface *(⏸ **deferred** — blocked on a design question, not on effort)*
 
 `route: native` records carry `intent_summary` from WP-A1 onward. This package adds the read side — an aggregation over the ledger surfacing recurring unmatched intents as ADR-017 input.
 
 - **Depends on:** WP-A1 (the data accrues from A1 regardless; only the reading is deferred).
+- **Deferred 2026-07-28, with the blocker named.** A5 reads `intent_summary` from `native` records — and **nothing writes it.** The hooks deliberately do not capture prompt text: `hook-route-record.ts` reads the payload and does not reflect it, so the operator's prompt never enters the ledger. Building the read side first would render a column that is always empty.
+- **What has to be decided before it is work:** *which part of an operator's prompt may a durable, append-only ledger retain?* That is a privacy-and-retention question, not an implementation one — the ledger has no rotation policy either (open item 1), so anything written there persists indefinitely. Deferring is the honest position until both are settled together.
 - **Explicitly not in scope:** auto-proposing skills. ADR-019 D5 and ADR-019 §Alternatives-F both reject it — a mechanism that manufactures candidates from repetition generates the catalog bloat ADR-017 exists to stop.
 
 ## 4. Consequence inventory
