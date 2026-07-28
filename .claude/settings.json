@@ -8,5 +8,31 @@
       "Bash(npm run build)",
       "Bash(npm run ci)"
     ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/hook-route-record.ts --turn-open"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/hook-route-record.ts --tool"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/statusline-route.ts"
   }
 }

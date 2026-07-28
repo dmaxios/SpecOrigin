@@ -6,7 +6,9 @@ SpecOrigin announces what answered each turn, and records it to `<audit-dir>/rou
 
 ## What it does prove
 
-**A banner is reliable in the positive direction.** When you see `▸ specorigin · governed · re/plan · run <id>`, a plan was approved and dispatched, and a record naming that run is in the ledger. The banner and the record are written together or neither is, so a governed claim always has a run-dir and a ledger line behind it.
+**The indicator is observed, not claimed.** Two silent hooks record what the harness already knows — that a turn began, and that a `spor:*` command or a conductor/planner dispatch was actually invoked — and the statusline renders the result. No model decides what to display, so there is no compliance to fail and no wording to drift.
+
+That is a change from the first implementation, which asked the model to announce its own route. It did not hold: across two runtimes the indicator arrived late, or not at all, while the instruction was verifiably delivered. The lesson is [ADR-019](../decisions/ADR-019-route-attribution.md) D3's own — *a banner is a claim by a model* — and it now applies to the banner as well as to the ledger.
 
 The ledger is the durable half. Scrollback is lost; `routing.jsonl` is not. `spor:show --routing` reconstructs the history offline, and it is the artifact to hand an auditor — not a screenshot.
 
@@ -22,13 +24,29 @@ This is structural, not a defect: SpecOrigin is promptware executed by a harness
 
 **Practical consequence: the absence of a `native` banner is not evidence of governance.** It is evidence of nothing at all. Only a *present* banner carries information.
 
-### 2. The workspace has no anchor
+### 2. The live display exists on one surface out of three
+
+The **record** is complete everywhere. `UserPromptSubmit` and `PreToolUse` exist in Claude Code and VS Code agent mode alike, so every turn is captured on every surface and `spor:show --routing` reconstructs the history regardless.
+
+**The live indicator is not.** It is rendered by `statusLine`, and that is narrower than "Claude Code":
+
+| Surface | Record | Live indicator |
+| --- | --- | --- |
+| Claude Code — terminal CLI | ✅ | ✅ |
+| Claude Code — VS Code extension | ✅ | ❌ `statusLine` not honoured ([claude-code#55643](https://github.com/anthropics/claude-code/issues/55643)) |
+| Copilot — VS Code agent mode | ✅ | ❌ no equivalent surface ([#91](https://github.com/dmaxios/pre-specorigin/issues/91)) |
+
+**So if you develop in an IDE, you will see no indicator at all** — and that blankness means *"this surface cannot display it"*, not *"nothing ran"*. Check the ledger instead.
+
+This is the least comfortable limitation in this note, because it is the one where the mechanism works perfectly and the surface simply is not there. Per [ADR-001](../decisions/ADR-001-specorigin-architecture.md) §Runtime-Neutrality it is exposed rather than papered over.
+
+### 3. The workspace has no anchor
 
 Records go to the audit dir under the `.specorigin/` anchor. A separated target that does not receive an explicit `--audit-dir` resolves to the framework repo's own audit dir instead — so records may exist, but not where the target's evidence lives. See open item 5 in the [route-attribution execution plan](../design/2026-07-27-route-attribution-execution-plan.md); this is a resolver-wide issue, not specific to routing.
 
 If you are auditing a target repo and its `routing.jsonl` is empty, check that the workspace is anchored (`spor:init`) before concluding that nothing was routed.
 
-### 3. `degraded` is not yet emitted
+### 4. `degraded` is not yet emitted
 
 ADR-019 defines five route classes. **The schema currently admits four.** `degraded` — a governed run whose `mode: prefer` inputs were unsatisfied — derives from [ADR-014](../decisions/ADR-014-dependency-modes-and-coverage.md)'s coverage verdict, and ADR-014 is Draft with nothing implemented.
 

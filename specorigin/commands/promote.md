@@ -6,7 +6,6 @@ tools: [bash, read]
 # `/spor:promote`
 
 <!-- include: path-tokens.md -->
-<!-- include: route-attribution.md -->
 
 Promote user-accepted artifacts from a run into the durable docs tree (`<artifacts-dir>/…`). Promotion is what makes an artifact **current truth** — it is consent-gated and executes only the user's JUDGE decision.
 

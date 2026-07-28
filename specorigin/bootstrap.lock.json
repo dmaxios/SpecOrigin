@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-27T22:03:03.998Z",
-  "framework_root_hash": "56bf3b815c770cf9478c6b45ef6736615e4113041aa82eb778f40e86806a7b42",
+  "computed_at": "2026-07-28T10:25:45.693Z",
+  "framework_root_hash": "6f2edb14ec56b9ab836238ff82b22ea6cef909ed23a503006f43d739647f5e75",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -26,6 +26,11 @@
     {
       "path": "specorigin/schemas/GovernanceEnvelope.schema.yaml",
       "sha256": "6acf425f043d3b189cab3964d07cc83c90bdf48987c3b18cda15b8bc63abe367",
+      "scope": "schema"
+    },
+    {
+      "path": "specorigin/schemas/Hooks.schema.yaml",
+      "sha256": "c80d85e1f48c2214d27d10609608c16c6067509bcffd4a312620ed444f375c44",
       "scope": "schema"
     },
     {
@@ -65,7 +70,7 @@
     },
     {
       "path": "specorigin/schemas/RoutingRecord.schema.yaml",
-      "sha256": "5495982725adfeb1bb4d156a4ebb319f956e74bb9452036560e38bb53254cb44",
+      "sha256": "ba91fb774a47dd02320fa6db826d88fbe4fe8e59571db15460d38efe21683c13",
       "scope": "schema"
     },
     {
@@ -1160,7 +1165,7 @@
     },
     {
       "path": "specorigin/orchestrator/orchestrator.md",
-      "sha256": "5b9854cc72cfa5d4058cfb8454b20528978609ccb504dd345088cba3c0c7a371",
+      "sha256": "363d1da81da48c081e9f340440174ab7e1c1bf72865e842bb0ce9b60490b9e16",
       "scope": "orchestrator"
     },
     {
@@ -1179,11 +1184,6 @@
       "scope": "shared_block"
     },
     {
-      "path": "specorigin/templates/route-attribution.md",
-      "sha256": "b46a55be84708f0e4928c8a3d1da8fb319a708308bfa1280efb1e5bdc3bc7428",
-      "scope": "shared_block"
-    },
-    {
       "path": "specorigin/templates/standalone-substitution.md",
       "sha256": "89c0c67f5ff2e95526914977a1abdb90bf3d3b393b8a3e43fa0a62a2242f1686",
       "scope": "shared_block"
@@ -1195,7 +1195,7 @@
     },
     {
       "path": "specorigin/scripts/append-routing-ledger.ts",
-      "sha256": "7e5008ff330eb5e5bd6e035a293f6b32289b334169b088a3345e3073a1a41090",
+      "sha256": "19d828c8e6abfcb36f01ca6271e187566386be0e83a78e450149c94fecd958e3",
       "scope": "script"
     },
     {
@@ -1230,7 +1230,7 @@
     },
     {
       "path": "specorigin/scripts/build.ts",
-      "sha256": "da4dfe5a6ff81d3163d94b1f60e473dc9baceadc8e6be7d3a2c9c7d571677cd1",
+      "sha256": "cba72e6ae75f78e17bdeed987514d411af8dc2973495a11b129843449d2421c0",
       "scope": "script"
     },
     {
@@ -1241,6 +1241,11 @@
     {
       "path": "specorigin/scripts/compute-run-lock.ts",
       "sha256": "d131033c1f41f4c67a995e52972f26d240dd629bb704c578a96d535f67d3d7b0",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/hook-route-record.ts",
+      "sha256": "cdf32a282a3059b7c6e0a541423e65a7273cd9ad8a18829b6ef5f1ec1066cb10",
       "scope": "script"
     },
     {
@@ -1286,6 +1291,16 @@
     {
       "path": "specorigin/scripts/scan-sources.ts",
       "sha256": "99048007b0f14279b86304a3d0be22a0d2617dc0d5993d151980b18f31cd92c1",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/show-routing.ts",
+      "sha256": "ef2595e748968365ea06f4de68ee2b63c2988ef5d0cc38d661e886a3924a6558",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/statusline-route.ts",
+      "sha256": "ad28183f480a00c13fb37ca149a57987e5e96e3a1cdb80476382ddf7979b1380",
       "scope": "script"
     },
     {

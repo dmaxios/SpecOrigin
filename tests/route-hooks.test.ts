@@ -1,0 +1,205 @@
+#!/usr/bin/env node
+/**
+ * Route-recording hooks + statusline (WP-A8 / ADR-019 D3, D4).
+ *
+ * The mechanism under test replaced an earlier one that asked the model to
+ * announce its own route. That failed live on both runtimes while the
+ * instruction was verifiably delivered, so the properties that matter here are
+ * the ones that made the replacement worth making:
+ *
+ *   1. SILENCE. Both hooks print nothing. Anything on stdout would enter model
+ *      context (a token cost per turn, which is what we just removed) and, on
+ *      PreToolUse, would be read as a gating decision — and attribution must
+ *      never gate.
+ *   2. NARROWNESS. Reading a framework file is not the framework running.
+ *      Over-detection would make the indicator meaningless in the direction
+ *      that matters: claiming SpecOrigin when it did nothing.
+ *   3. NEVER FAILING A TURN. Exit 0 against malformed and empty payloads.
+ *
+ * Detection is negative-tested at least as hard as it is positive-tested; a
+ * detector shown only matching input is the vacuous gate ADR-014 found.
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import yaml from "js-yaml";
+import { Ajv2020 } from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import { detect } from "../specorigin/scripts/hook-route-record";
+import { render } from "../specorigin/scripts/statusline-route";
+
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
+const HOOK = join(REPO_ROOT, "specorigin", "scripts", "hook-route-record.ts");
+const HOOKS_YAML = join(REPO_ROOT, "specorigin", "hooks.yaml");
+const HOOKS_SCHEMA = join(REPO_ROOT, "specorigin", "schemas", "Hooks.schema.yaml");
+const CLAUDE_SETTINGS = join(REPO_ROOT, ".claude", "settings.json");
+const COPILOT_HOOKS = join(REPO_ROOT, ".github", "hooks", "specorigin.json");
+
+const failures: string[] = [];
+function ok(m: string): void { process.stderr.write(`  ✓ ${m}\n`); }
+function fail(m: string): void { failures.push(m); process.stderr.write(`  ✗ ${m}\n`); }
+function check(c: boolean, m: string): void { c ? ok(m) : fail(m); }
+
+function runHook(mode: string, stdin: string, auditDir: string): { status: number; stdout: string } {
+  try {
+    const stdout = execFileSync("npx", ["tsx", HOOK, mode], {
+      input: stdin,
+      encoding: "utf-8",
+      env: { ...process.env, SPECORIGIN_AUDIT_DIR: auditDir },
+    });
+    return { status: 0, stdout };
+  } catch (err) {
+    const e = err as { status?: number; stdout?: string };
+    return { status: e.status ?? 1, stdout: e.stdout ?? "" };
+  }
+}
+
+function rows(dir: string): Record<string, unknown>[] {
+  const p = join(dir, "routing.jsonl");
+  if (!existsSync(p)) return [];
+  return readFileSync(p, "utf-8").split("\n").filter(Boolean).map(l => JSON.parse(l));
+}
+
+process.stderr.write("\nWP-A8: route-recording hooks\n");
+
+// --- silence: nothing may reach model context -----------------------------
+{
+  const sb = mkdtempSync(join(tmpdir(), "spor-silent-"));
+  for (const mode of ["--turn-open", "--tool"]) {
+    const r = runHook(mode, JSON.stringify({ tool_name: "Skill", tool_input: { skill: "spor:build" } }), sb);
+    check(r.stdout === "", `${mode} prints nothing — no token cost, and no output PreToolUse could read as a decision`);
+    check(r.status === 0, `${mode} exits 0`);
+  }
+  rmSync(sb, { recursive: true, force: true });
+}
+
+// --- never fails a turn ---------------------------------------------------
+{
+  const sb = mkdtempSync(join(tmpdir(), "spor-robust-"));
+  for (const [label, payload] of [["malformed", "{nope"], ["empty", ""]] as const) {
+    check(runHook("--turn-open", payload, sb).status === 0,
+      `exits 0 on a ${label} payload — an observational hook must not break the turn`);
+  }
+  rmSync(sb, { recursive: true, force: true });
+}
+
+// --- turn coverage is unconditional ---------------------------------------
+{
+  const sb = mkdtempSync(join(tmpdir(), "spor-open-"));
+  runHook("--turn-open", JSON.stringify({ session_id: "s1", turn_id: "t1" }), sb);
+  const [rec] = rows(sb);
+  check(!!rec, "a turn the framework never touches still leaves a row");
+  check(rec?.route === "native" && rec?.reason === "unclassified-at-submit",
+    "recorded as a pre-turn presumption, not a verdict it cannot yet reach");
+  check(rec?.turn_id === "t1", "carries turn_id so a later record can supersede it");
+  rmSync(sb, { recursive: true, force: true });
+}
+
+// --- detection: positive --------------------------------------------------
+{
+  const cases: [string, Record<string, unknown>, string][] = [
+    ["a spor:* skill", { tool_name: "Skill", tool_input: { skill: "spor:build" } }, "spor:build"],
+    ["a spor:* slash command", { tool_name: "SlashCommand", tool_input: { command: "/spor:show" } }, "spor:show"],
+  ];
+  for (const [label, payload, expected] of cases) {
+    const d = detect(payload);
+    check(d?.route === "operational" && d?.command === expected, `detects ${label}`);
+  }
+  for (const agent of ["orchestrator", "re/plan", "arch/plan"]) {
+    const d = detect({ tool_name: "Agent", tool_input: { subagent_type: agent } });
+    check(d?.route === "operational" && d?.agent === agent, `detects a dispatch to ${agent}`);
+  }
+}
+
+// --- detection: negative, and this is the half that matters ---------------
+{
+  // Over-detection is the dangerous direction: claiming SpecOrigin ran when it
+  // did not is ADR-014's vacuous gate at the turn layer.
+  const nonEvents: [string, Record<string, unknown>][] = [
+    ["reading a framework file", { tool_name: "Read", tool_input: { file_path: "specorigin/orchestrator/orchestrator.md" } }],
+    ["grepping the framework", { tool_name: "Grep", tool_input: { pattern: "spor:" } }],
+    ["a bash command mentioning spor", { tool_name: "Bash", tool_input: { command: "echo spor:build" } }],
+    ["a non-framework skill", { tool_name: "Skill", tool_input: { skill: "dataviz" } }],
+    ["a non-framework subagent", { tool_name: "Agent", tool_input: { subagent_type: "general-purpose" } }],
+    ["a skill merely named like one", { tool_name: "Skill", tool_input: { skill: "sporadic" } }],
+    ["an empty payload", {}],
+  ];
+  for (const [label, payload] of nonEvents) {
+    check(detect(payload) === null, `does NOT claim SpecOrigin for ${label}`);
+  }
+}
+
+// --- an observed invocation is recorded -----------------------------------
+{
+  const sb = mkdtempSync(join(tmpdir(), "spor-tool-"));
+  runHook("--turn-open", JSON.stringify({ session_id: "s2", turn_id: "t2" }), sb);
+  runHook("--tool", JSON.stringify({ session_id: "s2", turn_id: "t2", tool_name: "Skill", tool_input: { skill: "spor:build" } }), sb);
+  const all = rows(sb);
+  check(all.length === 2, `both rows land (${all.length})`);
+  check(all[1]?.route === "operational" && all[1]?.command === "spor:build",
+    "the invocation is recorded as operational");
+  check(all[0]?.turn_id === all[1]?.turn_id,
+    "same turn_id — the later row supersedes the presumption for that turn");
+  rmSync(sb, { recursive: true, force: true });
+}
+
+// --- no mode flag writes nothing ------------------------------------------
+{
+  const sb = mkdtempSync(join(tmpdir(), "spor-nomode-"));
+  runHook("", JSON.stringify({ session_id: "s3" }), sb);
+  check(rows(sb).length === 0, "without a mode flag the hook writes nothing rather than guessing");
+  rmSync(sb, { recursive: true, force: true });
+}
+
+// --- statusline renders mechanically --------------------------------------
+{
+  check(render(null) === "[Native AI] · no route recorded",
+    "never blanks — an absent indicator would read as nothing to report");
+  check(render({ route: "native", reason: "unclassified-at-submit" }) === "[Native AI] · unrouted",
+    "the presumption renders as `unrouted`, not as a verdict");
+  check(render({ route: "operational", command: "spor:build" }) === "[SpecOrigin] · operational · spor:build",
+    "an observed command renders — the case the injected instruction missed entirely");
+  check(render({ route: "governed", planner: "re/plan" }) === "[SpecOrigin] · governed · re/plan",
+    "a governed turn renders with its planner");
+}
+
+// --- declaration + emission ------------------------------------------------
+{
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
+  addFormats(ajv);
+  const validate = ajv.compile(yaml.load(readFileSync(HOOKS_SCHEMA, "utf-8")) as object);
+  const doc = yaml.load(readFileSync(HOOKS_YAML, "utf-8")) as { hooks: { id: string; event: string }[] };
+  check(validate(doc) === true, "hooks.yaml validates against Hooks.schema.yaml");
+  check(doc.hooks.some(h => h.event === "UserPromptSubmit") && doc.hooks.some(h => h.event === "PreToolUse"),
+    "both lifecycle events are declared");
+
+  const c = JSON.parse(readFileSync(COPILOT_HOOKS, "utf-8"));
+  check(!Array.isArray(c.hooks), "Copilot hooks is an event map — the shape VS Code actually reads");
+  check(!!c.hooks?.UserPromptSubmit && !!c.hooks?.PreToolUse, "Copilot receives both hooks");
+
+  const s = JSON.parse(readFileSync(CLAUDE_SETTINGS, "utf-8"));
+  check(!!s.hooks?.UserPromptSubmit && !!s.hooks?.PreToolUse, "Claude Code receives both hooks");
+  check(s.statusLine?.type === "command", "the statusline is wired");
+  check(Array.isArray(s.permissions?.allow) && s.permissions.allow.length > 0,
+    "hand-managed `permissions` survives emission — settings.json is merged, not generated");
+}
+
+// --- the model-facing surface is gone -------------------------------------
+{
+  // The point of this work package: attribution no longer costs tokens or
+  // depends on compliance. A stray include would silently reintroduce both.
+  const orch = readFileSync(join(REPO_ROOT, "specorigin", "orchestrator", "orchestrator.md"), "utf-8");
+  check(!orch.includes("route-attribution.md"), "orchestrator no longer includes the banner template");
+  check(orch.includes("append-routing-ledger.ts"),
+    "orchestrator still records `governed` — the run_id is the one fact hooks cannot observe");
+  check(!existsSync(join(REPO_ROOT, "specorigin", "templates", "route-attribution.md")),
+    "the banner template is deleted, not merely unreferenced");
+}
+
+if (failures.length > 0) {
+  process.stderr.write(`\n${failures.length} failure(s)\n`);
+  process.exit(1);
+}
+process.stderr.write("\nall assertions passed\n");

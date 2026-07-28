@@ -7,7 +7,6 @@ tools: [bash, read]
 # `/spor:validate`
 
 <!-- include: path-tokens.md -->
-<!-- include: route-attribution.md -->
 
 Run validation across canonical sources, generated artifacts, and project-data files.
 

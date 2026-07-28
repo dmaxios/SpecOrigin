@@ -7,7 +7,6 @@ tools: [read, bash]
 # `/spor:show`
 
 <!-- include: path-tokens.md -->
-<!-- include: route-attribution.md -->
 
 Render a single item under SpecOrigin's project-data layout in human-readable form.
 
@@ -15,9 +14,16 @@ Render a single item under SpecOrigin's project-data layout in human-readable fo
 
 ```
 /spor:show [kind] [id] [--format text|json]
+/spor:show routing [--session <id> | --all] [--limit N] [--format text|json]
 ```
 
 Where `kind` matches `/spor:list` kinds (`run`, `plan`, `artifact`, `workflow`, `skill`, `planner`). With no arguments (or `run` without an id), shows the **at-a-glance progress** of the most recent run.
+
+## Routing view
+
+`/spor:show routing` renders the route-attribution ledger — which turns SpecOrigin handled and which the host model answered alone. Run [`scripts/show-routing.ts`](../scripts/show-routing.ts) and present its output; the reconciliation (several records per turn, most specific wins) is the script's job, not yours.
+
+**On most surfaces this is the only attribution an operator ever sees.** The live statusline renders in the Claude Code terminal CLI only — not in the VS Code extension ([claude-code#55643](https://github.com/anthropics/claude-code/issues/55643)) and not in Copilot. Say so if a user asks why they see nothing live; a blank indicator there means *this surface cannot display it*, never *nothing ran*.
 
 ## Procedure
 

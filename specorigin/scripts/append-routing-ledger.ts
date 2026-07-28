@@ -124,16 +124,25 @@ function loadSchemaValidator() {
 function canonicalize(record: Record<string, unknown>): string {
   const ordered = [
     "schema_version", "ts", "route", "session_id", "session_id_source",
-    "planner", "run_id", "action_count", "skill", "command",
-    "reason", "intent_summary",
+    "turn_id", "planner", "run_id", "action_count", "skill", "command",
+    "agent", "reason", "intent_summary",
   ];
   const out: Record<string, unknown> = {};
   for (const k of ordered) {
     if (record[k] !== undefined) out[k] = record[k];
   }
-  // Anything the caller supplied that is not in the order list would be
-  // dropped silently here; the schema's additionalProperties: false rejects
-  // it first, so a drop is unreachable rather than merely unlikely.
+  // An earlier revision asserted in a comment that a key missing from `ordered`
+  // could not be dropped, because additionalProperties: false would have
+  // rejected it first. That reasoning held only while the two lists agreed —
+  // adding `turn_id` to the schema made the drop immediately reachable, and it
+  // was silent. Now the disagreement is the error.
+  const dropped = Object.keys(record).filter(k => !ordered.includes(k));
+  if (dropped.length > 0) {
+    throw new Error(
+      `canonicalize() has no position for schema-valid field(s): ${dropped.join(", ")}. ` +
+        "Add them to `ordered` — a field the schema accepts must not vanish on write.",
+    );
+  }
   return JSON.stringify(out);
 }
 

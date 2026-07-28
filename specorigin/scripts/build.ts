@@ -409,6 +409,109 @@ const TRANSFORMS: Record<ArtifactKind, TransformFn> = {
  * tables (planners, slash commands, skill scopes) from the artifact set and
  * substitutes them into the template.
  */
+/**
+ * Hook synthesis — emit specorigin/hooks.yaml into each runtime's hook surface.
+ *
+ * Hooks are the one genuinely runtime-shaped part of the framework (ADR-001
+ * §Runtime-Neutrality): host-specific files, host-specific vocabulary. Declared
+ * once canonically, emitted per runtime here.
+ *
+ * The two surfaces are NOT symmetric in one important way:
+ *   .github/hooks/specorigin.json  — dedicated file, wholly generated.
+ *   .claude/settings.json          — shared with hand-managed `permissions`,
+ *                                    so this MERGES the `hooks` key and leaves
+ *                                    every sibling key untouched. Generating
+ *                                    the whole file would silently delete an
+ *                                    operator's permission allowlist on the
+ *                                    next build.
+ *
+ * Read-modify-write is idempotent, so `--check` stays meaningful: a second run
+ * over unchanged inputs produces byte-identical output.
+ */
+interface HookDecl {
+  id: string;
+  event: string;
+  runtime?: "both" | "claude-only" | "copilot-only";
+  command: string;
+  description?: string;
+}
+
+function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
+  const hooksPath = join(source, "hooks.yaml");
+  if (!existsSync(hooksPath)) return [];
+  const doc = (yaml.load(readFileSync(hooksPath, "utf-8")) ?? {}) as { hooks?: HookDecl[] };
+  const all = doc.hooks ?? [];
+  const out: OutputFile[] = [];
+
+  // Emitted commands are anchored to the project dir. A relative command dies
+  // with ERR_MODULE_NOT_FOUND from any other CWD — and for the hooks that means
+  // records are silently not written, which is strictly worse than a missing
+  // display. The scripts' own try/catch cannot help: it lives inside a module
+  // that, in that failure, is never loaded. `CLAUDE_PROJECT_DIR` is supplied by
+  // Claude Code; the `:-.` fallback preserves today's behaviour anywhere it is
+  // not, including Copilot.
+  const anchored = (cmd: string) => `cd "\${CLAUDE_PROJECT_DIR:-.}" && ${cmd}`;
+
+  const forRuntime = (rt: "claude" | "copilot") =>
+    all.filter(h => {
+      const tag = h.runtime ?? "both";
+      return tag === "both" || tag === `${rt}-only`;
+    });
+
+  // --- Claude Code: merge into settings.json, preserving siblings ----------
+  const claudeHooks = forRuntime("claude");
+  const settingsRel = ".claude/settings.json";
+  const settingsAbs = join(repoRoot, settingsRel);
+  const settings = existsSync(settingsAbs)
+    ? (JSON.parse(readFileSync(settingsAbs, "utf-8")) as Record<string, unknown>)
+    : {};
+  if (claudeHooks.length > 0) {
+    const byEvent: Record<string, unknown[]> = {};
+    for (const h of claudeHooks) {
+      (byEvent[h.event] ??= []).push({
+        hooks: [{ type: "command", command: anchored(h.command) }],
+      });
+    }
+    settings.hooks = byEvent;
+  } else {
+    delete settings.hooks;
+  }
+  // Statusline — the only mechanical DISPLAY surface available to promptware,
+  // and it is narrower than "Claude Code": the terminal CLI renders it, the
+  // VS Code extension does not (anthropics/claude-code#55643). So the asymmetry
+  // runs THROUGH Claude Code, not merely between Claude Code and Copilot, and
+  // the indicator is invisible in an IDE session — where much development
+  // happens. The record layer is unaffected and complete on every surface.
+  // ADR-001 §Runtime-Neutrality: expose the asymmetry, do not imply parity.
+  settings.statusLine = {
+    type: "command",
+    command: anchored("npx tsx specorigin/scripts/statusline-route.ts"),
+  };
+
+  out.push({ runtime: "claude", relPath: settingsRel, content: JSON.stringify(settings, null, 2) + "\n" });
+
+  // --- Copilot / VS Code agent mode: dedicated, wholly generated ----------
+  // Format note: VS Code agent hooks use the SAME shape as .claude/settings.json
+  // — { hooks: { <Event>: [ { type: "command", command } ] } } — not a list of
+  // {name, event, command} objects. An earlier revision emitted the latter and
+  // Copilot silently ignored the file: a wrong-shaped hook config is not an
+  // error anywhere, it is simply never invoked.
+  const copilotHooks = forRuntime("copilot");
+  if (copilotHooks.length > 0) {
+    const byEvent: Record<string, unknown[]> = {};
+    for (const h of copilotHooks) {
+      (byEvent[h.event] ??= []).push({ type: "command", command: anchored(h.command) });
+    }
+    out.push({
+      runtime: "copilot",
+      relPath: ".github/hooks/specorigin.json",
+      content: JSON.stringify({ hooks: byEvent }, null, 2) + "\n",
+    });
+  }
+
+  return out;
+}
+
 function synthesizeCopilotInstructions(
   artifacts: Artifact[],
   _cfg: BuildConfig,
@@ -619,6 +722,12 @@ async function main(argv: string[]): Promise<number> {
   const copilotInstructions = synthesizeCopilotInstructions(artifacts, cfg, repoRoot);
   if (copilotInstructions) {
     if (emit(copilotInstructions, repoRoot, values.check, values.verbose)) changedAny = true;
+    emitted += 1;
+  }
+
+  // Hook synthesis — canonical hooks.yaml into each runtime's hook surface.
+  for (const hookFile of synthesizeHooks(source, repoRoot)) {
+    if (emit(hookFile, repoRoot, values.check, values.verbose)) changedAny = true;
     emitted += 1;
   }
 
