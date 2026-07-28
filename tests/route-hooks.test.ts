@@ -131,8 +131,17 @@ process.stderr.write("\nWP-A8: route-recording hooks\n");
   // UserPromptSubmit fires at SUBMIT time, which may precede expansion — so the
   // hook can see the command verbatim with no tag anywhere. Both forms must
   // work; assuming only one is what left every /spor:* turn unrouted twice.
-  check(detectCommand("{}", { prompt: "/spor:show routing" })?.command === "spor:show",
-    "the raw typed form is detected too, before any expansion");
+  // Verbatim from a captured UserPromptSubmit payload — this is the shape that
+  // actually arrives, not a reconstruction. Two guesses about it were wrong.
+  const realPayload = {
+    session_id: "c165bc47-77ee-4ee6-acd8-a359d2c1f77c",
+    prompt_id: "c948d1ea-afcc-4ea4-b56e-c9595613cde7",
+    hook_event_name: "UserPromptSubmit",
+    permission_mode: "auto",
+    prompt: "/spor:show routing",
+  };
+  check(detectCommand("{}", realPayload)?.command === "spor:show",
+    "the real captured UserPromptSubmit payload is detected — raw prompt, no expansion");
 
   // The tag is written by the harness, never typed, so prose about a command
   // must not trigger. This is the over-claiming direction.

@@ -76,11 +76,18 @@ export function detectCommand(raw: string, payload: Record<string, unknown> = {}
   const tag = /<command-name>\s*\/?(spor:[a-z][a-z0-9-]*)\s*<\/command-name>/.exec(raw);
   if (tag) return { route: "operational", command: tag[1] };
 
-  // Form 2 — the RAW prompt, as typed. UserPromptSubmit fires at submit time,
-  // which may precede expansion, so the hook can see `/spor:show routing`
-  // verbatim with no tag anywhere. Anchored at the start on purpose: a prompt
-  // that merely mentions a command mid-sentence is a question about the
-  // framework, not an invocation of it.
+  // Form 2 — the RAW prompt, as typed, and CONFIRMED to be what actually
+  // arrives. A captured UserPromptSubmit payload reads:
+  //
+  //   {"session_id":"…","prompt_id":"…","hook_event_name":"UserPromptSubmit",
+  //    "prompt":"/spor:show routing"}
+  //
+  // No expansion, no tag: the hook fires at submit, before the command is
+  // expanded for the model. Form 1 is retained because the expanded text is
+  // what a PreToolUse or transcript-side reader would see, and costs nothing.
+  //
+  // Anchored at the start on purpose: a prompt that merely mentions a command
+  // mid-sentence is a question about the framework, not an invocation of it.
   for (const key of ["prompt", "user_prompt", "message", "text", "input"]) {
     const v = payload[key];
     if (typeof v !== "string") continue;

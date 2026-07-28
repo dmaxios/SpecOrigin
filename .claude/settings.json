@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && SPECORIGIN_HOOK_DEBUG=.specorigin/audit npx tsx specorigin/scripts/hook-route-record.ts --turn-open"
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/hook-route-record.ts --turn-open"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && SPECORIGIN_HOOK_DEBUG=.specorigin/audit npx tsx specorigin/scripts/hook-route-record.ts --tool"
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/hook-route-record.ts --tool"
           }
         ]
       }
@@ -33,6 +33,6 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && SPECORIGIN_HOOK_DEBUG=.specorigin/audit npx tsx specorigin/scripts/statusline-route.ts"
+    "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/statusline-route.ts"
   }
 }

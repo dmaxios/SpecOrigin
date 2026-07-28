@@ -450,12 +450,7 @@ function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
   // that, in that failure, is never loaded. `CLAUDE_PROJECT_DIR` is supplied by
   // Claude Code; the `:-.` fallback preserves today's behaviour anywhere it is
   // not, including Copilot.
-  const anchored = (cmd: string) =>
-    // SPECORIGIN_HOOK_DEBUG is temporary: two assumptions about where a slash
-    // command becomes visible to a hook have been wrong, so one session
-    // captures the real payload shape rather than a third guess. Remove once
-    // the shape is settled — it writes a single overwritten file, never grows.
-    `cd "\${CLAUDE_PROJECT_DIR:-.}" && SPECORIGIN_HOOK_DEBUG=.specorigin/audit ${cmd}`;
+  const anchored = (cmd: string) => `cd "\${CLAUDE_PROJECT_DIR:-.}" && ${cmd}`;
 
   const forRuntime = (rt: "claude" | "copilot") =>
     all.filter(h => {
