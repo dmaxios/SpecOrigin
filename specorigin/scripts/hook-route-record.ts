@@ -17,6 +17,18 @@
  * context. The earlier injection cost ~165 tokens per turn and accumulated in
  * the transcript for the life of a session.
  *
+ * SLASH COMMANDS ARE NOT TOOL CALLS. Verified against a real session transcript:
+ * typing `/spor:show` produces NO `Skill` or `SlashCommand` tool_use at all. The
+ * harness EXPANDS the command into the user prompt, and the only tool that then
+ * runs is whatever the body invokes (`Bash`, here). So `PreToolUse` never sees
+ * the most common way an operator reaches the framework, and an earlier revision
+ * of this file recorded every `/spor:*` turn as unrouted.
+ *
+ * The expansion leaves a structural marker in the prompt —
+ * `<command-name>/spor:show</command-name>` — emitted by the harness, not typed
+ * by the user, so matching it is precise rather than a prose heuristic. That
+ * detection therefore belongs at UserPromptSubmit, where the prompt is.
+ *
  * WHAT THIS CANNOT SEE. `PreToolUse` fires before a run exists, so it can never
  * establish `governed`, which is meaningless without the `run_id` it points at.
  * A framework dispatch is therefore recorded as `operational` — the framework
@@ -50,6 +62,39 @@ export interface Detection {
   route: "operational";
   command?: string;
   agent?: string;
+}
+
+/**
+ * Detect a `/spor:*` invocation from the expanded prompt. The `<command-name>`
+ * tag is written by the harness during expansion, so this is a structural match,
+ * not a guess at what the operator meant. Talking *about* a command in prose
+ * produces no tag and is correctly ignored.
+ */
+export function detectCommand(raw: string, payload: Record<string, unknown> = {}): Detection | null {
+  // Form 1 — the EXPANDED prompt, as the model receives it. Written by the
+  // harness, so matching it is structural rather than a prose heuristic.
+  const tag = /<command-name>\s*\/?(spor:[a-z][a-z0-9-]*)\s*<\/command-name>/.exec(raw);
+  if (tag) return { route: "operational", command: tag[1] };
+
+  // Form 2 — the RAW prompt, as typed, and CONFIRMED to be what actually
+  // arrives. A captured UserPromptSubmit payload reads:
+  //
+  //   {"session_id":"…","prompt_id":"…","hook_event_name":"UserPromptSubmit",
+  //    "prompt":"/spor:show routing"}
+  //
+  // No expansion, no tag: the hook fires at submit, before the command is
+  // expanded for the model. Form 1 is retained because the expanded text is
+  // what a PreToolUse or transcript-side reader would see, and costs nothing.
+  //
+  // Anchored at the start on purpose: a prompt that merely mentions a command
+  // mid-sentence is a question about the framework, not an invocation of it.
+  for (const key of ["prompt", "user_prompt", "message", "text", "input"]) {
+    const v = payload[key];
+    if (typeof v !== "string") continue;
+    const m = /^\s*\/(spor:[a-z][a-z0-9-]*)\b/.exec(v);
+    if (m) return { route: "operational", command: m[1] };
+  }
+  return null;
 }
 
 /**
@@ -107,12 +152,17 @@ function append(record: Record<string, unknown>): void {
   }
 }
 
+let rawPayload = "";
+
 function readPayload(): Record<string, unknown> {
   try {
-    const raw = readFileSync(0, "utf-8");
-    if (raw.trim().length === 0) return {};
-    return JSON.parse(raw) as Record<string, unknown>;
+    rawPayload = readFileSync(0, "utf-8");
+    if (rawPayload.trim().length === 0) return {};
+    return JSON.parse(rawPayload) as Record<string, unknown>;
   } catch {
+    // The raw text is retained even when it is not valid JSON: the command
+    // marker is findable either way, and losing detection to a parse failure
+    // would be the silent-gap failure this ledger exists to prevent.
     return {};
   }
 }
@@ -120,10 +170,36 @@ function readPayload(): Record<string, unknown> {
 function main(argv: string[]): number {
   const payload = readPayload();
 
+  // Diagnostic. Two assumptions about where a slash command becomes visible
+  // have now been wrong, so the payload shape is captured rather than guessed
+  // at a third time. Writes the most recent payload only; delete the file (or
+  // this block) once the shape is settled.
+  if (process.env.SPECORIGIN_HOOK_DEBUG) {
+    try {
+      const dir = process.env.SPECORIGIN_AUDIT_DIR?.trim() ?? process.env.SPECORIGIN_HOOK_DEBUG;
+      // Per EVENT, not one shared file. The first attempt wrote a single path
+      // from every hook, so PreToolUse overwrote UserPromptSubmit and the
+      // capture answered a question nobody had asked.
+      const ev = String(payload.hook_event_name ?? (argv.includes("--tool") ? "PreToolUse" : "UserPromptSubmit"));
+      writeFileSync(join(dir, `hook-payload.${ev}.debug.json`), rawPayload || "{}");
+    } catch {
+      // A diagnostic must never break the thing it is diagnosing.
+    }
+  }
+
   if (argv.includes("--turn-open")) {
+    const turn = turnId(payload);
+    // A slash command is visible HERE and nowhere else — the harness expands it
+    // into the prompt rather than issuing a tool call, so PreToolUse never sees
+    // it. Record it as the invocation it is; otherwise record the presumption.
+    const cmd = detectCommand(rawPayload, payload);
+    if (cmd) {
+      append({ ...cmd, turn_id: turn });
+      return 0;
+    }
     // Every turn leaves a row, whether or not the framework ever touches it.
     // This is what makes turn coverage complete rather than framework-only.
-    append({ route: "native", reason: "unclassified-at-submit", turn_id: turnId(payload) });
+    append({ route: "native", reason: "unclassified-at-submit", turn_id: turn });
     return 0;
   }
 

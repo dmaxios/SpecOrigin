@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { detect } from "../specorigin/scripts/hook-route-record";
+import { detect, detectCommand } from "../specorigin/scripts/hook-route-record";
 import { render } from "../specorigin/scripts/statusline-route";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
@@ -111,6 +111,64 @@ process.stderr.write("\nWP-A8: route-recording hooks\n");
     const d = detect({ tool_name: "Agent", tool_input: { subagent_type: agent } });
     check(d?.route === "operational" && d?.agent === agent, `detects a dispatch to ${agent}`);
   }
+}
+
+// --- slash commands are detected at prompt time, not tool time ------------
+{
+  // Verified against a real session transcript: typing `/spor:show` produces NO
+  // Skill or SlashCommand tool_use. The harness expands the command into the
+  // prompt, so PreToolUse never sees the most common route into the framework —
+  // an earlier revision recorded every /spor:* turn as unrouted.
+  const expanded =
+    '{"prompt":"<command-message>spor:show</command-message>\\n<command-name>/spor:show</command-name>\\n<command-args>routing</command-args>"}';
+  const d = detectCommand(expanded);
+  check(d?.route === "operational" && d?.command === "spor:show",
+    "a slash-command expansion is detected from the prompt");
+
+  check(detectCommand('{"prompt":"<command-name>spor:build</command-name>"}')?.command === "spor:build",
+    "the leading slash is optional in the marker");
+
+  // UserPromptSubmit fires at SUBMIT time, which may precede expansion — so the
+  // hook can see the command verbatim with no tag anywhere. Both forms must
+  // work; assuming only one is what left every /spor:* turn unrouted twice.
+  // Verbatim from a captured UserPromptSubmit payload — this is the shape that
+  // actually arrives, not a reconstruction. Two guesses about it were wrong.
+  const realPayload = {
+    session_id: "c165bc47-77ee-4ee6-acd8-a359d2c1f77c",
+    prompt_id: "c948d1ea-afcc-4ea4-b56e-c9595613cde7",
+    hook_event_name: "UserPromptSubmit",
+    permission_mode: "auto",
+    prompt: "/spor:show routing",
+  };
+  check(detectCommand("{}", realPayload)?.command === "spor:show",
+    "the real captured UserPromptSubmit payload is detected — raw prompt, no expansion");
+
+  // The tag is written by the harness, never typed, so prose about a command
+  // must not trigger. This is the over-claiming direction.
+  for (const [label, raw] of [
+    ["prose mentioning a command", '{"prompt":"what does /spor:show do?"}'],
+    ["a non-framework command", '{"prompt":"<command-name>/clear</command-name>"}'],
+    ["a lookalike name", '{"prompt":"<command-name>/sporadic</command-name>"}'],
+    ["no prompt at all", "{}"],
+  ] as const) {
+    check(detectCommand(raw, JSON.parse(raw)) === null, `does NOT detect ${label}`);
+  }
+
+  // Anchoring is what keeps the raw form precise: a command named mid-sentence
+  // is a question about the framework, not an invocation of it.
+  check(detectCommand("{}", { prompt: "explain what /spor:build does" }) === null,
+    "a command mentioned mid-prompt is not treated as an invocation");
+}
+
+// --- the turn-open hook records the command rather than a presumption -----
+{
+  const sb = mkdtempSync(join(tmpdir(), "spor-cmd-"));
+  runHook("--turn-open",
+    '{"session_id":"s9","turn_id":"t9","prompt":"<command-name>/spor:build</command-name>"}', sb);
+  const [rec] = rows(sb);
+  check(rec?.route === "operational" && rec?.command === "spor:build",
+    "a /spor:* turn is recorded as operational at submit, not left unrouted");
+  rmSync(sb, { recursive: true, force: true });
 }
 
 // --- detection: negative, and this is the half that matters ---------------
