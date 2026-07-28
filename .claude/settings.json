@@ -20,5 +20,9 @@
         ]
       }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "npx tsx specorigin/scripts/statusline-route.ts"
   }
 }

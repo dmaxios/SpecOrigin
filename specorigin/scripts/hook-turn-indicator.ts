@@ -36,18 +36,38 @@
  * Reads the hook payload as JSON on stdin; writes the context to inject on
  * stdout. Exits 0 unconditionally — a hook that fails a turn because it could
  * not describe the turn would be worse than the gap it closes.
+ *
+ * TWO JOBS, and only one of them depends on the model:
+ *
+ *   1. INJECT the instruction (best-effort — see the caveat above).
+ *   2. WRITE a record, unconditionally and mechanically. This is the half that
+ *      cannot be ignored, and it is what makes turn coverage COMPLETE rather
+ *      than framework-only: every turn leaves a row, whether or not the
+ *      framework touched it and whether or not the model obeyed the
+ *      instruction. The record is written with `reason:
+ *      unclassified-at-submit`, because at submit time nothing knows yet what
+ *      will answer; a framework record for the same `turn_id` supersedes it.
  */
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const FRAMEWORK_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
+const LEDGER_WRITER = join(FRAMEWORK_ROOT, "specorigin", "scripts", "append-routing-ledger.ts");
 
 const INSTRUCTION = `<specorigin-route-attribution>
 Begin your reply with one line naming what is answering this request:
 
-  ▸ specorigin · <planner-or-command>   — a SpecOrigin planner, skill or spor:* command handled it
-  ▸ native · ungoverned                  — you answered directly; no SpecOrigin skill covers this
+  ▸ [SpecOrigin] · <planner-or-command>  — a SpecOrigin planner, skill or spor:* command handled it
+  ▸ [Native AI] · ungoverned             — you answered directly; no SpecOrigin skill covers this
 
-Default to \`native\`. Claim \`specorigin\` only when a planner, skill or command
-actually ran this turn — not when you merely read framework files, and not when
-you are discussing SpecOrigin. Talking about the framework is a native turn.
+Default to \`[Native AI]\`. Claim \`[SpecOrigin]\` only when a planner, skill or
+command actually ran this turn — not when you merely read framework files, and
+not when you are discussing SpecOrigin. Talking about the framework is a native
+turn.
 
 One line, once, at the very top. Nothing else changes about your reply.
 </specorigin-route-attribution>`;
@@ -60,20 +80,67 @@ function readStdin(): string {
   }
 }
 
+/**
+ * Derive a turn id. The payload may carry one under any of several names
+ * depending on runtime and version; falling back to a timestamp keeps the
+ * reconciliation key present rather than absent, which matters more than it
+ * being pretty — a record with no turn_id cannot be superseded.
+ */
+function turnId(payload: Record<string, unknown>): string {
+  for (const k of ["turn_id", "message_id", "request_id", "prompt_id"]) {
+    const v = payload[k];
+    if (typeof v === "string" && v.length > 0) return v;
+  }
+  return `t-${Date.now()}-${process.pid}`;
+}
+
+/**
+ * Write the turn's record. Failure here is swallowed on purpose: a missing row
+ * is a gap in the ledger, whereas a thrown error is a broken turn, and the
+ * whole point of an observational hook is that it cannot break the turn.
+ */
+function writeRecord(payload: Record<string, unknown>): void {
+  const dir = mkdtempSync(join(tmpdir(), "spor-turn-"));
+  const file = join(dir, "record.json");
+  try {
+    writeFileSync(
+      file,
+      JSON.stringify({
+        route: "native",
+        reason: "unclassified-at-submit",
+        turn_id: turnId(payload),
+      }),
+    );
+    // SPECORIGIN_AUDIT_DIR exists so tests can sandbox this unconditional
+    // write. It is honoured in production too: a caller that knows its audit
+    // dir should be able to say so without the hook re-resolving it.
+    const override = process.env.SPECORIGIN_AUDIT_DIR?.trim();
+    const args = override
+      ? [LEDGER_WRITER, file, "--audit-dir", override]
+      : [LEDGER_WRITER, file];
+    execFileSync("npx", ["tsx", ...args], { stdio: "ignore" });
+  } catch {
+    // Deliberate. See above.
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function main(): number {
-  // The payload is read but deliberately not echoed: it carries the operator's
-  // prompt, and a hook that reflected it into context would duplicate every
-  // prompt in the transcript for no gain. Parsed only so a malformed payload
-  // surfaces here rather than as a puzzling downstream failure.
+  // The payload is read but deliberately not echoed into context: it carries the
+  // operator's prompt, and reflecting it would duplicate every prompt in the
+  // transcript for no gain.
   const raw = readStdin();
+  let payload: Record<string, unknown> = {};
   if (raw.trim().length > 0) {
     try {
-      JSON.parse(raw);
+      payload = JSON.parse(raw) as Record<string, unknown>;
     } catch {
-      // A payload we cannot parse is not a reason to skip attribution: the
-      // instruction does not depend on anything in it.
+      // A payload we cannot parse is not a reason to skip attribution: neither
+      // job below depends on anything in it.
     }
   }
+  writeRecord(payload);
   process.stdout.write(INSTRUCTION + "\n");
   return 0;
 }

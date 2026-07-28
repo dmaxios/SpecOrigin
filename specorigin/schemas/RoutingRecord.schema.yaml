@@ -125,11 +125,36 @@ properties:
     description: The command invoked. Required for `operational`.
 
   reason:
-    enum: [no-scope-match, not-artifact-work, framework-question]
+    enum:
+      - no-scope-match
+      - not-artifact-work
+      - framework-question
+      - unclassified-at-submit
     description: >
-      Why the framework declined to dispatch. Required for `native`. The
-      vocabulary is fixed by orchestrator.md §Declining to dispatch — these
-      are the three cases that section enumerates, and no others.
+      Why the framework declined to dispatch. Required for `native`. The first
+      three are fixed by orchestrator.md §Declining to dispatch — those are the
+      cases that section enumerates, and no others.
+
+      `unclassified-at-submit` is different in kind: it is written by the
+      UserPromptSubmit hook BEFORE the turn runs, when nothing yet knows what
+      will answer. It asserts only that a turn happened. If the framework then
+      routes, it appends its own record for the same `turn_id` and that record
+      supersedes this one — see `turn_id`.
+
+      This is what makes turn coverage complete rather than framework-only: a
+      turn the framework never touched still leaves a record, because the hook
+      wrote one unconditionally.
+
+  turn_id:
+    type: string
+    minLength: 1
+    description: >
+      Identifies one operator turn, so a later framework record can supersede
+      the hook's `unclassified-at-submit` presumption for the same turn.
+      Reconciliation rule: among records sharing a `turn_id`, the one with the
+      most specific route wins, and `unclassified-at-submit` is the least
+      specific. A `turn_id` with only a hook record is a turn the framework
+      never touched.
 
   intent_summary:
     type: string

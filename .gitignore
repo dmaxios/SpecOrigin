@@ -27,3 +27,5 @@ measurement/runs/
 # checkouts; the JSONL content is local. Rotation suffixes also ignored.
 .specorigin/audit/integration-ledger.jsonl
 .specorigin/audit/integration-ledger.*.jsonl
+.specorigin/audit/routing.jsonl
+.specorigin/audit/routing.*.jsonl

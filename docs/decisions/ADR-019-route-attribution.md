@@ -64,7 +64,7 @@ Case 3 — the orchestrator prompt was never in the request (plain chat, a bare 
 
 A banner is a claim by a model. Bind attribution to a file instead:
 
-Every routed turn appends one line to `<audit-dir>/routing.jsonl` — session-scoped, **not** run-scoped, because a `native` turn has no run and a run-dir would therefore be the one place the record could never live. This sits beside the existing `integration-ledger.jsonl` under the same append-only, `O_APPEND` discipline, written by `scripts/append-routing-ledger.ts` against `RoutingRecord.schema.yaml`:
+Every turn appends one line to `<audit-dir>/routing.jsonl` — **every turn, not only routed ones**: the `UserPromptSubmit` hook writes a record unconditionally with `reason: unclassified-at-submit`, and a framework record for the same `turn_id` supersedes it. That is what makes the absence-as-evidence inference below complete rather than one-directional — session-scoped, **not** run-scoped, because a `native` turn has no run and a run-dir would therefore be the one place the record could never live. This sits beside the existing `integration-ledger.jsonl` under the same append-only, `O_APPEND` discipline, written by `scripts/append-routing-ledger.ts` against `RoutingRecord.schema.yaml`:
 
 ```json
 {"ts":"2026-07-27T14:12:03Z","route":"governed","session_id_source":"harness","session_id":"d0d179ce-…","planner":"re/plan","run_id":"20260727-141203-inventory-api","action_count":6}
@@ -77,6 +77,8 @@ The reconstruction rule is **absence-as-evidence**, the same inferential move AD
 Unlike a banner, the ledger survives scrollback loss, is diffable, and is the artifact an auditor can be handed. Unlike `run.lock.json`, it spans turns that produced no run — which is the entire population of interest.
 
 ### D4 — The banner exists, and it is bound to evidence
+
+> **Amended 2026-07-28 after live testing — see the amendment history.** The banner is **not** emitted by the model. Three tests across two runtimes produced zero dependable indicators while the instruction was verifiably delivered, so a model-authored banner was replaced by a **statusline the harness renders from the ledger**. D3 had already said why: *a banner is a claim by a model.* The subsection below is retained as authored; the wording examples now read `[SpecOrigin]` / `[Native AI]`, and *"emitted at route time"* means *rendered from the record written at route time*.
 
 The banner is still worth having: it is the in-the-moment signal, and D3's ledger is read after the fact. One line, emitted at route time, before PLAN & APPROVE:
 

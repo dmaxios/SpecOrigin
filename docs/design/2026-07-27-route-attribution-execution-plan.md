@@ -133,7 +133,7 @@ That is the substantive design work in ADR-019, and it was hidden inside a packa
 - **Effect:** ~4 lines of Tier-1 prefix against 26,270 B headroom.
 - **Landed 2026-07-28.** [`templates/route-attribution.md`](../../specorigin/templates/route-attribution.md), included by `orchestrator.md` **and by all nine `spor:*` commands** — `operational` turns are recorded by the command, not the conductor, because a command can be invoked without the conductor ever seeing it. WP-A3's promotion gate needs `operational` in the ledger, so deferring it would have blocked A3.
 
-### WP-A8 — Turn indicator on every response *(the operator requirement) — ⏳ on branch, untested*
+### WP-A8 — Turn indicator on every response *(the operator requirement) — ⏳ on branch, mechanism replaced after live testing*
 
 **Scope correction, 2026-07-28.** The operator requirement is narrower and harder than this plan assumed: *an indicator on every response saying whether SpecOrigin or the host model handled the request — nothing more.* A2b delivered attribution **where the framework already was**, which is the minority of turns. Plain chat shows nothing.
 
@@ -142,10 +142,17 @@ A `UserPromptSubmit` hook is the only surface that reaches every turn. Verified 
 - **Deliverables:** [`hook-turn-indicator.ts`](../../specorigin/scripts/hook-turn-indicator.ts), the `hooks.yaml` declaration, [`Hooks.schema.yaml`](../../specorigin/schemas/Hooks.schema.yaml) (promised by the stub since Phase 0), hook synthesis in `build.ts`, and [`tests/turn-indicator-hook.test.ts`](../../tests/turn-indicator-hook.test.ts).
 - **Emission is asymmetric on purpose:** `.github/hooks/specorigin.json` is wholly generated; `.claude/settings.json` is **merged**, because it is shared with a hand-managed `permissions` block that a generated file would delete on the next build. Pinned by a test.
 - **What it can and cannot promise.** `UserPromptSubmit` is observational — only `PreToolUse` can decide. So the instruction reaches every turn and **obedience is not guaranteed**. The injected default is `native`, making the failure direction under-claiming: a missed indicator reads as an ordinary answer, whereas a wrongly claimed `specorigin` would be ADR-014's vacuous gate at the turn layer.
-- **Not merged pending live testing** (operator instruction). The unit tests pin the contract; only a real session shows whether the indicator actually appears turn after turn.
+- **Live testing, 2026-07-28 — the injected-instruction mechanism failed and was replaced.** Three tests, zero dependable indicators: Claude Code plain question (appeared, but after tool calls), Claude Code `spor:build` (nothing, though the emitted command file carries the instruction), Copilot (nothing). The instruction was verifiably delivered in at least two, so **delivery was never the problem; compliance was.** ADR-019 D3 had already said it — *a banner is a claim by a model* — and A8 had not applied that to the banner.
+- **Replacement: a statusline the harness renders from the ledger** ([`statusline-route.ts`](../../specorigin/scripts/statusline-route.ts)), with no model involvement and therefore no compliance to fail. Trade: it sits in UI chrome rather than in the reply text. That is the honest cost of making it dependable.
+- **The hook now writes a record unconditionally** on every turn (`reason: unclassified-at-submit`, superseded by a framework record for the same `turn_id`). This is what makes turn coverage complete rather than framework-only — and it is what reopens A3 and A5, which were demoted when coverage was partial.
+- **One bug found and fixed:** the Copilot hook file used an invented shape (`{version, hooks:[{name,event,command}]}`) rather than the documented event map. VS Code silently ignored it, which is why Copilot showed nothing at all.
+- **Asymmetry accepted and exposed** (ADR-001): VS Code agent mode has no statusline equivalent, so the dependable indicator is Claude-only and Copilot keeps the best-effort instruction. Tracked as [issue #91](https://github.com/dmaxios/pre-specorigin/issues/91).
+- **Not merged** pending the operator's own re-test.
 - **Runtimes without a hook surface** (Cursor, Windsurf, plain API) degrade to framework-turn-only attribution — exposed per ADR-001, not hidden.
 
-### WP-A3 — `spor:show --routing` *(small; deprioritized — see WP-A8)*
+### WP-A3 — `spor:show --routing` *(small; **re-prioritized** — WP-A8 made its premise true)*
+
+**Reopened 2026-07-28.** A3 was demoted on the grounds that a grouped session view over *partial* turn coverage asserts a completeness it does not have. WP-A8's unconditional hook write removes that objection: every turn now leaves a record, so a session view is backed by complete coverage rather than by the governed subset. The reasoning that demoted it is the same reasoning that now promotes it.
 
 Render the route history from `routing.jsonl` — grouped by `session_id` where present, a time-ordered stream where absent (DEC-2). Read-and-render on an existing command; no new command surface.
 
@@ -197,7 +204,9 @@ Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both 
 
 **Order: ~~WP-A2a~~ → ~~WP-A1~~ → ~~WP-A2b + WP-A4~~ → WP-A8 → (A3 / A7 / A5, all optional).**
 
-**A8 is the operator requirement; A3, A5 and A7 are not.** Session views, demand aggregation and plugin-channel coverage serve an auditor, not the question *"did SpecOrigin handle this?"*. They stay in the plan, below the line.
+**A8 is the operator requirement; A5 and A7 are not.** Demand aggregation and plugin-channel coverage serve an auditor, not the question *"did SpecOrigin handle this?"*. They stay below the line.
+
+**A3 came back above it.** Not because the requirement changed, but because A8's unconditional record write made A3's premise true — see A3.
 
 **A3 must not precede A8.** A session view asserts a container — *"here is session X"* — and over partial turn coverage it silently omits every turn the framework never saw. That is the most confident-looking wrong artifact available in this design: a page reading as a complete session record while recording only the governed parts of one. A flat stream makes no such claim; a grouped view does. A2a precedes A1 because the branch defines the `reason` values the schema encodes.
 
@@ -215,6 +224,7 @@ Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both 
 
 | Date | Change |
 | --- | --- |
+| 2026-07-28 | **WP-A8's mechanism replaced after live testing; A3 re-prioritized.** The injected instruction failed on both runtimes (3 tests, 0 dependable indicators) while being verifiably delivered — compliance, not delivery. Replaced by a **statusline rendered by the harness from the ledger**, and the hook now **writes a record unconditionally on every turn**, which completes turn coverage and thereby restores A3's premise. Wording changed to `[SpecOrigin]` / `[Native AI]`. One real bug fixed: the Copilot hook file used an invented shape and VS Code silently ignored it. Runtime asymmetry accepted and exposed ([#91](https://github.com/dmaxios/pre-specorigin/issues/91)) — the dependable indicator is Claude-only. Also cleaned up a mistake of this stream's own making: test fixtures had been written into the repo's real `routing.jsonl` and committed; the file is now untracked, git-ignored, and both tests are sandboxed so no test can reach it. |
 | 2026-07-28 | **Scope corrected to the operator requirement; WP-A8 added.** The requirement is an indicator on every response — SpecOrigin or native, nothing more. A2b delivered attribution only where the framework already was. A `UserPromptSubmit` hook is the only surface reaching every turn, and it exists under the same name in **both** target runtimes, so it lands as the first `runtime: both` entry in the `hooks.yaml` mechanism ADR-001 designed and never exercised. A3/A5/A7 demoted below the line as auditor features, with A3 explicitly sequenced after A8 (a grouped session view over partial coverage asserts a completeness it does not have). |
 | 2026-07-28 | **WP-A2b + WP-A4 landed — the stream's first operator-visible output.** Banner template included by the orchestrator and all nine `spor:*` commands (`operational` is recorded by the command, since a command can run without the conductor). Honesty note published and indexed. One finding: **`validate-tier1-budget.ts` sizes the canonical orchestrator, not the emitted one**, so it understates the real prefix by every expanded include — ~2.6 KB today, 72.2 % reported against ≈ 75.1 % actual. Recorded as open item 6; pre-existing, and it touches ADR-005/ADR-018 measured claims. |
 | 2026-07-27 | **WP-A1 landed; DEC-3's premise corrected.** Schema, writer and test shipped with every rejection negative-tested. Two findings: the test immediately caught an arg-parsing bug that broke every invocation without `--audit-dir`, and **DEC-3 was wrong** — `resolveRoots()` does not return null for an unanchored workspace, it falls back to embedded mode with the framework repo as the workspace, so a separated target omitting `--audit-dir` writes project data into the framework repo against ADR-010 §Consequences. Recorded as open item 5; the resolver-wide fix is out of scope. Also re-scoped the rotation open item: with no hash chain, rotation is a rename and never gated the format. |

@@ -467,6 +467,14 @@ function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
   } else {
     delete settings.hooks;
   }
+  // Statusline — Claude-only, and the only DEPENDABLE indicator surface we have.
+  // VS Code agent mode exposes no equivalent, so Copilot keeps the best-effort
+  // injected instruction. ADR-001 §Runtime-Neutrality: expose the asymmetry.
+  settings.statusLine = {
+    type: "command",
+    command: "npx tsx specorigin/scripts/statusline-route.ts",
+  };
+
   out.push({ runtime: "claude", relPath: settingsRel, content: JSON.stringify(settings, null, 2) + "\n" });
 
   // --- Copilot / VS Code agent mode: dedicated, wholly generated ----------

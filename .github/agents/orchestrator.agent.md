@@ -71,9 +71,9 @@ Declining is a decision you made, not an absence of one. Announce it; never let 
 **Route attribution (ADR-019).** Announce what answered, once per turn, before anything else:
 
 ```
-▸ specorigin · governed · re/plan → 6 actions · run 20260728-141203-inventory-api
-▸ specorigin · operational · spor:show
-▸ native · no SpecOrigin skill covers this · ungoverned
+▸ [SpecOrigin] · governed · re/plan → 6 actions · run 20260728-141203-inventory-api
+▸ [SpecOrigin] · operational · spor:show
+▸ [Native AI] · no SpecOrigin skill covers this · ungoverned
 ```
 
 | Class | Announce it when | Cite |

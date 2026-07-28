@@ -18,7 +18,9 @@
  * a build that generated the whole file would delete an operator's allowlist.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { render } from "../specorigin/scripts/statusline-route";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
@@ -37,9 +39,13 @@ function ok(m: string): void { process.stderr.write(`  ✓ ${m}\n`); }
 function fail(m: string): void { failures.push(m); process.stderr.write(`  ✗ ${m}\n`); }
 function check(c: boolean, m: string): void { c ? ok(m) : fail(m); }
 
-function runHook(stdin: string): { status: number; stdout: string } {
+function runHook(stdin: string, auditDir?: string): { status: number; stdout: string } {
   try {
-    const stdout = execFileSync("npx", ["tsx", HOOK], { input: stdin, encoding: "utf-8" });
+    // SPECORIGIN_AUDIT_DIR keeps the hook's unconditional write inside a sandbox.
+    // An earlier revision of the sibling ledger test wrote fixtures into this
+    // repo's real audit ledger and they were committed; no test may be able to.
+    const env = { ...process.env, ...(auditDir ? { SPECORIGIN_AUDIT_DIR: auditDir } : {}) };
+    const stdout = execFileSync("npx", ["tsx", HOOK], { input: stdin, encoding: "utf-8", env });
     return { status: 0, stdout };
   } catch (err) {
     const e = err as { status?: number; stdout?: string };
@@ -64,14 +70,45 @@ for (const [label, payload] of [
 // --- the instruction says the right thing ---------------------------------
 {
   const { stdout } = runHook("{}");
-  check(stdout.includes("▸ specorigin") && stdout.includes("▸ native"),
-    "offers both indicator forms");
-  check(/Default to .native./.test(stdout),
-    "defaults to native — the safe failure direction is under-claiming");
-  check(/Talking about the framework is a native turn/.test(stdout),
+  check(stdout.includes("[SpecOrigin]") && stdout.includes("[Native AI]"),
+    "offers both indicator forms in the operator-facing wording");
+  check(/Default to .\[Native AI\]./.test(stdout),
+    "defaults to [Native AI] — the safe failure direction is under-claiming");
+  check(/Talking about the framework is a native\s+turn/.test(stdout),
     "excludes discussing SpecOrigin from claiming specorigin — the likeliest false positive");
   check(!/block|refuse|do not answer/i.test(stdout),
     "never instructs the model to withhold an answer — attribution records, it does not gate");
+}
+
+// --- the record is written mechanically, not by instruction ---------------
+{
+  // The half that cannot be ignored. Live testing showed the injected
+  // instruction is unreliable on both runtimes, so completeness of turn
+  // coverage rests entirely on this write happening unconditionally.
+  const sandbox = mkdtempSync(join(tmpdir(), "spor-hookrec-"));
+  const ledger = join(sandbox, "routing.jsonl");
+  runHook(JSON.stringify({ session_id: "sess-1", turn_id: "turn-7" }), sandbox);
+  check(existsSync(ledger), "the hook writes a record without being asked to");
+  if (existsSync(ledger)) {
+    const rec = JSON.parse(readFileSync(ledger, "utf-8").trim().split("\n").pop() as string);
+    check(rec.route === "native" && rec.reason === "unclassified-at-submit",
+      "records the pre-turn presumption, not a verdict it cannot yet reach");
+    check(rec.turn_id === "turn-7",
+      "carries turn_id so a later framework record can supersede this one");
+  }
+  rmSync(sandbox, { recursive: true, force: true });
+}
+
+// --- the statusline renders mechanically ----------------------------------
+{
+  check(render(null) === "[Native AI] · no route recorded",
+    "statusline never blanks — an absent indicator would read as nothing to report");
+  check(render({ route: "native", reason: "unclassified-at-submit" }) === "[Native AI] · unrouted",
+    "the hook's presumption renders as `unrouted`, not as a native verdict");
+  check(render({ route: "governed", planner: "re/plan" }) === "[SpecOrigin] · governed · re/plan",
+    "a governed turn renders with its planner");
+  check(render({ route: "operational", command: "spor:build" }) === "[SpecOrigin] · operational · spor:build",
+    "an operational turn renders with its command — the case the injected instruction missed entirely");
 }
 
 // --- the payload is not echoed back into context --------------------------

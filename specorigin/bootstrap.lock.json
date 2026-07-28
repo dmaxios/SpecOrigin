@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-28T07:41:12.969Z",
-  "framework_root_hash": "bda8f4d241948846d8f84f9c546ed18fabde5b3583fbdc3875dc870dcf847c97",
+  "computed_at": "2026-07-28T08:00:18.565Z",
+  "framework_root_hash": "1fce14135b21d2f84211d11d994041f9bc6da8c8b6cd906aaa6f3ef681593765",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -70,7 +70,7 @@
     },
     {
       "path": "specorigin/schemas/RoutingRecord.schema.yaml",
-      "sha256": "5495982725adfeb1bb4d156a4ebb319f956e74bb9452036560e38bb53254cb44",
+      "sha256": "03e18e18827c6e72b8f3127274149f39f4c9103db6b8ba2d576080f468d06d75",
       "scope": "schema"
     },
     {
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "specorigin/templates/route-attribution.md",
-      "sha256": "b46a55be84708f0e4928c8a3d1da8fb319a708308bfa1280efb1e5bdc3bc7428",
+      "sha256": "dd3b5567e3520a7d1738bd74f6de54fda7210faf660698053b27fa26b8b4d74b",
       "scope": "shared_block"
     },
     {
@@ -1200,7 +1200,7 @@
     },
     {
       "path": "specorigin/scripts/append-routing-ledger.ts",
-      "sha256": "7e5008ff330eb5e5bd6e035a293f6b32289b334169b088a3345e3073a1a41090",
+      "sha256": "242473c5d522deea2539a2e77744be8b3c8fe9b5145ef26e217df236a886f22a",
       "scope": "script"
     },
     {
@@ -1235,7 +1235,7 @@
     },
     {
       "path": "specorigin/scripts/build.ts",
-      "sha256": "3c465d9de62876e916f5729b2d2de0bb93e0106604aac26c6283d11776e4b73d",
+      "sha256": "c06de6082d7dd4f7e69f3fd752563bdf22084a7de786825226e94d40df1601f7",
       "scope": "script"
     },
     {
@@ -1250,7 +1250,7 @@
     },
     {
       "path": "specorigin/scripts/hook-turn-indicator.ts",
-      "sha256": "453e6430303b27c6136593c71d74db9e2cce992e6f3145e4d2dc2e61e6e2dbb4",
+      "sha256": "adef7594d751994c4c8384f6a2024445845574db113b29ef790257d29783d2fb",
       "scope": "script"
     },
     {
@@ -1296,6 +1296,11 @@
     {
       "path": "specorigin/scripts/scan-sources.ts",
       "sha256": "99048007b0f14279b86304a3d0be22a0d2617dc0d5993d151980b18f31cd92c1",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/statusline-route.ts",
+      "sha256": "1e68727686562e5ff86b066c52be28b62cd83c1af95aa98e85257ad321dbad8f",
       "scope": "script"
     },
     {
