@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * Route-recording hooks — attribution by observation, not by asking the model.
+ *
+ * WHY THIS SHAPE. WP-A8 first injected an instruction on every turn asking the
+ * model to announce its own route. Live testing killed it: three tests across
+ * two runtimes, zero dependable indicators, while the instruction was verifiably
+ * delivered in at least two of them. Delivery was never the problem; compliance
+ * was. ADR-019 D3 had already said why — *"a banner is a claim by a model"* —
+ * and the fix is to stop asking:
+ *
+ *   UserPromptSubmit  → a turn opened. Presumed unrouted.
+ *   PreToolUse        → a SpecOrigin surface was actually invoked. Upgrade it.
+ *
+ * Both are observations of things the harness already knows. Neither costs a
+ * token: they write to the ledger and print nothing, so nothing enters model
+ * context. The earlier injection cost ~165 tokens per turn and accumulated in
+ * the transcript for the life of a session.
+ *
+ * WHAT THIS CANNOT SEE. `PreToolUse` fires before a run exists, so it can never
+ * establish `governed`, which is meaningless without the `run_id` it points at.
+ * A framework dispatch is therefore recorded as `operational` — the framework
+ * was engaged, no envelope asserted — and the orchestrator upgrades it to
+ * `governed` from its own bootstrap once the run id exists. That upgrade is a
+ * script call in a list of script calls it already makes, which is a different
+ * reliability class from remembering to print a line.
+ *
+ * Usage (wired by the build into both runtimes' hook settings):
+ *   npx tsx <framework-root>/specorigin/scripts/hook-route-record.ts --turn-open
+ *   npx tsx <framework-root>/specorigin/scripts/hook-route-record.ts --tool
+ *
+ * Reads the hook payload as JSON on stdin. Prints NOTHING on stdout — a
+ * PreToolUse hook that printed would be read as a decision, and attribution
+ * must never gate (ADR-019 §Design-constraints). Exits 0 unconditionally: a
+ * hook that fails the turn it was meant to describe is worse than the gap.
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const FRAMEWORK_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
+const LEDGER_WRITER = join(FRAMEWORK_ROOT, "specorigin", "scripts", "append-routing-ledger.ts");
+
+/** Agents that mean "the framework is running", as opposed to any subagent. */
+const FRAMEWORK_AGENTS = /^(orchestrator|[a-z][a-z0-9-]*\/plan)$/;
+
+export interface Detection {
+  route: "operational";
+  command?: string;
+  agent?: string;
+}
+
+/**
+ * Decide whether a tool call is SpecOrigin doing something. Deliberately
+ * narrow: reading a framework file is not the framework running, and neither is
+ * discussing it. Only an actual invocation of a `spor:*` surface or a dispatch
+ * to the conductor or a planner counts.
+ */
+export function detect(payload: Record<string, unknown>): Detection | null {
+  const tool = String(payload.tool_name ?? "");
+  const input = (payload.tool_input ?? {}) as Record<string, unknown>;
+
+  if (tool === "Skill" || tool === "SlashCommand") {
+    const name = String(input.skill ?? input.command ?? "").replace(/^\//, "");
+    if (/^spor:[a-z][a-z0-9-]*$/.test(name)) return { route: "operational", command: name };
+    return null;
+  }
+
+  if (tool === "Agent" || tool === "Task") {
+    const agent = String(input.subagent_type ?? input.agent ?? "");
+    if (FRAMEWORK_AGENTS.test(agent)) return { route: "operational", agent };
+    return null;
+  }
+
+  return null;
+}
+
+function turnId(payload: Record<string, unknown>): string {
+  for (const k of ["turn_id", "message_id", "request_id", "prompt_id"]) {
+    const v = payload[k];
+    if (typeof v === "string" && v.length > 0) return v;
+  }
+  // Session-scoped fallback. Coarser than a real turn id, but a record with no
+  // reconciliation key cannot be superseded, and that is worse than a coarse one.
+  return `t-${payload.session_id ?? "anon"}`;
+}
+
+/**
+ * Append a record. Failure is swallowed on purpose: a missing row is a gap in
+ * the ledger, a thrown error is a broken turn, and an observational hook must
+ * never be able to cause the second.
+ */
+function append(record: Record<string, unknown>): void {
+  const dir = mkdtempSync(join(tmpdir(), "spor-route-"));
+  try {
+    const file = join(dir, "record.json");
+    writeFileSync(file, JSON.stringify(record));
+    const override = process.env.SPECORIGIN_AUDIT_DIR?.trim();
+    const args = override ? [LEDGER_WRITER, file, "--audit-dir", override] : [LEDGER_WRITER, file];
+    execFileSync("npx", ["tsx", ...args], { stdio: "ignore" });
+  } catch {
+    // Deliberate. See above.
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function readPayload(): Record<string, unknown> {
+  try {
+    const raw = readFileSync(0, "utf-8");
+    if (raw.trim().length === 0) return {};
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+function main(argv: string[]): number {
+  const payload = readPayload();
+
+  if (argv.includes("--turn-open")) {
+    // Every turn leaves a row, whether or not the framework ever touches it.
+    // This is what makes turn coverage complete rather than framework-only.
+    append({ route: "native", reason: "unclassified-at-submit", turn_id: turnId(payload) });
+    return 0;
+  }
+
+  if (argv.includes("--tool")) {
+    const hit = detect(payload);
+    if (hit) append({ ...hit, turn_id: turnId(payload) });
+    return 0;
+  }
+
+  // No mode flag: do nothing rather than guess. Guessing here would write
+  // records nobody asked for, into a file whose value is that it is truthful.
+  return 0;
+}
+
+const isMain =
+  import.meta.url === `file://${process.argv[1]}` ||
+  process.argv[1]?.endsWith("hook-route-record.ts");
+if (isMain) {
+  try {
+    process.exit(main(process.argv.slice(2)));
+  } catch {
+    process.exit(0);
+  }
+}

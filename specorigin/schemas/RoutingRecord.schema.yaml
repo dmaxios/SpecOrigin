@@ -122,7 +122,18 @@ properties:
   command:
     type: string
     pattern: "^spor:[a-z][a-z0-9-]*$"
-    description: The command invoked. Required for `operational`.
+    description: >
+      The command invoked. One of `command` or `agent` is required for
+      `operational`.
+
+  agent:
+    type: string
+    pattern: "^([a-z][a-z0-9-]*/plan|orchestrator)$"
+    description: >
+      The conductor or planner dispatched, observed by the PreToolUse hook.
+      Recorded as `operational` rather than `governed` because the hook fires
+      before a run exists and `governed` is meaningless without its `run_id` —
+      the orchestrator upgrades the record once it has one.
 
   reason:
     enum:
@@ -189,7 +200,9 @@ allOf:
       properties: { route: { const: operational } }
       required: [route]
     then:
-      required: [command]
+      anyOf:
+        - required: [command]
+        - required: [agent]
 
   - if:
       properties: { route: { const: native } }

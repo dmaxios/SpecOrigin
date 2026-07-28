@@ -3,7 +3,13 @@
     "UserPromptSubmit": [
       {
         "type": "command",
-        "command": "npx tsx specorigin/scripts/hook-turn-indicator.ts"
+        "command": "npx tsx specorigin/scripts/hook-route-record.ts --turn-open"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "npx tsx specorigin/scripts/hook-route-record.ts --tool"
       }
     ]
   }

@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-28T08:00:18.565Z",
-  "framework_root_hash": "1fce14135b21d2f84211d11d994041f9bc6da8c8b6cd906aaa6f3ef681593765",
+  "computed_at": "2026-07-28T08:23:35.601Z",
+  "framework_root_hash": "57dbd22f84105430227c8165e2b8a8c797fb9bed1243764c53f134a78a4c8ee2",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -70,7 +70,7 @@
     },
     {
       "path": "specorigin/schemas/RoutingRecord.schema.yaml",
-      "sha256": "03e18e18827c6e72b8f3127274149f39f4c9103db6b8ba2d576080f468d06d75",
+      "sha256": "ba91fb774a47dd02320fa6db826d88fbe4fe8e59571db15460d38efe21683c13",
       "scope": "schema"
     },
     {
@@ -1165,7 +1165,7 @@
     },
     {
       "path": "specorigin/orchestrator/orchestrator.md",
-      "sha256": "5b9854cc72cfa5d4058cfb8454b20528978609ccb504dd345088cba3c0c7a371",
+      "sha256": "363d1da81da48c081e9f340440174ab7e1c1bf72865e842bb0ce9b60490b9e16",
       "scope": "orchestrator"
     },
     {
@@ -1181,11 +1181,6 @@
     {
       "path": "specorigin/templates/path-tokens.md",
       "sha256": "b9bda4a9dd19a4b8fed629ff8f36744d2b5ed21f9eab7695ec302533a2b4a610",
-      "scope": "shared_block"
-    },
-    {
-      "path": "specorigin/templates/route-attribution.md",
-      "sha256": "dd3b5567e3520a7d1738bd74f6de54fda7210faf660698053b27fa26b8b4d74b",
       "scope": "shared_block"
     },
     {
@@ -1249,8 +1244,8 @@
       "scope": "script"
     },
     {
-      "path": "specorigin/scripts/hook-turn-indicator.ts",
-      "sha256": "adef7594d751994c4c8384f6a2024445845574db113b29ef790257d29783d2fb",
+      "path": "specorigin/scripts/hook-route-record.ts",
+      "sha256": "cdf32a282a3059b7c6e0a541423e65a7273cd9ad8a18829b6ef5f1ec1066cb10",
       "scope": "script"
     },
     {

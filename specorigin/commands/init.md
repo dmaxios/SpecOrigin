@@ -6,7 +6,6 @@ tools: [bash, write, read]
 
 # `/spor:init`
 
-<!-- include: route-attribution.md -->
 
 Bootstrap SpecOrigin in the current repository.
 
