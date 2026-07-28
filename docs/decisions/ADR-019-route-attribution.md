@@ -33,7 +33,7 @@ That doctrine is applied thoroughly at the artifact layer and **not at all at th
 | Class | What ran | Governance |
 | --- | --- | --- |
 | **governed** | planner → PLAN & APPROVE → dispatch → inline gates → run-lock | full envelope |
-| **standalone** | a `standalone: true` skill outside the envelope (ADR-010 D5) | **advisory** — governance checks downgraded |
+| **standalone** | a `standalone: true` skill outside the envelope (ADR-010 D5) | **advisory** — governance checks downgraded; **declared but not emitted, see D2** |
 | **degraded** | governed, with unsatisfied `mode: prefer` edges (ADR-014) | `pass-with-gaps` — **reserved, not yet emitted; see below** |
 | **operational** | `spor:list` / `show` / `validate` / `build` / `watch` | n/a — tooling, no methodology |
 | **native** | no skill covers the request; the harness's model answered | none |
@@ -48,6 +48,8 @@ This is stated here rather than left to the schema because the failure it create
 
 ### D2 — Three cases, and only one of them is unreportable
 
+> **Amended 2026-07-28 (WP-A7).** The `standalone` class needs its own split, added after this section's table. It turns out to sit almost entirely in case 3.
+
 The reflex objection — *"a model that has lost control cannot announce that it has lost control"* — is correct but applies to less than it appears to. Decomposed:
 
 | Case | Orchestrator loaded | Skill matched | Recordable |
@@ -59,6 +61,24 @@ The reflex objection — *"a model that has lost control cannot announce that it
 **Case 2 is the operator's actual question, and it is fully recordable.** The orchestrator does not lose control when no skill matches; it makes a routing decision and then declines to dispatch. That decision is an event like any other. Recording it is not self-attestation of absence — it is attestation of a decision the orchestrator demonstrably made.
 
 Case 3 — the orchestrator prompt was never in the request (plain chat, a bare plugin-channel invocation, a session where SpecOrigin was never addressed) — is genuinely unreportable from inside the promptware, for the same structural reason [ADR-005](ADR-005-prompt-cache-strategy.md) gives for `cache_control`: *SpecOrigin never builds the request.* D3 handles case 3 by evidence rather than by claim; complete turn accounting for it requires a harness hook and is deferred in the Adoption plan, named, not omitted.
+
+#### Where `standalone` actually falls (WP-A7, 2026-07-28)
+
+D1 lists `standalone` as one of the framework's own classes, which invited the reading that it is routinely recorded. It is not, and the reason is structural rather than a gap in the implementation:
+
+| How a `standalone: true` skill is reached | Route recorded | Why |
+| --- | --- | --- |
+| dispatched by the orchestrator under an approved plan | `governed` | the envelope applies; `standalone` never arises |
+| invoked directly inside a full workspace | `standalone` — **recordable in principle, not detected today** | the tool shape is unverified; see below |
+| from the plugin pack | **nothing — case 3** | verified: `dist/plugin/spor/` is `README.md` + 37 skills, with **no orchestrator and no scripts**, so neither the component that would record nor the binary that would write is present |
+
+**So the class describes a situation that is mostly unobservable from inside the framework.** The plugin pack is the dominant way a standalone skill is reached, and it is exactly the channel that carries none of the recording apparatus.
+
+**Decision: reclassify rather than ship the writer.** Adding `append-routing-ledger.ts` and its schema to the pack would record the dominant path, at the cost of a second write mechanism and a heavier pack — and the pack exists to be a low-friction adoption funnel ([ADR-010](ADR-010-operation-modes.md) D6). Loading it with audit apparatus works against the one job it has. D2 already admits an unreportable case rather than pretending otherwise; `standalone` on the plugin channel is simply another instance of it.
+
+**The middle row is deliberately left unbuilt.** A direct skill invocation *should* be recordable — a tool call is exactly what the `PreToolUse` hook observes — but the payload shape for it is unverified, and this ADR has already been wrong three times about harness surfaces it assumed instead of measuring. It gets built when a captured payload says what it looks like, not before.
+
+**Consequence for readers of the ledger:** a `standalone` row is currently something you will not see. Its absence is not evidence that no advisory skill ran.
 
 ### D3 — The durable signal is a ledger record, not the banner
 
