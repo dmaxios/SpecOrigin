@@ -470,24 +470,21 @@ function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
   out.push({ runtime: "claude", relPath: settingsRel, content: JSON.stringify(settings, null, 2) + "\n" });
 
   // --- Copilot / VS Code agent mode: dedicated, wholly generated ----------
+  // Format note: VS Code agent hooks use the SAME shape as .claude/settings.json
+  // — { hooks: { <Event>: [ { type: "command", command } ] } } — not a list of
+  // {name, event, command} objects. An earlier revision emitted the latter and
+  // Copilot silently ignored the file: a wrong-shaped hook config is not an
+  // error anywhere, it is simply never invoked.
   const copilotHooks = forRuntime("copilot");
   if (copilotHooks.length > 0) {
+    const byEvent: Record<string, unknown[]> = {};
+    for (const h of copilotHooks) {
+      (byEvent[h.event] ??= []).push({ type: "command", command: h.command });
+    }
     out.push({
       runtime: "copilot",
       relPath: ".github/hooks/specorigin.json",
-      content: JSON.stringify(
-        {
-          version: 1,
-          hooks: copilotHooks.map(h => ({
-            name: h.id,
-            event: h.event,
-            command: h.command,
-            ...(h.description ? { description: h.description.trim() } : {}),
-          })),
-        },
-        null,
-        2,
-      ) + "\n",
+      content: JSON.stringify({ hooks: byEvent }, null, 2) + "\n",
     });
   }
 

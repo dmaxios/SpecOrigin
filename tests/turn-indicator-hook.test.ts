@@ -103,8 +103,19 @@ for (const [label, payload] of [
   check(existsSync(COPILOT_HOOKS), ".github/hooks/specorigin.json emitted for Copilot");
   if (existsSync(COPILOT_HOOKS)) {
     const c = JSON.parse(readFileSync(COPILOT_HOOKS, "utf-8"));
-    check(c.hooks?.some((h: { name: string }) => h.name === "route-attribution"),
-      "Copilot surface carries the hook");
+    // Regression: the first revision emitted { version, hooks: [{name, event,
+    // command}] }, which is not the documented shape. VS Code silently ignored
+    // it — a wrong-shaped hook config is an error nowhere, it is just never
+    // invoked, which is the worst way for this to fail.
+    check(!Array.isArray(c.hooks),
+      "Copilot hooks is an event map, not a list — the shape VS Code actually reads");
+    check(
+      Array.isArray(c.hooks?.UserPromptSubmit) &&
+        c.hooks.UserPromptSubmit.some(
+          (h: { type: string; command: string }) => h.type === "command" && h.command.includes("hook-turn-indicator"),
+        ),
+      "Copilot surface carries UserPromptSubmit → { type: command } for the indicator",
+    );
   }
   const s = JSON.parse(readFileSync(CLAUDE_SETTINGS, "utf-8"));
   check(!!s.hooks?.UserPromptSubmit, ".claude/settings.json carries the UserPromptSubmit hook");

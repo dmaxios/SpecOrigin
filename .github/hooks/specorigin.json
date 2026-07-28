@@ -1,11 +1,10 @@
 {
-  "version": 1,
-  "hooks": [
-    {
-      "name": "route-attribution",
-      "event": "UserPromptSubmit",
-      "command": "npx tsx specorigin/scripts/hook-turn-indicator.ts",
-      "description": "Inject the route-attribution instruction on every operator turn, so the indicator appears on responses the framework never touched. Closes ADR-019 D2 case 3 — the orchestrator and the spor:* commands can only announce their own routes, which leaves plain turns silent.\nObservational by nature: UserPromptSubmit cannot block or modify, only inject and observe. That satisfies ADR-019's constraint that attribution must never gate, and it bounds what this can promise — the instruction reaches every turn; obedience is not guaranteed. The injected default is therefore `native`, so the failure direction is under-claiming."
-    }
-  ]
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "command": "npx tsx specorigin/scripts/hook-turn-indicator.ts"
+      }
+    ]
+  }
 }
