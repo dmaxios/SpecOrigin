@@ -170,7 +170,11 @@ function main(argv: string[]): number {
   if (process.env.SPECORIGIN_HOOK_DEBUG) {
     try {
       const dir = process.env.SPECORIGIN_AUDIT_DIR?.trim() ?? process.env.SPECORIGIN_HOOK_DEBUG;
-      writeFileSync(join(dir, "hook-payload.debug.json"), rawPayload || "{}");
+      // Per EVENT, not one shared file. The first attempt wrote a single path
+      // from every hook, so PreToolUse overwrote UserPromptSubmit and the
+      // capture answered a question nobody had asked.
+      const ev = String(payload.hook_event_name ?? (argv.includes("--tool") ? "PreToolUse" : "UserPromptSubmit"));
+      writeFileSync(join(dir, `hook-payload.${ev}.debug.json`), rawPayload || "{}");
     } catch {
       // A diagnostic must never break the thing it is diagnosing.
     }
