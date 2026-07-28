@@ -128,6 +128,12 @@ process.stderr.write("\nWP-A8: route-recording hooks\n");
   check(detectCommand('{"prompt":"<command-name>spor:build</command-name>"}')?.command === "spor:build",
     "the leading slash is optional in the marker");
 
+  // UserPromptSubmit fires at SUBMIT time, which may precede expansion — so the
+  // hook can see the command verbatim with no tag anywhere. Both forms must
+  // work; assuming only one is what left every /spor:* turn unrouted twice.
+  check(detectCommand("{}", { prompt: "/spor:show routing" })?.command === "spor:show",
+    "the raw typed form is detected too, before any expansion");
+
   // The tag is written by the harness, never typed, so prose about a command
   // must not trigger. This is the over-claiming direction.
   for (const [label, raw] of [
@@ -136,8 +142,13 @@ process.stderr.write("\nWP-A8: route-recording hooks\n");
     ["a lookalike name", '{"prompt":"<command-name>/sporadic</command-name>"}'],
     ["no prompt at all", "{}"],
   ] as const) {
-    check(detectCommand(raw) === null, `does NOT detect ${label}`);
+    check(detectCommand(raw, JSON.parse(raw)) === null, `does NOT detect ${label}`);
   }
+
+  // Anchoring is what keeps the raw form precise: a command named mid-sentence
+  // is a question about the framework, not an invocation of it.
+  check(detectCommand("{}", { prompt: "explain what /spor:build does" }) === null,
+    "a command mentioned mid-prompt is not treated as an invocation");
 }
 
 // --- the turn-open hook records the command rather than a presumption -----

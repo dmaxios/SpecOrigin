@@ -70,9 +70,24 @@ export interface Detection {
  * not a guess at what the operator meant. Talking *about* a command in prose
  * produces no tag and is correctly ignored.
  */
-export function detectCommand(raw: string): Detection | null {
-  const m = /<command-name>\s*\/?(spor:[a-z][a-z0-9-]*)\s*<\/command-name>/.exec(raw);
-  return m ? { route: "operational", command: m[1] } : null;
+export function detectCommand(raw: string, payload: Record<string, unknown> = {}): Detection | null {
+  // Form 1 — the EXPANDED prompt, as the model receives it. Written by the
+  // harness, so matching it is structural rather than a prose heuristic.
+  const tag = /<command-name>\s*\/?(spor:[a-z][a-z0-9-]*)\s*<\/command-name>/.exec(raw);
+  if (tag) return { route: "operational", command: tag[1] };
+
+  // Form 2 — the RAW prompt, as typed. UserPromptSubmit fires at submit time,
+  // which may precede expansion, so the hook can see `/spor:show routing`
+  // verbatim with no tag anywhere. Anchored at the start on purpose: a prompt
+  // that merely mentions a command mid-sentence is a question about the
+  // framework, not an invocation of it.
+  for (const key of ["prompt", "user_prompt", "message", "text", "input"]) {
+    const v = payload[key];
+    if (typeof v !== "string") continue;
+    const m = /^\s*\/(spor:[a-z][a-z0-9-]*)\b/.exec(v);
+    if (m) return { route: "operational", command: m[1] };
+  }
+  return null;
 }
 
 /**
@@ -148,12 +163,25 @@ function readPayload(): Record<string, unknown> {
 function main(argv: string[]): number {
   const payload = readPayload();
 
+  // Diagnostic. Two assumptions about where a slash command becomes visible
+  // have now been wrong, so the payload shape is captured rather than guessed
+  // at a third time. Writes the most recent payload only; delete the file (or
+  // this block) once the shape is settled.
+  if (process.env.SPECORIGIN_HOOK_DEBUG) {
+    try {
+      const dir = process.env.SPECORIGIN_AUDIT_DIR?.trim() ?? process.env.SPECORIGIN_HOOK_DEBUG;
+      writeFileSync(join(dir, "hook-payload.debug.json"), rawPayload || "{}");
+    } catch {
+      // A diagnostic must never break the thing it is diagnosing.
+    }
+  }
+
   if (argv.includes("--turn-open")) {
     const turn = turnId(payload);
     // A slash command is visible HERE and nowhere else — the harness expands it
     // into the prompt rather than issuing a tool call, so PreToolUse never sees
     // it. Record it as the invocation it is; otherwise record the presumption.
-    const cmd = detectCommand(rawPayload);
+    const cmd = detectCommand(rawPayload, payload);
     if (cmd) {
       append({ ...cmd, turn_id: turn });
       return 0;
