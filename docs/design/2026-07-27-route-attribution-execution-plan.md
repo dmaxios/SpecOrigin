@@ -166,7 +166,7 @@ A `UserPromptSubmit` hook is the only surface that reaches every turn. Verified 
 - **Not merged** pending a decision on the above.
 - **Runtimes without a hook surface** (Cursor, Windsurf, plain API) degrade to framework-turn-only attribution — exposed per ADR-001, not hidden.
 
-### WP-A3 — `spor:show --routing` *(small; **re-prioritized** — WP-A8 made its premise true)*
+### WP-A3 — `spor:show routing` *(**re-prioritized twice** — and now the primary display) — ✅ landed*
 
 **Reopened 2026-07-28.** A3 was demoted on the grounds that a grouped session view over *partial* turn coverage asserts a completeness it does not have. WP-A8's unconditional hook write removes that objection: every turn now leaves a record, so a session view is backed by complete coverage rather than by the governed subset. The reasoning that demoted it is the same reasoning that now promotes it.
 
@@ -174,6 +174,9 @@ Render the route history from `routing.jsonl` — grouped by `session_id` where 
 
 - **Gate:** a session containing `governed`, `operational` and `native` turns reconstructs from the ledger alone — **this is ADR-019's promotion gate**.
 - **Depends on:** WP-A1.
+- **Promoted a second time, 2026-07-28, for a worse reason than the first.** A3 first came back because A8's unconditional hook write made complete coverage real. It is now the **primary** display, because the live statusline renders only in the Claude Code terminal CLI — not in the VS Code extension ([claude-code#55643](https://github.com/anthropics/claude-code/issues/55643)) and not in Copilot. On both IDE surfaces this is the only attribution an operator ever sees.
+- **Landed:** [`show-routing.ts`](../../specorigin/scripts/show-routing.ts) + `spor:show routing` + [`tests/show-routing.test.ts`](../../tests/show-routing.test.ts). Reconciles multi-record turns by specificity (`governed > standalone > operational > native`, with `unclassified-at-submit` below all), summarises SpecOrigin-vs-native counts, and **names its grouping source** — a stream with no session ids is labelled a stream, never presented as a session view.
+- **It is after-the-fact, not live.** That is a real downgrade from the operator requirement and is stated as such rather than dressed up.
 
 ### WP-A4 — The honesty note *(ships with WP-A2b, not after) — ✅ landed*
 
