@@ -17,11 +17,19 @@
  * reply text. It is per-turn and unmissable; it is not the first line of the
  * response. That is the compromise the live tests forced.
  *
- * ASYMMETRY. Claude Code has a statusline; VS Code agent mode does not expose
- * an equivalent to promptware. So the dependable indicator is Claude-only, and
- * Copilot keeps the best-effort injected instruction. Per ADR-001
- * §Runtime-Neutrality the asymmetry is exposed rather than papered over —
- * see the GitHub issue tracking the Copilot side.
+ * ASYMMETRY — NARROWER THAN "CLAUDE CODE". Verified 2026-07-28: the terminal CLI
+ * renders `statusLine`; **the VS Code extension does not**
+ * (anthropics/claude-code#55643, feature request open). VS Code agent mode
+ * (Copilot) has no equivalent either. So the line does not fall between Claude
+ * Code and Copilot as this file first claimed — it runs THROUGH Claude Code,
+ * between terminal and IDE, and the indicator is invisible in an IDE session.
+ *
+ * That is uncomfortable rather than incidental: it means the dependable display
+ * is absent on a surface where development actually happens, and a blank
+ * indicator reads as "nothing to report" — the exact false negative ADR-019
+ * exists to remove. The RECORD layer is unaffected and complete everywhere; only
+ * the live display is surface-bound. Stated in
+ * docs/methodology/route-attribution.md so no reader infers parity.
  *
  * Usage (wired into .claude/settings.json `statusLine` by the build):
  *   npx tsx <framework-root>/specorigin/scripts/statusline-route.ts
@@ -30,6 +38,12 @@
  * Exits 0 unconditionally: a statusline that errors is a statusline that
  * disappears, and a disappearing indicator reads as "nothing to report" —
  * exactly the false negative this whole ADR exists to remove.
+ *
+ * The "never disappear" guarantee starts only once this module is LOADED. If the
+ * configured command cannot resolve the module at all — a relative path invoked
+ * from another CWD — nothing here runs and the catch below cannot fire. That is
+ * why the build anchors every emitted command to the project dir rather than
+ * relying on this fallback.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -44,6 +58,7 @@ interface Record_ {
   turn_id?: string;
   reason?: string;
   planner?: string;
+  agent?: string;
   command?: string;
   skill?: string;
   run_id?: string;
@@ -84,7 +99,7 @@ export function render(rec: Record_ | null): string {
   }
 
   const detail =
-    rec.planner ?? rec.command ?? rec.skill ?? rec.run_id ?? rec.reason ?? rec.route;
+    rec.planner ?? rec.agent ?? rec.command ?? rec.skill ?? rec.run_id ?? rec.reason ?? rec.route;
 
   if (rec.route === "native") return `[Native AI] · ${detail}`;
   return `[SpecOrigin] · ${rec.route} · ${detail}`;

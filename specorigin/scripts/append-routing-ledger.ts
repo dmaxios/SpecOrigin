@@ -125,7 +125,7 @@ function canonicalize(record: Record<string, unknown>): string {
   const ordered = [
     "schema_version", "ts", "route", "session_id", "session_id_source",
     "turn_id", "planner", "run_id", "action_count", "skill", "command",
-    "reason", "intent_summary",
+    "agent", "reason", "intent_summary",
   ];
   const out: Record<string, unknown> = {};
   for (const k of ordered) {

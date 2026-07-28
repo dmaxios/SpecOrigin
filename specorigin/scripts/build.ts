@@ -443,6 +443,15 @@ function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
   const all = doc.hooks ?? [];
   const out: OutputFile[] = [];
 
+  // Emitted commands are anchored to the project dir. A relative command dies
+  // with ERR_MODULE_NOT_FOUND from any other CWD — and for the hooks that means
+  // records are silently not written, which is strictly worse than a missing
+  // display. The scripts' own try/catch cannot help: it lives inside a module
+  // that, in that failure, is never loaded. `CLAUDE_PROJECT_DIR` is supplied by
+  // Claude Code; the `:-.` fallback preserves today's behaviour anywhere it is
+  // not, including Copilot.
+  const anchored = (cmd: string) => `cd "\${CLAUDE_PROJECT_DIR:-.}" && ${cmd}`;
+
   const forRuntime = (rt: "claude" | "copilot") =>
     all.filter(h => {
       const tag = h.runtime ?? "both";
@@ -460,19 +469,23 @@ function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
     const byEvent: Record<string, unknown[]> = {};
     for (const h of claudeHooks) {
       (byEvent[h.event] ??= []).push({
-        hooks: [{ type: "command", command: h.command }],
+        hooks: [{ type: "command", command: anchored(h.command) }],
       });
     }
     settings.hooks = byEvent;
   } else {
     delete settings.hooks;
   }
-  // Statusline — Claude-only, and the only DEPENDABLE indicator surface we have.
-  // VS Code agent mode exposes no equivalent, so Copilot keeps the best-effort
-  // injected instruction. ADR-001 §Runtime-Neutrality: expose the asymmetry.
+  // Statusline — the only mechanical DISPLAY surface available to promptware,
+  // and it is narrower than "Claude Code": the terminal CLI renders it, the
+  // VS Code extension does not (anthropics/claude-code#55643). So the asymmetry
+  // runs THROUGH Claude Code, not merely between Claude Code and Copilot, and
+  // the indicator is invisible in an IDE session — where much development
+  // happens. The record layer is unaffected and complete on every surface.
+  // ADR-001 §Runtime-Neutrality: expose the asymmetry, do not imply parity.
   settings.statusLine = {
     type: "command",
-    command: "npx tsx specorigin/scripts/statusline-route.ts",
+    command: anchored("npx tsx specorigin/scripts/statusline-route.ts"),
   };
 
   out.push({ runtime: "claude", relPath: settingsRel, content: JSON.stringify(settings, null, 2) + "\n" });
@@ -487,7 +500,7 @@ function synthesizeHooks(source: string, repoRoot: string): OutputFile[] {
   if (copilotHooks.length > 0) {
     const byEvent: Record<string, unknown[]> = {};
     for (const h of copilotHooks) {
-      (byEvent[h.event] ??= []).push({ type: "command", command: h.command });
+      (byEvent[h.event] ??= []).push({ type: "command", command: anchored(h.command) });
     }
     out.push({
       runtime: "copilot",

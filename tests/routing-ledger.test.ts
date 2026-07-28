@@ -88,6 +88,20 @@ for (const [label, rec] of [["governed", GOVERNED], ["standalone", STANDALONE], 
   }
 }
 
+// --- `agent` is the OTHER operational companion, and it must reach the line -
+// Regression: `detect()` emits `agent` for a dispatch to the conductor or a
+// planner, the schema accepts it, and canonicalize() had no slot for it — so
+// the writer threw and hook-route-record's deliberately-swallowing append()
+// dropped every framework dispatch silently. detect() was unit-tested and the
+// writer was unit-tested; the seam between them was not. Test the seam.
+for (const agent of ["orchestrator", "re/plan"]) {
+  const r = run({ route: "operational", agent });
+  check(r.status === 0, `operational-by-agent (${agent}) appends (exit 0)`);
+  if (r.status === 0) {
+    check(JSON.parse(r.stdout).agent === agent, `${agent}: agent survives canonicalize()`);
+  }
+}
+
 // --- each class's companion field is required -----------------------------
 const missing: [string, Record<string, unknown>][] = [
   ["governed without run_id", { route: "governed", planner: "re/plan" }],

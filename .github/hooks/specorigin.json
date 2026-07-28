@@ -3,13 +3,13 @@
     "UserPromptSubmit": [
       {
         "type": "command",
-        "command": "npx tsx specorigin/scripts/hook-route-record.ts --turn-open"
+        "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/hook-route-record.ts --turn-open"
       }
     ],
     "PreToolUse": [
       {
         "type": "command",
-        "command": "npx tsx specorigin/scripts/hook-route-record.ts --tool"
+        "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && npx tsx specorigin/scripts/hook-route-record.ts --tool"
       }
     ]
   }

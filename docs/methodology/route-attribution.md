@@ -24,11 +24,21 @@ This is structural, not a defect: SpecOrigin is promptware executed by a harness
 
 **Practical consequence: the absence of a `native` banner is not evidence of governance.** It is evidence of nothing at all. Only a *present* banner carries information.
 
-### 2. The display is Claude Code only
+### 2. The live display exists on one surface out of three
 
-The **record** is complete on both runtimes: `PreToolUse` and `UserPromptSubmit` exist in Claude Code and VS Code agent mode alike, so every turn is captured either way and `spor:show --routing` reconstructs the history on both.
+The **record** is complete everywhere. `UserPromptSubmit` and `PreToolUse` exist in Claude Code and VS Code agent mode alike, so every turn is captured on every surface and `spor:show --routing` reconstructs the history regardless.
 
-**The live indicator is not.** VS Code agent mode exposes no statusline equivalent to promptware, so on Copilot there is nothing to look at during a session — only the record afterwards. Tracked as [issue #91](https://github.com/dmaxios/pre-specorigin/issues/91). Per [ADR-001](../decisions/ADR-001-specorigin-architecture.md) §Runtime-Neutrality the asymmetry is exposed rather than papered over: do not read "no indicator" on Copilot as "nothing ran".
+**The live indicator is not.** It is rendered by `statusLine`, and that is narrower than "Claude Code":
+
+| Surface | Record | Live indicator |
+| --- | --- | --- |
+| Claude Code — terminal CLI | ✅ | ✅ |
+| Claude Code — VS Code extension | ✅ | ❌ `statusLine` not honoured ([claude-code#55643](https://github.com/anthropics/claude-code/issues/55643)) |
+| Copilot — VS Code agent mode | ✅ | ❌ no equivalent surface ([#91](https://github.com/dmaxios/pre-specorigin/issues/91)) |
+
+**So if you develop in an IDE, you will see no indicator at all** — and that blankness means *"this surface cannot display it"*, not *"nothing ran"*. Check the ledger instead.
+
+This is the least comfortable limitation in this note, because it is the one where the mechanism works perfectly and the surface simply is not there. Per [ADR-001](../decisions/ADR-001-specorigin-architecture.md) §Runtime-Neutrality it is exposed rather than papered over.
 
 ### 3. The workspace has no anchor
 
