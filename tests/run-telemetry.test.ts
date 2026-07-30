@@ -113,6 +113,33 @@ try {
     ok("billable_steady_state applies published cache rates (0.10 read / 1.25 create)");
   else fail(`billable_steady_state wrong: ${emitted.tokens.billable_steady_state}`);
 
+  // --- the cost figure, and the gap it exists to close ---------------------
+  // billable_steady_state weights output at 1.0. Output is priced 5x input across
+  // Claude tiers, so that field is not a cost figure and is left alone anyway: it
+  // is a declared ADR-005 Phase-1 gate figure, and moving a gate is a decision.
+  // billable_ite is the corrected number. These two assertions are what stop the
+  // pair silently converging again — either by "fixing" steady_state in place or
+  // by copying its formula into ite.
+  if (emitted.tokens.billable_ite === 120 + 80 * 5 + 100 + 1250)
+    ok("billable_ite prices output at 5x — the cost figure");
+  else fail(`billable_ite wrong: ${emitted.tokens.billable_ite}`);
+
+  if (emitted.tokens.billable_ite - emitted.tokens.billable_steady_state === 4 * emitted.tokens.output)
+    ok("the two figures differ by exactly 4x output — the whole of the correction");
+  else fail("billable_ite and billable_steady_state must differ by 4 x output, and only by that");
+
+  // The ratios are a DATED EXTERNAL FACT (Copilot's own billing model changed on
+  // 2026-06-01). A file reporting a total without its multipliers cannot be
+  // re-checked after a price change, so the weights travel with the number.
+  const w = emitted.tokens.weights;
+  if (w && w.input === 1 && w.output === 5 && w.cache_read === 0.1 && w.cache_creation === 1.25)
+    ok("weights are emitted, so the figure is re-checkable after a pricing change");
+  else fail(`weights missing or wrong: ${JSON.stringify(w)}`);
+
+  if (w?.cache_ttl === "unknown")
+    ok("cache TTL is recorded as unknown rather than the 1.25 assumption being buried");
+  else fail(`cache_ttl should be "unknown" — the runtime does not report it (got ${w?.cache_ttl})`);
+
   if (emitted.timing.started_at === "2026-07-17T00:00:00.000Z" && emitted.timing.wall_clock_seconds === 600)
     ok("timing sourced from run.lock.json (authoritative over transcript window)");
   else fail(`timing wrong: ${emitted.timing.started_at} / ${emitted.timing.wall_clock_seconds}s`);
@@ -128,6 +155,10 @@ try {
     stdio: "pipe",
   });
   const blind = JSON.parse(readFileSync(join(runDir, "no-transcript.json"), "utf-8"));
+  if (blind.tokens.billable_ite === null && blind.tokens.weights === null)
+    ok("no counters → no ITE and no weights; a weight table would imply a figure exists");
+  else fail("billable_ite and weights must be null when usage is unavailable");
+
   if (blind.tokens.available === false && blind.tokens.input === null && blind.tokens.billable_steady_state === null)
     ok("absent ≠ zero: no transcript → tokens.available false, counts null");
   else fail("without a transcript, token counts must be null (not 0) and available false");

@@ -82,8 +82,15 @@ interface TalliedReport {
     cacheReadTokens: number;
     /** Raw billable: input + output + cache_creation + cache_read. Cold-cache figure. */
     billable: number;
-    /** Steady-state billable: input + output + 0.10 × cache_read + 1.25 × cache_creation. */
+    /**
+     * Steady-state billable: input + output + 0.10 × cache_read + 1.25 × cache_creation.
+     * NOT a cost figure — it weights output at 1.0 where output is priced 5× input,
+     * so it runs ~33 % low (measured, run 20260725-200734). Retained unchanged
+     * because it is a declared ADR-005 Phase-1 gate figure; use `billableITE`.
+     */
     billableSteadyState: number;
+    /** Cost in input-token-equivalents: input×1 + output×5 + cache_read×0.1 + cache_creation×1.25. */
+    billableITE: number;
   };
   cache_stats: {
     cache_hit_rate: number;
@@ -165,6 +172,10 @@ function tallyTranscript(
   const billable = totalIn + totalOut + totalCreate + totalRead;
   const billableSteadyState =
     totalIn + totalOut + Math.round(totalRead * 0.1) + Math.round(totalCreate * 1.25);
+  // Output at 5× is the correction billableSteadyState does not make; see the
+  // field doc above and the 2026-07-30 token-ceiling study.
+  const billableITE =
+    totalIn + totalOut * 5 + Math.round(totalRead * 0.1) + Math.round(totalCreate * 1.25);
 
   return {
     source_transcript: transcriptPath,
@@ -181,6 +192,7 @@ function tallyTranscript(
       cacheReadTokens: totalRead,
       billable,
       billableSteadyState,
+      billableITE,
     },
     cache_stats: {
       cache_hit_rate: Number(cacheHitRate.toFixed(4)),
@@ -249,6 +261,7 @@ function main(): number {
       ` cache_create=${report.totals.cacheCreationTokens} cache_read=${report.totals.cacheReadTokens}\n` +
       `billable (raw)          = ${report.totals.billable}\n` +
       `billable (steady state) = ${report.totals.billableSteadyState}\n` +
+      `billable (ITE, cost)    = ${report.totals.billableITE}\n` +
       `cache hit rate          = ${(report.cache_stats.cache_hit_rate * 100).toFixed(1)}%\n`,
   );
 

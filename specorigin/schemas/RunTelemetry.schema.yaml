@@ -177,6 +177,53 @@ properties:
           input + output + 0.10 × cache_read + 1.25 × cache_creation, per
           Anthropic's published cache rates. The Phase 1 comparison gate
           figure (ADR-005 §Measurement).
+
+          **This is NOT a cost figure, and the difference is large.** It weights
+          `output` at 1.0 where output is priced at 5× input across Claude tiers,
+          so it understates cost by 4 × output — measured at **33 % low** on run
+          20260725-200734, where output is 31 % of true cost from 1.2 % of token
+          volume (see 2026-07-30 token-ceiling study).
+
+          It is retained UNCHANGED rather than corrected in place, because this
+          field is a declared gate figure: re-basing it would silently move
+          ADR-005's Phase 1 comparison. Use `billable_ite` for cost. Which figure
+          the gate should read is an open decision, not a bug fix.
+
+      billable_ite:
+        type: [integer, "null"]
+        minimum: 0
+        description: >
+          Cost in **input-token-equivalents** — the same four counters weighted by
+          their published price ratios (see `weights`). This is the figure that
+          tracks money.
+
+          ITE rather than a currency amount because the RATIOS are stable across
+          Claude tiers while absolute prices are not, so this number stays valid
+          when a price list changes and converts with one multiplication by the
+          model's base input rate.
+
+      weights:
+        type: [object, "null"]
+        additionalProperties: false
+        description: >
+          The multipliers used for `billable_ite`, emitted so every telemetry file
+          is self-describing. Present because the ratios are a dated external fact:
+          a file that merely reports a number cannot be re-checked after a pricing
+          change, and telemetry written before this field exists is identifiable by
+          its absence rather than by guesswork.
+        properties:
+          input: { type: number, minimum: 0 }
+          output: { type: number, minimum: 0 }
+          cache_read: { type: number, minimum: 0 }
+          cache_creation: { type: number, minimum: 0 }
+          cache_ttl:
+            enum: ["5m", "1h", "unknown"]
+            description: >
+              Which TTL the cache_creation weight assumes — 1.25 at 5 minutes,
+              2.0 at 1 hour. Recorded as `unknown` when the runtime does not
+              expose it, which is the current case: cache writes are ~19 % of ITE,
+              so the assumption moves the total by roughly 3 % and must not be
+              silently baked in.
       cache_hit_rate:
         type: [number, "null"]
         minimum: 0
