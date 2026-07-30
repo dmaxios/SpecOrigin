@@ -125,7 +125,11 @@ Method — do **not** sweep all 170 skills:
 
 ADR-015 D1–D4.
 
-1. **`specorigin.yaml`** — the `effort:` block. Per-tier **`budget_fraction`** — a share of the full-coverage estimate, size-relative by construction (ADR-015 D2 as revised; deliberately *not* letter-named, since `XS..XL` are already WP-E8's target size bands) plus `soft_deps`, `consultation`, `verify`, and `max_actions` as a backstop. **Enforce `max_actions` first:** budget enforcement needs `cost_class` calibrated across materially different targets (WP-E8), which three recorded runs is not. That ordering is transitional and should be stated in the config comment so it is not mistaken for the design.
+1. **`specorigin.yaml`** — the `effort:` block. Per-tier **absolute `max_tokens` ceiling** ([ADR-015 D3.5](../decisions/ADR-015-planning-effort.md)), plus `soft_deps`, `consultation`, `verify`, and `max_actions`.
+
+   **`budget_fraction` is superseded and the reason is worth carrying:** it was *"a share of the full-coverage estimate"*, and the calibration run measured that the full-coverage estimate cannot be computed — so `0.15` was 15 % of a number the framework does not have. An absolute token ceiling needs **metering, not projection**, which is why it survives that result.
+
+   **`max_actions` stays, but is no longer described as transitional enforcement of the budget** — it bounds plan *breadth* for approval-surface readability and never touched per-action cost. Say that in the config comment, because calling it a budget backstop is what made the gap look half-covered.
 2. **Resolution function** — `effective_effort(scope) = effort_overrides[scope] ?? effort`; one axis, hierarchical, mirroring the ADR-004 profile pattern.
 3. **Planner input contract** — `effort` alongside `user_goal` / `phase_context` / `available_skills` / `scope_config`, in all 8 `<scope>/plan` bodies.
 4. **`PlannerOutput.schema.yaml`** — `budget` block: declared cost **and what was dropped and why**.
@@ -133,7 +137,7 @@ ADR-015 D1–D4.
 6. **`effective_effort` recorded per scope** in the verdict, feeding ADR-014 D6 reason 3.
 7. **`cost_class: cheap | medium | heavy`** frontmatter — an **ordinal only**, per [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md). It ranks skills and feeds D6's select-up UI; it is **never multiplied against a duration**. The estimate itself comes from the structural proxy (`consumes:` count × resolved input bytes, `delegation`, `max_iterations`), corrected in-run after *k* completed actions. [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) checks the projection rather than sourcing it.
 
-- **Deliverables:** the above + tests (over-cap plan rejected; override resolution; a scope below `L` forces `coverage: partial`).
+- **Deliverables:** the above + tests (over-cap plan rejected; override resolution; a scope below `L` forces `coverage: partial`; **and a plan that cannot satisfy both the token ceiling and the requested artifacts emits `dropped[]` + `clarifications_needed[]` rather than silently emitting less** — ADR-015 D3.5(b), the constraint this plan had been treating as an outcome).
 - **Gate:** the ADR-015 measurement gate — the study's goal re-run at `S` yields ≤ 5 actions and ≥ 60 % fewer billable tokens than the 23-action / 29.6 M baseline, terminating `pass-with-gaps` with a populated `gaps[]`.
 - **Depends on:** WP-E1, WP-E2, WP-E4 (soft edges must exist, or `S` cannot produce a legal short plan).
 - **Risk:** cap values are anchored on one run. They are config, not schema, and are expected to move.
