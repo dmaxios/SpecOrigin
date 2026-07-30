@@ -130,9 +130,11 @@ An unresolvable `target_type` is a **hard error**, not a fallback to inference. 
 
 ### D6 — ADR-017 clause (i) gains a third disjunct
 
-[ADR-017](ADR-017-skill-admission-rule.md) D1 admits a `kind: capability` skill iff it has *"a `produces:` entry that another skill `consumes:`, **or** a distinct `promotes_to:`"*. Checked against the catalog: **nothing consumes `dev/emit-*/brief.md`**, and those skills have no `promotes_to:`. The admission screen would therefore flag the skills that emit **the actual product** as producing nothing anyone reads — while ADR-017 states clause (i) exists only *"to exclude skills that produce nothing anyone reads."*
+[ADR-017](ADR-017-skill-admission-rule.md) D1 admitted a `kind: capability` skill iff it had *"a `produces:` entry that another skill `consumes:`, **or** a distinct `promotes_to:`"*. Checked against the catalog: **nothing consumes `dev/emit-*/brief.md`**, and those skills have no `promotes_to:`. So the skills that emit **the actual product** failed a clause ADR-017 says exists only *"to exclude skills that produce nothing anyone reads."*
 
-Clause (i) becomes: a distinct consumed `produces:`, **or** a distinct `promotes_to:`, **or** a distinct `integrates_to:`. Clause (ii) — the discriminator — is untouched, so the ADR's actual burn-down is unaffected. This is a false negative in the screen, closed before it fires rather than after.
+`integrates_to:` is the reader those artifacts have, and clause (i) now names it — [ADR-017 amended 2026-07-30](ADR-017-skill-admission-rule.md), where the problem also turned out to be **much larger than this ADR's emitters**: 62 skills failed the original wording, including every planner and every governance check. Clause (ii), the discriminator, is untouched.
+
+**Correction to this section as first written.** It said the admission *screen* would "flag" the emitters. It would not: D4's screen tests clause (ii)'s frontmatter shadow and never examines clause (i), which is a human criterion applied at proposal and at ADR-017's adoption gate. Nothing fires automatically. The defect was doctrinal — a rule that rejects legitimate skills when read as written — which is worse rather than better, since prose defects have no CI to catch them.
 
 ### D7 — What CI verifies
 
