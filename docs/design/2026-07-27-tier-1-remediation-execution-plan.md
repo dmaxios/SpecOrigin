@@ -15,6 +15,8 @@
 >
 > Two findings outlived the plan: the NIST SSDF fragment's entire security-test surface was **inert** (bound to a skill that never existed), and `arch/tool-authority-matrix` never needed authoring because `arch/agent-topology` already covered it. The §2 value analysis stands as the reason **not** to do T5b now.
 
+> **Status legend** — ✅ DONE · ◐ PARTIAL · ⏸ DEFERRED (blocker named) · ⛔ OBSOLETE · ⬜ OPEN
+
 - **Date:** 2026-07-27
 - **Status:** **Closed** — see the banner above
 - **Type:** execution plan (dependency-ordered work packages)
@@ -111,7 +113,7 @@ The **API-key** path is the asymmetric one: [`measurement/baseline/run.ts`](../.
 
 ## 3. Work packages
 
-### WP-T1 — Manifest conformance *(small–medium; the whole point)*
+### WP-T1 — Manifest conformance *(small–medium; the whole point)*  ·  ✅ **DONE** — manifest 56,186 → 4,728 B
 
 Restore the cross-scope `MANIFEST.md` to ADR-005's declared Tier-1 content: **planners + one summary line per scope**. Per-scope slices (Tier 2) keep full descriptions, unchanged.
 
@@ -124,7 +126,7 @@ Restore the cross-scope `MANIFEST.md` to ADR-005's declared Tier-1 content: **pl
 - **Effect:** 56,186 B → ~5,750 B. Tier 1 **93.9 % → ~55.5 %**.
 - **Risk:** an unknown consumer of the cross-scope per-skill rows. **Mitigation:** grep the emitted `.claude/` and `.github/` trees as well as canonical sources before removal. ADR-018 establishes the two known readers are covered — planners use their slice, and `validate-consumes-dag.ts` validates references at build time.
 
-### WP-T2 — `orchestrator.md` step 1 claims only what it uses *(small)*
+### WP-T2 — `orchestrator.md` step 1 claims only what it uses *(small)*  ·  ✅ **DONE**
 
 §Your-loop step 1 says *"Identify available planning skills (`<scope>/plan`) and work skills."* Work-skill selection belongs to planners ([ADR-011](../decisions/ADR-011-planning-as-skills.md)). Amend to claim planner identification only.
 
@@ -132,7 +134,7 @@ Restore the cross-scope `MANIFEST.md` to ADR-005's declared Tier-1 content: **pl
 - **Depends on:** WP-T1 (the sentence describes what T1 changes).
 - **Effect:** small byte saving; the point is doctrine matching the file.
 
-### WP-T3 — Collapse pipe padding in the generator *(small)*
+### WP-T3 — Collapse pipe padding in the generator *(small)*  ·  ✅ **DONE**
 
 Markdown table alignment is **19,861 B in the cross-scope file and 19,389 B across the eight Tier-2 slices** — whitespace carrying no information.
 
@@ -140,7 +142,7 @@ Markdown table alignment is **19,861 B in the cross-scope file and 19,389 B acro
 - **Gate:** CI green; no rendered-content diff other than whitespace.
 - **Depends on:** nothing (independent of T1; do it in the same generator change if convenient).
 
-### WP-T4 — Resolve the three unresolvable `binds_to` targets *(small; blocks WP-T5)*
+### WP-T4 — Resolve the three unresolvable `binds_to` targets *(small; blocks WP-T5)*  ·  ✅ **DONE** — 8 broken `binds_to` fixed, validator in CI
 
 Verified at HEAD: **3 of 40 `binds_to` targets do not resolve to a skill.** ADR-018 D3's corollary makes each a hard error, so Phase 2 cannot land until they are settled.
 
@@ -154,7 +156,7 @@ Verified at HEAD: **3 of 40 `binds_to` targets do not resolve to a skill.** ADR-
 - **Gate:** all 40 `binds_to` targets resolve; a validator asserts it.
 - **Depends on:** nothing. The `P-SOLO-006` line is correct today and can ship alone.
 
-### WP-T5 — Profile slicing (ADR-018 D2–D4) *(large; re-decide after ADR-015 — see §2.4)*
+### WP-T5 — Profile slicing (ADR-018 D2–D4) *(large; re-decide after ADR-015 — see §2.4)*  ·  ◐ **PARTIAL** — T5a done (54.8 → 48.1 %); **T5b ⏸ DEFERRED**, re-decide after ADR-015 ([#71](https://github.com/dmaxios/pre-specorigin/issues/71))
 
 `defaults` → Tier 3, `references` + `__resolution_chain` off the model surface, `principles` → Tier 3 via `binds_to[]`, global remainder stays.
 
@@ -167,7 +169,7 @@ Verified at HEAD: **3 of 40 `binds_to` targets do not resolve to a skill.** ADR-
 - **Effect:** Tier 1 ~55.5 % → ~37.5 %.
 - **Risk:** `binds_to[]` becomes dispatch-affecting; incidental-receipt regression is silent. Both are ADR-018 §Consequences; neither is mitigated by this plan.
 
-### WP-T6 — Membership conformance test (ADR-018 D5) *(small; the durable half)*
+### WP-T6 — Membership conformance test (ADR-018 D5) *(small; the durable half)*  ·  ✅ **DONE** — both failure directions negative-tested
 
 Assert Tier-1 **membership** against ADR-005's declared set as amended. `validate-tier1-budget.ts` asserts size only — which is precisely why a 157-row catalog sat in a slot declared for *"planners + scope summary lines"* without failing anything.
 
@@ -175,7 +177,7 @@ Assert Tier-1 **membership** against ADR-005's declared set as amended. `validat
 - **Depends on:** WP-T1 (pin the post-conformance set). Can precede WP-T5 and be extended by it.
 - **Why it ranks above WP-T5:** T1 removes ~50 KB once; **T6 is what stops the next 50 KB accumulating unseen.**
 
-### WP-T8 — Make ADR-005 describe what it actually does *(small; ship early — it prevents work)*
+### WP-T8 — Make ADR-005 describe what it actually does *(small; ship early — it prevents work)*  ·  ✅ **DONE**
 
 ADR-005 is written as though it configures the API: *"each adds one cache `cache_control` breakpoint at the position where the next-tier content begins."* On every path the product runs, it cannot (§2.5). The cost of leaving this is not a wrong document — it is that **someone builds an assembler that has nowhere to attach.** This WP is cheap and prevents that.
 
@@ -188,7 +190,7 @@ ADR-005 is written as though it configures the API: *"each adds one cache `cache
 - **Depends on:** nothing.
 - **Why early:** it is the cheapest item in the plan and the only one that stops speculative work.
 
-### WP-T7 — Re-tune `BUDGET_BYTES` *(small; last)*
+### WP-T7 — Re-tune `BUDGET_BYTES` *(small; last)*  ·  ✅ **DONE** — budget → 88 KB with an 85 % warning threshold
 
 After the landed phases, a gate with 2.7× headroom stops being a gate — which is how this reached 93.9 % unnoticed. Re-set the constant to restore a meaningful margin over the achieved figure.
 

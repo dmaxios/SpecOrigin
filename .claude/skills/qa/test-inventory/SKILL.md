@@ -3,6 +3,7 @@ name: qa-test-inventory
 description: Brownfield inventory of the EXISTING test suite — what tests exist, what they actually assert, coverage character (unit/integration/e2e), and reliability signals. The qa mirror of tech-inventory; input for characterization targeting and regression selection.
 metadata:
   canonical_name: qa/test-inventory
+  reads_workspace: true
   kind: capability
   exec: llm
   standalone: true

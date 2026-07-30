@@ -39,6 +39,14 @@ An **overlay** maps a target *material* across the scopes that already own it, r
 | ------- | ------ | ----------- | ------ |
 | promptware | Prompts, context, tool surfaces, agents, harnesses, evals — a target material on the tech-profile axis per [ADR-012](../decisions/ADR-012-promptware-as-tech-profile-domain.md), not a scope | [promptware-overlay.md](promptware-overlay.md) | active |
 
+### Operator doctrine
+
+Not every document here catalogs methodology. These state how to *read* what the framework tells you — limits that, left unstated, get trusted further than they can carry.
+
+| Doc | States |
+| --- | --- |
+| [route-attribution.md](route-attribution.md) | What a route banner proves and what it does not — the three distinct absences behind a missing routing record, and why `governed` currently overstates a run with unsatisfied soft edges ([ADR-019](../decisions/ADR-019-route-attribution.md)) |
+
 Five scopes (`re/`, `arch/`, `qa/`, `ux/`, `pm/`) follow the EU-origin Foundation-Level syllabus pattern: IREB CPRE-FL, iSAQB CPSA-F, ISTQB CTFL, UXQB CPUX-F, and IPMA ICB 4.0 (Level D) respectively. The remaining two (`dev/`, `sec/`) genuinely lack a single dominant body and use an aggregate-citation approach — the absence of a single primary is recorded explicitly in each catalog doc.
 
 ## How a SKILL.md cites methodology

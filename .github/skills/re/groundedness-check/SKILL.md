@@ -3,6 +3,7 @@ name: re-groundedness-check
 description: Verify every requirement is grounded in source evidence — the cited provenance must actually support the requirement's claim, not merely exist. Anti-hallucination check for extracted sets.
 metadata:
   canonical_name: re/groundedness-check
+  reads_workspace: true
   kind: capability
   exec: llm
   consumes:

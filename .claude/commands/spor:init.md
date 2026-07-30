@@ -7,6 +7,7 @@ allowed-tools:
 ---
 # `/spor:init`
 
+
 Bootstrap SpecOrigin in the current repository.
 
 

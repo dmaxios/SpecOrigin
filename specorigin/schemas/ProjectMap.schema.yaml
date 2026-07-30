@@ -1,0 +1,187 @@
+# ProjectMap — arch/project-map's brownfield structural inventory.
+#
+# The "where is what" map every downstream brownfield skill navigates by, plus
+# the target's measured magnitude.
+#
+# WHY MAGNITUDE LIVES HERE (WP-E8 item 1, ADR-015 D3.2):
+#   The cost estimator needs a term for target size, because `consumes:` names
+#   framework artifacts only — 92 of 171 skills declare `consumes: []`, and the
+#   framework's most expensive skill (`re/reverse-engineering`, 55.5 min, 30 % of
+#   the observed critical path) is one of them. This skill runs first in every
+#   brownfield chain and is cheap (2.5 min observed), so it is the natural place
+#   to measure once and hand the number downstream.
+#
+#   It also already caps depth on oversized trees. Recording the magnitude that
+#   triggered the cap is what turns an implicit behaviour into a declared fact —
+#   and it matters, because a capped enumeration UNDERCOUNTS, and an undercount
+#   silently shrinks every estimate derived from it. Hence `is_lower_bound`.
+#
+# WHAT MUST NOT BE COUNTED — measured against a real target, 2026-07-30:
+#   `bytes` counts the TEXT surface only. Measured on a 12,135-file .NET
+#   solution, by `file`-verifying each extension rather than trusting an
+#   allowlist:
+#
+#       text        11,206 files   163 MB   35 % of bytes
+#       binary         910 files          (.dll, .exe, .pdb, images, fonts, db)
+#       document        12 files          (.pdf, .docx, .rtf, .mht)
+#       vendored/build   8 files          (.gaia, one stray bin/)
+#
+#   **65 % of the bytes were not interpretive surface** — counting all of them
+#   overestimates that target ~2.8x, and the error is invisible: the number
+#   looks like a measurement.
+#
+#   METHOD NOTE, learned the hard way. A first pass used an extension ALLOWLIST
+#   and reported 23 % text. That was wrong by ~50 %: `.resx`, `.csproj`,
+#   `.config`, `.wxs`, `.rdl` and the TestComplete `.tc*` family are all plainly
+#   text, and an allowlist silently files anything it does not recognise as
+#   non-text. **Verify with `file`, do not enumerate extensions** — an allowlist
+#   undercounts the text surface on any stack whose conventions the author did
+#   not happen to know, which is every stack eventually.
+#
+#   Vendored code and build output must go too — `node_modules/` alone exceeds
+#   most repositories. But note what the same target showed: it contains no
+#   `node_modules` and one `bin` directory. **A JS/Python-shaped exclusion list
+#   matches almost nothing on a .NET tree**, where the conventions are `bin/`,
+#   `obj/`, `packages/`, `.vs/`. Exclusion is therefore tech-profile-shaped, not
+#   a fixed list, and `excluded[]` exists so the number is auditable rather than
+#   merely plausible.
+#
+#   Documents are excluded from `bytes` but NOT discarded: a `re/` skill reading
+#   requirement documents legitimately cares about 49 MB of .docx/.pdf, even
+#   though a code-reading skill does not. `excluded[]` carries the volume so the
+#   figure is available rather than thrown away.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:ProjectMap:1"
+title: ProjectMap
+description: >
+  Brownfield structural inventory — directory roles, entry points, module
+  boundaries, build/test surfaces and their health — plus the measured magnitude
+  the cost estimator consumes.
+type: object
+required: [schema_version, magnitude]
+
+properties:
+  schema_version:
+    const: "1"
+
+  magnitude:
+    type: object
+    additionalProperties: false
+    required: [files, bytes, band, is_lower_bound]
+    description: >
+      The target's measured size, excluding vendored code and build output.
+      Consumed by the ADR-015 D3.2 structural proxy as its workspace term.
+    properties:
+      files:
+        type: integer
+        minimum: 0
+        description: Files in the interpretive surface — after `excluded[]` is removed.
+      bytes:
+        type: integer
+        minimum: 0
+        description: >
+          Bytes of the **text surface only** — source, config, markup, docs-as-text.
+          Binary content (databases, office documents, images, compiled output) is
+          excluded and recorded in `excluded[]`, because it is not what an
+          interpretive skill reads and counting it inflates every estimate derived
+          from this figure. This is the number the cost estimator uses; `files`
+          drives the band, which is for humans.
+      text_share_of_bytes:
+        type: number
+        minimum: 0
+        maximum: 1
+        description: >
+          Text bytes ÷ all bytes under the tree. Recorded because a low share is
+          a signal about the target, not noise: 0.23 on the first real target
+          measured means three quarters of it is data and documents. A magnitude
+          reported without this cannot be sanity-checked.
+      directories:
+        type: integer
+        minimum: 0
+      modules:
+        type: integer
+        minimum: 0
+        description: >
+          Module boundaries identified in step 2. Recorded because interpretive
+          cost plausibly tracks module count and coupling more closely than raw
+          file count — which is WP-E8's stated open question, and cannot be
+          settled without the number being captured first.
+      band:
+        enum: [XS, S, M, L, XL]
+        description: >
+          Human-facing size band, derived from `files`. Thresholds are
+          PROVISIONAL and calibrate with the same runs as the estimator's
+          weights: XS < 50, S < 250, M < 1000, L < 5000, XL >= 5000.
+      is_lower_bound:
+        type: boolean
+        description: >
+          True when enumeration was capped — depth limit, timeout, unreadable
+          subtrees — so the real target is larger than reported. **An estimator
+          reading a lower bound is estimating low, and must say so rather than
+          projecting a confident small number.**
+      depth_capped_at:
+        type: integer
+        minimum: 1
+        description: The depth at which enumeration stopped, when it did.
+      excluded:
+        type: array
+        description: >
+          What was left out of the count and why. Present so the magnitude is
+          auditable: a number that cannot be reconciled against the tree is not
+          a measurement.
+        items:
+          type: object
+          additionalProperties: false
+          required: [path, reason]
+          properties:
+            path: { type: string }
+            reason:
+              enum: [vendored, build-output, binary, document, assets, unreadable, depth-cap]
+            files: { type: integer, minimum: 0 }
+
+  directory_roles:
+    type: array
+    items:
+      type: object
+      required: [path, role]
+      properties:
+        path: { type: string }
+        role:
+          enum: [source, tests, config, docs, assets, build-output, vendored, unknown]
+        evidence: { type: string }
+
+  entry_points:
+    type: array
+    items:
+      type: object
+      required: [path, kind]
+      properties:
+        path: { type: string }
+        kind: { enum: [main, server, cli, exported-package, unknown] }
+
+  module_boundaries:
+    type: array
+    items:
+      type: object
+      required: [name, path]
+      properties:
+        name: { type: string }
+        path: { type: string }
+
+  surfaces:
+    type: array
+    description: Build / test / CI surfaces and their observed health.
+    items:
+      type: object
+      required: [kind, health]
+      properties:
+        kind: { enum: [build, test, ci, lint, unknown] }
+        command: { type: string }
+        config_file: { type: string }
+        health: { enum: [passing, failing, not-attempted, unknown] }
+
+  unclassified:
+    type: array
+    description: Explicitly flagged unknowns — an honest gap beats an invented role.
+    items: { type: string }

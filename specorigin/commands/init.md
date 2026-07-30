@@ -6,6 +6,7 @@ tools: [bash, write, read]
 
 # `/spor:init`
 
+
 Bootstrap SpecOrigin in the current repository.
 
 

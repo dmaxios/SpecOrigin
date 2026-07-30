@@ -1,0 +1,30 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://specorigin.dev/schemas/SkillStatuses.schema.yaml"
+title: SkillStatuses
+description: >
+  Per-skill and per-planner SDLC scope statuses, keyed by name. Source of truth
+  for the status column in the generated manifests (build-manifest.ts).
+
+  Previously unvalidated: a phantom key naming no skill, or a nonsense status,
+  was accepted by the schema pass and then silently ignored by the manifest
+  builder — the same C4 defect the SpecoriginConfig schema was written to close
+  ("the config governing gates and caps was itself unvalidated, in a framework
+  whose thesis is schema validation"). Found while adding SkillCostClasses,
+  which had inherited the same gap.
+
+  Key existence is asserted in validate-schemas.ts; JSON Schema cannot reach
+  the filesystem.
+type: object
+additionalProperties: false
+patternProperties:
+  # <scope>/<skill>, or <scope>/<system>/<skill> for the nested integration layer
+  "^[a-z]+(/[a-z0-9-]+)+$":
+    type: string
+    # vN | vN.M, optionally qualified. Qualifiers in use: bridge, integration,
+    # promptware, stub, planned, deferred — singly or comma-separated.
+    # Or an explicit supersession pointer.
+    pattern: "^(v[0-9]+(\\.[0-9]+)?( \\((bridge|integration|promptware|stub|planned|deferred)(, ?(bridge|integration|promptware|stub|planned|deferred))*\\))?|superseded by .+)$"
+    description: >
+      vN (live) | vN.M (incremental) | vN (stub|planned|deferred) |
+      vN (bridge|integration|promptware) | "superseded by <ref>".
+      See the file header for the convention.

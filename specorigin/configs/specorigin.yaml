@@ -94,6 +94,28 @@ retry:
       backoff_seconds: []
       override_field: safe_retry         # frontmatter opt-in to fall back to defaults
 
+# Target-sizing policy (WP-E8).
+#
+# Size bands feed budget derivation and the plan-time estimates shown at
+# PLAN & APPROVE (ADR-015 D3.1). They live here, not in
+# specorigin/scripts/measure-target-size.ts, because they are TUNING, not
+# algorithm: an organisation with larger typical targets shifts these without
+# touching code, and they are tuned alongside the effort tiers they pair with.
+#
+# Bands rather than a continuous function: with three recorded runs there is
+# nothing to fit a curve to. Narrow when telemetry supports it.
+sizing:
+  # Rough bytes-per-token. Same convention as validate-tier1-budget.ts.
+  chars_per_token: 4
+  # Upper bound of each band, in estimated tokens of in-scope source.
+  # The last band is open-ended.
+  bands:
+    XS: 50000
+    S: 250000
+    M: 1000000
+    L: 4000000
+    XL: null
+
 # Default scope set for v1.
 scopes:
   v1: [re, arch, sec]

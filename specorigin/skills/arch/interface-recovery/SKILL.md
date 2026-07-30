@@ -1,6 +1,7 @@
 ---
 name: arch/interface-recovery
 description: Recover the as-found API surface — routes/endpoints/messages from code and configs, with auth expectations and consumer hints. Reverse of emit-api-specs; brownfield input for interface-contract alignment and integration work.
+reads_workspace: true
 kind: capability
 exec: llm
 standalone: true

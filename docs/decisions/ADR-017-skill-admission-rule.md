@@ -53,10 +53,27 @@ This ADR does not introduce a new principle. It applies ADR-009's own principle 
 
 A `kind: capability` skill is admitted iff **both** hold:
 
-- **(i) Distinct artifact contract** — it has a `produces:` entry that another skill `consumes:`, **or** a distinct `promotes_to:` target.
+- **(i) Identifiable reader** — it produces an artifact that something *declared* reads. See the reader list below. *(Amended 2026-07-30 — the original wording named two readers and, by naming only those, rejected 62 skills it was never meant to touch. See the amendment history.)*
 - **(ii) Distinct decision procedure** — the *procedure* by which it decides what to emit differs from every sibling's, not merely the *content* it emits.
 
 If (i) holds and (ii) fails, the skill is **a parameter of its sibling**, and the correct outcome is D3's parameterization — not deletion, and not an exception.
+
+#### The reader list (clause (i))
+
+Clause (i) is satisfied by **any** declared reader:
+
+| Reader | Declared as |
+| --- | --- |
+| a sibling skill | a `produces:` entry another skill `consumes:` |
+| the human-facing docs tree | `promotes_to:` |
+| the target source tree | `integrates_to:` ([ADR-020](ADR-020-artifact-placement-and-delivery.md) D1) |
+| the conductor | a `plan` skill's `PlannerOutput` — the conductor's input by contract ([ADR-011](ADR-011-planning-as-skills.md)) |
+| the append-only audit ledger | `layer: integration` with `audit_trail: required` ([ADR-007](ADR-007-integration-layer.md)) |
+| the operator, and nothing downstream | the skill is a **recorded intermediate** carrying a written reason, in the shape [`tests/promotes-to-coverage.test.ts`](../../tests/promotes-to-coverage.test.ts) already enforces |
+
+The last row is the one that keeps this honest. A verdict, a defect list, a scan finding and a refinement changelog are all read — by a person, once, and by nothing afterwards. That is a legitimate artifact contract, and the pre-existing WP-R8 mechanism already makes each such case state its reason rather than pass silently. Clause (i) reuses that machinery instead of inventing a parallel one.
+
+**Only one population fails (i): a skill whose output nothing and nobody is declared to read.** Per D2 that is meant to be a near-empty set, and the original wording made it 62.
 
 ### D2 — Clause (ii) is the discriminator; clause (i) alone admits everything
 
@@ -92,6 +109,8 @@ Preserved across the merge, by construction: `promotes_to` mappings, artifact pa
 Corollary: a merge that changes an artifact path or a `promotes_to` target is out of scope for this ADR and needs its own decision.
 
 ### D4 — Enforcement is a frontmatter screen, not a prose diff
+
+**The screen tests clause (ii)'s frontmatter shadow, not clause (i).** Stated explicitly because the division of labour is easy to misread — and was misread in [ADR-020](ADR-020-artifact-placement-and-delivery.md) D6, which described emitters being *"flagged"* by a screen that never examines clause (i). Clause (i) is a **human admission criterion**, applied when a skill is proposed and re-applied at this ADR's adoption gate; nothing fires automatically on it. That is why its wording had to be correct on its own terms rather than merely screen-compatible.
 
 [`build-manifest.ts`](../../specorigin/scripts/build-manifest.ts) gains an **admission screen** over frontmatter only. Two `kind: capability` skills are flagged as *parameterization candidates* when all hold:
 

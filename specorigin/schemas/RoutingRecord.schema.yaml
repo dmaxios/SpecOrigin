@@ -1,0 +1,220 @@
+# RoutingRecord — schema for one JSONL line in <audit-dir>/routing.jsonl.
+#
+# The routing ledger records, per operator turn, WHAT ANSWERED: the framework
+# under its governance envelope, the framework outside it, framework tooling,
+# or the host model directly. It is the turn-layer counterpart to the
+# artifact-layer provenance the framework already keeps (run.lock.json,
+# promotion sidecars, ADR-014 coverage).
+#
+# Authoritative reference:
+#   ADR-019 D1 (the route-class enum), D3 (the ledger), DEC-1/DEC-2 in
+#   docs/design/2026-07-27-route-attribution-execution-plan.md.
+#
+# Session-scoped, not run-scoped:
+#   A `native` turn has no run, so <run-dir> is the one place its record
+#   could never live. The ledger sits beside integration-ledger.jsonl under
+#   the same append-only, O_APPEND discipline.
+#
+# Absence-as-evidence:
+#   A turn with no record was not routed by the framework. This is the same
+#   inferential move ADR-014 makes for coverage, and it is why the writer
+#   must never fail silently — see the exit codes in
+#   specorigin/scripts/append-routing-ledger.ts.
+#
+# Deliberately NOT hash-chained:
+#   IntegrationLedgerEntry carries `prev_entry_hash` because it attests
+#   EXTERNAL WRITES. This ledger attests the framework's own dispatch
+#   decisions, and a chain would imply a tamper-evidence guarantee a
+#   session-scoped local file cannot make. Records naming a `run_id` inherit
+#   that run's chain via run.lock.json.
+#
+#   One useful consequence: with no chain, each line is self-contained, so
+#   ROTATION IS A FILE-LEVEL OPERATION THAT NEEDS NO FORMAT CHANGE. Rotating
+#   a chained ledger would split a hash chain; rotating this one is a rename.
+#
+# `degraded` is reserved, not admitted (ADR-019 D1, DEC-1):
+#   The fifth class derives from ADR-014's coverage verdict, and ADR-014 is
+#   Draft with `pass-with-gaps` implemented nowhere. Until it lands, a run
+#   with unsatisfied soft edges records as `governed` — a real gap, named in
+#   ADR-019 D1 and in the operator-facing doctrine note. `degraded` joins the
+#   enum in the same work package that lands the coverage value.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:RoutingRecord:1"
+title: RoutingRecord
+description: >
+  One line in the append-only routing ledger at <audit-dir>/routing.jsonl.
+  Records which of the framework's route classes answered one operator turn,
+  so that a turn with no record is identifiable as unrouted rather than
+  assumed governed.
+type: object
+additionalProperties: false
+
+required:
+  - schema_version
+  - ts
+  - route
+  - session_id_source
+
+properties:
+  schema_version:
+    const: "1"
+
+  ts:
+    type: string
+    format: date-time
+    description: When the routing decision was made (ISO 8601, UTC).
+
+  route:
+    enum: [governed, standalone, operational, native]
+    description: >
+      Which class answered this turn. `governed` — planner → PLAN & APPROVE →
+      dispatch → gates → run-lock. `standalone` — a `standalone: true` skill
+      outside the envelope; governance advisory (ADR-010 D5). `operational` —
+      a `spor:*` command; tooling, no methodology. `native` — no skill covers
+      the request and the host model answered; no governance at all.
+      `degraded` is reserved and deliberately absent (see header).
+
+  session_id:
+    type: string
+    minLength: 1
+    description: >
+      Groups records belonging to one operator session. Optional: the
+      framework has no session concept of its own and takes this from the
+      host. Absent means the host offered none — which is information, not a
+      defect, and is why `session_id_source` is required rather than this.
+
+  session_id_source:
+    enum: [harness, actions-run, mcp-process, none]
+    description: >
+      Where `session_id` came from, resolved by an ordered probe:
+      `harness` (CLAUDE_CODE_SESSION_ID) → `actions-run` (GITHUB_RUN_ID, the
+      Copilot coding-agent path — a workflow run rather than a conversation,
+      but it groups correctly) → `none`. `mcp-process` is reserved for the
+      stdio MCP adapter, where one process IS one session and synthesising an
+      id is therefore correct.
+
+      Required, because its `none` value is the informative case: without it
+      a Copilot stream and a Claude session are indistinguishable in the
+      ledger while meaning different things — this ADR's own defect one level
+      down.
+
+  planner:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*/plan$"
+    description: "The primary planner dispatched. `route: governed` only."
+
+  run_id:
+    type: string
+    minLength: 1
+    description: The run this turn opened or continued. Required for `governed`.
+
+  action_count:
+    type: integer
+    minimum: 0
+    description: "Actions in the approved plan. `route: governed` only."
+
+  skill:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+    description: The skill invoked. Required for `standalone`.
+
+  command:
+    type: string
+    pattern: "^spor:[a-z][a-z0-9-]*$"
+    description: >
+      The command invoked. One of `command` or `agent` is required for
+      `operational`.
+
+  agent:
+    type: string
+    pattern: "^([a-z][a-z0-9-]*/plan|orchestrator)$"
+    description: >
+      The conductor or planner dispatched, observed by the PreToolUse hook.
+      Recorded as `operational` rather than `governed` because the hook fires
+      before a run exists and `governed` is meaningless without its `run_id` —
+      the orchestrator upgrades the record once it has one.
+
+  reason:
+    enum:
+      - no-scope-match
+      - not-artifact-work
+      - framework-question
+      - unclassified-at-submit
+    description: >
+      Why the framework declined to dispatch. Required for `native`. The first
+      three are fixed by orchestrator.md §Declining to dispatch — those are the
+      cases that section enumerates, and no others.
+
+      `unclassified-at-submit` is different in kind: it is written by the
+      UserPromptSubmit hook BEFORE the turn runs, when nothing yet knows what
+      will answer. It asserts only that a turn happened. If the framework then
+      routes, it appends its own record for the same `turn_id` and that record
+      supersedes this one — see `turn_id`.
+
+      This is what makes turn coverage complete rather than framework-only: a
+      turn the framework never touched still leaves a record, because the hook
+      wrote one unconditionally.
+
+  turn_id:
+    type: string
+    minLength: 1
+    description: >
+      Identifies one operator turn, so a later framework record can supersede
+      the hook's `unclassified-at-submit` presumption for the same turn.
+      Reconciliation rule: among records sharing a `turn_id`, the one with the
+      most specific route wins, and `unclassified-at-submit` is the least
+      specific. A `turn_id` with only a hook record is a turn the framework
+      never touched.
+
+  intent_summary:
+    type: string
+    maxLength: 500
+    description: >
+      One line describing what the operator asked for, recorded on `native`
+      turns as demand for a skill that does not exist (ADR-019 D5). Read by
+      WP-A5's aggregation as ADR-017 input.
+
+      Operator-supplied text, written verbatim and rendered by spor:show. It
+      is never re-fed into planner context, so it opens no injection path.
+
+allOf:
+  # Each class must carry the field that makes its record meaningful. A
+  # `governed` record with no run_id cannot be tied back to its attestation;
+  # a `native` record with no reason records that something was declined
+  # without recording what the framework does not cover — which is the whole
+  # value of the class.
+  - if:
+      properties: { route: { const: governed } }
+      required: [route]
+    then:
+      required: [run_id]
+
+  - if:
+      properties: { route: { const: standalone } }
+      required: [route]
+    then:
+      required: [skill]
+
+  - if:
+      properties: { route: { const: operational } }
+      required: [route]
+    then:
+      anyOf:
+        - required: [command]
+        - required: [agent]
+
+  - if:
+      properties: { route: { const: native } }
+      required: [route]
+    then:
+      required: [reason]
+
+  # A session_id_source other than `none` asserts a source produced an id.
+  # Claiming a source while carrying no id is the failure this pair exists to
+  # prevent — it would read as "the host supplied grouping" when it did not.
+  - if:
+      properties: { session_id_source: { enum: [harness, actions-run, mcp-process] } }
+      required: [session_id_source]
+    then:
+      required: [session_id]

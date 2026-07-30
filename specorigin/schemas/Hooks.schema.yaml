@@ -1,0 +1,81 @@
+# Hooks — schema for specorigin/hooks.yaml, the canonical hook declaration.
+#
+# Hooks are the one part of the framework that is genuinely runtime-shaped:
+# they are configured per host, in host-specific files, against a host's
+# lifecycle vocabulary. ADR-001 §Runtime-Neutrality resolves that by declaring
+# hooks once here and letting the build emit per runtime, with `runtime:` tags
+# for the cases that do not map — "asymmetry is exposed, not hidden".
+#
+# As of the first declared hook (route-attribution, ADR-019 WP-A8), Claude Code
+# and VS Code agent mode share the lifecycle vocabulary — SessionStart,
+# UserPromptSubmit, PreToolUse, PostToolUse, PreCompact, SubagentStart,
+# SubagentStop, Stop — so `runtime: both` needs no name translation. The tags
+# exist for the cases where that stops being true.
+#
+# Capability note, load-bearing for anything declared here:
+#   Only PreToolUse can make access-control decisions. Every other event is
+#   observational — it may inject context and observe, and may not block or
+#   modify. A hook declared on an observational event MUST NOT be relied on to
+#   enforce anything.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:Hooks:1"
+title: Hooks
+description: >
+  Canonical, runtime-neutral hook declarations. The build emits each hook into
+  the hook surface of every runtime its `runtime:` tag admits.
+type: object
+additionalProperties: false
+required: [version, hooks]
+
+properties:
+  version:
+    const: "1"
+
+  hooks:
+    type: array
+    uniqueItems: true
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, event, command]
+      properties:
+        id:
+          type: string
+          pattern: "^[a-z][a-z0-9-]*$"
+          description: Stable identifier; also the emitted Copilot hook's name.
+
+        event:
+          enum:
+            - SessionStart
+            - UserPromptSubmit
+            - PreToolUse
+            - PostToolUse
+            - PreCompact
+            - SubagentStart
+            - SubagentStop
+            - Stop
+          description: >
+            Lifecycle event. Shared vocabulary across Claude Code and VS Code
+            agent mode. Only `PreToolUse` can decide; the rest observe.
+
+        runtime:
+          enum: [both, claude-only, copilot-only]
+          default: both
+          description: >
+            Which runtimes receive this hook. `both` is the default and the
+            norm; a tag is a statement that the lifecycles genuinely differ,
+            not a convenience.
+
+        command:
+          type: string
+          minLength: 1
+          description: >
+            Shell command the runtime executes. Repo-relative so both runtimes
+            resolve it from the workspace root.
+
+        description:
+          type: string
+          description: >
+            What the hook does and — for observational events — what it
+            therefore cannot promise.

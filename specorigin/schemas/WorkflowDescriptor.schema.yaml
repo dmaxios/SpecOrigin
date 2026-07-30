@@ -91,6 +91,50 @@ properties:
       frozen_from_run_id:
         type: string
         description: Run id of the originating planner emission (when known).
+      frozen_at_effort:
+        type: object
+        additionalProperties: false
+        description: >
+          The effort and token ceiling in force when this workflow was frozen —
+          PROVENANCE, not a constraint (ADR-015 D5).
+
+          A workflow's identity is its step sequence, so replay runs under the
+          CURRENT run's budget. If that differs from what is recorded here, the
+          divergence is reported, never refused: replaying a chain cheaply against
+          a smaller target is a legitimate use, and forbidding it would make a
+          frozen workflow unusable at any effort but the one it was born at. This
+          is the same posture ADR-014 takes for absent inputs — record the
+          degradation, do not forbid the run.
+
+          It earns its keep at ADR-015 D3.4's budget-exhaustion checkpoint, which
+          without it can only ask "budget spent, continue?" and leave the operator
+          guessing. With it: "this ran inside 12 M tokens when frozen; you are at
+          your 8 M ceiling with three actions left."
+        properties:
+          effort:
+            enum: [S, M, L, custom]
+          max_tokens:
+            type: [integer, "null"]
+            minimum: 1
+            description: >
+              The ceiling in force at freeze time. Recorded even for a named tier,
+              because tier ceilings are config (ADR-015 D2) and will move — the
+              letter alone would not reconstruct what the run actually had.
+
+              `null` records an UNCAPPED originating run (ADR-015 D5,
+              `custom: { max_tokens: null }`) — typically a first calibration run
+              against an unknown target. It is written explicitly rather than
+              omitted, because a missing field reads as "not recorded" while the
+              fact here is "recorded, and there was no ceiling". `actual_tokens`
+              is what makes such a freeze useful downstream: it is the only figure
+              a later replay has to compare its own budget against.
+          actual_tokens:
+            type: integer
+            minimum: 1
+            description: >
+              What the originating run spent, when known. This is the figure the
+              exhaustion prompt compares against; the ceiling says what was
+              allowed, this says what the work cost.
       planner_versions:
         type: object
         description: >

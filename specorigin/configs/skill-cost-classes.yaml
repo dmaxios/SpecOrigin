@@ -1,0 +1,36 @@
+# Per-skill execution-cost classes, keyed by name (WP-E8, ADR-015 D3).
+#
+# WHY A SIDECAR AND NOT SKILL.md FRONTMATTER
+# ------------------------------------------
+# Same reasoning as skill-statuses.yaml, and stronger here. A cost class is
+# MEASURED, not authored: it changes when telemetry says so, while the skill
+# body does not change at all. In frontmatter, a recalibration across the
+# catalog would edit N SKILL.md files, bust specorigin/bootstrap.lock.json, and
+# invalidate every touched skill's Tier-3 cache prefix (ADR-005) — all for data
+# that is about the skill's observed behaviour rather than its contract.
+# As a sidecar, a recalibration is one file.
+#
+# WHAT A CLASS IS NOT
+# -------------------
+# Not a duration. The same skill costs wildly different amounts on different
+# targets, so a stored `55 min` is exactly the absolute-budget mistake WP-E8
+# exists to avoid. Durations resolve at plan time from
+#   cost_class x measured target size        (specorigin/scripts/measure-target-size.ts)
+# with the effort tier as the CEILING the plan must fit under, never a factor
+# on an individual estimate (ADR-015 D2/D3.1).
+#
+# CLASSES, on a band-M target:
+#   cheap   < ~5 min    — deterministic wrappers, git mining, renders
+#   medium  ~5-20 min   — most interpretive spec-layer skills
+#   heavy   > ~20 min   — whole-tree interpretation, large synthesis
+#
+# ABSENT MEANS NOT YET MEASURED. Declare only where telemetry exists: an
+# invented class propagates into operator-facing time estimates, and a wrong
+# estimate erodes trust in the whole approval surface.
+version: "1"
+
+# --- Measured in run 20260725-200734 ---------------------------------------
+"re/reverse-engineering":    heavy    # 55.5 min — 30% of that run's critical path
+"sec/agentic-threat-model":  heavy    # 35.3 min
+"arch/decision-record":      heavy    # 21.2 min across 3 dispatches
+"arch/governance-check":     medium   # 14.1 min across 3 dispatches

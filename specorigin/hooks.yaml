@@ -8,8 +8,48 @@
 # Default `runtime: both` — the build step emits the hook into both runtimes,
 # translating the lifecycle event name via the vocabulary table.
 #
-# Schema: see schemas/Hooks.schema.yaml (added in Phase 1+ when hooks accumulate).
-# Phase 0 stub — no hooks declared yet.
+# Schema: schemas/Hooks.schema.yaml.
+#
+# Emission targets (build.ts §hook synthesis):
+#   claude   → .claude/settings.json  `hooks` key, MERGED — the file is
+#              hand-managed for `permissions` and must not be clobbered.
+#   copilot  → .github/hooks/specorigin.json — the documented team-shared
+#              workspace location; wholly generated.
+#
+# BOTH HOOKS ARE SILENT. They write to the routing ledger and print nothing, so
+# nothing enters model context and neither costs a token. An earlier revision
+# injected an instruction asking the model to announce its own route; live
+# testing returned zero dependable indicators across two runtimes while the
+# instruction was verifiably delivered, at ~165 tokens per turn accumulating in
+# the transcript. Attribution is now by observation — the harness already knows
+# what it is about to invoke, so nothing needs to be asked.
 
 version: "1"
-hooks: []
+
+hooks:
+  - id: route-turn-open
+    event: UserPromptSubmit
+    runtime: both
+    command: npx tsx specorigin/scripts/hook-route-record.ts --turn-open
+    description: >
+      Record that a turn began, presumed unrouted. Fires unconditionally, which
+      is what makes turn coverage complete rather than framework-only: a turn
+      the framework never touches still leaves a row. Superseded by any
+      more-specific record for the same turn_id.
+
+  - id: route-tool-observed
+    event: PreToolUse
+    runtime: both
+    command: npx tsx specorigin/scripts/hook-route-record.ts --tool
+    description: >
+      Record that a SpecOrigin surface was actually invoked — a spor:* command
+      or a dispatch to the conductor or a planner. Deliberately narrow: reading
+      a framework file is not the framework running.
+
+      Used observationally only. PreToolUse is the one event that CAN decide,
+      and this hook deliberately does not: it prints nothing, because
+      attribution records and must never gate (ADR-019 §Design-constraints).
+
+      Cannot establish `governed` — it fires before a run exists, and governed
+      is meaningless without the run_id it points at. Records `operational` and
+      lets the orchestrator upgrade it once the run id exists.

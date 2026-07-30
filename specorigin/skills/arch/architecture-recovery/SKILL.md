@@ -1,6 +1,7 @@
 ---
 name: arch/architecture-recovery
 description: Interpretive as-found architecture — style and patterns in use, module concepts and technical vocabulary, cross-cutting solutions, and the specialities (in-house frameworks, convention deviations) newcomers trip over.
+reads_workspace: true
 kind: capability
 exec: llm
 standalone: true
