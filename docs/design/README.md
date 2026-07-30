@@ -20,6 +20,16 @@ Audited 2026-07-30 **against the live tree**, not against each plan's own prose.
 
 *(Counted mechanically from the marked headings, not tallied by hand — an index whose numbers drift is the failure it exists to prevent. `WP-R4` and `WP-A5` carry the deferred markers; `WP-T5b` is deferred inside a partial `WP-T5`, and `arch/tool-authority-matrix` is the one obsolete item, recorded inside `WP-P8` rather than as a package of its own.)*
 
+## Unplanned work with a clock on it
+
+**The [skill-catalog consolidation study](../studies/2026-07-27-skill-catalog-consolidation.md) has no execution plan.** It proposes 171 → 132 skills across three merges, and one of them is not optional in the way the other two are:
+
+> **Step 3 — merge the 13 `governance-check` / `clarification-handler` clones.** The 2026-05-13 security assessment §4 calls them *"14 backdoor surfaces for a governance bypass"*, and [`tests/governance-clarification-doctrine.test.ts`](../../tests/governance-clarification-doctrine.test.ts) exists as an interim control that **names this merge as its retirement condition**. The study's own amendment says the token argument is void post-ADR-018 and that step 3 *"leads on its own merit"* — it is the only item in that study with a clock.
+
+Steps 4 (`render-*` × 22 → 1) and 5 (config emitters × 8 → 1) are hygiene with no deadline. Steps 0–1 are void as budget levers post-tier-1.
+
+**Why it belongs in this index:** it is the one body of work in the portfolio with a logged security finding behind it and no plan carrying it. It also collides with `WP-E4` — five skills in that package's scope are scheduled to merge away. See [§Interaction](2026-07-26-planning-effort-execution-plan.md#interaction-with-the-catalog-consolidation-study-assessed-2026-07-30).
+
 ## Priority
 
 ### 1. `WP-E*` — planning effort *(largest unclaimed value)*
@@ -34,11 +44,15 @@ The framework applies contract-driven rigor to the artifact a human reads and im
 
 `WP-D3` (brownfield) is the one package whose cost is not knowable from the ADR — sequence it last.
 
-### 3. `WP-P7` — statistical gates *(small, with a standing consequence)*
+### 3. Consolidation step 3 — the gate/handler merge *(unplanned; the only security-clocked item)*
+
+Not a `WP-*` item because nothing plans it. It retires an interim control that is currently holding a governance-bypass surface open. Two constraints it must respect are already documented, so the design work is mostly done and the planning is not.
+
+### 4. `WP-P7` — statistical gates *(small, with a standing consequence)*
 
 **Nothing enforces eval thresholds.** Every affected artifact says so honestly, which is the correct interim state and not a substitute for the mechanism. One ADR, wiring sized after.
 
-### 4. `WP-R3` / `WP-R6` / `WP-R7` — the remediation tail *(partial; opportunistic)*
+### 5. `WP-R3` / `WP-R6` / `WP-R7` — the remediation tail *(partial; opportunistic)*
 
 Each is the same shape: the mechanism landed, the backlog it revealed did not get worked. R3's **11 block-severity fitness functions with no measurement method** is the sharpest — they render as silent passes today.
 

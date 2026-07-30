@@ -1,6 +1,10 @@
 # Planning effort and recorded degradation — execution plan
 
-> **Status 2026-07-30 — not started; nothing blocked.** Verified: `SkillFrontmatter.schema.yaml` carries no `mode:` field, so WP-E1/E2 have not begun, and nothing downstream of them has either.
+> **Status 2026-07-30 — not started; all nine packages unblocked.**
+>
+> §Open-items reviewed 2026-07-30 and closed out: **three were already answered or since measured** (caps → ADR-015 D2, which makes them a transitional backstop rather than a tuning exercise; PEVV fit → the classification study; the ADR-005 citation question → the surfaces do not touch), **one answered factually** (a16/a17 — 19 % of the critical path spent on retries whose cause the transcript never recorded), and **one escalated and decided the same day**: the per-action estimator is now a structural proxy corrected in-run ([ADR-015 D3.2](../decisions/ADR-015-planning-effort.md)), not a telemetry-calibrated `cost_class`.
+>
+> **One interaction to respect before starting WP-E4** — five skills in its scope are scheduled to merge away under the [consolidation study](../studies/2026-07-27-skill-catalog-consolidation.md). See §Interaction. Verified: `SkillFrontmatter.schema.yaml` carries no `mode:` field, so WP-E1/E2 have not begun, and nothing downstream of them has either.
 >
 > **This is the largest unclaimed lever in the portfolio** — ADR-015's effort tiers are ~6× the token saving of everything in v0.11.0, measured against a 23-action / 29.6 M-token run. WP-E8 is independent of every ADR and startable today.
 
@@ -127,7 +131,7 @@ ADR-015 D1–D4.
 4. **`PlannerOutput.schema.yaml`** — `budget` block: declared cost **and what was dropped and why**.
 5. **Cap enforcement** in the conductor's plan validation, adjacent to the existing schema check; over-cap counts against the circuit breaker.
 6. **`effective_effort` recorded per scope** in the verdict, feeding ADR-014 D6 reason 3.
-7. **`cost_class: cheap | medium | heavy`** frontmatter, advisory initially, calibrated from [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts).
+7. **`cost_class: cheap | medium | heavy`** frontmatter — an **ordinal only**, per [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md). It ranks skills and feeds D6's select-up UI; it is **never multiplied against a duration**. The estimate itself comes from the structural proxy (`consumes:` count × resolved input bytes, `delegation`, `max_iterations`), corrected in-run after *k* completed actions. [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) checks the projection rather than sourcing it.
 
 - **Deliverables:** the above + tests (over-cap plan rejected; override resolution; a scope below `L` forces `coverage: partial`).
 - **Gate:** the ADR-015 measurement gate — the study's goal re-run at `S` yields ≤ 5 actions and ≥ 60 % fewer billable tokens than the 23-action / 29.6 M baseline, terminating `pass-with-gaps` with a populated `gaps[]`.
@@ -296,12 +300,68 @@ Every surface these three ADRs touch, so nothing is discovered mid-implementatio
 | 8 | **WP-E6** | Approval surface |
 | 9 | **WP-E7** | Doctrine amendment last — it benefits from everything above being real |
 
+## Interaction with the catalog-consolidation study *(assessed 2026-07-30)*
+
+The [skill-catalog consolidation study](../studies/2026-07-27-skill-catalog-consolidation.md) proposes **171 → 132 skills** by merging three families. It has **no execution plan of its own**, and it touches the same files as WP-E4. Three consequences for this plan:
+
+**1. Five skills in WP-E4's own scope are scheduled to disappear.** WP-E4 deliberately limits itself to `arch/` + `re/` + `sec/` rather than sweeping all 170 — which contains `arch/governance-check`, `arch/clarification-handler`, `re/governance-check`, `re/clarification-handler` and `sec/clarification-handler`, five of the 13 clones the study merges into two parameterized parents. **Classifying their edges before the merge means doing it five times and then once more on the parent.** Not a blocker — WP-E4's incrementalism already bounds the waste — but it argues for taking the merge first if both are in play.
+
+**2. The study makes WP-E4 cheaper than sized, and says why.** Finding 3: the `render-*` family is **DAG-terminal — exactly one `consumes:` edge across 22 skills, and it is internal to the family.** So 22 of 171 skills carry essentially no edge-classification work. WP-E4's *"large but bounded"* is more bounded than it reads.
+
+**3. The merge has a clock that nothing in this plan has.** §3.3 is not a token optimisation: the 13 gate/handler clones are a **logged security liability** — the 2026-05-13 assessment §4 calls them *"14 backdoor surfaces for a governance bypass"*, and [`tests/governance-clarification-doctrine.test.ts`](../../tests/governance-clarification-doctrine.test.ts) exists as an explicit **stopgap naming this merge as its retirement condition.** The study's own amendment (§6.1) says the token argument for consolidation is void post-ADR-018, and that **step 3 now leads on its own merit** because it is *"the only argument in this study with a clock on it."*
+
+**What this plan should not do:** absorb the consolidation work. It is a different axis with its own constraints — the `governance-check` / `clarification-handler` scope asymmetry is load-bearing, and `sec/clarification-handler` carries an invariant (a dismissed `block` finding becomes `accepted_risk`, severity preserved) that *"flattening away is precisely the governance bypass the assessment warned about."* That needs its own plan, not a work package here.
+
+**Recorded in the [portfolio index](README.md)** as unplanned work, since a study with a security-clocked step and no plan is exactly what an index exists to surface.
+
 ## Open items
 
-1. **Cap values** (`S: 5` / `M: 12` / `L: 30`) are anchored on a single run and should be revisited after the first three runs under WP-E5.
-2. **`cost_class` calibration** needs more than one run's telemetry before it can carry weight in the `budget` block — and, per WP-E8, must be expressed as cost *per unit of target size*, not per invocation. Needs runs across at least two materially different target sizes.
-3. **a16/a17's three-dispatch retries** sit on the critical path and are unexplained. Worth a look during WP-E8.
-4. **PEVV fit** across all 171 skills is unproven; WP-E7 must permit empty phases from day one.
+1. ~~**Cap values** are anchored on a single run~~ — **RESOLVED in ADR-015; this item was framed wrongly.**
+
+   It read as *"tune three numbers after three runs"*. [ADR-015](../decisions/ADR-015-planning-effort.md) D2 already settles the question underneath it: **effort caps a budget, and action count is an outcome, not an input.** `max_actions` exists as *"a guard against pathological shapes"* — fifty trivially cheap actions fit any budget while making the approval surface unreadable — and the ADR states plainly that enforcing it first is **"a transitional position, not the design."**
+
+   So the open question is not *what the cap values should be*. It is **when the budget takes over as the gate**, which the ADR also answers: when the per-action estimate is trustworthy. Item 2 is that condition, which makes this item downstream of it rather than parallel.
+
+   **Exit condition, stated so it can be checked:** `max_actions` becomes advisory and `budget_fraction` becomes the gate on the first run where the projected cost of the emitted plan lands within ±25 % of its actual. Until then the caps carry the load and their exact values matter less than the plan implied — they are config, not schema.
+2. **`cost_class` calibration — the objection is correct, and "more runs" does not answer it. Needs a decision.**
+
+   The original framing was *"needs telemetry from two materially different target sizes"*. But measured cost varies with the target project, its complexity, the model in use, and how much of the context was cached — so a per-skill class calibrated from past runs imports every one of those as a hidden assumption. ADR-015 D3.1 already refuses stored durations for this reason (*"storing `55 min` against `re/reverse-engineering` would be the absolute-budget mistake"*) and makes the figure size-relative — but **size-relative still assumes the ratio is stable across targets and models, and nothing shows that it is.**
+
+   Three ways out, and they compose rather than compete:
+
+   | Approach | What it removes | What it costs |
+   | --- | --- | --- |
+   | **(a) In-run calibration** — estimate in abstract units at PLAN time; after the first *k* actions complete, fit this run's unit→actual mapping and re-project the remainder | target, complexity **and** model, all three, because the baseline comes from the same run | the estimate is weakest for the first *k* actions — which is when the budget matters least, the plan having just been approved |
+   | **(b) Structural proxy** — estimate from what the skill *declares*: `consumes:` count × input bytes, `delegation: subagent`, `max_iterations` | the need for any telemetry at all; it is **causal** rather than correlational — a skill that reads more costs more | blind to interpretive difficulty; a small input can be hard |
+   | **(c) Ordinal only** — never estimate, rank `cheap \| medium \| heavy`, budget counts weighted units | the precision that cannot be justified | cannot answer *"will this fit"*, only *"is this heavier than that"* |
+
+   **Recommendation: (b) as the day-one estimator, (a) as the correction, and (c) is what `cost_class` already is.** The structural proxy needs zero calibration data, which is what makes it startable now; in-run calibration then fixes its systematic error without importing a single cross-run assumption. Telemetry becomes a check on the estimator rather than its source.
+
+   **DECIDED 2026-07-30 — recommendation adopted, recorded as [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md).** Structural proxy as the day-one estimator, in-run calibration as the correction, `cost_class` retained as the ordinal it already was, telemetry demoted from the estimator's source to a check on it. **WP-E5 item 7 and WP-E8 are unblocked.**
+
+   Two weaknesses were written into the ADR rather than left to be discovered: the estimate is weakest for a run's first *k* actions — tolerable only because D2's `max_actions` still gates emission there, which is a second reason that ordering is transitional rather than a compromise — and the proxy is blind to interpretive difficulty, which `confidence` / `samples` keep carrying instead of the number pretending to.
+3. **a16/a17's three-dispatch retries** — *what they are, since the shorthand was opaque:*
+
+   In the observed run (`20260725-200734`), two actions on the critical path each needed **three dispatch attempts** instead of one:
+
+   | Action | Time | Attempts | Share of the 3.10 h critical path |
+   | --- | --- | --- | --- |
+   | `a16 arch/decision-record` | 21.2 min | 3 | 11 % |
+   | `a17 arch/governance-check` | 14.1 min | 3 | 8 % |
+
+   Three dispatches is **one short of** `circuit_breaker.max_invalid_outputs: 2` in [`specorigin.yaml`](../../specorigin/configs/specorigin.yaml) — so the conductor re-dispatched each twice after unusable output and stopped just below the halt threshold. Together they are **19 % of the critical path spent on retries.**
+
+   *"Unexplained"* means exactly that: the transcript records three attempts and **not why the first two were rejected.** That is itself the finding — a backward-signal replan is not free, and the run has no record of what triggered it. Worth a look during WP-E8, and cheap: it is one transcript read, not an investigation.
+4. ~~**PEVV fit** across all 171 skills is unproven~~ — **RESOLVED 2026-07-27 by [the PEVV classification study](../studies/2026-07-27-pevv-capability-classification.md).** All 171 skills are mapped across 89 capabilities, and the requirement this item guessed at is now a measured fact rather than a precaution:
+
+   | Finding | Consequence for WP-E7 |
+   | --- | --- |
+   | **41 of 89 capabilities have no `validate` skill** (46 %; 69 % in brownfield) | empty phases are not an edge case to *permit* — they are the **common case**, and a template that manufactures actions to fill slots would invert its own purpose |
+   | **`verify` is a skill in exactly zero capabilities** | ADR-016's premise stated as a catalog fact: the phase exists in the methodology and has no mechanism in the framework |
+   | **51 bridge skills (30 %) occupy no slot** | the study recommends **attachment** over a fifth `deliver` phase — a bridge skill inherits its parent capability's phase, so `PlannerOutput.actions[].phase` takes the parent's value and no template change is needed |
+   | 8 planners sit outside PEVV — they *emit* the phases | no slot to assign |
+
+   Two findings beyond this item's scope, carried for whoever writes WP-E7: **`ux/` is the least-validated scope** (9 of 13 spec capabilities have no validate step), and **the brownfield opening chain B1–B6 has zero validate coverage** — which matters because the freshness design proposes promoting exactly those artifacts, and *promotion without validation caches unvalidated context.* A fingerprint proves an artifact is current, not that it is correct.
 5. ~~**Tier 1 at 93.7 % is already urgent**~~ — **RESOLVED 2026-07-27, shipped in v0.11.0.**
 
    Both fixes this item proposed were done, and the analysis went further than the item did. Fix **A** (collapse table padding) and fix **B** (restore ADR-005 conformance) landed together, plus a membership conformance gate, a budget re-tune, and a profile tier split. **Tier 1: 123,137 B (93.9 %) → 63,020 B (69.9 % of a budget tightened to 88 KB.)** Headroom ~25 skills → ~215.
@@ -310,4 +370,10 @@ Every surface these three ADRs touch, so nothing is discovered mid-implementatio
 
    **The growth model also changed, which matters for this plan:** a new skill now costs Tier 1 ~0 B (per-skill rows live in Tier-2 slices), so catalog growth no longer erodes the budget. Only deliberate edits to five files do — three of which are WP-E3/E5/E7.
 
-6. **Does WP-E7's §FIRE & JUDGE amendment still read correctly against ADR-005?** ADR-005 was amended on 2026-07-27 (WP-T8) to state that its tiers are a stability-and-ordering discipline, not `cache_control` placement — SpecOrigin is promptware and never builds the request. Nothing in WP-E7 depends on the old reading, but the doctrine-surface audit in §Doctrine-surfaces should re-check citations against the amended text rather than the original.
+6. ~~**Does WP-E7's §FIRE & JUDGE amendment still read correctly against ADR-005?**~~ — **CLOSED 2026-07-30; it was over-cautious.** *(Restated first, because the original wording did not say what it was asking.)*
+
+   **The question was:** ADR-005 was rewritten on 2026-07-27 to say its tiers are a *stability-and-ordering discipline* rather than `cache_control` placement. WP-E7 will amend `orchestrator.md` §FIRE & JUDGE. Since that file is inside the Tier-1 cached prefix, would the edit be citing an ADR-005 that no longer says what it said?
+
+   **The answer is no, on inspection.** §FIRE & JUDGE governs mid-run prompts and the JUDGE hand-off; it cites ADR-005 nowhere, and ADR-005's amendment changed a claim about *how* tier boundaries are realised, not *what belongs in Tier 1*. The two surfaces do not touch.
+
+   **What survives is smaller and worth keeping:** any WP-E7 edit to `orchestrator.md` is re-billed on every model call of every run, so it is subject to the budget constraint in §Budget-constraint — which the tier-1 work *relaxed* rather than tightened (69.9 % of a re-tuned budget, from 93.9 %). That is a cost note, not a correctness risk, and it is already stated where it belongs.
