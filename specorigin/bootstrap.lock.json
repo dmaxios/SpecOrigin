@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-30T11:06:11.881Z",
-  "framework_root_hash": "06c7c66bad2965fac6fe9f046129b2c3e6c1e4985a79556cfeeb93c9d62ab513",
+  "computed_at": "2026-07-30T12:49:01.358Z",
+  "framework_root_hash": "02157c91acdc899b513560bf95de4e0b0d61f364ad6625d5c391420ee9974aba",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -110,7 +110,7 @@
     },
     {
       "path": "specorigin/schemas/WorkflowDescriptor.schema.yaml",
-      "sha256": "5fb3ff4618c3507d46eae7dd34ccb8c7425200189fd5a57b1868eb74a05908d1",
+      "sha256": "a05ceee8bbbdd19aa5cf8c0af2efb3fa53013c4a7af2994cd0f074763cae1270",
       "scope": "schema"
     },
     {
