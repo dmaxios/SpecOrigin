@@ -33,7 +33,13 @@ First structural touch of a brownfield workspace: survey the tree and record wha
 2. Identify entry points (mains, servers, CLIs, exported packages) and module boundaries as the tree implies them.
 3. Record build/test/CI surfaces: commands, config files, and their observed health (build attempted where cheap; otherwise "not attempted").
 4. Flag unknowns explicitly — an honest "unclassified" beats an invented role.
-5. **Measure magnitude** — file count, byte total, directory and module counts, and a derived band. **Exclude vendored code and build output** (step 1 already classifies them): `node_modules/` alone exceeds most repositories, so counting it measures the package manager rather than the surface a skill must read. Record every exclusion in `magnitude.excluded[]` so the number can be reconciled against the tree.
+5. **Measure magnitude** — file count, **text-surface** byte total, directory and module counts, and a derived band.
+
+   **`bytes` counts text only.** Measured on a real 12,135-file .NET solution: 23 % of bytes were text, 43 % binary (database dumps, Word, PDF), 33 % unclassified — so counting everything would have overestimated that target **4.2×**, invisibly, because the number still looks like a measurement. Record `text_share_of_bytes`; a low share is a signal about the target, not noise.
+
+   **Exclude vendored code and build output too — by the *resolved tech profile's* conventions, not a fixed list.** The same target contained no `node_modules` and one `bin/`: a JS/Python-shaped list matches almost nothing on a .NET tree, where it is `bin/`, `obj/`, `packages/`, `.vs/`. Record every exclusion in `magnitude.excluded[]` so the number can be reconciled against the tree.
+
+   **Documents are excluded from `bytes` but not discarded** — record their volume under `reason: document`. A `re/` skill reading requirement documents legitimately cares about 49 MB of `.docx`/`.pdf` even though a code-reading skill does not.
 
    **If enumeration was capped** — depth limit, unreadable subtrees, timeout — set `magnitude.is_lower_bound: true` and record `depth_capped_at`. A capped count undercounts, and every downstream estimate derived from it is low; saying so is the difference between a small number and a number nobody should trust.
 

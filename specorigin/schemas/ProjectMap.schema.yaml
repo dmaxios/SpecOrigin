@@ -16,13 +16,30 @@
 #   and it matters, because a capped enumeration UNDERCOUNTS, and an undercount
 #   silently shrinks every estimate derived from it. Hence `is_lower_bound`.
 #
-# WHAT MUST NOT BE COUNTED:
-#   Vendored dependencies and build output. `node_modules/` alone is larger than
-#   most repositories, so counting it makes the magnitude a measure of the
-#   package manager rather than of the interpretive surface a skill must read.
-#   Step 1 of this skill already classifies those directories; `excluded[]`
-#   records what was left out so the number is auditable rather than merely
-#   plausible.
+# WHAT MUST NOT BE COUNTED — measured against a real target, 2026-07-30:
+#   `bytes` counts the TEXT surface only. On a 12,135-file .NET solution the
+#   split was:
+#
+#       text/code   9,856 files   115 MB   23 % of bytes
+#       binary        903 files   210 MB   43 %   (.mdf, .ldf, .docx, .pdf, .dll)
+#       unclassified 1,376 files  158 MB   33 %
+#
+#   **77 % of the bytes were not interpretive surface.** Counting all of them
+#   would have overestimated that target by ~4.2x, and the error is invisible:
+#   the number looks like a measurement.
+#
+#   Vendored code and build output must go too — `node_modules/` alone exceeds
+#   most repositories. But note what the same target showed: it contains no
+#   `node_modules` and one `bin` directory. **A JS/Python-shaped exclusion list
+#   matches almost nothing on a .NET tree**, where the conventions are `bin/`,
+#   `obj/`, `packages/`, `.vs/`. Exclusion is therefore tech-profile-shaped, not
+#   a fixed list, and `excluded[]` exists so the number is auditable rather than
+#   merely plausible.
+#
+#   Documents are excluded from `bytes` but NOT discarded: a `re/` skill reading
+#   requirement documents legitimately cares about 49 MB of .docx/.pdf, even
+#   though a code-reading skill does not. `excluded[]` carries the volume so the
+#   figure is available rather than thrown away.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "urn:specorigin:schemas:ProjectMap:1"
@@ -54,8 +71,21 @@ properties:
         type: integer
         minimum: 0
         description: >
-          Total bytes of that surface. This is the figure the estimator uses;
-          file count drives the band, which is for humans.
+          Bytes of the **text surface only** — source, config, markup, docs-as-text.
+          Binary content (databases, office documents, images, compiled output) is
+          excluded and recorded in `excluded[]`, because it is not what an
+          interpretive skill reads and counting it inflates every estimate derived
+          from this figure. This is the number the cost estimator uses; `files`
+          drives the band, which is for humans.
+      text_share_of_bytes:
+        type: number
+        minimum: 0
+        maximum: 1
+        description: >
+          Text bytes ÷ all bytes under the tree. Recorded because a low share is
+          a signal about the target, not noise: 0.23 on the first real target
+          measured means three quarters of it is data and documents. A magnitude
+          reported without this cannot be sanity-checked.
       directories:
         type: integer
         minimum: 0
@@ -97,7 +127,7 @@ properties:
           properties:
             path: { type: string }
             reason:
-              enum: [vendored, build-output, assets, unreadable, depth-cap]
+              enum: [vendored, build-output, binary, document, assets, unreadable, depth-cap]
             files: { type: integer, minimum: 0 }
 
   directory_roles:

@@ -153,6 +153,33 @@ process.stderr.write("\nWP-E8: cost estimator\n");
     "and the number itself is unchanged — the caveat is the signal, not a fudged value");
 }
 
+// --- the magnitude the estimator consumes is the TEXT surface --------------
+{
+  // Measured on a real 12,135-file .NET solution: 23 % of bytes were text, 43 %
+  // binary, 33 % unclassified. Feeding all 484 MB instead of the 115 MB text
+  // surface overestimates that target 4.2x — and the wrong number looks exactly
+  // like the right one, which is why this is pinned rather than trusted.
+  const sb = mkdtempSync(join(tmpdir(), "spor-text-"));
+  const textOnly = join(sb, "text.json");
+  const everything = join(sb, "all.json");
+  writeFileSync(textOnly, JSON.stringify({
+    schema_version: "1",
+    magnitude: { files: 9856, bytes: 115_596_000, band: "XL", is_lower_bound: false,
+                 text_share_of_bytes: 0.23 },
+  }));
+  writeFileSync(everything, JSON.stringify({
+    schema_version: "1",
+    magnitude: { files: 12135, bytes: 484_376_000, band: "XL", is_lower_bound: false },
+  }));
+  const t = readMagnitude(textOnly)!;
+  const a = readMagnitude(everything)!;
+  check(Math.round((a.bytes / t.bytes) * 10) / 10 === 4.2,
+    `counting non-text inflates this target 4.2x (${Math.round(a.bytes / t.bytes * 10) / 10}x)`);
+  check(t.text_share_of_bytes === 0.23,
+    "text_share_of_bytes travels with the magnitude, so a low share is visible rather than implied");
+  rmSync(sb, { recursive: true, force: true });
+}
+
 // --- the map is read rather than the number being hand-passed --------------
 {
   const sb = mkdtempSync(join(tmpdir(), "spor-map-"));

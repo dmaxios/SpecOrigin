@@ -76,9 +76,12 @@ export interface SkillCostInputs {
 
 export interface ProjectMagnitude {
   files: number;
+  /** TEXT-surface bytes only — see ProjectMap.schema.yaml. */
   bytes: number;
   band: string;
   is_lower_bound: boolean;
+  /** Text ÷ all bytes. A low share is a signal about the target, not noise. */
+  text_share_of_bytes?: number;
 }
 
 /** Read the measured magnitude from a ProjectMap artifact. */
@@ -299,8 +302,12 @@ function main(argv: string[]): number {
 
   const lines = [`${skillRef}`, ""];
   if (magnitude) {
+    const share = magnitude.text_share_of_bytes !== undefined
+      ? `, ${Math.round(magnitude.text_share_of_bytes * 100)}% text`
+      : "";
     lines.push(`  target   band ${magnitude.band}, ${magnitude.files} files, ` +
-      `${Math.round(magnitude.bytes / 1000)} kB${magnitude.is_lower_bound ? " (lower bound)" : ""}`);
+      `${Math.round(magnitude.bytes / 1000)} kB text${share}` +
+      `${magnitude.is_lower_bound ? " (lower bound)" : ""}`);
   }
   lines.push(`  units    ${result.units.low} – ${result.units.high}` +
     `   (base ${result.terms.base} + artifact ${result.terms.artifact} + workspace ${result.terms.workspace})`);
