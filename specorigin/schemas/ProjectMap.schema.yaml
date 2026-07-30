@@ -1,0 +1,147 @@
+# ProjectMap — arch/project-map's brownfield structural inventory.
+#
+# The "where is what" map every downstream brownfield skill navigates by, plus
+# the target's measured magnitude.
+#
+# WHY MAGNITUDE LIVES HERE (WP-E8 item 1, ADR-015 D3.2):
+#   The cost estimator needs a term for target size, because `consumes:` names
+#   framework artifacts only — 92 of 171 skills declare `consumes: []`, and the
+#   framework's most expensive skill (`re/reverse-engineering`, 55.5 min, 30 % of
+#   the observed critical path) is one of them. This skill runs first in every
+#   brownfield chain and is cheap (2.5 min observed), so it is the natural place
+#   to measure once and hand the number downstream.
+#
+#   It also already caps depth on oversized trees. Recording the magnitude that
+#   triggered the cap is what turns an implicit behaviour into a declared fact —
+#   and it matters, because a capped enumeration UNDERCOUNTS, and an undercount
+#   silently shrinks every estimate derived from it. Hence `is_lower_bound`.
+#
+# WHAT MUST NOT BE COUNTED:
+#   Vendored dependencies and build output. `node_modules/` alone is larger than
+#   most repositories, so counting it makes the magnitude a measure of the
+#   package manager rather than of the interpretive surface a skill must read.
+#   Step 1 of this skill already classifies those directories; `excluded[]`
+#   records what was left out so the number is auditable rather than merely
+#   plausible.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:specorigin:schemas:ProjectMap:1"
+title: ProjectMap
+description: >
+  Brownfield structural inventory — directory roles, entry points, module
+  boundaries, build/test surfaces and their health — plus the measured magnitude
+  the cost estimator consumes.
+type: object
+required: [schema_version, magnitude]
+
+properties:
+  schema_version:
+    const: "1"
+
+  magnitude:
+    type: object
+    additionalProperties: false
+    required: [files, bytes, band, is_lower_bound]
+    description: >
+      The target's measured size, excluding vendored code and build output.
+      Consumed by the ADR-015 D3.2 structural proxy as its workspace term.
+    properties:
+      files:
+        type: integer
+        minimum: 0
+        description: Files in the interpretive surface — after `excluded[]` is removed.
+      bytes:
+        type: integer
+        minimum: 0
+        description: >
+          Total bytes of that surface. This is the figure the estimator uses;
+          file count drives the band, which is for humans.
+      directories:
+        type: integer
+        minimum: 0
+      modules:
+        type: integer
+        minimum: 0
+        description: >
+          Module boundaries identified in step 2. Recorded because interpretive
+          cost plausibly tracks module count and coupling more closely than raw
+          file count — which is WP-E8's stated open question, and cannot be
+          settled without the number being captured first.
+      band:
+        enum: [XS, S, M, L, XL]
+        description: >
+          Human-facing size band, derived from `files`. Thresholds are
+          PROVISIONAL and calibrate with the same runs as the estimator's
+          weights: XS < 50, S < 250, M < 1000, L < 5000, XL >= 5000.
+      is_lower_bound:
+        type: boolean
+        description: >
+          True when enumeration was capped — depth limit, timeout, unreadable
+          subtrees — so the real target is larger than reported. **An estimator
+          reading a lower bound is estimating low, and must say so rather than
+          projecting a confident small number.**
+      depth_capped_at:
+        type: integer
+        minimum: 1
+        description: The depth at which enumeration stopped, when it did.
+      excluded:
+        type: array
+        description: >
+          What was left out of the count and why. Present so the magnitude is
+          auditable: a number that cannot be reconciled against the tree is not
+          a measurement.
+        items:
+          type: object
+          additionalProperties: false
+          required: [path, reason]
+          properties:
+            path: { type: string }
+            reason:
+              enum: [vendored, build-output, assets, unreadable, depth-cap]
+            files: { type: integer, minimum: 0 }
+
+  directory_roles:
+    type: array
+    items:
+      type: object
+      required: [path, role]
+      properties:
+        path: { type: string }
+        role:
+          enum: [source, tests, config, docs, assets, build-output, vendored, unknown]
+        evidence: { type: string }
+
+  entry_points:
+    type: array
+    items:
+      type: object
+      required: [path, kind]
+      properties:
+        path: { type: string }
+        kind: { enum: [main, server, cli, exported-package, unknown] }
+
+  module_boundaries:
+    type: array
+    items:
+      type: object
+      required: [name, path]
+      properties:
+        name: { type: string }
+        path: { type: string }
+
+  surfaces:
+    type: array
+    description: Build / test / CI surfaces and their observed health.
+    items:
+      type: object
+      required: [kind, health]
+      properties:
+        kind: { enum: [build, test, ci, lint, unknown] }
+        command: { type: string }
+        config_file: { type: string }
+        health: { enum: [passing, failing, not-attempted, unknown] }
+
+  unclassified:
+    type: array
+    description: Explicitly flagged unknowns — an honest gap beats an invented role.
+    items: { type: string }

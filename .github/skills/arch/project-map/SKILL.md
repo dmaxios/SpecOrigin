@@ -33,17 +33,20 @@ First structural touch of a brownfield workspace: survey the tree and record wha
 2. Identify entry points (mains, servers, CLIs, exported packages) and module boundaries as the tree implies them.
 3. Record build/test/CI surfaces: commands, config files, and their observed health (build attempted where cheap; otherwise "not attempted").
 4. Flag unknowns explicitly — an honest "unclassified" beats an invented role.
+5. **Measure magnitude** — file count, byte total, directory and module counts, and a derived band. **Exclude vendored code and build output** (step 1 already classifies them): `node_modules/` alone exceeds most repositories, so counting it measures the package manager rather than the surface a skill must read. Record every exclusion in `magnitude.excluded[]` so the number can be reconciled against the tree.
+
+   **If enumeration was capped** — depth limit, unreadable subtrees, timeout — set `magnitude.is_lower_bound: true` and record `depth_capped_at`. A capped count undercounts, and every downstream estimate derived from it is low; saying so is the difference between a small number and a number nobody should trust.
 
 ## Outputs
 
 | Artifact | Path |
 |---|---|
-| `ProjectMap` (dir roles, entry points, boundaries, surfaces + health) | `<run-dir>/arch/project-map/project-map.json` |
+| `ProjectMap` (dir roles, entry points, boundaries, surfaces + health, **magnitude**) | `<run-dir>/arch/project-map/project-map.json` — schema: [`ProjectMap.schema.yaml`](../../../../specorigin/schemas/ProjectMap.schema.yaml) |
 | Rendered map (one page) | `<run-dir>/arch/project-map/project-map.md` |
 
 ## Error Handling
 
-Workspace unreadable or empty → structured error; never fabricate structure. Oversized trees: cap depth, record the cap in the output.
+Workspace unreadable or empty → structured error; never fabricate structure. Oversized trees: cap depth, and record it as `magnitude.is_lower_bound: true` + `depth_capped_at` — not merely as prose, because the cost estimator (ADR-015 D3.2) reads this magnitude and a silent undercount makes every downstream projection low.
 
 ## Definition of Done
 
