@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-30T08:00:19.784Z",
-  "framework_root_hash": "f75f784cb7c02bd90103427297188b435e739ceb2b85eda93bf7485cad09594d",
+  "computed_at": "2026-07-30T08:07:55.114Z",
+  "framework_root_hash": "d085a860a28614f59864add73a2cacfe96a25009c793e7c617e6ebb32b619be2",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -1241,6 +1241,11 @@
     {
       "path": "specorigin/scripts/compute-run-lock.ts",
       "sha256": "d131033c1f41f4c67a995e52972f26d240dd629bb704c578a96d535f67d3d7b0",
+      "scope": "script"
+    },
+    {
+      "path": "specorigin/scripts/estimate-cost.ts",
+      "sha256": "295ec36dc2c833aa47f8dd8bbb828b10eb6712baf6ccf54c4f2989a002add45b",
       "scope": "script"
     },
     {
