@@ -1,10 +1,10 @@
 # Planning effort and recorded degradation — execution plan
 
-> **Status 2026-07-30 — not started. One decision now gates the estimator, not the whole stream.**
+> **Status 2026-07-30 — not started; all nine packages unblocked.**
 >
-> §Open-items was reviewed 2026-07-30: **three items closed as already-answered or measured** (caps → ADR-015 D2; PEVV fit → the classification study; the ADR-005 citation question → the surfaces do not touch), **one answered factually** (a16/a17), and **one escalated to a decision** — how per-action cost is estimated at all, since measured cost varies with target, complexity and model. That decision gates WP-E5 item 7 and WP-E8. **WP-E1–E4, E6, E7 and E9 remain unblocked.**
+> §Open-items reviewed 2026-07-30 and closed out: **three were already answered or since measured** (caps → ADR-015 D2, which makes them a transitional backstop rather than a tuning exercise; PEVV fit → the classification study; the ADR-005 citation question → the surfaces do not touch), **one answered factually** (a16/a17 — 19 % of the critical path spent on retries whose cause the transcript never recorded), and **one escalated and decided the same day**: the per-action estimator is now a structural proxy corrected in-run ([ADR-015 D3.2](../decisions/ADR-015-planning-effort.md)), not a telemetry-calibrated `cost_class`.
 >
-> *(Previously read "not started; nothing blocked", which was true of the packages and not of the estimator inside two of them.)* Verified: `SkillFrontmatter.schema.yaml` carries no `mode:` field, so WP-E1/E2 have not begun, and nothing downstream of them has either.
+> **One interaction to respect before starting WP-E4** — five skills in its scope are scheduled to merge away under the [consolidation study](../studies/2026-07-27-skill-catalog-consolidation.md). See §Interaction. Verified: `SkillFrontmatter.schema.yaml` carries no `mode:` field, so WP-E1/E2 have not begun, and nothing downstream of them has either.
 >
 > **This is the largest unclaimed lever in the portfolio** — ADR-015's effort tiers are ~6× the token saving of everything in v0.11.0, measured against a 23-action / 29.6 M-token run. WP-E8 is independent of every ADR and startable today.
 
@@ -131,7 +131,7 @@ ADR-015 D1–D4.
 4. **`PlannerOutput.schema.yaml`** — `budget` block: declared cost **and what was dropped and why**.
 5. **Cap enforcement** in the conductor's plan validation, adjacent to the existing schema check; over-cap counts against the circuit breaker.
 6. **`effective_effort` recorded per scope** in the verdict, feeding ADR-014 D6 reason 3.
-7. **`cost_class: cheap | medium | heavy`** frontmatter, advisory initially. **The calibration source is an open decision — see §Open-items 2.** The original plan drew it from [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts); the objection that measured cost varies with target, complexity and model is correct, and the recommended replacement is a **structural proxy** (declared inputs) corrected by **in-run calibration**, with telemetry as a check on the estimator rather than its source. Do not write this item before that decision.
+7. **`cost_class: cheap | medium | heavy`** frontmatter — an **ordinal only**, per [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md). It ranks skills and feeds D6's select-up UI; it is **never multiplied against a duration**. The estimate itself comes from the structural proxy (`consumes:` count × resolved input bytes, `delegation`, `max_iterations`), corrected in-run after *k* completed actions. [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) checks the projection rather than sourcing it.
 
 - **Deliverables:** the above + tests (over-cap plan rejected; override resolution; a scope below `L` forces `coverage: partial`).
 - **Gate:** the ADR-015 measurement gate — the study's goal re-run at `S` yields ≤ 5 actions and ≥ 60 % fewer billable tokens than the 23-action / 29.6 M baseline, terminating `pass-with-gaps` with a populated `gaps[]`.
@@ -337,7 +337,9 @@ The [skill-catalog consolidation study](../studies/2026-07-27-skill-catalog-cons
 
    **Recommendation: (b) as the day-one estimator, (a) as the correction, and (c) is what `cost_class` already is.** The structural proxy needs zero calibration data, which is what makes it startable now; in-run calibration then fixes its systematic error without importing a single cross-run assumption. Telemetry becomes a check on the estimator rather than its source.
 
-   **This is a change to ADR-015 D3.1's estimator and needs the author's decision before WP-E5 item 7 or WP-E8 is written.** It is the one item here that is not merely stale bookkeeping.
+   **DECIDED 2026-07-30 — recommendation adopted, recorded as [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md).** Structural proxy as the day-one estimator, in-run calibration as the correction, `cost_class` retained as the ordinal it already was, telemetry demoted from the estimator's source to a check on it. **WP-E5 item 7 and WP-E8 are unblocked.**
+
+   Two weaknesses were written into the ADR rather than left to be discovered: the estimate is weakest for a run's first *k* actions — tolerable only because D2's `max_actions` still gates emission there, which is a second reason that ordering is transitional rather than a compromise — and the proxy is blind to interpretive difficulty, which `confidence` / `samples` keep carrying instead of the number pretending to.
 3. **a16/a17's three-dispatch retries** — *what they are, since the shorthand was opaque:*
 
    In the observed run (`20260725-200734`), two actions on the critical path each needed **three dispatch attempts** instead of one:
