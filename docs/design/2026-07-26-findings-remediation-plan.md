@@ -1,5 +1,11 @@
 # Findings remediation — execution plan
 
+> **Status 2026-07-30 — 4 done, 3 partial, 1 deferred.** Verified against the live tree rather than the plan's own prose: `execSync` is gone from `specorigin/scripts/` and `test:no-shell-interpolation` pins it; the artifact-gate config, runner and test all exist; `promotes_to:` coverage is 105 declared.
+>
+> **The theme's own thesis still holds for the three partials.** R3's 11 undetectable block-severity fitness functions, R6's contradictions and R7's ungated ADRs are each *a rule stated in prose that no mechanism checks* — the shape this plan exists to close. They are partial because the mechanism landed and the backlog it revealed did not.
+
+> **Status legend** — ✅ DONE · ◐ PARTIAL · ⏸ DEFERRED (blocker named) · ⛔ OBSOLETE · ⬜ OPEN
+
 - **Date:** 2026-07-26
 - **Type:** execution plan (dependency-ordered work packages)
 - **Source:** run `20260725-200734-specorigin-agent-context-views` — SpecOrigin's promptware skills analysing SpecOrigin. 23 actions, all complete, governance verdict FAIL.
@@ -33,7 +39,7 @@ Findings are rated by **(security value × enforceability)**, not by count. Two 
 
 ## Work packages
 
-### WP-R1 — `execSync` → `execFileSync` *(small; highest value per hour)*
+### WP-R1 — `execSync` → `execFileSync` *(small; highest value per hour)*  ·  ✅ **DONE**
 
 Five interpolation sites. The run rated converting them *"the highest-value single remediation"*, closing 4 of the 10 top risks. Verified, and the picture is sharper than recorded: **three of the five interpolate MCP tool arguments** (`a.start_dir`, `a.run_dir`, `a.target_dir`) directly into a shell string, and MCP arguments are attacker-influenceable in a way the other two are not.
 
@@ -46,7 +52,7 @@ Five interpolation sites. The run rated converting them *"the highest-value sing
 - **Gate:** no `execSync` with an interpolated argument remains in `specorigin/scripts/`; a doctrine test pins that (a grep-based assertion is adequate and honest here — the property is syntactic).
 - **Depends on:** nothing. **Do this first.**
 
-### WP-R2 — Make the per-artifact security gate non-vacuous *(medium; the thesis's sharpest instance)*
+### WP-R2 — Make the per-artifact security gate non-vacuous *(medium; the thesis's sharpest instance)*  ·  ✅ **DONE**
 
 The run executed `per-artifact-security-gate.ts` against its own artifacts. It printed `✓ SG-NO-INLINE-SECRETS (block) — 1 gate(s) applied, 1 pass, 0 block`, exit 0, **without examining a single claim**. Absence of checking rendered as positive evidence of checking.
 
@@ -67,7 +73,7 @@ Original state, for the record: **the rule table had 4 gates, and only 2 were cl
 
 - **Depends on:** nothing.
 
-### WP-R3 — The 11 undetectable block-severity fitness functions *(medium; decision inside)*
+### WP-R3 — The 11 undetectable block-severity fitness functions *(medium; decision inside)*  ·  ◐ **PARTIAL** — validator landed; 11 violations remain per-function decisions
 
 31 of 93 fitness functions have no measurement method; **11 of those are `severity: block`**. The architecture declares 11 conditions that should stop a run and can detect none of them.
 
@@ -104,7 +110,7 @@ And the check caught its own author first: an off-by-one in line counting report
 
 - **Depends on:** nothing. Pairs naturally with WP-R2 (same "declared but undetectable" shape).
 
-### WP-R4 — Tool grants: make monotonicity mean something *(large; schema change)*
+### WP-R4 — Tool grants: make monotonicity mean something *(large; schema change)*  ·  ⏸ **DEFERRED** — blocked on the issue #31 brokering decision
 
 156 of 165 units declare no tool grants and inherit the conductor's full 7-tool set, so the grant-monotonicity check passes **vacuously**. The run recorded the counterfactual: declaring those grants would make the check *start* failing — which is the point.
 
@@ -114,7 +120,7 @@ Compounding it: the `agents:` allowlist named as the enforcement mechanism for t
 - **Gate:** the monotonicity check is non-vacuous — i.e. it *can* fail — demonstrated by a fixture.
 - **Depends on:** interacts with [issue #31](https://github.com/dmaxios/pre-specorigin/issues/31) (brokering) — brokering changes who holds which grant, so sequence R4 **after** the #31 decision or accept re-work.
 
-### WP-R5 — Telemetry attribution across session files *(medium; unblocks the cost claim)*
+### WP-R5 — Telemetry attribution across session files *(medium; unblocks the cost claim)*  ·  ✅ **DONE** — with the same-day correction recorded below
 
 The run dispatched 22 subagents whose turns live in a **different session file** with a different `sessionId`; `isSidechain` is `false` there too. So the recorded remediation ("read `isSidechain`/`parentUuid`") would not have worked. Correct attribution needs multi-file correlation via `sourceToolAssistantUUID`/`parentUuid`.
 
@@ -123,7 +129,7 @@ Second defect found independently: consecutive-duplicate usage tuples (`baseline
 - **Why it matters beyond tidiness:** this is the precondition for validating `arch/context-architecture`'s budgets **and** for ADR-005's ≥30% savings claim, which the README still lists as Unverified. A cost claim cannot be settled by a collector that under-reports its own run.
 - **Gate:** a run's telemetry accounts for its subagents' turns; the duplicate-tuple defect is fixed and the historical corpus re-tallied.
 
-### WP-R6 — Architecture-recovery's 11 style contradictions *(medium; the author's explicit target)*
+### WP-R6 — Architecture-recovery's 11 style contradictions *(medium; the author's explicit target)*  ·  ◐ **PARTIAL**
 
 `arch/architecture-recovery` recorded 11 `style_contradictions` alongside 26 module concepts and 20 specialities. These are as-found inconsistencies in the framework's own architecture.
 
@@ -148,7 +154,7 @@ Second defect found independently: consecutive-duplicate usage tuples (`baseline
 
 ~~Still open — and a decision, not a task:~~ **C1, for the record:** `kind: pattern` is expressible in frontmatter but a pattern skill **cannot be named**: the `name` pattern is `^(re|arch|sec|dev|qa|ux|pm|integration)/…`, which matches neither `_patterns/…` nor `pattern/…`, and `skills/_patterns/` does not exist though ADR-009's Phase 1 says to create it. So one half of a two-value taxonomy axis is unreachable. Either extend the regex and ship the folder, or amend ADR-009 to drop the cluster — leaving a taxonomy whose second value cannot be written down is the same shape as HF-001's capless cap.
 
-### WP-R7 — The 7 staged ADRs *(small each; JUDGE decisions)*
+### WP-R7 — The 7 staged ADRs *(small each; JUDGE decisions)*  ·  ◐ **PARTIAL** — 6 of 20 ADRs Accepted; the rest await their own gates
 
 `arch/decision-record` staged ADR-arch-002…008, all Draft, deliberately **not** written into `docs/specorigin/arch/decisions/` because the historical direct-write path bypassed the promotion pipeline.
 
@@ -169,7 +175,7 @@ ADR-arch-002 (delegation cap) is **already superseded** by ADR-013. The rest nee
 
 **Open defect D-A16-01** (ADR-005's Status needs "Superseded in part by ADR-arch-003") is now moot in that form: arch-003 was implemented rather than promoted, and the cache-boundary redefinition it proposed is recorded in PR #28 and PR #55 instead. ADR-005's own gate (Phase 1 measurement) is untouched by this.
 
-### WP-R8 — `promotes_to:` backfill, rule-driven *(large but bounded; two decisions inside)*
+### WP-R8 — `promotes_to:` backfill, rule-driven *(large but bounded; two decisions inside)*  ·  ✅ **DONE** — 38 → 105 declared, 64 excluded-with-reason
 
 Raised 2026-07-26 when a promotion attempt failed and the gap turned out to be wider than the one skill. Distribution across the catalog:
 
@@ -222,7 +228,7 @@ Four items surfaced by `qa/eval-design` running against `dev/emit-skill`. Filed 
 
 Method note carried forward: the catalog-wide conformance figure (70.6%) was accurate and its framing was not. Decomposing by artifact class turned "29.4% drift" into "one requirement over-asserting across three classes." **Rate findings by class before scheduling repair** — the same caution as counts-are-not-backlogs, one level down.
 
-## WP-R5 — correction to the landed claim (2026-07-26, same day)
+## WP-R5 — correction to the landed claim (2026-07-26, same day)  ·  ✅ **DONE** — with the same-day correction recorded below
 
 PR #44 stated that *"every token figure this framework has recorded is inflated 104–162%."* **That is wrong for the measurement corpus, and the correction matters because it changes what blocks ADR-004 and ADR-005.**
 

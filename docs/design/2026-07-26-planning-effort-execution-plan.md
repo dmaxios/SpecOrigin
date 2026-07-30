@@ -1,5 +1,11 @@
 # Planning effort and recorded degradation — execution plan
 
+> **Status 2026-07-30 — not started; nothing blocked.** Verified: `SkillFrontmatter.schema.yaml` carries no `mode:` field, so WP-E1/E2 have not begun, and nothing downstream of them has either.
+>
+> **This is the largest unclaimed lever in the portfolio** — ADR-015's effort tiers are ~6× the token saving of everything in v0.11.0, measured against a 23-action / 29.6 M-token run. WP-E8 is independent of every ADR and startable today.
+
+> **Status legend** — ✅ DONE · ◐ PARTIAL · ⏸ DEFERRED (blocker named) · ⛔ OBSOLETE · ⬜ OPEN
+
 - **Date:** 2026-07-26
 - **Type:** execution plan (dependency-ordered work packages)
 - **Binds:** [ADR-014](../decisions/ADR-014-dependency-modes-and-coverage.md) (dependency modes + coverage, Draft) · [ADR-015](../decisions/ADR-015-planning-effort.md) (planning effort, Draft) · [ADR-016](../decisions/ADR-016-scheduled-verification-checkpoints.md) (scheduled verification, Draft)
@@ -51,7 +57,7 @@ Down from ~32 % of headroom. Two rules survive, one is now automatic:
 
 # Track A — plan length
 
-## WP-E1 — `consumes:` modes: schema, normalizer, validator *(medium)*
+## WP-E1 — `consumes:` modes: schema, normalizer, validator *(medium)*  ·  ⬜ **OPEN**
 
 The declaration surface. Everything downstream reads it.
 
@@ -67,7 +73,7 @@ The declaration surface. Everything downstream reads it.
 - **Depends on:** nothing.
 - **Risk:** two parsers drifting. Mitigated by the single-normalizer requirement and a test asserting `validate-consumes-dag` and `audit-read-set` agree on a fixture set.
 
-## WP-E2 — Coverage model, `gaps[]`, and the schema-enforced rule *(medium; ships with WP-E1)*
+## WP-E2 — Coverage model, `gaps[]`, and the schema-enforced rule *(medium; ships with WP-E1)*  ·  ⬜ **OPEN**
 
 1. **Governance output schema** — `verdict: pass | fail` × `coverage: complete | partial`, plus `gaps[]` where each gap carries `source` (one of the five ADR-014 D6 reasons), `detail`, and **`closing_action`** — the action that would close it. `closing_action` is required, not optional.
 2. **The invariant, in schema** — `coverage: complete` with non-empty `gaps[]` is rejected. This is the ADR-014 D6 rule, and it must be an `allOf`-style constraint rather than a prompt instruction, matching the one enforcement pattern that has survived in this codebase.
@@ -81,7 +87,7 @@ The declaration surface. Everything downstream reads it.
 - **Overlap:** [WP-R3](2026-07-26-findings-remediation-plan.md) remediates the 11 undetectable block-severity fitness functions case-by-case. WP-E2 reason 5 is the *mechanism* that stops the class recurring. **Do WP-R3 first or concurrently** — otherwise the first run under WP-E2 reports 31 gaps and the signal is unreadable.
 - **Risk:** gap volume swamping the verdict on day one. Mitigated by the overlap sequencing above.
 
-## WP-E3 — Dispatch-time absence resolution *(medium; conductor change)*
+## WP-E3 — Dispatch-time absence resolution *(medium; conductor change)*  ·  ⬜ **OPEN**
 
 ADR-014 D3. Moves the absence decision out of 170 prose blocks into one rule.
 
@@ -95,7 +101,7 @@ ADR-014 D3. Moves the absence decision out of 170 prose blocks into one rule.
 - **Depends on:** WP-E1.
 - **Risk:** conductor line-cap pressure from WP-E3 + WP-E7 together. If breached, the fix per the file's own doctrine is to move responsibility into a skill, never to raise the cap.
 
-## WP-E4 — Edge classification sweep *(large but bounded; `require`-by-default)*
+## WP-E4 — Edge classification sweep *(large but bounded; `require`-by-default)*  ·  ⬜ **OPEN**
 
 ADR-014 D2 applied to the catalog. **This is the only WP that touches many `SKILL.md` files, and it is deliberately incremental.**
 
@@ -111,7 +117,7 @@ Method — do **not** sweep all 170 skills:
 - **Depends on:** WP-E1, WP-E3.
 - **Risk:** over-eager softening producing invented output. Mitigated by the shape test and by `require`-by-default. **Do not batch this WP with a deadline** — a wrong classification is worse than an unclassified edge.
 
-## WP-E5 — Effort axis: config, contract, caps *(medium)*
+## WP-E5 — Effort axis: config, contract, caps *(medium)*  ·  ⬜ **OPEN**
 
 ADR-015 D1–D4.
 
@@ -128,7 +134,7 @@ ADR-015 D1–D4.
 - **Depends on:** WP-E1, WP-E2, WP-E4 (soft edges must exist, or `S` cannot produce a legal short plan).
 - **Risk:** cap values are anchored on one run. They are config, not schema, and are expected to move.
 
-## WP-E6 — Approval surface: select-up, cascade, staged approval *(medium)*
+## WP-E6 — Approval surface: select-up, cascade, staged approval *(medium)*  ·  ⬜ **OPEN**
 
 ADR-015 D5–D7.
 
@@ -158,7 +164,7 @@ ADR-015 D5–D7.
 - **Gate:** deselecting a scaffolding action surfaces the cascade including target-artifact loss; a replayed frozen workflow with a missing input does not silently pass.
 - **Depends on:** WP-E5.
 
-## WP-E7 — Four phases and scheduled verification *(large; doctrine amendment)*
+## WP-E7 — Four phases and scheduled verification *(large; doctrine amendment)*  ·  ⬜ **OPEN**
 
 ADR-016. The largest doctrinal surface in this plan.
 
@@ -179,7 +185,7 @@ ADR-016. The largest doctrinal surface in this plan.
 
 # Track B — runtime *(no ADR dependency; startable today)*
 
-## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*
+## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*  ·  ⬜ **OPEN**
 
 Study §3.3: `a9 re/reverse-engineering` is **30 % of the 3.10 h critical path**; the four heaviest actions are 68 %. No scheduling change touches that.
 
@@ -215,7 +221,7 @@ Starting set: the measured four — `re/reverse-engineering` (55.5 min), `sec/ag
 - **Open:** what the size→budget function actually is. Linear in file count is the obvious first guess and probably wrong — interpretive cost likely tracks *module count and coupling* (what `change-hotspots` measures) more than raw file count. Needs two or three runs across different target sizes before fitting anything; do not invent a curve from the single observed run.
 - **Note:** a16 and a17 each consumed **three** dispatches — one short of `circuit_breaker.max_invalid_outputs: 2` — and those retries landed on the critical path. Worth a look while in this code; not scoped here.
 
-## WP-E9 — Freshness fingerprints, promotion propagation, level-parallel dispatch *(medium)*
+## WP-E9 — Freshness fingerprints, promotion propagation, level-parallel dispatch *(medium)*  ·  ⬜ **OPEN**
 
 Two small independent items, grouped because both are conductor/plan-time and neither justifies its own branch.
 

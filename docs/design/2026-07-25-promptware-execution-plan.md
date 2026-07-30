@@ -1,5 +1,13 @@
 # Promptware capability — execution plan
 
+> **Status 2026-07-30 — P1–P6 shipped, P7 open, P8 partial.** All 13 skills named by P4–P6 exist in the catalog.
+>
+> **P8 is demand-ordered and three of its skills are resolved without being built:** `arch/tool-authority-matrix` is ⛔ **OBSOLETE** — the [tier-1 plan](2026-07-27-tier-1-remediation-execution-plan.md) closure found `arch/agent-topology` already covers it; `re/refusal-boundaries` and `qa/eval-regression` remain ⬜ unauthored with no demand recorded.
+>
+> **P7 is the one with a standing consequence:** nothing enforces eval thresholds, every affected artifact says so, and that stays true until it lands.
+
+> **Status legend** — ✅ DONE · ◐ PARTIAL · ⏸ DEFERRED (blocker named) · ⛔ OBSOLETE · ⬜ OPEN
+
 - **Date:** 2026-07-25
 - **Type:** execution plan (dependency-ordered work packages)
 - **Binds:** [ADR-012](../decisions/ADR-012-promptware-as-tech-profile-domain.md) (promptware as a tech-profile domain, Draft)
@@ -18,7 +26,7 @@ Two real constraints survive the re-draw, and only two:
 
 ---
 
-## WP-P1 — Profile family: aspects, fragments, umbrella *(medium)*
+## WP-P1 — Profile family: aspects, fragments, umbrella *(medium)*  ·  ✅ **DONE**
 
 The variability surface has to exist before anything can declare against it.
 
@@ -33,7 +41,7 @@ The variability surface has to exist before anything can declare against it.
 - **Depends on:** nothing.
 - **Risk:** aspect-value vocabulary churn once real projects land. Mitigated by keeping values coarse (`claude-code` / `mcp` / `generic`, not runtime versions) — the ADR-004 naming rule (name the concept, not the implementation) applies.
 
-## WP-P2 — Applicability mechanism: `requires_aspects:` *(small-medium)*
+## WP-P2 — Applicability mechanism: `requires_aspects:` *(small-medium)*  ·  ✅ **DONE**
 
 ADR-012 D3 — the mechanism that replaces the categorization a `promptware/` scope would have provided. Generalizes beyond promptware, so it earns its own WP.
 
@@ -49,7 +57,7 @@ ADR-012 D3 — the mechanism that replaces the categorization a `promptware/` sc
 - **Depends on:** WP-P1 (aspects must exist for the membership check to have a registry).
 - **Risk:** over-eager backfill silently removing skills from plans. Mitigated by defaulting open (ADR-012 constraint 2) and by keeping the backfill to unambiguous cases only — when in doubt, leave the field off.
 
-## WP-P3 — Methodology overlay *(small; docs only)*
+## WP-P3 — Methodology overlay *(small; docs only)*  ·  ✅ **DONE**
 
 `docs/methodology/promptware-overlay.md` — an **overlay across scopes**, deliberately not a `<scope>-scope.md` (a scope catalog would re-assert the scope ADR-012 declines to create).
 
@@ -59,7 +67,7 @@ Aggregate grounding per ADR-012 D6, with the absence of a single primary body st
 - **Gate:** review only; no CI surface.
 - **Depends on:** nothing (parallelizable with WP-P1/P2).
 
-## WP-P4 — Wave 1, spec layer: six skills *(large)*
+## WP-P4 — Wave 1, spec layer: six skills *(large)*  ·  ✅ **DONE**
 
 The skills that make promptware specifiable. All `layer: spec`, `kind: capability`, `exec: llm` — catalog work that does not touch the dispatch surface, hence interleavable with the E2E milestone.
 
@@ -81,7 +89,7 @@ Profile overlays in the same WP (no new skills): `arch/quality-attributes` makes
 - **Depends on:** WP-P2 (the field must exist to declare), WP-P3 (citations).
 - **Risk:** `arch/context-architecture` and `arch/agent-topology` overlapping in practice. Author `agent-topology` first and let `context-architecture` consume it — topology decides *who* has a context, architecture decides *what is in it*.
 
-## WP-P5 — Wave 1, bridge: `dev/emit-skill` *(medium; first dispatch-touching WP)*
+## WP-P5 — Wave 1, bridge: `dev/emit-skill` *(medium; first dispatch-touching WP)*  ·  ✅ **DONE**
 
 The first promptware emission, and the proof of ADR-012 D7.
 
@@ -93,7 +101,7 @@ The first promptware emission, and the proof of ADR-012 D7.
 - **Gate:** a `SKILL.md` emitted for a real capability request passes `npm run ci` unmodified.
 - **Depends on:** WP-P4. **Not** the green E2E run — authoring needs no dispatch. Its *gate* does, and that gate is the D7 probe: one dispatch, not the full E2E.
 
-## WP-P6 — Wave 2: emission and adversarial set *(large)*
+## WP-P6 — Wave 2: emission and adversarial set *(large)*  ·  ✅ **DONE**
 
 Closes the loop to a running, measured agent.
 
@@ -108,7 +116,7 @@ Closes the loop to a running, measured agent.
 - **Gate — the ADR-012 promotion proof:** a recorded end-to-end promptware run on the **self-fixture** — context architecture + agent topology + eval design for a SpecOrigin skill, that skill emitted via `dev/emit-skill`, evals emitted and executed, results read (not enforced — D8). CI green. ADR-012 → Accepted.
 - **Depends on:** WP-P5.
 
-## WP-P7 — Statistical gates ADR *(small ADR; wiring sized after)*
+## WP-P7 — Statistical gates ADR *(small ADR; wiring sized after)*  ·  ⬜ **OPEN** — no statistical-gates ADR authored; the eval-threshold gap it closes is still open
 
 ADR-012 D8's successor. The gate contract assumes a deterministic, idempotent, cheap predicate; an eval gate is none of those. Three properties to decide:
 
@@ -120,7 +128,7 @@ Author the ADR first, size the `ArtifactGatesConfig` / `per-artifact-security-ga
 
 - **Depends on:** WP-P6 (real eval outputs to reason about).
 
-## WP-P8 — Wave 3, demand-ordered *(small each)*
+## WP-P8 — Wave 3, demand-ordered *(small each)*  ·  ◐ **PARTIAL** — demand-ordered; see the per-skill note below
 
 `ux/conversation-design` · `arch/tool-authority-matrix` (fold into `arch/interface-contract` via profile if pressure stays low) · `re/refusal-boundaries` (in `re/` per ADR-012 D4, with a `sec/plan` consultation trigger) · `qa/eval-regression` (threshold drift across runs; may fold into `qa/regression-set` with a profile overlay).
 

@@ -1,7 +1,21 @@
 # Route attribution — execution plan
 
+> **CLOSED 2026-07-30 — every work package resolved.** Attribution records mechanically on all three surfaces, with no model involvement and no token cost. Confirmed live: five correct detections from 11:31 on 2026-07-28, with prose turns still classified `native`.
+>
+> | | Record | Live indicator |
+> | --- | --- | --- |
+> | Claude Code — terminal CLI | ✅ | ✅ statusline |
+> | Claude Code — VS Code extension | ✅ | ❌ upstream [claude-code#55643](https://github.com/anthropics/claude-code/issues/55643) → [#92](https://github.com/dmaxios/pre-specorigin/issues/92) |
+> | Copilot — VS Code agent mode | ✅ | ❌ no equivalent surface → [#91](https://github.com/dmaxios/pre-specorigin/issues/91) |
+>
+> **The mechanism was replaced twice under live testing**, each time because a test disproved a design assumption rather than because code was broken: injected instruction → rendered statusline (compliance does not hold), then instructed ledger write → `PreToolUse` observation. Four bugs surfaced, two of them self-inflicted. ADR-019 amended three times with the evidence.
+>
+> **The one requirement not met:** a live indicator in an IDE session. Not a wording problem and not solvable from inside promptware — it waits on #55643. `spor:show routing` is the mitigation, and it is after-the-fact rather than live.
+
+> **Status legend** — ✅ DONE · ◐ PARTIAL · ⏸ DEFERRED (blocker named) · ⛔ OBSOLETE · ⬜ OPEN
+
 - **Date:** 2026-07-27
-- **Status:** Open
+- **Status:** **Closed** — see the banner above
 - **Type:** execution plan (dependency-ordered work packages)
 - **Binds:** [ADR-019](../decisions/ADR-019-route-attribution.md) (route attribution, Draft) — carries its Adoption plan as `WP-A*`
 - **Related:** [ADR-014](../decisions/ADR-014-dependency-modes-and-coverage.md) (the unimplemented source of the `degraded` class — DEC-1) · [ADR-017](../decisions/ADR-017-skill-admission-rule.md) (consumer of WP-A5's demand signal) · [ADR-001](../decisions/ADR-001-specorigin-architecture.md) (runtime-neutrality — the rule DEC-2 follows) · [tier-1 plan](2026-07-27-tier-1-remediation-execution-plan.md) (closed; supplies the corrected budget figure WP-A6 needs) · [placement plan](2026-07-27-artifact-placement-execution-plan.md) (the other half of the ADR pair; **no shared mechanism**)
@@ -131,15 +145,15 @@ That is the substantive design work in ADR-019, and it was hidden inside a packa
 - **Gate:** CI green; `validate:tier1-budget` recorded in the PR; a test asserting a banner naming a `run_id` is not emitted when that run-dir is absent.
 - **Depends on:** WP-A1 (nothing to co-write until the ledger exists) + WP-A2a (nothing to instrument until the branch exists).
 - **Effect:** ~4 lines of Tier-1 prefix against 26,270 B headroom.
-- **Landed 2026-07-28.** [`templates/route-attribution.md`](../../specorigin/templates/route-attribution.md), included by `orchestrator.md` **and by all nine `spor:*` commands** — `operational` turns are recorded by the command, not the conductor, because a command can be invoked without the conductor ever seeing it. WP-A3's promotion gate needs `operational` in the ledger, so deferring it would have blocked A3.
+- **Landed 2026-07-28.** `templates/route-attribution.md` *(deleted — the model-facing surface was removed, not relocated)*, included by `orchestrator.md` **and by all nine `spor:*` commands** — `operational` turns are recorded by the command, not the conductor, because a command can be invoked without the conductor ever seeing it. WP-A3's promotion gate needs `operational` in the ledger, so deferring it would have blocked A3.
 
-### WP-A8 — Turn indicator on every response *(the operator requirement) — ⏳ on branch, mechanism replaced after live testing*
+### WP-A8 — Turn indicator on every response *(the operator requirement)*  ·  ✅ **DONE** — mechanism replaced twice under live testing; record complete on all surfaces, live display Claude-CLI-only
 
 **Scope correction, 2026-07-28.** The operator requirement is narrower and harder than this plan assumed: *an indicator on every response saying whether SpecOrigin or the host model handled the request — nothing more.* A2b delivered attribution **where the framework already was**, which is the minority of turns. Plain chat shows nothing.
 
 A `UserPromptSubmit` hook is the only surface that reaches every turn. Verified 2026-07-28 that it exists **under the same name in both target runtimes** — Claude Code and VS Code agent mode share the lifecycle vocabulary — so this is the first entry in [`hooks.yaml`](../../specorigin/hooks.yaml) and needs no `runtime:` tag.
 
-- **Deliverables:** [`hook-turn-indicator.ts`](../../specorigin/scripts/hook-turn-indicator.ts), the `hooks.yaml` declaration, [`Hooks.schema.yaml`](../../specorigin/schemas/Hooks.schema.yaml) (promised by the stub since Phase 0), hook synthesis in `build.ts`, and [`tests/turn-indicator-hook.test.ts`](../../tests/turn-indicator-hook.test.ts).
+- **Deliverables:** `hook-turn-indicator.ts` *(deleted — superseded by [`hook-route-record.ts`](../../specorigin/scripts/hook-route-record.ts))*, the `hooks.yaml` declaration, [`Hooks.schema.yaml`](../../specorigin/schemas/Hooks.schema.yaml) (promised by the stub since Phase 0), hook synthesis in `build.ts`, and `tests/turn-indicator-hook.test.ts` *(deleted — superseded by [`tests/route-hooks.test.ts`](../../tests/route-hooks.test.ts))*.
 - **Emission is asymmetric on purpose:** `.github/hooks/specorigin.json` is wholly generated; `.claude/settings.json` is **merged**, because it is shared with a hand-managed `permissions` block that a generated file would delete on the next build. Pinned by a test.
 - **What it can and cannot promise.** `UserPromptSubmit` is observational — only `PreToolUse` can decide. So the instruction reaches every turn and **obedience is not guaranteed**. The injected default is `native`, making the failure direction under-claiming: a missed indicator reads as an ordinary answer, whereas a wrongly claimed `specorigin` would be ADR-014's vacuous gate at the turn layer.
 - **Live testing, 2026-07-28 — the injected-instruction mechanism failed and was replaced.** Three tests, zero dependable indicators: Claude Code plain question (appeared, but after tool calls), Claude Code `spor:build` (nothing, though the emitted command file carries the instruction), Copilot (nothing). The instruction was verifiably delivered in at least two, so **delivery was never the problem; compliance was.** ADR-019 D3 had already said it — *a banner is a claim by a model* — and A8 had not applied that to the banner.

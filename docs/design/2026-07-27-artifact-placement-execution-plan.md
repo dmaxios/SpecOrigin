@@ -1,5 +1,9 @@
 # Artifact placement — execution plan
 
+> **Status 2026-07-30 — 1 of 9 done, 8 open. This is the active stream.** `WP-D7` landed and turned out three times larger than written; the rest is untouched. `WP-D1` blocks D2–D6 and is the only sensible entry point.
+
+> **Status legend** — ✅ DONE · ◐ PARTIAL · ⏸ DEFERRED (blocker named) · ⛔ OBSOLETE · ⬜ OPEN
+
 - **Date:** 2026-07-27
 - **Status:** Open
 - **Type:** execution plan (dependency-ordered work packages)
@@ -34,7 +38,7 @@ Everything else can ship without it: until D3 lands, brownfield runs have no pla
 
 ## 3. Work packages
 
-### WP-D7 — ADR-017 clause (i) third disjunct *(small; independent, ship early)*
+### WP-D7 — ADR-017 clause (i) third disjunct *(small; independent, ship early)*  ·  ✅ **DONE** — widened to a clause-(i) rewrite; see below
 
 Amend [ADR-017](../decisions/ADR-017-skill-admission-rule.md) D1 clause (i) to admit on a distinct consumed `produces:`, **or** a distinct `promotes_to:`, **or** a distinct `integrates_to:`; update the `build-manifest.ts` admission screen in step. Clause (ii) untouched.
 
@@ -49,7 +53,7 @@ Amend [ADR-017](../decisions/ADR-017-skill-admission-rule.md) D1 clause (i) to a
 - **A third correction surfaced while doing it.** D4's screen tests clause (ii)'s frontmatter shadow and **never examines clause (i)** — so nothing would have "flagged" the emitters, as this entry and ADR-020 D6 both claimed. Clause (i) is a human criterion applied at proposal and at ADR-017's adoption gate. The defect was doctrinal rather than mechanical, which is worse: prose has no CI. Both claims corrected at the source.
 - **The framing that survives all three corrections:** get the rule right before anyone implements a screen against it. That was true when this entry said "ship early" for the wrong reason, and it is still the reason.
 
-### WP-D1 — `PlacementMap` schema + `integrates_to:` field *(small; blocks D2–D6)*
+### WP-D1 — `PlacementMap` schema + `integrates_to:` field *(small; blocks D2–D6)*  ·  ⬜ **OPEN** — blocks D2–D6; **next up**
 
 1. `specorigin/schemas/PlacementMap.schema.yaml` — `origin`, `derived_from`, `language`, `targets` (keyed by the `dev/decompose-tasks` `target_type` enum), `fixed`.
 2. `integrates_to:` added to `SkillFrontmatter.schema.yaml` alongside `promotes_to:`; optional, pattern-constrained, so absence keeps today's meaning and the catalog migrates lazily.
@@ -57,7 +61,7 @@ Amend [ADR-017](../decisions/ADR-017-skill-admission-rule.md) D1 clause (i) to a
 - **Gate:** `validate:schemas` green; frontmatter schema accepts both fields together and either alone.
 - **Depends on:** nothing.
 
-### WP-D2 — `resolve-placement-map.ts`, greenfield arm *(medium)*
+### WP-D2 — `resolve-placement-map.ts`, greenfield arm *(medium)*  ·  ⬜ **OPEN**
 
 Project `dev/scaffold-project/manifest.json` + the resolved tech profile into `<run-dir>/_context/placement-map.json`, wired into the bootstrap beside [`resolve-project-profiles.ts`](../../specorigin/scripts/resolve-project-profiles.ts).
 
@@ -65,7 +69,7 @@ Project `dev/scaffold-project/manifest.json` + the resolved tech profile into `<
 - **Depends on:** WP-D1.
 - **Zero prompt surface** — deterministic resolution into `_context/`, already inside the allowed-read-set, so no `consumes_extra:` churn across 29 skills.
 
-### WP-D4 — Declare `integrates_to:` across the emit surface *(medium; mechanical but broad)*
+### WP-D4 — Declare `integrates_to:` across the emit surface *(medium; mechanical but broad)*  ·  ⬜ **OPEN**
 
 **29 skills across 5 scopes**, not the "dev/emit-\* plus qa/emit-tests" the ADR's adoption plan implies — `arch/emit-fitness-tests`, `sec/emit-policy-as-code` and `ux/emit-a11y-test-config` also emit into the target tree. Seven already carry `promotes_to:` and keep it: under ADR-020 D1 those are the genuine two-destination cases (a CI config is both a decision to review and a file that must execute).
 
@@ -73,7 +77,7 @@ Project `dev/scaffold-project/manifest.json` + the resolved tech profile into `<
 - **Depends on:** WP-D1.
 - **Risk:** the D2-class assignment is a judgement call per skill and will be got wrong somewhere. **Mitigation:** the class table ships as skill-authoring guidance in the same PR (WP-D9), not after.
 
-### WP-D5 — `target_dir` becomes a lookup *(small)*
+### WP-D5 — `target_dir` becomes a lookup *(small)*  ·  ⬜ **OPEN**
 
 In every emitter, default `parameters.target_dir` from `placement-map.targets[<task.target_type>]` rather than from *"scaffold-project's resolved language conventions"*. An explicit `target_dir` stays legal **only as an approved plan parameter** — bound into the plan hash, per the [`standalone-substitution.md`](../../specorigin/templates/standalone-substitution.md) rule that the question is who decided, not which mode you are in. An unresolvable `target_type` is a hard error.
 
@@ -81,7 +85,7 @@ In every emitter, default `parameters.target_dir` from `placement-map.targets[<t
 - **Depends on:** WP-D2 + WP-D4.
 - **Note:** until WP-D3, this applies to greenfield runs only. Brownfield keeps current behaviour and the skill bodies must say so.
 
-### WP-D6 — `target-gate.ts` checks *(small–medium; the durable half)*
+### WP-D6 — `target-gate.ts` checks *(small–medium; the durable half)*  ·  ⬜ **OPEN**
 
 The four ADR-020 D7 checks, extending the existing promotion-integrity verification:
 
@@ -94,7 +98,7 @@ The four ADR-020 D7 checks, extending the existing promotion-integrity verificat
 - **Depends on:** WP-D1 + WP-D4.
 - **Why it ranks high:** D4 declares destinations once; **D6 is what stops the next emitter drifting silently.** Check 4 is the first mechanism that makes a mis-placed emission detectable at all.
 
-### WP-D3 — `resolve-placement-map.ts`, brownfield arm *(medium–large; the risk sits here)*
+### WP-D3 — `resolve-placement-map.ts`, brownfield arm *(medium–large; the risk sits here)*  ·  ⬜ **OPEN** — the risk package; sequence last
 
 Project `arch/project-map/project-map.json` into the same schema. Directory roles → `target_type` keys.
 
@@ -103,14 +107,14 @@ Project `arch/project-map/project-map.json` into the same schema. Directory role
 - **Risk:** partial maps on repositories with no clean role structure, surfacing as blocked runs. **Not mitigated by this stream.** ADR-020 §Consequences states it; the decision to accept a blocked run over a confident guess is the ADR's, and this package is where it becomes real.
 - **Sequencing:** last of the placement stream unless brownfield emission is imminent. Everything else is useful without it.
 
-### WP-D8 — Generalize the WP-R8 coverage test *(small; last)*
+### WP-D8 — Generalize the WP-R8 coverage test *(small; last)*  ·  ⬜ **OPEN**
 
 [`tests/promotes-to-coverage.test.ts`](../../tests/promotes-to-coverage.test.ts) asks *"declares `promotes_to:` or is a recorded intermediate"*. Generalize to *"declares a destination of either kind, or is a recorded intermediate"*, and retire the `/emit-/` and `dev/scaffold-project` exclusions.
 
 - **Effect:** exclusions 65 → ~43; the test's own guard-the-guard assertion (`declared > excluded`, currently 105 vs 65) improves — the right direction for a check whose stated failure mode is *"the exclusion list has become the default."*
 - **Depends on:** WP-D4 (retiring an exclusion before its skills declare would fail the suite).
 
-### WP-D9 — Skill-authoring guidance *(small; ships inside WP-D4)*
+### WP-D9 — Skill-authoring guidance *(small; ships inside WP-D4)*  ·  ⬜ **OPEN** — ships inside D4
 
 The ADR-020 D2 class table in `docs/methodology/`, so "which destination field?" is answered once rather than re-derived per skill.
 
