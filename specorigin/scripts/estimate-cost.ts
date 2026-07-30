@@ -28,8 +28,10 @@
  * inform the operator (the band). Same proxy, different projection.
  *
  * Usage:
- *   npx tsx specorigin/scripts/estimate-cost.ts <scope/skill> [--target-kb N]
- *                                               [--samples file.json] [--format text|json]
+ *   npx tsx specorigin/scripts/estimate-cost.ts <scope/skill>
+ *       [--project-map <project-map.json>]   # preferred — the measured target
+ *       [--target-kb N]                      # manual override / no map yet
+ *       [--run-dir <path>] [--samples <f.json>] [--format text|json]
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -60,10 +62,34 @@ export interface SkillCostInputs {
   /** Resolved bytes of declared framework inputs; 0 when unresolvable. */
   artifact_bytes: number;
   reads_workspace: boolean;
-  /** Target magnitude in bytes — from `arch/project-map` (WP-E8 item 1). */
+  /** Target magnitude in bytes — from `arch/project-map`'s `magnitude` (WP-E8 item 1). */
   target_bytes: number;
+  /**
+   * True when the target magnitude came from a capped enumeration. The estimate
+   * is then a LOWER BOUND, and must be reported as one — a capped count that
+   * projects a confident small number is worse than no projection.
+   */
+  target_is_lower_bound?: boolean;
   delegates: boolean;
   max_iterations: number;
+}
+
+export interface ProjectMagnitude {
+  files: number;
+  bytes: number;
+  band: string;
+  is_lower_bound: boolean;
+}
+
+/** Read the measured magnitude from a ProjectMap artifact. */
+export function readMagnitude(path: string): ProjectMagnitude | null {
+  if (!existsSync(path)) return null;
+  try {
+    const doc = JSON.parse(readFileSync(path, "utf-8")) as { magnitude?: ProjectMagnitude };
+    return doc.magnitude ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export interface ProxyResult {
@@ -100,6 +126,12 @@ export function structuralProxy(i: SkillCostInputs): ProxyResult {
           "(run arch/project-map, or pass --target-kb)",
       );
     }
+  }
+
+  if (i.reads_workspace && i.target_bytes > 0 && i.target_is_lower_bound) {
+    // Propagated rather than absorbed: arch/project-map capped its enumeration,
+    // so the target is larger than measured and this estimate is a floor.
+    caveats.push("target magnitude is a LOWER BOUND (enumeration was capped) — this estimate is a floor, not a projection");
   }
 
   const base = WEIGHTS.base_units;
@@ -193,7 +225,12 @@ function round(n: number): number {
 }
 
 /** Read a skill's declared cost inputs. Resolves `consumes:` bytes where the artifacts exist. */
-export function readSkillInputs(skillRef: string, targetBytes: number, runDir?: string): SkillCostInputs {
+export function readSkillInputs(
+  skillRef: string,
+  targetBytes: number,
+  runDir?: string,
+  targetIsLowerBound = false,
+): SkillCostInputs {
   const path = join(SKILLS, skillRef, "SKILL.md");
   if (!existsSync(path)) throw new Error(`no such skill: ${skillRef}`);
   const text = readFileSync(path, "utf-8");
@@ -215,6 +252,7 @@ export function readSkillInputs(skillRef: string, targetBytes: number, runDir?: 
     artifact_bytes: artifactBytes,
     reads_workspace: meta.reads_workspace === true,
     target_bytes: targetBytes,
+    target_is_lower_bound: targetIsLowerBound,
     delegates: meta.delegation === "subagent",
     max_iterations: typeof meta.max_iterations === "number" ? meta.max_iterations : 1,
   };
@@ -239,7 +277,19 @@ function main(argv: string[]): number {
     ? (JSON.parse(readFileSync(samplesPath, "utf-8")) as Sample[])
     : [];
 
-  const inputs = readSkillInputs(skillRef, targetKb * 1000, arg("--run-dir"));
+  // A measured map wins over a hand-passed number; that is the whole point of
+  // WP-E8 item 1 existing.
+  const mapPath = arg("--project-map");
+  const magnitude = mapPath ? readMagnitude(mapPath) : null;
+  if (mapPath && !magnitude) {
+    process.stderr.write(`WARNING: no usable magnitude in ${mapPath} — falling back to --target-kb\n`);
+  }
+  const inputs = readSkillInputs(
+    skillRef,
+    magnitude ? magnitude.bytes : targetKb * 1000,
+    arg("--run-dir"),
+    magnitude?.is_lower_bound ?? false,
+  );
   const result = estimate(structuralProxy(inputs), fitRunFactor(samples));
 
   if ((arg("--format") ?? "text") === "json") {
@@ -248,6 +298,10 @@ function main(argv: string[]): number {
   }
 
   const lines = [`${skillRef}`, ""];
+  if (magnitude) {
+    lines.push(`  target   band ${magnitude.band}, ${magnitude.files} files, ` +
+      `${Math.round(magnitude.bytes / 1000)} kB${magnitude.is_lower_bound ? " (lower bound)" : ""}`);
+  }
   lines.push(`  units    ${result.units.low} – ${result.units.high}` +
     `   (base ${result.terms.base} + artifact ${result.terms.artifact} + workspace ${result.terms.workspace})`);
   lines.push(result.minutes

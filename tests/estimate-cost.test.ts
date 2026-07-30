@@ -25,7 +25,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import {
-  structuralProxy, fitRunFactor, estimate, readSkillInputs, WEIGHTS,
+  structuralProxy, fitRunFactor, estimate, readSkillInputs, readMagnitude, WEIGHTS,
   type SkillCostInputs,
 } from "../specorigin/scripts/estimate-cost";
 
@@ -132,6 +132,50 @@ process.stderr.write("\nWP-E8: cost estimator\n");
   check(withTerm.units_low > asBeforeTheFix.units_low * 100,
     `the term is the difference between an estimate and nothing ` +
     `(${asBeforeTheFix.units_low} → ${withTerm.units_low} units)`);
+}
+
+// --- a capped enumeration must not project a confident small number --------
+{
+  // arch/project-map caps depth on oversized trees. A capped count undercounts,
+  // so every estimate derived from it is a floor. Absorbing that silently is how
+  // a big target gets a small budget.
+  const capped = structuralProxy({
+    ...BASE, reads_workspace: true, target_bytes: 1_000_000, target_is_lower_bound: true,
+  });
+  check(capped.caveats.some(c => /LOWER BOUND/.test(c)),
+    "a capped target magnitude propagates as a lower-bound caveat, not silently");
+
+  const complete = structuralProxy({
+    ...BASE, reads_workspace: true, target_bytes: 1_000_000, target_is_lower_bound: false,
+  });
+  check(complete.caveats.length === 0, "a complete enumeration carries no such caveat");
+  check(capped.units_low === complete.units_low,
+    "and the number itself is unchanged — the caveat is the signal, not a fudged value");
+}
+
+// --- the map is read rather than the number being hand-passed --------------
+{
+  const sb = mkdtempSync(join(tmpdir(), "spor-map-"));
+  const mapPath = join(sb, "project-map.json");
+  writeFileSync(mapPath, JSON.stringify({
+    schema_version: "1",
+    magnitude: { files: 320, bytes: 2_400_000, band: "M", is_lower_bound: true },
+  }));
+  const m = readMagnitude(mapPath)!;
+  check(m.bytes === 2_400_000 && m.band === "M", "readMagnitude() extracts the measured target");
+
+  const out = execFileSync("npx", ["tsx", SCRIPT, "re/reverse-engineering",
+    "--project-map", mapPath, "--format", "json"], { encoding: "utf-8" });
+  const parsed = JSON.parse(out);
+  check(parsed.terms.workspace === 2400,
+    `the workspace term comes from the map, not a flag (got ${parsed.terms.workspace})`);
+  check(parsed.caveats.some((c: string) => /LOWER BOUND/.test(c)),
+    "and the map's lower-bound flag reaches the CLI output");
+
+  check(readMagnitude(join(sb, "nope.json")) === null, "a missing map yields null rather than throwing");
+  writeFileSync(join(sb, "bad.json"), "{not json");
+  check(readMagnitude(join(sb, "bad.json")) === null, "an unparseable map yields null rather than throwing");
+  rmSync(sb, { recursive: true, force: true });
 }
 
 // --- end to end ------------------------------------------------------------
