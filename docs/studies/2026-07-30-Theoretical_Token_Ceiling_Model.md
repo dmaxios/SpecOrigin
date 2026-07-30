@@ -196,7 +196,16 @@ The turn count is where the exponent lives, and it is the one lever with no mech
 
 **For policy, the opposite: bound the window, and choose the bound before modelling reuse.** Full retention costs 11.3× a read-once policy; a 60 k cap saves 62 % of cache-read cost and funds more re-read turns than the entire run contained. A Per-Action Reuse Map is the right *second* step — it needs no new declaration, since `consumes:` already exists — but it is mis-costed until a bound exists.
 
-**And express both in turns as well as tokens.** Cost is quadratic in turns; turns are also the billing unit on non-API harnesses (Copilot Business bills premium requests, not tokens). A ceiling denominated only in tokens is unenforceable on those surfaces and misattributes the exponent on all of them. That is ADR-021's subject.
+**Express the ceiling in tokens — ITE works on every harness.** Corrected 2026-07-30: an earlier draft of this section claimed turns are the billing unit on non-API harnesses because *"Copilot Business bills premium requests, not tokens."* **That is out of date.** Since **1 June 2026** GitHub Copilot bills **usage-based, in GitHub AI Credits**, and *"usage is calculated based on token consumption, including input, output, and cached tokens, using the listed API rates for each model."* Premium request units and their per-model multipliers are **legacy**. Copilot Business is $19/user/month including $19 of monthly credits; code completions and Next Edit suggestions consume none.
+
+Two consequences, one in each direction:
+
+- **ITE gets stronger, not weaker.** Both harnesses now bill the same four token categories at model-published rates, so one denomination converts to money on both. The portability objection to a token ceiling is gone.
+- **Turns keep their role, but on different grounds.** They are no longer a *billing unit* — they are the **exponent's base**: cost = Σ(context per turn), and context grows linearly in turns, so turns are what the quadratic applies to. That is a causal claim about this framework, not a claim about any vendor's price list, and §Retention-Economics is where it is evidenced.
+
+**One genuine harness asymmetry survives, and it is an envelope rather than a unit.** Copilot's credits are a **monthly allowance per seat**; API billing is pay-as-you-go. So the operator-facing figure differs in kind — *"this run consumes N % of your monthly seat allowance"* versus *"this run costs $X"* — even though the underlying quantity is identical. Converting this run's **5.63 M ITE** into either requires the model's published per-token rate, which is deliberately not asserted here.
+
+**Standing method note.** This correction is the second time in this work that a confidently stated external fact was wrong and a measured internal fact was right. Vendor pricing and harness behaviour are **dated facts** and belong behind a citation with a date, never in an unqualified sentence. The framework's own measurements are reproducible; a pricing model from memory is not.
 
 ## Limits of this study
 
@@ -205,3 +214,27 @@ The turn count is where the exponent lives, and it is the one lever with no mech
 3. **The retention economics are analytic, not measured.** The 11.3× and the break-even table are derived from measured parameters (`C₀`, `C_f`, slope, turn count, weights) — no run has been executed under a cap, so the savings column is a projection.
 4. **`W_cache_write` depends on TTL** (1.25 at 5 min, 2.0 at 1 h) and the run's TTL is not recorded. Cache writes are 19 % of ITE here, so the choice moves the total by ~3 %.
 5. **The break-even model charges one turn per re-read.** A conductor that batches several re-reads into one turn shifts the threshold in retention's disfavour.
+
+## Glossary
+
+Pinned because two errors in producing this study were **definitional, not arithmetic**: *"there are more turns than actions, which is suspicious"* (both true, different units) and *"every result persists in the conductor's context"* (results do not; the conductor's own messages do). Counts below are from run `20260725-200734`.
+
+| Term | Definition | This run |
+| --- | --- | --- |
+| **Turn** | **One model call.** In a transcript, one assistant record carrying a `usage` block. Not a user↔assistant exchange, and not a tool call. | **224** |
+| **Conductor turn** / orchestrator turn | A turn belonging to the orchestrator's own conversation, as distinct from a subagent's. Every turn here is one. | 224 |
+| **Action** | **One entry in `PlannerOutput.actions[]`** — a planned skill invocation with an id (`a9`, `s5`). Far coarser than a turn: an action costs several turns to dispatch, validate, gate and record. | **23** |
+| **Tool call** | One `tool_use` block inside an assistant message. Several may share one turn; **a turn may contain none** — about half here did not. | **118** |
+| **Dispatch** | The act of invoking a skill: **inline** (in the conductor's own context) or as an **isolated subagent**. Retries produce extra dispatches for one action. | 25 `Agent` calls covering 20 actions (`a16`, `a17` retried 3× each) + 1 consultation; 3 actions inline |
+| **Sidechain** | A subagent's own turns, marked `isSidechain: true`. **Zero here — so subagent token cost is absent from every figure in this study.** | **0** |
+| **Context** | Tokens the model reads on one turn: `input + cache_read + cache_creation`. The quantity that grows. | `C₀` 31.1 k → `C_f` 275.7 k |
+| **Accumulated history** | Context minus the initial prefix — what the conversation has added. Charged at `cache_read` on **every later turn**, which is the quadratic term. | 244.6 k unique, read 113× each |
+| **Run** | One PLAN & APPROVE → FIRE → JUDGE cycle, identified by a run id (`20260725-200734-…`) and rooted at a `<run-dir>`. | 1 |
+| **Session** | One harness conversation, identified by `session_id`. **Orthogonal to a run:** a session may contain several runs, part of one, or none — which is why cost attribution needs session scoping ([ADR-019](../decisions/ADR-019-route-attribution.md)). | ≥ 2 concurrent in the window |
+| **Hook event** | A harness-emitted event SpecOrigin observes — `UserPromptSubmit`, `PreToolUse`. Observational; only `PreToolUse` can decide. Not a turn and not billed. | — |
+| **Record** | One appended line in a ledger (`routing.jsonl`, `integration-ledger.jsonl`). Several records may describe one turn; reconciliation picks the most specific. | — |
+| **ITE** (input-token-equivalent) | Cost normalised to one fresh input token: `input×1 + cache_read×0.1 + cache_write×1.25 + output×5`. Model-independent in ratio; money is one multiplication. | **5.63 M** |
+| **`billable_raw`** | `input + output + cache_creation + cache_read`, unweighted. Overstates cost ~5× by pricing cache reads as fresh input. | 29.6 M |
+| **`billable_steady_state`** | The framework's cost-weighted figure — **currently under-weights output 5×** (see §The-weights). | 4.24 M |
+| **AI Credit** | Copilot's billing unit since 1 June 2026. Consumed by token usage (input, output, cached) at each model's published API rates. Business: $19/seat/month including $19 of credits. | — |
+| **Premium request unit (PRU)** | **Legacy.** Copilot's pre-June-2026 unit — one per model interaction, times a per-model multiplier. Superseded; retained here only so older analyses can be read correctly. | — |
