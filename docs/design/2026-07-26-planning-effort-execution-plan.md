@@ -2,7 +2,7 @@
 
 > **Status 2026-07-30 — not started; all nine packages unblocked.**
 >
-> §Open-items reviewed 2026-07-30 and closed out: **three were already answered or since measured** (caps → ADR-015 D2, which makes them a transitional backstop rather than a tuning exercise; PEVV fit → the classification study; the ADR-005 citation question → the surfaces do not touch), **one answered factually** (a16/a17 — 19 % of the critical path spent on retries whose cause the transcript never recorded), and **one escalated and decided the same day**: the per-action estimator is now a structural proxy corrected in-run ([ADR-015 D3.2](../decisions/ADR-015-planning-effort.md)), not a telemetry-calibrated `cost_class`.
+> §Open-items reviewed 2026-07-30 and closed out: **three were already answered or since measured** (caps → ADR-015 D2/D3.5: `max_actions` and the token ceiling bound different things and both apply, so there is no handover to tune toward; PEVV fit → the classification study; the ADR-005 citation question → the surfaces do not touch), **one answered factually** (a16/a17 — 19 % of the critical path spent on retries whose cause the transcript never recorded), and **one escalated and decided the same day**: the per-action estimator is now a structural proxy corrected in-run ([ADR-015 D3.2](../decisions/ADR-015-planning-effort.md)), not a telemetry-calibrated `cost_class`.
 >
 > **One interaction to respect before starting WP-E4** — five skills in its scope are scheduled to merge away under the [consolidation study](../studies/2026-07-27-skill-catalog-consolidation.md). See §Interaction. Verified: `SkillFrontmatter.schema.yaml` carries no `mode:` field, so WP-E1/E2 have not begun, and nothing downstream of them has either.
 >
@@ -125,15 +125,24 @@ Method — do **not** sweep all 170 skills:
 
 ADR-015 D1–D4.
 
-1. **`specorigin.yaml`** — the `effort:` block. Per-tier **`budget_fraction`** — a share of the full-coverage estimate, size-relative by construction (ADR-015 D2 as revised; deliberately *not* letter-named, since `XS..XL` are already WP-E8's target size bands) plus `soft_deps`, `consultation`, `verify`, and `max_actions` as a backstop. **Enforce `max_actions` first:** budget enforcement needs `cost_class` calibrated across materially different targets (WP-E8), which three recorded runs is not. That ordering is transitional and should be stated in the config comment so it is not mistaken for the design.
-2. **Resolution function** — `effective_effort(scope) = effort_overrides[scope] ?? effort`; one axis, hierarchical, mirroring the ADR-004 profile pattern.
+1. **`specorigin.yaml`** — the `effort:` block. Per-tier **absolute `max_tokens` ceiling** ([ADR-015 D3.5](../decisions/ADR-015-planning-effort.md)), plus `soft_deps`, `consultation`, `verify`, and `max_actions`.
+
+   **`budget_fraction` is superseded and the reason is worth carrying:** it was *"a share of the full-coverage estimate"*, and the calibration run measured that the full-coverage estimate cannot be computed — so `0.15` was 15 % of a number the framework does not have. An absolute token ceiling needs **metering, not projection**, which is why it survives that result.
+
+   **`max_actions` stays, but is no longer described as transitional enforcement of the budget** — it bounds plan *breadth* for approval-surface readability and never touched per-action cost. Say that in the config comment, because calling it a budget backstop is what made the gap look half-covered.
+1b. **`effort: custom`** — an operator-supplied ceiling, `effort_custom: { max_tokens, inherits: S|M|L }` with `inherits` defaulting to `M` ([ADR-015 D5](../decisions/ADR-015-planning-effort.md)). It is **not** a fourth preset and **not** the frozen-workflow binding it was first written as: under that wording `effort: custom` gave the enforcement in item 5 no number to enforce. `custom` also restores the per-run size-relativity the absolute ceiling gave up, with no effort × size-band matrix to maintain.
+
+   **No validation rule beyond the two D3.5 constraints.** A ceiling set too low cannot be detected in advance — the calibration run measured that cost is unpredictable — so the guarantee is that too low fails *loudly*: constraint (b) makes it a PLAN-time `clarifications_needed[]` entry, not a quietly shorter plan. Do not add a "reasonable ceiling" check; it would be a guess with the authority of a rule.
+
+   **`max_tokens: null` is legal and means no ceiling** ([ADR-015 D5](../decisions/ADR-015-planning-effort.md), alternative **G**). It exists for a first calibration run against an unknown target. Three things must hold, and each is a test: it is **not** offered on the preset surface in WP-E6 item 5; `inherits` is still required, so an uncapped run cannot reach `coverage: complete` unless it inherits `L`; and **metering continues** — the spend is recorded and telemetry still lands, which is the whole reason the case is allowed rather than the ceiling being made mandatory. Do **not** add an `unlimited` enum value alongside `S`/`M`/`L`: it is the pre-ADR behaviour, and as a preset it switches D3.5(a) and D3.4 off rather than setting them.
+2. **Resolution function** — `effective_effort(scope) = effort_overrides[scope] ?? effort`; one axis, hierarchical, mirroring the ADR-004 profile pattern. `custom` resolves to its `max_tokens` at the same point, so everything downstream reads one field regardless of which value was chosen.
 3. **Planner input contract** — `effort` alongside `user_goal` / `phase_context` / `available_skills` / `scope_config`, in all 8 `<scope>/plan` bodies.
 4. **`PlannerOutput.schema.yaml`** — `budget` block: declared cost **and what was dropped and why**.
 5. **Cap enforcement** in the conductor's plan validation, adjacent to the existing schema check; over-cap counts against the circuit breaker.
 6. **`effective_effort` recorded per scope** in the verdict, feeding ADR-014 D6 reason 3.
 7. **`cost_class: cheap | medium | heavy`** frontmatter — an **ordinal only**, per [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md). It ranks skills and feeds D6's select-up UI; it is **never multiplied against a duration**. The estimate itself comes from the structural proxy (`consumes:` count × resolved input bytes, `delegation`, `max_iterations`), corrected in-run after *k* completed actions. [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) checks the projection rather than sourcing it.
 
-- **Deliverables:** the above + tests (over-cap plan rejected; override resolution; a scope below `L` forces `coverage: partial`).
+- **Deliverables:** the above + tests (over-cap plan rejected; override resolution; a scope below `L` forces `coverage: partial`; **and a plan that cannot satisfy both the token ceiling and the requested artifacts emits `dropped[]` + `clarifications_needed[]` rather than silently emitting less** — ADR-015 D3.5(b), the constraint this plan had been treating as an outcome).
 - **Gate:** the ADR-015 measurement gate — the study's goal re-run at `S` yields ≤ 5 actions and ≥ 60 % fewer billable tokens than the 23-action / 29.6 M baseline, terminating `pass-with-gaps` with a populated `gaps[]`.
 - **Depends on:** WP-E1, WP-E2, WP-E4 (soft edges must exist, or `S` cannot produce a legal short plan).
 - **Risk:** cap values are anchored on one run. They are config, not schema, and are expected to move.
@@ -161,11 +170,20 @@ ADR-015 D5–D7.
    Nothing here is a stored duration — see ADR-015 D3.1. Depends on WP-E8's target-size measurement for the basis.
 2. **Dependency-aware cascade** — unchecking an action reports its transitive drop set from `dependencies[]`, including whether a target artifact is lost.
 3. **Staged approval** at phase boundaries (ADR-015 D7 + ADR-016 D1).
-4. **`custom` → frozen workflow** ([`WorkflowDescriptor.schema.yaml`](../../specorigin/schemas/WorkflowDescriptor.schema.yaml)) with both ADR-015 D5 conditions: the descriptor pins the `effort` it was frozen at plus expected degradations, and **replay re-runs WP-E3's absence resolution** rather than reusing frozen answers.
-5. **`/spor:plan`** presents effort selection before planning.
+4. **Frozen-workflow effort recording** ([`WorkflowDescriptor.schema.yaml`](../../specorigin/schemas/WorkflowDescriptor.schema.yaml) `metadata.frozen_at_effort`, already in the schema). Three parts, per [ADR-015 D5](../decisions/ADR-015-planning-effort.md):
 
-- **Deliverables:** the above + a replay test proving a frozen workflow whose input is deleted between freeze and replay degrades or halts rather than silently proceeding.
-- **Gate:** deselecting a scaffolding action surfaces the cascade including target-artifact loss; a replayed frozen workflow with a missing input does not silently pass.
+   a. `freeze` populates `effort` / `max_tokens` / `actual_tokens` from the originating run.
+
+   b. **Replay runs under the current run's budget and *reports* divergence — it must not refuse.** A workflow's identity is its step sequence, so a pin would make it unusable at any effort but the one it was born at; replaying a chain cheaply against a smaller target is a legitimate use. Same posture as WP-E3's absence handling: record the degradation, do not forbid the run.
+
+   c. **Thread the recorded figure into the exhaustion checkpoint** (ADR-015 D3.4) — *"this ran inside 12 M when frozen; you are at 8 M with three actions left"* instead of a bare *"continue?"*. This is the whole reason the field is worth storing.
+
+   **This replaces the earlier item, which required the descriptor to *pin* its effort.** That bound a run condition into an artifact identity — the same sequence at three ceilings would have become three workflows. The pin was never implemented, so there is nothing to migrate.
+4b. **Replay re-runs WP-E3's absence resolution** rather than reusing frozen answers — **unchanged and still mandatory**, and it is the ADR-014 D3 half of D5. *The plan is frozen; the disk is not.* Note why this survived the rewrite while the effort pin did not: it is about **correctness** — the frozen plan asserts facts about a filesystem that has since moved — where the pin was about identity.
+5. **`/spor:plan`** presents effort selection before planning — three presets, with `custom` available as a named ceiling rather than a fourth size.
+
+- **Deliverables:** the above + two replay tests. (i) A frozen workflow whose input is deleted between freeze and replay degrades or halts rather than silently proceeding. (ii) **A frozen workflow replayed at a different effort runs, and reports the divergence** — this asserts the absence of the pin, which is the kind of requirement that gets re-added by someone reading D5's first draft.
+- **Gate:** deselecting a scaffolding action surfaces the cascade including target-artifact loss; a replayed frozen workflow with a missing input does not silently pass; a replay at a different budget is neither refused nor silent.
 - **Depends on:** WP-E5.
 
 ## WP-E7 — Four phases and scheduled verification *(large; doctrine amendment)*  ·  ⬜ **OPEN**
@@ -189,9 +207,32 @@ ADR-016. The largest doctrinal surface in this plan.
 
 # Track B — runtime *(no ADR dependency; startable today)*
 
-## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*  ·  ◐ **PARTIAL** — estimator landed; the cap, hotspot ordering and partial-results contract remain
+## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*  ·  ◐ **PARTIAL** — estimator landed and **measured insufficient for enforcement**; the cap (items 3–4) is now the critical path
 
 Study §3.3: `a9 re/reverse-engineering` is **30 % of the 3.10 h critical path**; the four heaviest actions are 68 %. No scheduling change touches that.
+
+### Calibration result, 2026-07-30 — the estimator cannot carry the budget
+
+**A four-action run against a real brownfield target refuted the plan's own item 2.** Recorded as [ADR-015 D3.3](../decisions/ADR-015-planning-effort.md); the short form:
+
+| Action | exec | duration | tokens | tool uses |
+| --- | --- | --- | --- | --- |
+| `arch/change-hotspots` | deterministic | 130 s | 35,881 | 11 |
+| `arch/tech-inventory` | llm | 248 s | 77,900 | 26 |
+| `arch/project-map` | llm | 646 s | 125,838 | 34 |
+| `arch/architecture-recovery` | llm | **1,785 s** | 111,907 | 16 |
+
+13.7× spread; the proxy assigns **all four the same estimate**; token correlation fell from +0.965 (n=3) to **+0.641** (n=4); tool uses correlate −0.116. The most expensive action used *fewer* tokens and *fewer* tool calls than the second most expensive.
+
+**Three consequences, and they reorder this work package:**
+
+1. **Items 3 and 4 — the cap and the partial-results contract — are the critical path.** A cap needs no estimate: *"stop at N tokens, return what you have, hotspot-ordered, state the gap"* requires no prediction. These were the work package's original content; the estimator (items 1–2, 7) was added on top and is now demoted to **ranking**.
+2. **Tokens are the budget currency.** Billable, measurable, already collected by telemetry — and rejected as a *predictor* while being kept as a *unit*. The two roles are separable and the measurement separates them.
+3. **`WEIGHTS` stays uncalibrated.** Four points scattering 13.7× would yield a curve with the authority of a measurement. This run watched a *"suspiciously good"* 5.0× exec-class ratio appear at n=2 and dissolve at n=3, which is the whole argument against fitting at n=4.
+4. **`max_actions` is not a fallback for this, and saying so was an error.** It bounds **plan breadth** — how many actions a tier emits, so the approval surface stays readable. It says nothing about one action running 30 minutes, and would not have touched `a9 re/reverse-engineering` at 30 % of the critical path. **There is no per-action enforcement today at all**, which is a worse position than "the estimator is weak" and needs stating that way.
+5. **Exhaustion warns and asks; it does not truncate** ([ADR-015 D3.4](../decisions/ADR-015-planning-effort.md)). And it may only do so as a **declared checkpoint** announced at PLAN & APPROVE — an unannounced mid-run prompt is the failure that cost the observed run 9.68 hours, 70 % of its span. Item 3's risk-ordering is what makes *continue* / *stop* a decision about real coverage rather than an arbitrary prefix, so it stays load-bearing rather than being superseded.
+
+**What the measurement says is missing:** `reads_workspace:` states *whether* a skill reads the target, not *how much of it*. The four actions ranged from "classify the whole tree" to "one `git log`". A breadth term (`full-tree` / `sampled` / `metadata-only`) is the obvious candidate — **not added**, because one run is not evidence for a three-valued enum.
 
 ### The budget is relative, not absolute *(revised 2026-07-27)*
 
@@ -248,7 +289,8 @@ Starting set: the measured four — `re/reverse-engineering` (55.5 min), `sec/ag
 - **Deliverables:** the above + a test that a budget-capped skill emits a gap rather than truncating silently, and that its partial output is hotspot-ordered rather than filesystem-ordered.
 - **Gate:** the four heaviest actions complete within derived budgets on the framework's own repo **and** on a target at least 5× larger, without the budget needing to be re-authored between them. That second half is the point — a budget that only works on one target size has not solved anything.
 - **Depends on:** nothing for the mechanism. `gaps[]` integration (reason 4) waits on WP-E2; hotspot-ordering assumes `arch/change-hotspots` ran, which the brownfield opening chain already guarantees.
-- **Open:** what the size→budget function actually is — **narrowed by D3.2 rather than still open in the original form.** The original note said *"needs two or three runs before fitting anything; do not invent a curve from the single observed run."* D3.2's answer is to **not fit a cross-run curve at all**: the structural proxy gives the shape and in-run calibration supplies the scale, from the same run. What remains genuinely open is the proxy's internal weighting — whether target magnitude enters linearly in file count, or tracks module count and coupling as `arch/change-hotspots` measures. That is now a question about one term in a formula, not about whether a formula can exist.
+- **Open — and now bounded by evidence rather than by guesswork:** the measurement above says the proxy cannot distinguish four actions that differ 13.7× in cost, so *"what is the size→budget function"* is the wrong question until a breadth term exists. Original framing retained below for the record.
+- **Open (original):** what the size→budget function actually is — **narrowed by D3.2 rather than still open in the original form.** The original note said *"needs two or three runs before fitting anything; do not invent a curve from the single observed run."* D3.2's answer is to **not fit a cross-run curve at all**: the structural proxy gives the shape and in-run calibration supplies the scale, from the same run. What remains genuinely open is the proxy's internal weighting — whether target magnitude enters linearly in file count, or tracks module count and coupling as `arch/change-hotspots` measures. That is now a question about one term in a formula, not about whether a formula can exist.
 - **Note:** a16 and a17 each consumed **three** dispatches — one short of `circuit_breaker.max_invalid_outputs: 2` — and those retries landed on the critical path. Worth a look while in this code; not scoped here.
 
 ## WP-E9 — Freshness fingerprints, promotion propagation, level-parallel dispatch *(medium)*  ·  ⬜ **OPEN**
@@ -290,7 +332,7 @@ Every surface these three ADRs touch, so nothing is discovered mid-implementatio
 | `build-manifest.ts` | carry edge modes into scope slices | E1 |
 | `compute-run-lock.ts` | new fields into the chain | E2, E7 |
 | `promote-artifacts.ts` | fingerprints; gap propagation | E9 |
-| `collect-run-telemetry.ts` | `cost_class` calibration — cost per unit of target size | E5, E8 |
+| `collect-run-telemetry.ts` | checks the projection against actuals; also the token meter's source (D3.5) — **not** the estimator's source | E5, E8 |
 | `arch/project-map` | emit an explicit size/complexity summary | **E8** |
 | `audit-consultation-history.ts` | substituting-agent isolation | E7 |
 | `orchestrator.md` | absence resolution; caps; batching; §FIRE & JUDGE; level-parallel | E3, E5, E7, E9 |
@@ -344,14 +386,14 @@ The [skill-catalog consolidation study](../studies/2026-07-27-skill-catalog-cons
 
 1. ~~**Cap values** are anchored on a single run~~ — **RESOLVED in ADR-015; this item was framed wrongly.**
 
-   It read as *"tune three numbers after three runs"*. [ADR-015](../decisions/ADR-015-planning-effort.md) D2 already settles the question underneath it: **effort caps a budget, and action count is an outcome, not an input.** `max_actions` exists as *"a guard against pathological shapes"* — fifty trivially cheap actions fit any budget while making the approval surface unreadable — and the ADR states plainly that enforcing it first is **"a transitional position, not the design."**
+   It read as *"tune three numbers after three runs"*. [ADR-015](../decisions/ADR-015-planning-effort.md) D2 settles the question underneath it: **effort caps a budget, and action count is an outcome, not an input.** `max_actions` exists as *"a guard against pathological shapes"* — fifty trivially cheap actions fit any budget while making the approval surface unreadable.
 
-   So the open question is not *what the cap values should be*. It is **when the budget takes over as the gate**, which the ADR also answers: when the per-action estimate is trustworthy. Item 2 is that condition, which makes this item downstream of it rather than parallel.
+   **Superseded twice since, and the second time matters.** This item once framed the question as *"when does the budget take over from `max_actions` as the gate"*, with an exit condition tied to `budget_fraction` and to the estimate landing within ±25 % of actual. Both premises are gone: [D3.3](../decisions/ADR-015-planning-effort.md) measured that the estimate will not reach ±25 % (13.7× spread, no predictor), and [D3.5](../decisions/ADR-015-planning-effort.md) replaced the fraction with an **absolute token ceiling** that needs metering rather than projection. There is no handover to wait for — the two caps bound different things and both apply from day one.
 
-   **Exit condition, stated so it can be checked:** `max_actions` becomes advisory and `budget_fraction` becomes the gate on the first run where the projected cost of the emitted plan lands within ±25 % of its actual. Until then the caps carry the load and their exact values matter less than the plan implied — they are config, not schema.
+   **What is genuinely still open** is the three `max_tokens` values, which are `<TBD>` in D2. The only anchor is 29.6 M tokens for 23 actions at effectively `L`, and one point does not give three. This is now the critical path for WP-E5: the axis is fully specified and cannot be enforced until the numbers exist.
 2. **`cost_class` calibration — the objection is correct, and "more runs" does not answer it. Needs a decision.**
 
-   The original framing was *"needs telemetry from two materially different target sizes"*. But measured cost varies with the target project, its complexity, the model in use, and how much of the context was cached — so a per-skill class calibrated from past runs imports every one of those as a hidden assumption. ADR-015 D3.1 already refuses stored durations for this reason (*"storing `55 min` against `re/reverse-engineering` would be the absolute-budget mistake"*) and makes the figure size-relative — but **size-relative still assumes the ratio is stable across targets and models, and nothing shows that it is.**
+   The original framing was *"needs telemetry from two materially different target sizes"*. But measured cost varies with the target project, its complexity, the model in use, and how much of the context was cached — so a per-skill class calibrated from past runs imports every one of those as a hidden assumption. ADR-015 D3.1 already refuses stored durations for this reason (*"storing `55 min` against `re/reverse-engineering` would be the absolute-per-skill-cost mistake"*) and makes the figure size-relative — but **size-relative still assumes the ratio is stable across targets and models, and nothing shows that it is.**
 
    Three ways out, and they compose rather than compete:
 
@@ -365,7 +407,9 @@ The [skill-catalog consolidation study](../studies/2026-07-27-skill-catalog-cons
 
    **DECIDED 2026-07-30 — recommendation adopted, recorded as [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md).** Structural proxy as the day-one estimator, in-run calibration as the correction, `cost_class` retained as the ordinal it already was, telemetry demoted from the estimator's source to a check on it. **WP-E5 item 7 and WP-E8 are unblocked.**
 
-   Two weaknesses were written into the ADR rather than left to be discovered: the estimate is weakest for a run's first *k* actions — tolerable only because D2's `max_actions` still gates emission there, which is a second reason that ordering is transitional rather than a compromise — and the proxy is blind to interpretive difficulty, which `confidence` / `samples` keep carrying instead of the number pretending to.
+   Two weaknesses were written into the ADR rather than left to be discovered: the estimate is weakest for a run's first *k* actions, and the proxy is blind to interpretive difficulty.
+
+   **The second one then turned out to be the whole story** — D3.3 measured interpretive difficulty as the *dominant* term rather than the residual D3.2 expected, which is why the estimate is now for ranking and the ceiling is metered instead of projected (D3.5). The first weakness is correspondingly narrower than it looked: a bad early estimate mis-*orders* a plan, but cannot let a run overspend, because the meter does not depend on it.
 3. **a16/a17's three-dispatch retries** — *what they are, since the shorthand was opaque:*
 
    In the observed run (`20260725-200734`), two actions on the critical path each needed **three dispatch attempts** instead of one:

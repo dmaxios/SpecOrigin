@@ -42,11 +42,26 @@ const FRAMEWORK_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..")
 const SKILLS = join(FRAMEWORK_ROOT, "specorigin", "skills");
 
 /**
- * The weighting inside the proxy is the one genuinely open parameter (WP-E8
- * §Open). It is expressed here as named constants rather than inline numbers so
- * that calibrating it is an edit to a declared assumption, not an archaeology
- * exercise. Whether target magnitude enters linearly in size or tracks module
- * count and coupling — what `arch/change-hotspots` measures — is unresolved.
+ * UNCALIBRATED, AND DELIBERATELY LEFT SO. Measured 2026-07-30 against a real
+ * brownfield target (ADR-015 D3.3): four actions, 13.7x duration spread, and
+ * **this proxy assigns all four the same value** — identical target, all four
+ * `reads_workspace: true`, so the workspace term flattens them.
+ *
+ * Fitting these constants to that data would produce a curve with the authority
+ * of a measurement and the content of a coincidence. The same run watched an
+ * apparent 5.0x exec-class ratio look convincing at n=2 and dissolve at n=3.
+ *
+ * So the values below are a RANKING scale, not a cost model. They are honest for
+ * "which action is likely the most expensive" and must not be used to enforce a
+ * budget — see ADR-015 D3.3, and use a cap (WP-E8 items 3-4) for that, which
+ * needs no prediction at all.
+ *
+ * What the measurement says is missing: `reads_workspace:` states WHETHER a
+ * skill reads the target, not HOW MUCH of it. The four measured actions ranged
+ * from "classify the whole tree" to "one `git log`" and are indistinguishable
+ * here. A breadth term (full-tree / sampled / metadata-only) is the obvious
+ * candidate; it is not added yet, because one run is not evidence for a
+ * three-valued enum.
  */
 export const WEIGHTS = {
   /** Declared framework input, per kB of `consumes:` payload. */
