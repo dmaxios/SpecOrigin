@@ -189,7 +189,7 @@ ADR-016. The largest doctrinal surface in this plan.
 
 # Track B — runtime *(no ADR dependency; startable today)*
 
-## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*  ·  ◐ **PARTIAL** — the proxy's target term landed; the estimator and cap remain
+## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*  ·  ◐ **PARTIAL** — estimator landed; the cap, hotspot ordering and partial-results contract remain
 
 Study §3.3: `a9 re/reverse-engineering` is **30 % of the 3.10 h critical path**; the four heaviest actions are 68 %. No scheduling change touches that.
 
@@ -215,7 +215,19 @@ So the budget must be a **function of measured target size and complexity**, res
 4. **Partial-results contract** — a capped skill returns what it has with the gap stated, feeding `gaps[]` reason 4 and forcing `coverage: partial` (ADR-014 D6). This replaces exhaustive-or-nothing, today the only terminating condition in every Definition of Done.
 5. ~~**`cost_class` calibration** from telemetry~~ — **superseded by [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md).** `cost_class` is an ordinal, never multiplied against a duration; telemetry checks the projection rather than sourcing it.
 
-6. **✅ LANDED 2026-07-30 — `reads_workspace:` frontmatter, and the finding that forced it.** The proxy would have returned **zero for the most expensive skill in the framework.** `consumes:` names framework artifacts only, and **92 of 171 skills declare `consumes: []`** — including `re/reverse-engineering`, 55.5 min and 30 % of the observed critical path, with no `delegation` and no `max_iterations` either. It reads the whole target and said so in prose.
+7. **✅ LANDED 2026-07-30 — the estimator itself** ([`estimate-cost.ts`](../../specorigin/scripts/estimate-cost.ts) + [tests](../../tests/estimate-cost.test.ts)). Structural proxy and in-run median fit, per [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md).
+
+   **The design decision worth knowing: with no in-run fit it reports units and no minutes at all.** Rendering a duration from an uncalibrated proxy is the *"guess wearing a number"* D3.1 rejects, and it is the most likely way this design would quietly degrade. Units alone still rank actions against each other, which is most of the value at approval time.
+
+   Three more, each pinned by a test because an estimator's failures are invisible in its output — a wrong number looks exactly like a right one:
+
+   - **The band is declared, not invented.** `high / low` is `max_iterations` for a delegating skill and 1 otherwise. **No curve is fitted anywhere in the file.** That also lets one proxy serve two consumers honestly: a budget bounds the runaway case, an estimate shows the band.
+   - **The fit is a median, not a mean** — the run whose `a16`/`a17` retries cost 19 % of the critical path is exactly why one pathological action must not drag every projection after it.
+   - **A missing term is announced, never absorbed.** Reads the target with no measured size, or declared inputs that could not be resolved → a caveat, not a small number. Measured effect of the term on the case that motivated it: **1 → 5,001 units.**
+
+   The weighting is exported as named `WEIGHTS` constants rather than inline numbers, so calibrating the one open parameter is an edit to a declared assumption.
+
+8. **✅ LANDED 2026-07-30 — `reads_workspace:` frontmatter, and the finding that forced it.** The proxy would have returned **zero for the most expensive skill in the framework.** `consumes:` names framework artifacts only, and **92 of 171 skills declare `consumes: []`** — including `re/reverse-engineering`, 55.5 min and 30 % of the observed critical path, with no `delegation` and no `max_iterations` either. It reads the whole target and said so in prose.
 
    Shipped: the field, a backfill across all **20** skills that read the target, and [`tests/reads-workspace-conformance.test.ts`](../../tests/reads-workspace-conformance.test.ts) asserting **both** directions — an undeclared read makes the estimator silently blind, an unbacked declaration inflates every estimate for that skill, and neither is visible in the resulting number.
 
