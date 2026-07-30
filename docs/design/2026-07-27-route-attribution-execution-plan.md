@@ -237,7 +237,7 @@ Two honest resolutions:
 
 ## 5. Priority against the rest of the open work
 
-This stream is **smaller and less urgent** than the planning-effort work ([ADR-015](../decisions/ADR-015-planning-effort.md) / `WP-E*`), which addresses a measured 23-action / 29.6 M-token plan. ADR-019 has no measured cost attached; it fixes a correctness and legibility defect that will get more expensive, not more painful, with time.
+This stream is **smaller and less urgent** than the planning-effort work ([ADR-015](../decisions/ADR-015-planning-effort.md) / `WP-E*`), which addresses a measured 23-action / 13.6 M-token plan. ADR-019 has no measured cost attached; it fixes a correctness and legibility defect that will get more expensive, not more painful, with time.
 
 Within that: **WP-A1 + WP-A2b + WP-A4 is the highest value-per-hour across both ADR plans** — it closes a defect an operator meets on every turn — but the first revision's *"roughly a day, no dependencies outside itself"* was wrong on both counts. It is preceded by **WP-A2a, which is design work rather than instrumentation**. Call it a day of building behind an afternoon of deciding.
 

@@ -33,6 +33,33 @@ const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const SCHEMA_PATH = join(REPO_ROOT, "specorigin", "schemas", "RunTelemetry.schema.yaml");
 const COLLECTOR_ID = "specorigin/scripts/collect-run-telemetry.ts";
 
+/**
+ * Price ratios normalised to one fresh input token (ITE).
+ *
+ * WHY RATIOS AND NOT PRICES. The ratios hold across Claude tiers while absolute
+ * prices do not, so a figure denominated this way survives a price change and
+ * converts to money by one multiplication. They are emitted with every telemetry
+ * document (`tokens.weights`) because they are a DATED EXTERNAL FACT: a file that
+ * reports only a total cannot be re-checked afterwards.
+ *
+ * WHY OUTPUT IS 5 AND NOT 1. `billable_steady_state` weights output at 1.0, which
+ * is wrong by 4x on the most expensive token category there is. Measured on run
+ * 20260725-200734: output is 1.2 % of token VOLUME and 31 % of COST, so the older
+ * figure runs 33 % low. That field is left alone anyway — it is a declared ADR-005
+ * gate figure, and moving a gate is a decision, not a bugfix (2026-07-30 study).
+ *
+ * cache_creation assumes the 5-minute TTL (1.25); the 1-hour TTL is 2.0. The
+ * runtime does not report which applied, so `cache_ttl: "unknown"` travels with
+ * the number instead of the assumption being buried in it.
+ */
+const ITE_WEIGHTS = {
+  input: 1.0,
+  output: 5.0,
+  cache_read: 0.1,
+  cache_creation: 1.25,
+  cache_ttl: "unknown" as const,
+};
+
 interface UsageBlock {
   input_tokens?: number;
   output_tokens?: number;
@@ -242,11 +269,20 @@ function main(): number {
           cache_creation: tally.cacheCreation,
           cache_read: tally.cacheRead,
           billable_raw: billableRaw,
+          // Retained UNCHANGED though it under-weights output 5x — it is a
+          // declared gate figure (ADR-005 Phase 1), so correcting it in place
+          // would move that gate silently. billable_ite is the cost figure.
           billable_steady_state:
             tally.input +
             tally.output +
             Math.round(tally.cacheRead * 0.1) +
             Math.round(tally.cacheCreation * 1.25),
+          billable_ite:
+            Math.round(tally.input * ITE_WEIGHTS.input) +
+            Math.round(tally.output * ITE_WEIGHTS.output) +
+            Math.round(tally.cacheRead * ITE_WEIGHTS.cache_read) +
+            Math.round(tally.cacheCreation * ITE_WEIGHTS.cache_creation),
+          weights: { ...ITE_WEIGHTS },
           cache_hit_rate:
             cacheableSurface > 0 ? Number((tally.cacheRead / cacheableSurface).toFixed(4)) : null,
           // Reported so a format change that breaks the de-dup key surfaces as a
@@ -272,6 +308,11 @@ function main(): number {
           cache_read: null,
           billable_raw: null,
           billable_steady_state: null,
+          // null, not the weight table: absent counters mean no figure was
+          // computed, and emitting weights for a number that does not exist
+          // would suggest one was.
+          billable_ite: null,
+          weights: null,
           cache_hit_rate: null,
         },
     control_flow: {

@@ -131,7 +131,7 @@ The ADR-020 D2 class table in `docs/methodology/`, so "which destination field?"
 
 ## 5. Priority against the rest of the open work
 
-This stream is **smaller and less urgent** than the planning-effort work ([ADR-015](../decisions/ADR-015-planning-effort.md) / `WP-E*`), which addresses a measured 23-action / 29.6 M-token plan. ADR-020 has no measured cost attached; it fixes a correctness defect on the framework's least-governed surface — where the product actually lands — that will get more expensive, not more painful, with time.
+This stream is **smaller and less urgent** than the planning-effort work ([ADR-015](../decisions/ADR-015-planning-effort.md) / `WP-E*`), which addresses a measured 23-action / 13.6 M-token plan. ADR-020 has no measured cost attached; it fixes a correctness defect on the framework's least-governed surface — where the product actually lands — that will get more expensive, not more painful, with time.
 
 **Order: WP-D7 → WP-D1 → WP-D2 → WP-D4 + WP-D9 → WP-D5 → WP-D6 → WP-D3 → WP-D8.** WP-D7 is independent and closes an ADR-017 false negative that fires the moment the admission screen runs over the emitters. **WP-D3 is the largest single item across both ADR plans and the least urgent** — sequence it last unless brownfield emission is imminent.
 

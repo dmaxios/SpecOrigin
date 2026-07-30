@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "computed_at": "2026-07-30T12:49:01.358Z",
-  "framework_root_hash": "02157c91acdc899b513560bf95de4e0b0d61f364ad6625d5c391420ee9974aba",
+  "computed_at": "2026-07-30T14:32:25.642Z",
+  "framework_root_hash": "e26b864913103920944c92163932f1ad13d2a1c6ef43a5c6d63e03610d3f70f6",
   "entries": [
     {
       "path": "specorigin/schemas/ArtifactGatesConfig.schema.yaml",
@@ -85,7 +85,7 @@
     },
     {
       "path": "specorigin/schemas/RunTelemetry.schema.yaml",
-      "sha256": "a6019e8a87d3d8d58badf13c38c8aec8713cc2787049d2f983fbf2e8a636cdc1",
+      "sha256": "58230d4c18d99908a213ec0eb61a4d4336f573d7d016ad4b1347fe24b7a6c60b",
       "scope": "schema"
     },
     {
@@ -1240,7 +1240,7 @@
     },
     {
       "path": "specorigin/scripts/collect-run-telemetry.ts",
-      "sha256": "e4702c5163cd0ed5273494fd1844d449643a98cffd07d27b308e6d21878c71cb",
+      "sha256": "d7fbef31d28b2cac1622512c55446f6b7316f425d5123da40f79e59bb391cc38",
       "scope": "script"
     },
     {
