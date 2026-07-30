@@ -9,6 +9,10 @@
 
 Source: [`run-telemetry.json`](../../.specorigin/state/runs/20260725-200734-specorigin-agent-context-views/run-telemetry.json) plus tool-call timing recovered from the run transcript.
 
+> **⚠ Token and turn figures corrected 2026-07-30.** This study's originals were collected at 09:39 UTC on 2026-07-26; the streamed-record de-duplication fix (WP-R5, `d24e59e`) landed at **19:38 UTC the same day** and this run was never re-collected. **108 of 187 usage records in the window are streaming duplicates of the same API response**, so the originals were **2.18× inflated** — inside WP-R5's own measured 104–162 % band. Re-collected with the current collector: `29.6 M → 13.6 M`, `174 turns → 79`, `4.24 M → 2.02 M`, hit rate `97.1 % → 96.5 %`.
+>
+> **Every wall-clock and duration figure below is unaffected** — those come from timestamps, not usage records. So are the action count, the dispatch shape, and the critical-path analysis. **No conclusion in this study changes.** See the [token-ceiling study](2026-07-30-Theoretical_Token_Ceiling_Model.md) §Correction.
+
 | Measure | Value |
 | --- | --- |
 | Actions planned | 23 |
@@ -20,17 +24,17 @@ Source: [`run-telemetry.json`](../../.specorigin/state/runs/20260725-200734-spec
 | — orchestrator turns, inline actions, model time | ~0.6 h (5%) |
 | Serial sum of dispatch durations | 4.42 h |
 | DAG critical path at measured durations | 3.10 h |
-| Billable raw / steady-state tokens | 29.6 M / 4.24 M |
-| Output tokens | 348 k (~15 k per action) |
-| Orchestrator turns | 174, at ~163 k cache-read per turn |
-| Cache hit rate | 97.1% |
+| Billable raw / steady-state tokens | 13.6 M / 2.02 M (ITE: 2.54 M) |
+| Output tokens | 130 k (~5.6 k per action) |
+| Orchestrator turns | 79, at ~165 k cache-read per turn |
+| Cache hit rate | 96.5% |
 | Median dispatch | 7.2 min |
 | Worst dispatches | `re/reverse-engineering` 55.5 min; `sec/agentic-threat-model` 35.3 min; `sec/threat-model` 15.7 min |
 
 Four readings follow directly:
 
 1. **The "hours" are mostly not compute.** A single blocking question consumed 9.68 h — 70% of the span. Real compute is ~4.1 h.
-2. **Cache tuning is exhausted.** At 97.1% hit rate the lever is *turn count and context growth*, not caching. 28.4 M of the 29.6 M raw total is cache read: 174 turns × ~163 k, because every completed action's result joins the conductor's context and is re-paid on every subsequent turn.
+2. **Cache tuning is exhausted.** At 96.5% hit rate the lever is *turn count and context growth*, not caching. 13.0 M of the 13.6 M raw total is cache read: 79 turns × ~165 k, because the conductor's context grows with every turn and is re-paid on every subsequent one. (Note the per-turn figure barely moved under de-duplication — both numerator and denominator scale with it, which is why the *structural* readings here are robust.)
 3. **Fifteen of 23 actions were dependency scaffolding** for the two artifacts actually requested (a14 `arch/agent-topology`, a15 `arch/context-architecture`).
 4. **Execution time is critical-path-bound, not parallelism-bound.** Serial 4.42 h → as-executed 3.45 h → perfect level-parallel 3.10 h. Scheduling headroom is ~10%; one action (`a9 re/reverse-engineering`, 55.5 min) is **30% of the critical path** on its own.
 
@@ -110,7 +114,7 @@ The retry counts are a second signal: a16 and a17 each consumed three dispatches
 
 ### 3.4 Orchestrator context grows monotonically
 
-Every action's result lands in the conductor's context and is re-paid on every subsequent turn: 174 turns × ~163 k. Subagent dispatch already isolates the *skill's* reads, but the *results* accumulate centrally. A 23-action plan therefore costs quadratically in conductor context, not linearly.
+The conductor's context is re-paid on every subsequent turn: 79 turns × ~165 k. Subagent dispatch already isolates the *skill's* reads. A 23-action plan therefore costs quadratically in conductor context, not linearly — since confirmed directly: context grows linearly at R² = 0.97 from 31.1 k to 275.7 k, and **80 % of the token cost is accumulated history rather than the fixed prefix** ([token-ceiling study](2026-07-30-Theoretical_Token_Ceiling_Model.md)). What accumulates is **not** returned artifacts — all `tool_result` content is ~58 k of the 244.6 k — but the conductor's own messages.
 
 ## 4. Proposal
 

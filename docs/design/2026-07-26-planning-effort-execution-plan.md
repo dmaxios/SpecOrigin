@@ -6,7 +6,7 @@
 >
 > **One interaction to respect before starting WP-E4** — five skills in its scope are scheduled to merge away under the [consolidation study](../studies/2026-07-27-skill-catalog-consolidation.md). See §Interaction. Verified: `SkillFrontmatter.schema.yaml` carries no `mode:` field, so WP-E1/E2 have not begun, and nothing downstream of them has either.
 >
-> **This is the largest unclaimed lever in the portfolio** — ADR-015's effort tiers are ~6× the token saving of everything in v0.11.0, measured against a 23-action / 29.6 M-token run. WP-E8 is independent of every ADR and startable today.
+> **This is the largest unclaimed lever in the portfolio** — ADR-015's effort tiers are ~6× the token saving of everything in v0.11.0, measured against a 23-action / 13.6 M-token run. WP-E8 is independent of every ADR and startable today.
 
 > **Status legend** — ✅ DONE · ◐ PARTIAL · ⏸ DEFERRED (blocker named) · ⛔ OBSOLETE · ⬜ OPEN
 
@@ -143,7 +143,7 @@ ADR-015 D1–D4.
 7. **`cost_class: cheap | medium | heavy`** frontmatter — an **ordinal only**, per [ADR-015 D3.2](../decisions/ADR-015-planning-effort.md). It ranks skills and feeds D6's select-up UI; it is **never multiplied against a duration**. The estimate itself comes from the structural proxy (`consumes:` count × resolved input bytes, `delegation`, `max_iterations`), corrected in-run after *k* completed actions. [`collect-run-telemetry.ts`](../../specorigin/scripts/collect-run-telemetry.ts) checks the projection rather than sourcing it.
 
 - **Deliverables:** the above + tests (over-cap plan rejected; override resolution; a scope below `L` forces `coverage: partial`; **and a plan that cannot satisfy both the token ceiling and the requested artifacts emits `dropped[]` + `clarifications_needed[]` rather than silently emitting less** — ADR-015 D3.5(b), the constraint this plan had been treating as an outcome).
-- **Gate:** the ADR-015 measurement gate — the study's goal re-run at `S` yields ≤ 5 actions and ≥ 60 % fewer billable tokens than the 23-action / 29.6 M baseline, terminating `pass-with-gaps` with a populated `gaps[]`.
+- **Gate:** the ADR-015 measurement gate — the study's goal re-run at `S` yields ≤ 5 actions and ≥ 60 % fewer billable tokens than the 23-action / 13.6 M baseline, terminating `pass-with-gaps` with a populated `gaps[]`.
 - **Depends on:** WP-E1, WP-E2, WP-E4 (soft edges must exist, or `S` cannot produce a legal short plan).
 - **Risk:** cap values are anchored on one run. They are config, not schema, and are expected to move.
 
@@ -390,7 +390,7 @@ The [skill-catalog consolidation study](../studies/2026-07-27-skill-catalog-cons
 
    **Superseded twice since, and the second time matters.** This item once framed the question as *"when does the budget take over from `max_actions` as the gate"*, with an exit condition tied to `budget_fraction` and to the estimate landing within ±25 % of actual. Both premises are gone: [D3.3](../decisions/ADR-015-planning-effort.md) measured that the estimate will not reach ±25 % (13.7× spread, no predictor), and [D3.5](../decisions/ADR-015-planning-effort.md) replaced the fraction with an **absolute token ceiling** that needs metering rather than projection. There is no handover to wait for — the two caps bound different things and both apply from day one.
 
-   **What is genuinely still open** is the three `max_tokens` values, which are `<TBD>` in D2. The only anchor is 29.6 M tokens for 23 actions at effectively `L`, and one point does not give three. This is now the critical path for WP-E5: the axis is fully specified and cannot be enforced until the numbers exist.
+   **What is genuinely still open** is the three `max_tokens` values, which are `<TBD>` in D2. The only anchor is 13.6 M tokens for 23 actions at effectively `L` (corrected 2026-07-30 from an inflated 29.6 M — see the [token-ceiling study](../studies/2026-07-30-Theoretical_Token_Ceiling_Model.md) §Correction), and one point does not give three. This is now the critical path for WP-E5: the axis is fully specified and cannot be enforced until the numbers exist.
 2. **`cost_class` calibration — the objection is correct, and "more runs" does not answer it. Needs a decision.**
 
    The original framing was *"needs telemetry from two materially different target sizes"*. But measured cost varies with the target project, its complexity, the model in use, and how much of the context was cached — so a per-skill class calibrated from past runs imports every one of those as a hidden assumption. ADR-015 D3.1 already refuses stored durations for this reason (*"storing `55 min` against `re/reverse-engineering` would be the absolute-per-skill-cost mistake"*) and makes the figure size-relative — but **size-relative still assumes the ratio is stable across targets and models, and nothing shows that it is.**

@@ -34,7 +34,7 @@ Steps 4 (`render-*` × 22 → 1) and 5 (config emitters × 8 → 1) are hygiene 
 
 ### 1. `WP-E*` — planning effort *(largest unclaimed value)*
 
-ADR-015's effort tiers are **~6× the token saving of everything in v0.11.0**, measured against a real 23-action / 29.6 M-token run. Nine packages, none started, none blocked. `WP-E8` (per-skill execution budgets) is independent of every ADR and startable today.
+ADR-015's effort tiers are **~6× the token saving of everything in v0.11.0**, measured against a real 23-action / 13.6 M-token run. Nine packages, none started, none blocked. `WP-E8` (per-skill execution budgets) is independent of every ADR and startable today.
 
 It ranks first on value and has ranked first for three weeks without being picked up — worth naming, because the reason is not that it is blocked.
 
