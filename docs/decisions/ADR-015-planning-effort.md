@@ -123,7 +123,28 @@ The first draft of this section wrote `cost_class(skill) × measured target size
 
 Two mechanisms replace it, and they are chosen for what each removes:
 
-**1. A structural proxy, as the day-one estimate.** Derived from what the skill *declares*, not from what past runs did: `consumes:` count × resolved input bytes, `delegation: subagent`, `max_iterations`. It is **causal rather than correlational** — a skill that reads more costs more — and it needs **zero calibration data**, which is what makes the budget startable before any telemetry exists.
+**1. A structural proxy, as the day-one estimate.** Derived from what the skill *declares*, not from what past runs did. It is **causal rather than correlational** — a skill that reads more costs more — and it needs **zero calibration data**, which is what makes the budget startable before any telemetry exists.
+
+The proxy has **two input terms, and the second was missing from this section's first draft**:
+
+```text
+proxy_units(skill) =  consumes_count × resolved_input_bytes        # framework artifacts
+                   +  workspace_term(reads_workspace, target_size) # the TARGET
+                   ×  delegation / max_iterations multipliers
+```
+
+**Why the second term is not optional.** Measured against the catalog on 2026-07-30: **92 of 171 skills (54 %) declare `consumes: []`**, and `consumes:` names *framework artifacts only* — never the target repository. The decisive case is the skill this whole work package exists to bound:
+
+| `re/reverse-engineering` | value |
+| --- | --- |
+| observed cost | **55.5 min — 30 % of the run's 3.10 h critical path** |
+| `consumes:` | **0** |
+| `delegation` / `max_iterations` | none |
+| reads the target repo | **yes — stated in prose only** |
+
+A proxy computed from those three fields returns **zero** for the most expensive skill in the framework. The cost driver is reading the target, and nothing declared it.
+
+Hence `reads_workspace:` in skill frontmatter — a declaration, so the proxy has a term for target magnitude and the estimator stops being blind precisely where it matters. It pairs with [WP-E8](../design/2026-07-26-planning-effort-execution-plan.md) item 1, which makes `arch/project-map` emit the size band that fills it. **20 skills read the target today and all 20 declared it only in prose**, which is why a conformance test ships with the field rather than after it.
 
 **2. In-run calibration, as the correction.** After the first *k* completed actions, fit this run's own ratio of proxy units to actual cost and re-project the remainder. This is the load-bearing half: **the baseline comes from the same run, on the same target, under the same model, with the same cache state**, so all four confounds vanish rather than being modelled. No cross-run assumption is imported at all.
 
@@ -134,6 +155,8 @@ Two mechanisms replace it, and they are chosen for what each removes:
 **The honest weakness, stated rather than discovered later:** the estimate is at its worst for the first *k* actions of a run, because nothing has been fitted yet. That is tolerable precisely where it lands — the plan has just been approved, and the budget's job at that moment is bounding what gets *emitted*, which `max_actions` already does (D2). It would not be tolerable if the budget were the sole gate from action one, which is another reason D2's ordering is transitional rather than a compromise.
 
 Also unresolved by design: the proxy is blind to interpretive difficulty. A small input can be hard. In-run calibration corrects the *systematic* part of that error and not the per-action part, so `confidence` and `samples` (property 2 below) keep carrying the uncertainty rather than the number pretending to.
+
+**And a caution the measurement above earns:** `consumes: []` is not evidence that a skill is cheap. It is evidence that the skill reads something the framework never declared. Any future estimator term should be checked against the 92 zero-`consumes` skills before it is trusted, because that is where a plausible formula silently returns nothing.
 
 Note what effort is *not* in that formula: it does not scale an individual estimate. `re/reverse-engineering` on a band-M target costs what it costs; effort decides whether it is **in the plan**, and — via the plan budget's per-action share — how much of it runs before the partial-results contract applies (WP-E8). Keeping effort out of the per-action estimate is what stops the D2 collision reappearing here. The same skill yields different numbers on different targets, which is the entire point: storing `55 min` against `re/reverse-engineering` would be the absolute-budget mistake [WP-E8](../design/2026-07-26-planning-effort-execution-plan.md) rejects.
 
@@ -257,6 +280,7 @@ Two prior decisions are about token consumption, and this ADR touches both.
 
 | Date | Change |
 | --- | --- |
+| 2026-07-30 | **D3.2's proxy corrected before implementation: it was blind to the target.** The first draft derived the estimate from `consumes:` count × bytes, `delegation` and `max_iterations`. Measured against the catalog, **92 of 171 skills (54 %) declare `consumes: []`** — because `consumes:` names framework artifacts and never the target repository. The decisive case: `re/reverse-engineering`, **55.5 min and 30 % of the observed critical path**, declares zero consumes, no delegation, no iterations, and reads the whole target — stated in prose only. The proxy would have returned **zero for the most expensive skill in the framework.** Added a second proxy term fed by a new `reads_workspace:` frontmatter declaration, paired with WP-E8 item 1's size band, plus a conformance test — 20 skills read the target today and all 20 declared it only in prose, so prose and frontmatter would drift immediately. Also recorded as a standing caution: `consumes: []` is not evidence a skill is cheap, it is evidence the framework never declared what it reads. |
 | 2026-07-30 | **D3.2 added: the estimator is structural, corrected in-run.** D3.1's original formula — `cost_class(skill) × measured target size`, *"calibrated by telemetry"* — assumed a per-skill cost ratio stable across targets and models. It is not, and size-relativity removes only one of four confounds: target, complexity, model, and cache state. Replaced by a **structural proxy** derived from declared inputs (`consumes:` count × bytes, `delegation`, `max_iterations`) — causal, and requiring no calibration data, so the budget is startable before telemetry exists — **corrected by in-run calibration** after *k* completed actions, which removes all four confounds at once because the baseline comes from the same run on the same target under the same model. `cost_class` is retained as the ordinal it already was, never multiplied against a duration. Telemetry is demoted from the estimator's source to a check on it: *"was the projection right?"* is falsifiable from one run, *"what does this skill cost?"* needs a population the framework does not have. Two weaknesses are stated rather than left to be found: the estimate is weakest for a run's first *k* actions — tolerable only because D2's `max_actions` still gates emission there — and the proxy is blind to interpretive difficulty, which `confidence` / `samples` continue to carry. Raised by the author against the plan's open item 2. |
 | 2026-07-27 | **D2 `budget_fraction` replaces a letter-named budget field.** The first pass at budget-denominated effort wrote `S: {budget: xs}`, `M: {budget: m}`, `L: {budget: l}` — the `S → xs` offset was arbitrary, and worse, `XS/S/M/L/XL` are already WP-E8's *target size bands*. A third letter-named axis alongside effort tiers `S/M/L` would have made *"band M at effort M with budget m"* a sentence someone must parse, reintroducing at config level the ambiguity the same-day D2 revision removed from the prose. `budget_fraction` is a share of the full-coverage estimate instead: size-relative by construction (a small target's `L` and a large one's `L` are different absolute costs, both meaning *everything this goal requires here*), so no effort × band matrix exists to maintain. Spotted by the author reading the D2 yaml. |
 | 2026-07-27 | **D2 revised — effort is a *budget*, not an action count.** The first draft defined `effort` as `max_actions`, which bounds a proxy rather than the cost: the five heaviest actions of run `20260725-200734` total **141.8 min**, so `S` with `max_actions: 5` permits a **2.4 h** run while promising a small cheap plan. The [plan-size study](../studies/2026-07-26-plan-size-and-runtime-analysis.md) framed the problem as *"23 actions"* when the pain was *13.8 hours*. Effort is now a ceiling on estimated plan cost, and action count survives as a backstop against pathological shapes plus the *transitional* enforcement until `cost_class` is calibrated (three runs is not enough). This also removed a terminology collision the draft carried silently: with effort defined as action count it meant plan breadth in D2 and per-skill work in D3.1's formula — one word, two levels. Denominated as a budget, effort and the per-action estimate share a currency and the ambiguity cannot arise. Raised by the author on reading D3.1 against D2. |

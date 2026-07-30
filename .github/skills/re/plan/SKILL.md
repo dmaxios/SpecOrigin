@@ -6,6 +6,7 @@ allowed-tools:
 - run_subagent
 metadata:
   canonical_name: re/plan
+  reads_workspace: true
   kind: capability
   exec: llm
   user-invocable: false

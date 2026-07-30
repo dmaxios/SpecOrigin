@@ -3,6 +3,7 @@ name: arch-data-model-recovery
 description: Recover the as-found data model from schemas, migrations, and ORM definitions — entities, relationships, constraints, and where stored structure contradicts code assumptions. Brownfield counterpart of arch/data-architecture.
 metadata:
   canonical_name: arch/data-model-recovery
+  reads_workspace: true
   kind: capability
   exec: llm
   standalone: true

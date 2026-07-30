@@ -1,6 +1,7 @@
 ---
 name: sec/sast-wrapper
 description: Run static application security testing (SAST) tools over a source tree; normalize findings to the SpecOrigin shape.
+reads_workspace: true
 produces:
   - sec/sast-wrapper/findings.json
   - sec/sast-wrapper/raw-output.json

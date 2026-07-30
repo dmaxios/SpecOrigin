@@ -3,6 +3,7 @@ name: arch-tech-inventory
 description: Detect the stack from manifests and lockfiles — languages, frameworks, datastores, IAM, deployment. Facts only; emits a suggested project_description pinning for the ADR-004 profile resolver. Human confirms.
 metadata:
   canonical_name: arch/tech-inventory
+  reads_workspace: true
   kind: capability
   exec: llm
   standalone: true

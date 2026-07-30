@@ -1,6 +1,7 @@
 ---
 name: re/extract-requirements
 description: Extract structured requirements from source documents (PDFs, transcripts, brownfield baselines).
+reads_workspace: true
 produces:
   - re/extract-requirements/provenance.json
   - re/extract-requirements/requirements.json

@@ -1,6 +1,7 @@
 ---
 name: arch/change-hotspots
 description: Git-history mining — churn hotspots, co-change coupling, recency-weighted risk concentration. Deterministic signal for where brownfield work and review attention should focus first.
+reads_workspace: true
 kind: capability
 exec: deterministic
 standalone: true

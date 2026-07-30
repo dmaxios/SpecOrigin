@@ -1,6 +1,7 @@
 ---
 name: integration/git/commit-artifacts
 description: Commit promoted artifacts (docs/specorigin + .specorigin evidence) onto the run's specorigin/ branch in the target repo. Content-keyed; identical re-runs skip.
+reads_workspace: true
 layer: integration
 target_system: git
 consumes: []
