@@ -3,6 +3,7 @@ name: re-glossary
 description: Curated domain glossary (IREB-grounded) — terms, definitions, synonyms/forbidden aliases, sources. Feeds term-consistency in validation, ux content, dev naming. Brownfield seeds from architecture-recovery vocabulary.
 metadata:
   canonical_name: re/glossary
+  reads_workspace: true
   kind: capability
   exec: llm
   standalone: true

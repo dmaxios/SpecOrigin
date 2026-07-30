@@ -3,6 +3,7 @@ name: qa-characterization-tests
 description: Pin the existing behavior of untested brownfield code before any change — characterization-test specs targeted by hotspot risk, asserting what the code DOES (not what it should do). Prerequisite of refactoring and migration work.
 metadata:
   canonical_name: qa/characterization-tests
+  reads_workspace: true
   kind: capability
   exec: llm
   standalone: true

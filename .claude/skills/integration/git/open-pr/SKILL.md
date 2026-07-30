@@ -3,6 +3,7 @@ name: integration-git-open-pr
 description: Open the pull request from the run's specorigin/ branch to the base branch via gh. The human merge decision stays in the target repo's review flow.
 metadata:
   canonical_name: integration/git/open-pr
+  reads_workspace: true
   layer: integration
   target_system: git
   consumes: []

@@ -1,6 +1,7 @@
 ---
 name: re/plan
 description: Stateless planner for the requirements-engineering scope. Emits ordered action lists composed of `re/*` skill invocations. Consults `sec/plan` on declared trigger conditions.
+reads_workspace: true
 kind: capability
 exec: llm
 user-invocable: false

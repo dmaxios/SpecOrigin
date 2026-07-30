@@ -1,6 +1,7 @@
 ---
 name: arch/project-map
 description: Brownfield structural inventory — directory roles, entry points, module boundaries, build/test surfaces and their health. The "where is what" map every downstream skill navigates by.
+reads_workspace: true
 kind: capability
 exec: llm
 standalone: true

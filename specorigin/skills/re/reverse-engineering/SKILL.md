@@ -1,6 +1,7 @@
 ---
 name: re/reverse-engineering
 description: Extract implicit requirements from an existing source-code base — observed behaviors, contracts, and constraints that documentation does not capture.
+reads_workspace: true
 produces:
   - re/reverse-engineering/coverage.json
   - re/reverse-engineering/requirements.json

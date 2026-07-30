@@ -179,6 +179,28 @@ properties:
       promotion writes to <artifacts-dir>/<scope>/<promotes_to>/ (the scope is
       inserted automatically). E.g. "requirements" or "diagrams".
 
+  # Does this skill read the TARGET workspace, as opposed to framework
+  # artifacts? `consumes:` names framework artifacts only, so without this
+  # field the cost of the framework's most expensive skills is undeclared:
+  # 92 of 171 skills declare `consumes: []`, and `re/reverse-engineering` —
+  # 55.5 min and 30 % of the observed critical path — is one of them.
+  # Consumed by the ADR-015 D3.2 cost proxy, which pairs it with the target
+  # size band from `arch/project-map` (WP-E8 item 1).
+  reads_workspace:
+    type: boolean
+    default: false
+    description: >
+      True when the skill reads the target workspace itself — a repository, a
+      source tree, a document set — rather than only the framework artifacts
+      named in `consumes:`. This is what gives the cost estimator a term for
+      target magnitude; a skill that scans a 20-file service and one that scans
+      a 5,000-file monorepo do not cost the same, and nothing else declares the
+      difference.
+
+      Not a permission and not a read-set: path discipline is still governed by
+      `consumes:` + `consumes_extra:` (see below). This field states that target
+      magnitude is a cost input for this skill, nothing more.
+
   # Adjacent files the skill MAY read in addition to its declared consumes
   # set — typically framework-level configs or context files (project.yaml,
   # effective-profile JSONs, sec/* config tables). Together, `consumes:` +
