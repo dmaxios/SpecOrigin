@@ -189,9 +189,30 @@ ADR-016. The largest doctrinal surface in this plan.
 
 # Track B — runtime *(no ADR dependency; startable today)*
 
-## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*  ·  ◐ **PARTIAL** — estimator landed; the cap, hotspot ordering and partial-results contract remain
+## WP-E8 — Per-skill execution budgets *(medium; the runtime lever)*  ·  ◐ **PARTIAL** — estimator landed and **measured insufficient for enforcement**; the cap (items 3–4) is now the critical path
 
 Study §3.3: `a9 re/reverse-engineering` is **30 % of the 3.10 h critical path**; the four heaviest actions are 68 %. No scheduling change touches that.
+
+### Calibration result, 2026-07-30 — the estimator cannot carry the budget
+
+**A four-action run against a real brownfield target refuted the plan's own item 2.** Recorded as [ADR-015 D3.3](../decisions/ADR-015-planning-effort.md); the short form:
+
+| Action | exec | duration | tokens | tool uses |
+| --- | --- | --- | --- | --- |
+| `arch/change-hotspots` | deterministic | 130 s | 35,881 | 11 |
+| `arch/tech-inventory` | llm | 248 s | 77,900 | 26 |
+| `arch/project-map` | llm | 646 s | 125,838 | 34 |
+| `arch/architecture-recovery` | llm | **1,785 s** | 111,907 | 16 |
+
+13.7× spread; the proxy assigns **all four the same estimate**; token correlation fell from +0.965 (n=3) to **+0.641** (n=4); tool uses correlate −0.116. The most expensive action used *fewer* tokens and *fewer* tool calls than the second most expensive.
+
+**Three consequences, and they reorder this work package:**
+
+1. **Items 3 and 4 — the cap and the partial-results contract — are the critical path.** A cap needs no estimate: *"stop at N tokens, return what you have, hotspot-ordered, state the gap"* requires no prediction. These were the work package's original content; the estimator (items 1–2, 7) was added on top and is now demoted to **ranking**.
+2. **Tokens are the budget currency.** Billable, measurable, already collected by telemetry — and rejected as a *predictor* while being kept as a *unit*. The two roles are separable and the measurement separates them.
+3. **`WEIGHTS` stays uncalibrated.** Four points scattering 13.7× would yield a curve with the authority of a measurement. This run watched a *"suspiciously good"* 5.0× exec-class ratio appear at n=2 and dissolve at n=3, which is the whole argument against fitting at n=4.
+
+**What the measurement says is missing:** `reads_workspace:` states *whether* a skill reads the target, not *how much of it*. The four actions ranged from "classify the whole tree" to "one `git log`". A breadth term (`full-tree` / `sampled` / `metadata-only`) is the obvious candidate — **not added**, because one run is not evidence for a three-valued enum.
 
 ### The budget is relative, not absolute *(revised 2026-07-27)*
 
@@ -248,7 +269,8 @@ Starting set: the measured four — `re/reverse-engineering` (55.5 min), `sec/ag
 - **Deliverables:** the above + a test that a budget-capped skill emits a gap rather than truncating silently, and that its partial output is hotspot-ordered rather than filesystem-ordered.
 - **Gate:** the four heaviest actions complete within derived budgets on the framework's own repo **and** on a target at least 5× larger, without the budget needing to be re-authored between them. That second half is the point — a budget that only works on one target size has not solved anything.
 - **Depends on:** nothing for the mechanism. `gaps[]` integration (reason 4) waits on WP-E2; hotspot-ordering assumes `arch/change-hotspots` ran, which the brownfield opening chain already guarantees.
-- **Open:** what the size→budget function actually is — **narrowed by D3.2 rather than still open in the original form.** The original note said *"needs two or three runs before fitting anything; do not invent a curve from the single observed run."* D3.2's answer is to **not fit a cross-run curve at all**: the structural proxy gives the shape and in-run calibration supplies the scale, from the same run. What remains genuinely open is the proxy's internal weighting — whether target magnitude enters linearly in file count, or tracks module count and coupling as `arch/change-hotspots` measures. That is now a question about one term in a formula, not about whether a formula can exist.
+- **Open — and now bounded by evidence rather than by guesswork:** the measurement above says the proxy cannot distinguish four actions that differ 13.7× in cost, so *"what is the size→budget function"* is the wrong question until a breadth term exists. Original framing retained below for the record.
+- **Open (original):** what the size→budget function actually is — **narrowed by D3.2 rather than still open in the original form.** The original note said *"needs two or three runs before fitting anything; do not invent a curve from the single observed run."* D3.2's answer is to **not fit a cross-run curve at all**: the structural proxy gives the shape and in-run calibration supplies the scale, from the same run. What remains genuinely open is the proxy's internal weighting — whether target magnitude enters linearly in file count, or tracks module count and coupling as `arch/change-hotspots` measures. That is now a question about one term in a formula, not about whether a formula can exist.
 - **Note:** a16 and a17 each consumed **three** dispatches — one short of `circuit_breaker.max_invalid_outputs: 2` — and those retries landed on the critical path. Worth a look while in this code; not scoped here.
 
 ## WP-E9 — Freshness fingerprints, promotion propagation, level-parallel dispatch *(medium)*  ·  ⬜ **OPEN**

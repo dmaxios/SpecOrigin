@@ -155,27 +155,31 @@ process.stderr.write("\nWP-E8: cost estimator\n");
 
 // --- the magnitude the estimator consumes is the TEXT surface --------------
 {
-  // Measured on a real 12,135-file .NET solution: 23 % of bytes were text, 43 %
-  // binary, 33 % unclassified. Feeding all 484 MB instead of the 115 MB text
-  // surface overestimates that target 4.2x — and the wrong number looks exactly
+  // Measured on a real 12,135-file .NET solution by `file`-verifying content:
+  // 35 % of bytes are text. Feeding all 462 MB instead of the 163 MB text
+  // surface overestimates that target 2.8x — and the wrong number looks exactly
   // like the right one, which is why this is pinned rather than trusted.
+  //
+  // The ratio here was itself corrected once: an extension-allowlist pass
+  // reported 23 % text and a 4.2x factor. It was wrong by half, because an
+  // allowlist files every extension it does not recognise as non-text.
   const sb = mkdtempSync(join(tmpdir(), "spor-text-"));
   const textOnly = join(sb, "text.json");
   const everything = join(sb, "all.json");
   writeFileSync(textOnly, JSON.stringify({
     schema_version: "1",
-    magnitude: { files: 9856, bytes: 115_596_000, band: "XL", is_lower_bound: false,
-                 text_share_of_bytes: 0.23 },
+    magnitude: { files: 11206, bytes: 163_000_000, band: "XL", is_lower_bound: false,
+                 text_share_of_bytes: 0.352 },
   }));
   writeFileSync(everything, JSON.stringify({
     schema_version: "1",
-    magnitude: { files: 12135, bytes: 484_376_000, band: "XL", is_lower_bound: false },
+    magnitude: { files: 12136, bytes: 462_000_000, band: "XL", is_lower_bound: false },
   }));
   const t = readMagnitude(textOnly)!;
   const a = readMagnitude(everything)!;
-  check(Math.round((a.bytes / t.bytes) * 10) / 10 === 4.2,
-    `counting non-text inflates this target 4.2x (${Math.round(a.bytes / t.bytes * 10) / 10}x)`);
-  check(t.text_share_of_bytes === 0.23,
+  check(Math.round((a.bytes / t.bytes) * 10) / 10 === 2.8,
+    `counting non-text inflates this target 2.8x (${Math.round(a.bytes / t.bytes * 10) / 10}x)`);
+  check(t.text_share_of_bytes === 0.352,
     "text_share_of_bytes travels with the magnitude, so a low share is visible rather than implied");
   rmSync(sb, { recursive: true, force: true });
 }

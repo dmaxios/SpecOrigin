@@ -31,7 +31,9 @@ First structural touch of a brownfield workspace: survey the tree and record wha
 4. Flag unknowns explicitly — an honest "unclassified" beats an invented role.
 5. **Measure magnitude** — file count, **text-surface** byte total, directory and module counts, and a derived band.
 
-   **`bytes` counts text only.** Measured on a real 12,135-file .NET solution: 23 % of bytes were text, 43 % binary (database dumps, Word, PDF), 33 % unclassified — so counting everything would have overestimated that target **4.2×**, invisibly, because the number still looks like a measurement. Record `text_share_of_bytes`; a low share is a signal about the target, not noise.
+   **`bytes` counts text only, and you must verify content rather than trust extensions.** Measured on a real 12,135-file .NET solution: 35 % of bytes were text, the rest binary, documents and build output — so counting everything would have overestimated that target **~2.8×**, invisibly, because the number still looks like a measurement. Record `text_share_of_bytes`; a low share is a signal about the target, not noise.
+
+   **Use `file` to classify, not an extension allowlist.** A first pass at this measurement used an allowlist and reported 23 % — wrong by half, because `.resx`, `.csproj`, `.config`, `.wxs`, `.rdl` and a test framework's own `.tc*` family are all plainly text and an allowlist files whatever it does not recognise as non-text. That failure mode is not specific to .NET: it recurs on any stack whose conventions the author did not happen to know.
 
    **Exclude vendored code and build output too — by the *resolved tech profile's* conventions, not a fixed list.** The same target contained no `node_modules` and one `bin/`: a JS/Python-shaped list matches almost nothing on a .NET tree, where it is `bin/`, `obj/`, `packages/`, `.vs/`. Record every exclusion in `magnitude.excluded[]` so the number can be reconciled against the tree.
 
