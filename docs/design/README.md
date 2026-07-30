@@ -9,14 +9,16 @@ Audited 2026-07-30 **against the live tree**, not against each plan's own prose.
 | Plan | Prefix | Status | Done | Open |
 | --- | --- | --- | --- | --- |
 | [operation modes](2026-07-18-operation-modes-execution-plan.md) | `WP1–6` | ✅ **closed** | 6 | — |
-| [tier-1 remediation](2026-07-27-tier-1-remediation-execution-plan.md) | `WP-T*` | ✅ **closed** | 7 | T5b ⏸ |
+| [tier-1 remediation](2026-07-27-tier-1-remediation-execution-plan.md) | `WP-T*` | ✅ **closed** | 7 | T5 ◐ (T5b ⏸) |
 | [route attribution](2026-07-27-route-attribution-execution-plan.md) | `WP-A*` | ✅ **closed** | 8 | A5 ⏸ |
 | [promptware](2026-07-25-promptware-execution-plan.md) | `WP-P*` | ◐ **partial** | 6 | P7, P8 |
 | [findings remediation](2026-07-26-findings-remediation-plan.md) | `WP-R*` | ◐ **partial** | 4 | R3, R6, R7 ◐ · R4 ⏸ |
 | [artifact placement](2026-07-27-artifact-placement-execution-plan.md) | `WP-D*` | ⬜ **active** | 1 | **8** |
 | [planning effort](2026-07-26-planning-effort-execution-plan.md) | `WP-E*` | ⬜ **not started** | 0 | **9** |
 
-**26 work packages done, 19 open, 3 deferred, 1 obsolete.**
+**33 done · 18 open · 5 partial · 2 deferred**, across 58 work packages.
+
+*(Counted mechanically from the marked headings, not tallied by hand — an index whose numbers drift is the failure it exists to prevent. `WP-R4` and `WP-A5` carry the deferred markers; `WP-T5b` is deferred inside a partial `WP-T5`, and `arch/tool-authority-matrix` is the one obsolete item, recorded inside `WP-P8` rather than as a package of its own.)*
 
 ## Priority
 

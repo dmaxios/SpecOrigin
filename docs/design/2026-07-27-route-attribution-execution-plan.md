@@ -147,7 +147,7 @@ That is the substantive design work in ADR-019, and it was hidden inside a packa
 - **Effect:** ~4 lines of Tier-1 prefix against 26,270 B headroom.
 - **Landed 2026-07-28.** `templates/route-attribution.md` *(deleted — the model-facing surface was removed, not relocated)*, included by `orchestrator.md` **and by all nine `spor:*` commands** — `operational` turns are recorded by the command, not the conductor, because a command can be invoked without the conductor ever seeing it. WP-A3's promotion gate needs `operational` in the ledger, so deferring it would have blocked A3.
 
-### WP-A8 — Turn indicator on every response *(the operator requirement) — ⏳ on branch, mechanism replaced after live testing*
+### WP-A8 — Turn indicator on every response *(the operator requirement)*  ·  ✅ **DONE** — mechanism replaced twice under live testing; record complete on all surfaces, live display Claude-CLI-only
 
 **Scope correction, 2026-07-28.** The operator requirement is narrower and harder than this plan assumed: *an indicator on every response saying whether SpecOrigin or the host model handled the request — nothing more.* A2b delivered attribution **where the framework already was**, which is the minority of turns. Plain chat shows nothing.
 
