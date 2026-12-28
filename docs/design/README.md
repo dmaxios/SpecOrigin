@@ -62,7 +62,7 @@ Each is the same shape: the mechanism landed, the backlog it revealed did not ge
 | --- | --- |
 | `WP-T5b` profile slicing | re-decide after ADR-015 — the competing lever is 6× larger |
 | `WP-A5` native-demand read surface | nothing writes `intent_summary`; needs a prompt-retention *and* ledger-rotation decision first |
-| `WP-R4` tool-grant monotonicity | the [#31](https://github.com/dmaxios/pre-specorigin/issues/31) conductor-brokering decision |
+| `WP-R4` tool-grant monotonicity | the [#1](https://github.com/dmaxios/SpecOrigin/issues/1) conductor-brokering decision |
 
 ### Obsolete
 

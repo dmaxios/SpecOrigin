@@ -9,7 +9,7 @@
 - **Date:** 2026-07-26
 - **Type:** execution plan (dependency-ordered work packages)
 - **Source:** run `20260725-200734-specorigin-agent-context-views` — SpecOrigin's promptware skills analysing SpecOrigin. 23 actions, all complete, governance verdict FAIL.
-- **Related:** [ADR-013](../decisions/ADR-013-delegation-depth-cap.md) (raised by HF-001 from this run) · issue #31 (brokering) · issue #33 (run-lock enforcement) · [promptware execution plan](2026-07-25-promptware-execution-plan.md) §Follow-on (the inventory this replaces)
+- **Related:** [ADR-013](../decisions/ADR-013-delegation-depth-cap.md) (raised by HF-001 from this run) · issue #1 (brokering) · issue #2 (run-lock enforcement) · [promptware execution plan](2026-07-25-promptware-execution-plan.md) §Follow-on (the inventory this replaces)
 
 ## The theme
 
@@ -110,7 +110,7 @@ And the check caught its own author first: an off-by-one in line counting report
 
 - **Depends on:** nothing. Pairs naturally with WP-R2 (same "declared but undetectable" shape).
 
-### WP-R4 — Tool grants: make monotonicity mean something *(large; schema change)*  ·  ⏸ **DEFERRED** — blocked on the issue #31 brokering decision
+### WP-R4 — Tool grants: make monotonicity mean something *(large; schema change)*  ·  ⏸ **DEFERRED** — blocked on the issue #1 brokering decision
 
 156 of 165 units declare no tool grants and inherit the conductor's full 7-tool set, so the grant-monotonicity check passes **vacuously**. The run recorded the counterfactual: declaring those grants would make the check *start* failing — which is the point.
 
@@ -118,7 +118,7 @@ Compounding it: the `agents:` allowlist named as the enforcement mechanism for t
 
 - **Deliverables:** an `agents:`/grant field in the frontmatter schema; grants declared per unit (staged by scope, not big-bang); monotonicity check re-run and the resulting failures triaged.
 - **Gate:** the monotonicity check is non-vacuous — i.e. it *can* fail — demonstrated by a fixture.
-- **Depends on:** interacts with [issue #31](https://github.com/dmaxios/pre-specorigin/issues/31) (brokering) — brokering changes who holds which grant, so sequence R4 **after** the #31 decision or accept re-work.
+- **Depends on:** interacts with [issue #1](https://github.com/dmaxios/SpecOrigin/issues/1) (brokering) — brokering changes who holds which grant, so sequence R4 **after** the #1 decision or accept re-work.
 
 ### WP-R5 — Telemetry attribution across session files *(medium; unblocks the cost claim)*  ·  ✅ **DONE** — with the same-day correction recorded below
 
@@ -165,12 +165,12 @@ ADR-arch-002 (delegation cap) is **already superseded** by ADR-013. The rest nee
 
 | ADR | Disposition | Reason |
 | --- | --- | --- |
-| **arch-002** delegation cap unit + brokering | **Superseded** | ADR-013 adopted the same chain-from-root semantics. Two differences recorded rather than merged: arch-002 counts the conductor's own dispatch as depth 1 (ADR-013 counts nested contexts, conductor 0), and it brokers immediately where ADR-013 deferred to issue #31. |
+| **arch-002** delegation cap unit + brokering | **Superseded** | ADR-013 adopted the same chain-from-root semantics. Two differences recorded rather than merged: arch-002 counts the conductor's own dispatch as depth 1 (ADR-013 counts nested contexts, conductor 0), and it brokers immediately where ADR-013 deferred to issue #1. |
 | **arch-003** planner-stable cache boundary | **Implemented** | PR #28 restored the boundary computation; PR #55 added the eighth (`integration/plan`), which arch-003 caught as missing from a repair made two days earlier. |
 | **arch-004** `exec: deterministic` instrument | **Half implemented** | The warning landed (C7, PR #53) — 19 units listed on every validate run. Its second half, declaring `tools:` on those 19, overlaps WP-R4 part 2 and inherits its blocker. |
 | **arch-005** path discipline as a harness hook | **Rework before ruling** | The idea is the strongest remaining instance of this plan's theme — path discipline is doctrine in every skill body, which makes it an instruction a model may decline. But a `PreToolUse` hook is Claude Code only, and ADR-001's runtime neutrality says no provider is load-bearing. As written it creates a two-tier assurance story — enforced on one runtime, advisory on another — without saying so. **Reframe as defence-in-depth over universal doctrine, not a replacement for it**; that also means accepting it no longer reverses C11's deliberate audit-not-prevention position. |
 | **arch-006** delimit untrusted content | **Rejected as written; need retargeted and implemented** | Its premise was refuted by the same run: s5's adversarial pass established **there is no assembler** — `cache_control` appears nowhere in the runtime — so it proposed realising a control in a component that does not exist. The need is real and unmet (mandated by `P-ATU-003` and `dev/emit-skill` step 6; covered by **0 of 105** requirements; practised at **7.6%** of the catalog). Retargeted to the boundary that does exist: `ContextArchitecture.schema.yaml` now **requires `separation`** per surface, so a context view leaving the instruction/data boundary unstated fails validation. Smaller than the ADR proposed, and it runs. |
-| **arch-007** declare the 156 grants | **Method accepted; execution deferred** | This is WP-R4 part 2, blocked on #31. Its method is adopted as the agreed approach so it is not re-litigated later: derive a candidate `tools:` set from each unit's `produces` / `consumes` / `emits_external`, then have an author confirm or override. That is **auditable rather than guesswork** — a unit declaring `produces` needs write, `consumes` needs read, `emits_external` needs network — so every proposal carries its own justification. |
+| **arch-007** declare the 156 grants | **Method accepted; execution deferred** | This is WP-R4 part 2, blocked on #1. Its method is adopted as the agreed approach so it is not re-litigated later: derive a candidate `tools:` set from each unit's `produces` / `consumes` / `emits_external`, then have an author confirm or override. That is **auditable rather than guesswork** — a unit declaring `produces` needs write, `consumes` needs read, `emits_external` needs network — so every proposal carries its own justification. |
 | **arch-008** no governance artifact ships unvalidated | **Substantially implemented** | `FitnessSpecs`, `validate-artifact.ts`, three scope-artifact schemas, `SpecoriginConfig` (PRs #47, #50, #53). |
 
 **Open defect D-A16-01** (ADR-005's Status needs "Superseded in part by ADR-arch-003") is now moot in that form: arch-003 was implemented rather than promoted, and the cache-boundary redefinition it proposed is recorded in PR #28 and PR #55 instead. ADR-005's own gate (Phase 1 measurement) is untouched by this.
@@ -254,11 +254,11 @@ What survives unchanged: the de-duplication fix itself (recent transcripts genui
 
 ## Sequencing
 
-**R1 → R2 ∥ R3 → R5 → R6 ∥ R7 ∥ R8**, with **R4 after the #31 decision**.
+**R1 → R2 ∥ R3 → R5 → R6 ∥ R7 ∥ R8**, with **R4 after the #1 decision**.
 
 R1 first because it is hours of work against attacker-influenceable input. R2 and R3 next because they are the same shape and share a validator pattern. R4 is the largest and is entangled with brokering. R5 unblocks a public claim. R6 and R7 are independent and can run whenever there is capacity.
 
-**Explicitly not in scope here:** run-lock enforcement ([#33](https://github.com/dmaxios/pre-specorigin/issues/33)) and conductor brokering ([#31](https://github.com/dmaxios/pre-specorigin/issues/31)) — both are tracked, both are decisions with their own design work, and both belong to this theme. Referenced so the theme's inventory is complete, not to duplicate them.
+**Explicitly not in scope here:** run-lock enforcement ([#2](https://github.com/dmaxios/SpecOrigin/issues/2)) and conductor brokering ([#1](https://github.com/dmaxios/SpecOrigin/issues/1)) — both are tracked, both are decisions with their own design work, and both belong to this theme. Referenced so the theme's inventory is complete, not to duplicate them.
 
 ## What this plan does not claim
 

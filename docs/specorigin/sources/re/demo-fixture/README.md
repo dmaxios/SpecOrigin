@@ -17,7 +17,7 @@ A SpecOrigin-authored representative SDLC slice for Phase 1 measurement.
 - **Small enough to run quickly.** ~2,000 source words; ≤ 15 expected requirements; ≤ 4 expected BUCs.
 - **Large enough to exercise every `re/*` skill.** Extraction (3 sources of mixed formality), validation (deliberate clarity / atomicity defects), BUCs (multi-actor scenarios), quality scoring (mixed deterministic + judgment input), governance (clear pass with warnings), clarification (the brief contains genuinely ambiguous priorities the user will need to resolve).
 - **Triggers cross-planner consultation once.** GDPR mention → `sec/planner` consultation; one trigger fires, one verdict integrates into the action list. Phase 1 has no `sec/*` skills authored yet, so the consultation produces a `warning` verdict; Phase 2 will graduate this to `proceed` with concrete `sec/*` action recommendations.
-- **No proprietary references.** Authored fresh per ADR-001 §Clean-Room-Scope. The company name "Halberd Trading Co." and people names are invented for this fixture.
+- **No proprietary references.** Authored fresh per ADR-001 §Provenance. The company name "Halberd Trading Co." and people names are invented for this fixture.
 
 ## Expected outputs
 
