@@ -7,7 +7,7 @@ SpecOrigin operates the **end-to-end path from source documents to running softw
 
 Start with the project concept: [`docs/concept.md`](docs/concept.md).
 
-## Release status — `0.12.1`
+## Release status — `0.12.2`
 
 This is an **early pre-1.0 release**. Honest framing of what this version asserts and what it does not:
 
@@ -26,6 +26,16 @@ This is an **early pre-1.0 release**. Honest framing of what this version assert
 | **Stability** | Pre-1.0 — contracts may change. Track [docs/decisions/](docs/decisions/) for any breaking changes. The provenance discipline (no proprietary terminology, no artifact copying) is stable and binding. |
 
 **Suitable for:** early-adopter feedback, friends-and-collaborators trial runs, learning the architecture. **Not yet suitable for:** production reliance on the cost-savings claim.
+
+### What 0.12.2 changed — first public release
+
+A publication release. No framework behaviour changed; the capability rows above stand as written for 0.12.1.
+
+- **New public home: this repository.** Development history up to 0.12.1 was kept, not squashed. It is the provenance record ([ADR-001](docs/decisions/ADR-001-specorigin-architecture.md) §Provenance). Before publication, commit authors were set to the project's noreply identity, so every commit and tag ID differs from the pre-publication copies.
+- **Issues moved, with new numbers:** #31→#1, #33→#2, #71→#3, #91→#4, #92→#5. Links in the docs are updated.
+- **The target gate is now usable from outside.** `actions/gate` used to check the framework out of a repository that external targets could not read; it now checks out this one.
+- **Security reports go through GitHub private vulnerability reporting** ([SECURITY.md](SECURITY.md)). There is no email contact. Dependabot alerts and grouped weekly updates are on.
+- **Marked experimental** — see the notice at the top.
 
 ### What 0.12.1 changed — the numbers were wrong, and the fix was already in the repo
 
