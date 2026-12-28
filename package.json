@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dmaxios/SpecOrigin.git"
+    "url": "https://github.com/promptware-works/SpecOrigin.git"
   },
-  "homepage": "https://github.com/dmaxios/SpecOrigin",
+  "homepage": "https://github.com/promptware-works/SpecOrigin",
   "bugs": {
-    "url": "https://github.com/dmaxios/SpecOrigin/issues"
+    "url": "https://github.com/promptware-works/SpecOrigin/issues"
   },
   "type": "module",
   "engines": {

@@ -95,7 +95,7 @@ A bad brief is a framework defect; bad code from a good brief is a subagent defe
 ## Try it in 5 minutes
 
 ```bash
-git clone https://github.com/dmaxios/SpecOrigin.git
+git clone https://github.com/promptware-works/SpecOrigin.git
 cd SpecOrigin
 npm ci
 npm run ci             # typecheck + schemas + DAG + build + smoke + tests
