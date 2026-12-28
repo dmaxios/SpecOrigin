@@ -11,9 +11,17 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # js-yaml 5 drops the default export every `import yaml from "js-yaml"` uses; migrate deliberately.
+      - dependency-name: js-yaml
+        update-types: ["version-update:semver-major"]
+      # Types must not run ahead of the oldest supported runtime (engines: node >=20).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
-    directory: /
+    # /actions/gate is the composite action shipped to target repos.
+    directories: ["/", "/actions/gate"]
     target-branch: develop
     schedule:
       interval: weekly
