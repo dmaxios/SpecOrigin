@@ -1,16 +1,16 @@
 {
   "name": "specorigin",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "private": true,
-  "description": "Runtime-neutral, spec-driven SDLC framework.",
+  "description": "Experimental, runtime-neutral, spec-driven SDLC framework.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dmaxios/pre-specorigin.git"
+    "url": "https://github.com/dmaxios/SpecOrigin.git"
   },
-  "homepage": "https://github.com/dmaxios/pre-specorigin",
+  "homepage": "https://github.com/dmaxios/SpecOrigin",
   "bugs": {
-    "url": "https://github.com/dmaxios/pre-specorigin/issues"
+    "url": "https://github.com/dmaxios/SpecOrigin/issues"
   },
   "type": "module",
   "engines": {
