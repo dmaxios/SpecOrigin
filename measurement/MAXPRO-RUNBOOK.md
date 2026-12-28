@@ -90,7 +90,7 @@ Run this in a **fresh Claude Code session** (new chat, not a continuation):
 
 Replace `<N>` with `1`, `2`, or `3`.
 
-When the run completes, **note the session ID** — it's the JSONL file under `~/.claude/projects/<project-slug>/` that was just modified. Capture it:
+When the run completes, **note the session ID** — it's the JSONL file under `~/.claude/projects/<project-slug>/` that was just modified (`<project-slug>` is the repo's absolute path with every non-alphanumeric character replaced by `-`, e.g. `-Users-alice-code-specorigin`). Capture it:
 
 ```bash
 ls -t ~/.claude/projects/<project-slug>/*.jsonl | head -1
