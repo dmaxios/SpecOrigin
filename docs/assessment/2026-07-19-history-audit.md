@@ -13,7 +13,7 @@
 
 ### Identity / provenance surface — CLEAN
 
-- Single author across all 165 commits: `dmaxios <dmaxios@ymail.com>`. No stray corporate identities, no accidental employer email leakage.
+- Single author across all 165 commits: `D. Maxios <dmaxios@users.noreply.github.com>` (author identity normalised to the noreply address by the 2026-12-28 history rewrite). No stray corporate identities, no accidental employer email leakage.
 - Largest blob in history: 89 KB (a prior `measurement/baseline/run.ts` revision). No large binaries, no accidentally-committed archives.
 
 ### Terminology — SCANNED (2026-07-25)
