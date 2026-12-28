@@ -34,7 +34,7 @@ The **record** is complete everywhere. `UserPromptSubmit` and `PreToolUse` exist
 | --- | --- | --- |
 | Claude Code — terminal CLI | ✅ | ✅ |
 | Claude Code — VS Code extension | ✅ | ❌ `statusLine` not honoured ([claude-code#55643](https://github.com/anthropics/claude-code/issues/55643)) |
-| Copilot — VS Code agent mode | ✅ | ❌ no equivalent surface ([#4](https://github.com/dmaxios/SpecOrigin/issues/4)) |
+| Copilot — VS Code agent mode | ✅ | ❌ no equivalent surface ([#4](https://github.com/promptware-works/SpecOrigin/issues/4)) |
 
 **So if you develop in an IDE, you will see no indicator at all** — and that blankness means *"this surface cannot display it"*, not *"nothing ran"*. Check the ledger instead.
 

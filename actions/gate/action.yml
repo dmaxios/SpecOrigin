@@ -5,7 +5,7 @@
 # pin compat). No LLM involved — fast, cheap, non-flaky.
 #
 # Usage in a target repo's workflow:
-#   - uses: dmaxios/SpecOrigin/actions/gate@v0.5.0   # pin a release tag
+#   - uses: promptware-works/SpecOrigin/actions/gate@v0.5.0   # pin a release tag
 #     with:
 #       strict: "false"
 name: SpecOrigin target gate
@@ -25,7 +25,7 @@ runs:
     - name: Check out the framework
       uses: actions/checkout@v4
       with:
-        repository: dmaxios/SpecOrigin
+        repository: promptware-works/SpecOrigin
         ref: ${{ inputs.framework-ref }}
         path: .specorigin-framework
     - name: Set up Node
