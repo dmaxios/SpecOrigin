@@ -1,16 +1,16 @@
 {
   "name": "specorigin",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "private": true,
   "description": "Experimental, runtime-neutral, spec-driven SDLC framework.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dmaxios/SpecOrigin.git"
+    "url": "https://github.com/promptware-works/SpecOrigin.git"
   },
-  "homepage": "https://github.com/dmaxios/SpecOrigin",
+  "homepage": "https://github.com/promptware-works/SpecOrigin",
   "bugs": {
-    "url": "https://github.com/dmaxios/SpecOrigin/issues"
+    "url": "https://github.com/promptware-works/SpecOrigin/issues"
   },
   "type": "module",
   "engines": {
@@ -87,17 +87,17 @@
     "test:estimate-cost": "tsx tests/estimate-cost.test.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
-    "glob": "^11.0.0",
+    "glob": "^15.0.17",
     "js-yaml": "^4.1.0",
-    "minimatch": "^10.0.0"
+    "minimatch": "^11.0.28"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.0",
-    "tsx": "^4.19.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.6.0"
   }
 }

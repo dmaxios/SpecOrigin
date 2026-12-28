@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report suspected vulnerabilities privately through GitHub's **private vulnerability reporting**: [open a draft advisory](https://github.com/dmaxios/SpecOrigin/security/advisories/new) (repository *Security* tab → *Report a vulnerability*). Do not open public issues for security reports. You'll receive an acknowledgment within a few days; pre-1.0, fixes land on `develop` and ship with the next tagged release.
+Please report suspected vulnerabilities privately through GitHub's **private vulnerability reporting**: [open a draft advisory](https://github.com/promptware-works/SpecOrigin/security/advisories/new) (repository *Security* tab → *Report a vulnerability*). Do not open public issues for security reports. You'll receive an acknowledgment within a few days; pre-1.0, fixes land on `develop` and ship with the next tagged release.
 
 ## Threat model (summary)
 

@@ -118,7 +118,7 @@ Compounding it: the `agents:` allowlist named as the enforcement mechanism for t
 
 - **Deliverables:** an `agents:`/grant field in the frontmatter schema; grants declared per unit (staged by scope, not big-bang); monotonicity check re-run and the resulting failures triaged.
 - **Gate:** the monotonicity check is non-vacuous — i.e. it *can* fail — demonstrated by a fixture.
-- **Depends on:** interacts with [issue #1](https://github.com/dmaxios/SpecOrigin/issues/1) (brokering) — brokering changes who holds which grant, so sequence R4 **after** the #1 decision or accept re-work.
+- **Depends on:** interacts with [issue #1](https://github.com/promptware-works/SpecOrigin/issues/1) (brokering) — brokering changes who holds which grant, so sequence R4 **after** the #1 decision or accept re-work.
 
 ### WP-R5 — Telemetry attribution across session files *(medium; unblocks the cost claim)*  ·  ✅ **DONE** — with the same-day correction recorded below
 
@@ -258,7 +258,7 @@ What survives unchanged: the de-duplication fix itself (recent transcripts genui
 
 R1 first because it is hours of work against attacker-influenceable input. R2 and R3 next because they are the same shape and share a validator pattern. R4 is the largest and is entangled with brokering. R5 unblocks a public claim. R6 and R7 are independent and can run whenever there is capacity.
 
-**Explicitly not in scope here:** run-lock enforcement ([#2](https://github.com/dmaxios/SpecOrigin/issues/2)) and conductor brokering ([#1](https://github.com/dmaxios/SpecOrigin/issues/1)) — both are tracked, both are decisions with their own design work, and both belong to this theme. Referenced so the theme's inventory is complete, not to duplicate them.
+**Explicitly not in scope here:** run-lock enforcement ([#2](https://github.com/promptware-works/SpecOrigin/issues/2)) and conductor brokering ([#1](https://github.com/promptware-works/SpecOrigin/issues/1)) — both are tracked, both are decisions with their own design work, and both belong to this theme. Referenced so the theme's inventory is complete, not to duplicate them.
 
 ## What this plan does not claim
 

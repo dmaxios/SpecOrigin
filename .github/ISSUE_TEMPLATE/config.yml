@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security report
-    url: https://github.com/dmaxios/SpecOrigin/security/advisories/new
+    url: https://github.com/promptware-works/SpecOrigin/security/advisories/new
     about: Report vulnerabilities privately per SECURITY.md — not via public issues.

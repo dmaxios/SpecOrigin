@@ -1,6 +1,6 @@
 # Tier-1 remediation — execution plan
 
-> **CLOSED 2026-07-27 — shipped in `v0.11.0`.** All work packages complete except **WP-T5b**, deliberately deferred with a named trigger and tracked as [issue #3](https://github.com/dmaxios/SpecOrigin/issues/3).
+> **CLOSED 2026-07-27 — shipped in `v0.11.0`.** All work packages complete except **WP-T5b**, deliberately deferred with a named trigger and tracked as [issue #3](https://github.com/promptware-works/SpecOrigin/issues/3).
 >
 > **Outcome: Tier 1 123,137 B (93.9 %) → 63,020 B (69.9 % of a budget tightened 128 KB → 88 KB).** Headroom ~25 skills → ~215.
 >
@@ -156,7 +156,7 @@ Verified at HEAD: **3 of 40 `binds_to` targets do not resolve to a skill.** ADR-
 - **Gate:** all 40 `binds_to` targets resolve; a validator asserts it.
 - **Depends on:** nothing. The `P-SOLO-006` line is correct today and can ship alone.
 
-### WP-T5 — Profile slicing (ADR-018 D2–D4) *(large; re-decide after ADR-015 — see §2.4)*  ·  ◐ **PARTIAL** — T5a done (54.8 → 48.1 %); **T5b ⏸ DEFERRED**, re-decide after ADR-015 ([#3](https://github.com/dmaxios/SpecOrigin/issues/3))
+### WP-T5 — Profile slicing (ADR-018 D2–D4) *(large; re-decide after ADR-015 — see §2.4)*  ·  ◐ **PARTIAL** — T5a done (54.8 → 48.1 %); **T5b ⏸ DEFERRED**, re-decide after ADR-015 ([#3](https://github.com/promptware-works/SpecOrigin/issues/3))
 
 `defaults` → Tier 3, `references` + `__resolution_chain` off the model surface, `principles` → Tier 3 via `binds_to[]`, global remainder stays.
 
