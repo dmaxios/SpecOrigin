@@ -7,7 +7,7 @@ SpecOrigin operates the **end-to-end path from source documents to running softw
 
 Start with the project concept: [`docs/concept.md`](docs/concept.md).
 
-## Release status — `0.12.2`
+## Release status — `0.12.3`
 
 This is an **early pre-1.0 release**. Honest framing of what this version asserts and what it does not:
 
@@ -26,6 +26,15 @@ This is an **early pre-1.0 release**. Honest framing of what this version assert
 | **Stability** | Pre-1.0 — contracts may change. Track [docs/decisions/](docs/decisions/) for any breaking changes. The provenance discipline (no proprietary terminology, no artifact copying) is stable and binding. |
 
 **Suitable for:** early-adopter feedback, friends-and-collaborators trial runs, learning the architecture. **Not yet suitable for:** production reliance on the cost-savings claim.
+
+### What 0.12.3 changed — dependency security, and a new home
+
+A maintenance release. No framework behaviour changed.
+
+- **All Dependabot alerts fixed:** `npm audit` went from 7 vulnerabilities (1 critical, 3 high, 2 moderate, 1 low) to **0**. `glob` moves to 15 and `minimatch` to 11, because the `minimatch` fix exists only in 11.x. Both run on Node 20.
+- **`@anthropic-ai/sdk` 0.39 → 1.25**, used only by the measurement baseline runner. It typechecks and the `--dry-run` path works. No live API call has been made with it yet.
+- **CI actions:** `actions/checkout` and `actions/setup-node` v4 → v7. Dependabot now also watches `actions/gate`, and skips js-yaml and @types/node majors (the reasons are in `.github/dependabot.yml`).
+- **The repository moved to the `promptware-works` organization.** Old `dmaxios/SpecOrigin` URLs redirect. Links and the gate action's checkout now name the new owner, so a target pinning `uses: …/actions/gate@v0.12.3` should use `promptware-works/SpecOrigin`.
 
 ### What 0.12.2 changed — first public release
 

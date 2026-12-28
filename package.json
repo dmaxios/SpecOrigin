@@ -1,6 +1,6 @@
 {
   "name": "specorigin",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "private": true,
   "description": "Experimental, runtime-neutral, spec-driven SDLC framework.",
   "license": "MIT",
