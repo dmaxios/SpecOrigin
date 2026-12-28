@@ -1,5 +1,8 @@
 **SpecOrigin** — runtime-neutral, spec-driven SDLC framework.
 
+> [!WARNING]
+> **Experimental.** SpecOrigin is an experimental, pre-1.0 project. Contracts, schemas and ADRs can change between releases without a migration path, its headline cost claim is still unverified, and it is not intended for production use. Trial runs and feedback are welcome — see *Release status* below for what each part does and does not yet assert.
+
 SpecOrigin operates the **end-to-end path from source documents to running software** as one methodology-grounded flow. The same project goes through requirements → architecture → security → development → QA → UX → PM scopes, with every artifact auditable, mutually consistent, and steered by profile pinning (industry × tech × delivery × audience).
 
 Start with the project concept: [`docs/concept.md`](docs/concept.md).
@@ -82,8 +85,8 @@ A bad brief is a framework defect; bad code from a good brief is a subagent defe
 ## Try it in 5 minutes
 
 ```bash
-git clone https://github.com/dmaxios/pre-specorigin.git
-cd pre-specorigin
+git clone https://github.com/dmaxios/SpecOrigin.git
+cd SpecOrigin
 npm ci
 npm run ci             # typecheck + schemas + DAG + build + smoke + tests
 ```
